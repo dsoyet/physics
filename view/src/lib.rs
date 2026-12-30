@@ -113,6 +113,72 @@ fn gate(s: &Scene) -> Vec3 {
     pendulum(s.b.params.length_m, 0.) - Vec3::Y * 0.118
 }
 
+// Front apron shared with the opaque render pass.
+const APRON: Vec3 = vec3(0., -0.79, 0.15);
+const APRON_SIZE: (f32, f32) = (3.44, 0.337);
+
+fn inside(offset: Vec3, w: f32, h: f32, r: f32) -> bool {
+    let q = offset.truncate().abs() - glam::vec2(w, h) * 0.5 + glam::Vec2::splat(r);
+    q.max(glam::Vec2::ZERO).length_squared() <= r * r
+}
+
+fn blocked(s: &Scene, o: Vec3, p: Vec3) -> bool {
+    let dir = p - o;
+    let covers = |c: Vec3, w, h, r| {
+        if c.z <= p.z + 0.0001 || c.z >= o.z {
+            return false;
+        }
+        inside(o + dir * ((c.z - o.z) / dir.z) - c, w, h, r)
+    };
+    if !s.board.is_some_and(|b| b.replace) && covers(APRON, APRON_SIZE.0, APRON_SIZE.1, 0.) {
+        return true;
+    }
+    let Some(board) = s.board else { return false };
+    if board
+        .tiles
+        .iter()
+        .any(|t| t.action.is_some() && !t.text.is_empty() && covers(t.at, t.width, t.height, 0.018))
+    {
+        return true;
+    }
+    for &([a, b, c], _) in &board.faces {
+        if a.z.max(b.z).max(c.z) <= p.z {
+            continue;
+        }
+        let e = b - a;
+        let f = c - a;
+        let h = dir.cross(f);
+        let det = e.dot(h);
+        if det.abs() < 1e-10 {
+            continue;
+        }
+        let d = o - a;
+        let u = d.dot(h) / det;
+        let q = d.cross(e);
+        let v = dir.dot(q) / det;
+        if u >= 0. && v >= 0. && u + v <= 1. && (0.0..0.99999).contains(&(q.dot(f) / det)) {
+            return true;
+        }
+    }
+    board.solids.iter().any(|&(center, r, _)| {
+        let t = ((center - o).dot(dir) / dir.length_squared()).clamp(0., 1.);
+        (o + t * dir).distance_squared(center) < r * r
+    })
+}
+
+/// World-space eye projections are supplied by OpenXR before handling input.
+pub fn visible(s: &Scene, p: Vec3, views: [(glam::Mat4, Vec3); 2]) -> bool {
+    views.into_iter().all(|(m, eye)| {
+        let q = m * p.extend(1.);
+        q.w > 0.
+            && q.x.abs() < q.w
+            && q.y.abs() < q.w
+            && q.z > 0.
+            && q.z < q.w
+            && !blocked(s, eye, p)
+    })
+}
+
 /// Hit the nearest visible handle, button or chart on its drag plane.
 pub fn hit(s: &Scene, o: Vec3, d: Vec3) -> Option<(Target, Vec3)> {
     if d.z >= -1e-5 {
@@ -123,8 +189,13 @@ pub fn hit(s: &Scene, o: Vec3, d: Vec3) -> Option<(Target, Vec3)> {
     let mut nearest = f32::INFINITY;
     let mut check = |t, c: Vec3, w: f32, h: f32| {
         let p = point(c.z);
-        let a = (p - c).abs();
-        if o.z > c.z && o.z - c.z < nearest && a.x <= w / 2. && a.y <= h / 2. {
+        let r = match t {
+            PanelAction(_) => 0.018,
+            Delete => 0.021,
+            _ if BUTTONS.contains(&t) => 0.021,
+            _ => 0.,
+        };
+        if o.z > c.z && o.z - c.z < nearest && inside(p - c, w, h, r) && !blocked(s, o, p) {
             best = Some((t, p));
             nearest = o.z - c.z;
         }
@@ -149,9 +220,9 @@ pub fn hit(s: &Scene, o: Vec3, d: Vec3) -> Option<(Target, Vec3)> {
     }
     check(Gate, gate(s), 0.23, 0.08);
     for t in BUTTONS {
-        check(t, center(s, t), COL - 0.008, 0.146);
+        check(t, center(s, t), COL - 0.024, 0.122);
     }
-    check(Delete, center(s, Delete), COL - 0.008, 0.146);
+    check(Delete, center(s, Delete), COL - 0.024, 0.122);
     if duration(s) > 0. {
         let (start, end) = window(s);
         let p = point(Z + 0.012);

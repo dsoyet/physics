@@ -86,7 +86,6 @@ impl Driver {
     fn check(&mut self, dir: &std::path::Path, i: usize, id: &str) {
         self.frame(None, 0);
         self.frame(None, 13_888_889);
-        self.press(Menu);
         self.press(Domain(i / 8));
         self.press(Open(i));
         assert_eq!(self.app.gallery.index, i);

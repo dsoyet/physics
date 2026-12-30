@@ -27,6 +27,7 @@ impl Observer {
                 .as_ref()
                 .is_some_and(|s| serde_json::from_str::<Value>(s).is_ok_and(|v| v["schema"] == 1))
         {
+            lab.panel(Panel::Open(0));
             let run = if let Some(s) = original {
                 Run::restore(&s)?
             } else {

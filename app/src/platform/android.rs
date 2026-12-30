@@ -321,6 +321,17 @@ impl Application for LabView {
             self.lab.gallery.playing = true;
             self.lab.gallery.repeat = true;
         }
+        let views = std::array::from_fn(|i| {
+            let f = frame.views[i].fov;
+            (
+                projection(
+                    eyes[i],
+                    [f.angle_left, f.angle_right, f.angle_down, f.angle_up],
+                ),
+                eyes[i].w_axis.truncate(),
+            )
+        });
+        self.lab.views = Some(views);
         let output = self.lab.frame(Input {
             hands,
             focused: frame.focused,
@@ -337,13 +348,7 @@ impl Application for LabView {
             self.run_background =
                 output.scene.b.now.tick >= 600 && !output.scene.paused && frame.focused;
         }
-        let matrices = std::array::from_fn(|i| {
-            let f = frame.views[i].fov;
-            projection(
-                eyes[i],
-                [f.angle_left, f.angle_right, f.angle_down, f.angle_up],
-            ) * output.bench
-        });
+        let matrices = views.map(|(vp, _)| vp * output.bench);
         self.renderer
             .prepare(frame.gpu.queue, &output.scene, matrices);
         let device = frame.gpu.device;

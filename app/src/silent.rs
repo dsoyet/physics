@@ -6,50 +6,13 @@ use wgpu::*;
 #[test]
 #[ignore = "Requires a local Vulkan adapter. Run via task frames"]
 fn render_evidence() {
-    let instance = Instance::default();
-    let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
-    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
-    let format = TextureFormat::Rgba8UnormSrgb;
-    let mut renderer = view::Renderer::new(&device, format);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/frames");
     fs::create_dir_all(&dir).unwrap();
     let mut lab = Lab::new(dir.clone(), false);
+    lab.panel(protocol::Panel::Open(0));
     const W: u32 = 1664;
     const H: u32 = 1024;
-    let size = Extent3d {
-        width: W,
-        height: H,
-        depth_or_array_layers: 1,
-    };
-    let texture = |format, usage| {
-        device.create_texture(&TextureDescriptor {
-            label: None,
-            size,
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: TextureDimension::D2,
-            format,
-            usage,
-            view_formats: &[],
-            texture_binding_view_dimension: None,
-        })
-    };
-    let color = texture(
-        format,
-        TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC,
-    );
-    let target = color.create_view(&Default::default());
-    let depth = texture(
-        TextureFormat::Depth32Float,
-        TextureUsages::RENDER_ATTACHMENT,
-    )
-    .create_view(&Default::default());
-    let staging = device.create_buffer(&BufferDescriptor {
-        label: None,
-        size: (W * H * 4) as u64,
-        usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
+    let mut render = camera::<W, H>();
     let mut capture = |lab: &Lab, name: &str| {
         let s = lab.scene();
         if let Some(b) = s.board
@@ -71,57 +34,7 @@ fn render_evidence() {
         let vp = Mat4::perspective_rh(1.18, W as f32 / H as f32, 0.03, 60.);
         let matrices = [-0.032, 0.032]
             .map(|x| vp * Mat4::from_translation(Vec3::X * x) * lab.placement.matrix());
-        renderer.prepare(&queue, &s, matrices);
-        let mut encoder = device.create_command_encoder(&Default::default());
-        if renderer.has_field() {
-            renderer.compute(&mut encoder.begin_compute_pass(&Default::default()));
-        }
-        {
-            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
-                color_attachments: &[Some(RenderPassColorAttachment {
-                    view: &target,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: Operations {
-                        load: LoadOp::Clear(view::CLEAR),
-                        store: StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
-                    view: &depth,
-                    depth_ops: Some(Operations {
-                        load: LoadOp::Clear(1.),
-                        store: StoreOp::Discard,
-                    }),
-                    stencil_ops: None,
-                }),
-                ..Default::default()
-            });
-            renderer.draw(&mut pass, 0);
-        }
-        encoder.copy_texture_to_buffer(
-            color.as_image_copy(),
-            TexelCopyBufferInfo {
-                buffer: &staging,
-                layout: TexelCopyBufferLayout {
-                    bytes_per_row: Some(W * 4),
-                    ..Default::default()
-                },
-            },
-            size,
-        );
-        queue.submit([encoder.finish()]);
-        staging.slice(..).map_async(MapMode::Read, |r| r.unwrap());
-        device.poll(PollType::wait_indefinitely()).unwrap();
-        let mut png =
-            png::Encoder::new(File::create(dir.join(format!("{name}.png"))).unwrap(), W, H);
-        png.set_color(png::ColorType::Rgba);
-        png.set_compression(png::Compression::Fast);
-        png.write_header()
-            .unwrap()
-            .write_image_data(&staging.slice(..).get_mapped_range().unwrap())
-            .unwrap();
-        staging.unmap();
+        render(lab, matrices, 0, &dir.join(format!("{name}.png")));
     };
     lab.rebuild();
     capture(&lab, "ready");
@@ -315,3 +228,108 @@ fn stereo_layers() {
                 .all(|p| p.chunks(4).filter(|x| x[1] > 100).count() > 100)
     );
 }
+fn camera<const W: u32, const H: u32>() -> impl FnMut(&Lab, [Mat4; 2], usize, &std::path::Path) {
+    let instance = Instance::default();
+    let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
+    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+    let format = TextureFormat::Rgba8UnormSrgb;
+    let mut renderer = view::Renderer::new(&device, format);
+    let size = Extent3d {
+        width: W,
+        height: H,
+        depth_or_array_layers: 1,
+    };
+    let texture = |format, usage| {
+        device.create_texture(&TextureDescriptor {
+            label: None,
+            size,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            format,
+            usage,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        })
+    };
+    let color = texture(
+        format,
+        TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC,
+    );
+    let target = color.create_view(&Default::default());
+    let depth = texture(
+        TextureFormat::Depth32Float,
+        TextureUsages::RENDER_ATTACHMENT,
+    )
+    .create_view(&Default::default());
+    let stride = (W * 4).next_multiple_of(256);
+    let staging = device.create_buffer(&BufferDescriptor {
+        label: None,
+        size: (stride * H) as u64,
+        usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    move |lab, matrices, eye, path| {
+        let s = lab.scene();
+        renderer.prepare(&queue, &s, matrices);
+        let mut encoder = device.create_command_encoder(&Default::default());
+        if renderer.has_field() {
+            renderer.compute(&mut encoder.begin_compute_pass(&Default::default()));
+        }
+        {
+            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                color_attachments: &[Some(RenderPassColorAttachment {
+                    view: &target,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: Operations {
+                        load: LoadOp::Clear(view::CLEAR),
+                        store: StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
+                    view: &depth,
+                    depth_ops: Some(Operations {
+                        load: LoadOp::Clear(1.),
+                        store: StoreOp::Discard,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+            renderer.draw(&mut pass, eye);
+        }
+        encoder.copy_texture_to_buffer(
+            color.as_image_copy(),
+            TexelCopyBufferInfo {
+                buffer: &staging,
+                layout: TexelCopyBufferLayout {
+                    bytes_per_row: Some(stride),
+                    ..Default::default()
+                },
+            },
+            size,
+        );
+        queue.submit([encoder.finish()]);
+        staging.slice(..).map_async(MapMode::Read, |r| r.unwrap());
+        device.poll(PollType::wait_indefinitely()).unwrap();
+        let mut png = png::Encoder::new(File::create(path).unwrap(), W, H);
+        png.set_color(png::ColorType::Rgba);
+        png.set_compression(png::Compression::Fast);
+        let bytes = staging.slice(..).get_mapped_range().unwrap();
+        let pixels: Vec<u8> = bytes
+            .chunks_exact(stride as usize)
+            .flat_map(|row| &row[..(W * 4) as usize])
+            .copied()
+            .collect();
+        drop(bytes);
+        png.write_header()
+            .unwrap()
+            .write_image_data(&pixels)
+            .unwrap();
+        staging.unmap();
+    }
+}
+#[cfg(not(feature = "scripted"))]
+#[path = "quality.rs"]
+mod quality;

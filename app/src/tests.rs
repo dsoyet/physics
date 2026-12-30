@@ -24,6 +24,7 @@ impl Scratch {
     }
     fn open(&self) -> Lab {
         let mut lab = Lab::new(self.0.clone(), false);
+        lab.panel(protocol::Panel::Open(0));
         lab.frame(Input {
             focused: true,
             head: Mat4::from_rotation_y(0.35),

@@ -59,7 +59,7 @@ def plan(selected):
             run("EM-01", f"fixed-{j}-{k}", [0, 1, 1, x, k * 0.04 / 64], [0, 1200])
     for v in (1, 2):
         for k in (0, 1):
-            run("MEC-02", f"{v}-{k}", [v, 1, k], all_ticks)
+            run("MEC-02", f"{v}-{k}", [v, 1, k, 0.5], all_ticks)
     for swap in range(2):
         run("MEC-03", str(swap), [pi / 6, swap], [0, 300, 1200])
     for e in range(2):

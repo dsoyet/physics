@@ -117,6 +117,7 @@ pub struct Lab {
     haptics: bool,
     background: bool,
     pulse: Option<usize>,
+    views: Option<[(Mat4, Vec3); 2]>,
     gallery: gallery::Gallery,
     mentor: mentor::Tutor,
     course: course::Studio,
@@ -152,7 +153,8 @@ impl Lab {
             haptics: false,
             background: false,
             pulse: None,
-            gallery: Default::default(),
+            views: None,
+            gallery: gallery::Gallery::start(&dir, demo),
             mentor: Default::default(),
             course: course::Studio::new(dir.join("courses")),
             board: Default::default(),
@@ -556,7 +558,9 @@ impl Lab {
                 self.say("显示延迟，模拟已减速");
             }
             let ns = elapsed.min(100_000_000);
-            self.advance(ns);
+            if !self.gallery.menu && self.gallery.index == 0 {
+                self.advance(ns);
+            }
             if !self.gallery.advance(ns) {
                 self.say("求解异常，已暂停")
             }

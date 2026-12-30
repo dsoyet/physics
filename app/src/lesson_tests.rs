@@ -27,7 +27,7 @@ impl Visit {
     fn start(dir: &Path) -> Self {
         let mut v = Self(Lab::new(dir.to_owned(), false));
         v.frame(Hand::default(), 0);
-        v.press(Menu);
+        assert!(v.0.gallery.menu);
         v.press(OpenLesson);
         assert_eq!(v.0.gallery.index, WATER);
         v
@@ -260,6 +260,11 @@ impl Visit {
         // Leave and return through the actual catalog to resume at source end.
         self.press(Menu);
         self.press(Open(PARTICLE));
+        assert!(!self.0.gallery.lesson);
+        self.press(Menu);
+        self.press(OpenLesson);
+        self.next(LIGHT);
+        self.next(PARTICLE);
         assert_eq!(self.run(), &source);
         assert_eq!(self.0.gallery.frame, source.frame(16384).unwrap());
     }

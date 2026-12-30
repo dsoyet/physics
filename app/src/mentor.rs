@@ -498,6 +498,8 @@ impl Lab {
         b.replace = true;
         b.wave = None;
         b.demo_tick = None;
+        b.faces.clear();
+        b.solids.clear();
         b.lines.clear();
         b.tiles.clear();
         b.beads.clear();
@@ -636,6 +638,7 @@ fn mentor_preview_cancel_switch() {
     let root =
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/mentor-synthetic");
     let mut lab = Lab::new(root, false);
+    lab.panel(Panel::Open(0));
     lab.release();
     lab.operate(protocol::Target::Gate);
     lab.exp.b.as_mut().unwrap().advance(3 * 240);

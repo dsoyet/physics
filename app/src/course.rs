@@ -63,6 +63,9 @@ pub(crate) struct Studio {
     slide: usize,
 }
 impl Studio {
+    pub(crate) fn close(&mut self) {
+        self.page = 0;
+    }
     pub(crate) fn new(dir: PathBuf) -> Self {
         Self {
             dir,
@@ -495,7 +498,18 @@ impl Lab {
         row(
             b,
             0.98,
-            &[(0, "回到实验"), (1, "教学首页"), (2, "查看结果")],
+            &[
+                (
+                    0,
+                    if self.gallery.menu {
+                        "实验目录"
+                    } else {
+                        "回到实验"
+                    },
+                ),
+                (1, "教学首页"),
+                (2, "查看结果"),
+            ],
         );
         line(b, -0.97, &w.message);
         match w.page {

@@ -1,5 +1,15 @@
+#[path = "electromagnetism.rs"]
+mod electromagnetism;
+#[path = "mechanics.rs"]
+mod mechanics;
 #[path = "plot.rs"]
 mod plot;
+#[path = "quantum_optics.rs"]
+mod quantum_optics;
+#[path = "rig.rs"]
+mod rig;
+#[path = "waves.rs"]
+mod waves;
 use super::{Lab, Source, Target, Work};
 use glam::{Vec3, vec3};
 use model::lab::{BLUE, CATALOG, Frame, GOLD, MINT, PINK, Recipe, WHITE, lookup};
@@ -25,6 +35,9 @@ pub(crate) struct Gallery {
     pub index: usize,
     domain: usize,
     pub menu: bool,
+    pub(super) lesson: bool,
+    stored: std::collections::BTreeSet<usize>,
+    visited: bool,
     search: bool,
     page: usize,
     query: String,
@@ -82,6 +95,26 @@ fn tile(
     });
 }
 impl Gallery {
+    pub(super) fn start(dir: &std::path::Path, demo: bool) -> Self {
+        let mut g = Self {
+            menu: !demo,
+            ..Default::default()
+        };
+        if let Ok(files) = dir.join("runs").read_dir() {
+            for entry in files.flatten() {
+                let name = entry.file_name();
+                if let Some(i) = CATALOG.iter().position(|(id, _)| {
+                    name == std::ffi::OsStr::new(&format!(
+                        "{}.json",
+                        if *id == "MEC-01" { "recent" } else { id }
+                    ))
+                }) {
+                    g.stored.insert(i);
+                }
+            }
+        }
+        g
+    }
     pub fn reset_watch(&mut self) {
         self.watch = None;
         self.stopwatch = 0.;
@@ -123,7 +156,7 @@ impl Gallery {
             0.,
             0.98,
             3.0,
-            "物理实验室    /    12 个领域    ·    96 个问题",
+            "实验目录  ·  12 个领域  ·  96 个实验",
             None,
             WHITE,
         );
@@ -168,7 +201,7 @@ impl Gallery {
                     -1.30 + (i % 6) as f32 * 0.52,
                     0.74 - (i / 6) as f32 * 0.17,
                     0.49,
-                    format!("{}  {}", CATALOG[i * 8].0.split('-').next().unwrap(), name),
+                    format!("{}{} 8", if self.domain == i { "▶ " } else { "" }, name),
                     Some(Domain(i)),
                     if self.domain == i { GOLD } else { BLUE },
                 );
@@ -181,16 +214,34 @@ impl Gallery {
             .enumerate()
         {
             let (id, title) = CATALOG[i];
-            let saved = self.runs.contains_key(&i);
+            let live = if i == 0 {
+                self.visited
+            } else {
+                self.runs.contains_key(&i)
+            };
+            let disk = !live && self.stored.contains(&i);
+            let saved = live || disk;
             tile(
                 b,
                 if j % 2 == 0 { -0.79 } else { 0.79 },
                 0.22 - (j / 2) as f32 * 0.20,
                 1.53,
-                format!("{id}    {title}{}", if saved { "  •" } else { "" }),
+                format!(
+                    "{id}    {title}{}",
+                    if live {
+                        " · 继续"
+                    } else if disk {
+                        " · 有存档"
+                    } else {
+                        ""
+                    }
+                ),
                 Some(Open(i)),
                 if saved { GOLD } else { WHITE },
             );
+        }
+        if found.is_empty() {
+            tile(b, 0., 0., 1.4, "没有匹配 · 清空查找", Some(Clear), GOLD);
         }
         tile(
             b,
@@ -200,7 +251,7 @@ impl Gallery {
             if self.search {
                 "选择下一个字或编号  /  换页浏览字符与结果"
             } else {
-                "扳机选择  /  金色圆点表示可继续  /  摇杆调高度和距离"
+                "每个领域 8 项  /  选题继续  /  有存档可进入后恢复"
             },
             None,
             BLUE,
@@ -326,8 +377,7 @@ impl Gallery {
         self.read_page = 0;
         self.help = false;
         self.menu = false;
-        self.search = false;
-        self.page = 0;
+        self.visited |= i == 0;
         self.spin = 0.;
         self.refresh()
     }
@@ -400,26 +450,32 @@ impl Gallery {
                 c
             }
         };
-        for j in -4..=4 {
-            let x = j as f64 * 0.23;
-            b.lines
-                .push((map([x, -0.48, -0.38]), map([x, -0.48, 0.38]), 0x1f394a));
-        }
-        for &(p, q, c) in f.lines.iter().take(2000) {
-            b.lines.push((map(p), map(q), color(c)))
-        }
-        for &(p, r, c) in f.balls.iter().take(500) {
-            b.beads.push((map(p), r as f32 * 0.88, color(c)))
-        }
-        for &(p, j) in &f.handles {
-            b.tiles.push(Tile {
-                at: map(p) + Vec3::Z * 0.045,
-                width: 0.125,
-                height: 0.125,
-                text: String::new(),
-                action: Some(Handle(j)),
-                color: if j == self.selected { GOLD } else { WHITE },
-            });
+        if !waves::draw(self, b)
+            && !mechanics::draw(self, b)
+            && !electromagnetism::draw(self, b)
+            && !quantum_optics::draw(self, b)
+        {
+            for j in -4..=4 {
+                let x = j as f64 * 0.23;
+                b.lines
+                    .push((map([x, -0.48, -0.38]), map([x, -0.48, 0.38]), 0x1f394a));
+            }
+            for &(p, q, c) in f.lines.iter().take(2000) {
+                b.lines.push((map(p), map(q), color(c)))
+            }
+            for &(p, r, c) in f.balls.iter().take(500) {
+                b.beads.push((map(p), r as f32 * 0.88, color(c)))
+            }
+            for &(p, j) in &f.handles {
+                b.tiles.push(Tile {
+                    at: map(p) + Vec3::Z * 0.045,
+                    width: 0.125,
+                    height: 0.125,
+                    text: String::new(),
+                    action: Some(Handle(j)),
+                    color: if j == self.selected { GOLD } else { WHITE },
+                });
+            }
         }
         for (j, d) in s.params.iter().take(8).enumerate() {
             tile(
@@ -504,7 +560,14 @@ impl Gallery {
         }
         tile(b, 0., -0.705, 3.18, info, None, BLUE);
         let buttons = [
-            (Menu, "实验目录"),
+            (
+                Next,
+                if self.lesson {
+                    "三站轮换"
+                } else {
+                    "下一项"
+                },
+            ),
             (Change(-1), "− 减少"),
             (Change(1), "+ 增加"),
             (Run, if self.playing { "暂停" } else { "播放" }),
@@ -526,14 +589,7 @@ impl Gallery {
                 },
             ),
             (Rotate, "旋转"),
-            (
-                Next,
-                if [8, 16, 48].contains(&i) {
-                    "三站轮换"
-                } else {
-                    "下一项"
-                },
-            ),
+            (Previous, "上一项"),
         ];
         for (j, (k, label)) in buttons.into_iter().enumerate() {
             tile(
@@ -568,6 +624,25 @@ impl Gallery {
 }
 impl Lab {
     pub(crate) fn rebuild(&mut self) {
+        // Preview the same solver on a temporary parameter set. Never sample or
+        // change the run, its tick, or the A reference while the hand is held.
+        let g = &mut self.gallery;
+        let mut original = None;
+        let mut prior = None;
+        if !g.menu && g.index > 0 && self.controls.edits().any(|(_, steps)| steps != 0) {
+            let r = g.runs.get_mut(&g.index).unwrap();
+            let defs = &lookup(g.index).unwrap().0.params;
+            original = Some(r.params.clone());
+            for (j, n) in self.controls.edits() {
+                let d = &defs[j];
+                r.params[j] = (r.params[j] + d.step * f64::from(n)).clamp(d.min, d.max);
+            }
+            if let Ok(frame) = r.frame(g.cursor.unwrap_or(r.tick)) {
+                prior = Some(std::mem::replace(&mut g.frame, frame));
+            } else {
+                r.params = original.take().unwrap();
+            }
+        }
         let g = &self.gallery;
         let mut b = Board {
             hide_gravity: g.hidden,
@@ -587,7 +662,8 @@ impl Lab {
             )
         } else {
             let t = self.exp.track();
-            tile(&mut b, -1.45, -0.70, 0.38, "实验目录", Some(Menu), GOLD);
+            tile(&mut b, 0.42, 1.26, 0.41, "上一项", Some(Previous), BLUE);
+            tile(&mut b, 0.88, 1.26, 0.41, "下一项", Some(Next), BLUE);
             let watch = if let Some(start) = g.watch {
                 format!(
                     "停表 {:.2}",
@@ -723,6 +799,57 @@ impl Lab {
             g.plot(&mut b);
         }
         self.course_tiles(&mut b);
+        if !g.menu {
+            tile(
+                &mut b,
+                -0.23,
+                1.26,
+                0.78,
+                if g.lesson {
+                    "退出课程 · 实验目录"
+                } else {
+                    "实验目录"
+                },
+                Some(Menu),
+                GOLD,
+            );
+            if g.lesson {
+                let station = match g.index {
+                    8 => 1,
+                    16 => 2,
+                    _ => 3,
+                };
+                tile(
+                    &mut b,
+                    0.75,
+                    1.26,
+                    1.1,
+                    format!("三站课  {station} / 3"),
+                    None,
+                    MINT,
+                );
+            }
+            if g.stored.contains(&g.index)
+                && b.tiles.iter().any(|t| t.action == Some(Menu))
+                && !g.lesson
+                && (g.index != 0 || self.exp.b.is_none())
+            {
+                tile(
+                    &mut b,
+                    1.36,
+                    1.26,
+                    0.46,
+                    "恢复存档",
+                    Some(Resume(g.index)),
+                    GOLD,
+                );
+            }
+        }
+        if let Some(params) = original {
+            let g = &mut self.gallery;
+            g.runs.get_mut(&g.index).unwrap().params = params;
+            g.frame = prior.unwrap();
+        }
         self.board = b;
     }
     pub(crate) fn panel(&mut self, k: Panel) {
@@ -754,14 +881,18 @@ impl Lab {
             Background => self.background = !self.background,
             Haptics => self.haptics = !self.haptics,
             Theme => g.dark = !g.dark,
+            Resume(0) => self.operate(Target::Restore),
+            Resume(j) if j == i => self.panel(Load),
             Menu => {
+                self.course.close();
+                self.controls = Default::default();
+                g.lesson = false;
                 g.graph = None;
                 g.repeat = false;
                 self.mentor = Default::default();
                 g.playing = false;
                 g.menu = true;
                 g.domain = i / 8;
-                g.page = 0;
                 g.frame = Frame::default();
                 self.exp.pause();
                 self.fraction = 0;
@@ -784,23 +915,35 @@ impl Lab {
                 g.page = 0
             }
             Page => g.page += 1,
-            Domain(d) => g.domain = d,
-            Open(_) | OpenLesson | Next => {
+            Domain(d) => {
+                g.domain = d;
+                g.page = 0;
+            }
+            Open(_) | OpenLesson | Next | Previous => {
+                self.exp.pause();
+                self.fraction = 0;
                 self.mentor = Default::default();
                 let to = match k {
                     Open(t) => t,
                     OpenLesson => 8,
-                    _ => match i {
+                    Previous if g.lesson => match i {
+                        8 => 48,
+                        16 => 8,
+                        _ => 16,
+                    },
+                    Next if g.lesson => match i {
                         8 => 16,
                         16 => 48,
-                        48 => 8,
-                        _ => (i + 1) % 96,
+                        _ => 8,
                     },
+                    Previous => (i + CATALOG.len() - 1) % CATALOG.len(),
+                    _ => (i + 1) % CATALOG.len(),
                 };
                 if !g.enter(to, id) {
                     self.say("本实验暂不可用");
                     return;
                 }
+                g.lesson = k == OpenLesson || (g.lesson && matches!(k, Next | Previous));
                 self.controls = Default::default();
             }
             Exit => self.operate(Target::Exit),

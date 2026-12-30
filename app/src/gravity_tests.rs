@@ -94,6 +94,7 @@ fn collect(lab: &mut Lab, length: f64, angle: f64) -> f64 {
 fn three_lengths_fit_the_gate_times_without_large_angle_or_mixed_gravity() {
     let scratch = Scratch::new();
     let mut lab = Lab::new(scratch.0.clone(), false);
+    lab.panel(protocol::Panel::Open(0));
     press(&mut lab, Fit);
     assert!(lab.gallery.fit.is_empty() && lab.scene().message.contains("同向标记"));
     lab.operate(Target::Theory);
@@ -167,6 +168,7 @@ fn three_lengths_fit_the_gate_times_without_large_angle_or_mixed_gravity() {
 fn manual_watch_pauses_and_resets_without_touching_gate_or_replay() {
     let scratch = Scratch::new();
     let mut lab = Lab::new(scratch.0.clone(), false);
+    lab.panel(protocol::Panel::Open(0));
     press(&mut lab, Watch);
     assert!(lab.gallery.watch.is_none() && lab.scene().message.contains("释放"));
     lab.release();
@@ -214,6 +216,7 @@ fn manual_watch_pauses_and_resets_without_touching_gate_or_replay() {
 fn energy_labels_and_bars_follow_cursor_without_mutating_samples() {
     let scratch = Scratch::new();
     let mut lab = Lab::new(scratch.0.clone(), false);
+    lab.panel(protocol::Panel::Open(0));
     lab.exp.params.length_m = 1.;
     lab.exp.params.angle_rad = 60f64.to_radians();
     lab.release();

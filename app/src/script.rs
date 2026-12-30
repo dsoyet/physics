@@ -5,6 +5,7 @@ use protocol::{Hand, Target::*};
 
 #[derive(Default)]
 pub(super) struct Script {
+    starting: bool,
     stage: usize,
     frames: u32,
     stopped: u64,
@@ -14,10 +15,38 @@ pub(super) struct Script {
     tour: Tour,
 }
 
+pub(super) fn aimed(lab: &Lab, p: Vec3, side: usize, down: bool) -> Hand {
+    let m = lab.placement.matrix();
+    let o = lab
+        .placement
+        .head
+        .unwrap_or(Mat4::IDENTITY)
+        .transform_point3(Vec3::new(
+            if side == 0 { -0.24 } else { 0.24 },
+            -0.27,
+            -0.36,
+        ));
+    Hand {
+        aim: Some((o, (m.transform_point3(p) - o).normalize())),
+        trigger: if down { 1. } else { 0. },
+        ..Default::default()
+    }
+}
 impl Script {
     pub fn input(&mut self, lab: &Lab, mut input: Input) -> Input {
         input.hands = Default::default();
         let s = lab.scene();
+        if self.stage == 0 && lab.gallery.menu {
+            let p = view::center(&s, PanelAction(protocol::Panel::Open(0)));
+            input.hands[1] = aimed(lab, p, 1, self.frames > 0);
+            self.frames += 1;
+            self.starting = true;
+            return input;
+        }
+        if self.starting {
+            self.frames = 0;
+            self.starting = false;
+        }
         let b = s.b;
         let n = b.now;
         let stage = self.stage;
@@ -150,18 +179,13 @@ impl Script {
                 ..Params::default()
             });
         }
-        let transform = lab.placement.matrix();
-        let origin = transform.transform_point3(p + Vec3::Z);
+
         let down = if stage < 2 {
             (1..=3).contains(&phase)
         } else {
             phase == 1
         };
-        input.hands[1] = Hand {
-            aim: Some((origin, transform.transform_vector3(Vec3::NEG_Z).normalize())),
-            trigger: if down { 1. } else { 0. },
-            ..Default::default()
-        };
+        input.hands[1] = aimed(lab, p, 1, down);
         if stage != 4 || (!s.paused && b.period.is_some()) {
             self.frames += 1;
             if phase == 4 {
@@ -180,6 +204,7 @@ fn input_rehearsal() {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/rehearsal"),
         false,
     );
+    lab.rebuild();
     let mut script = Script::default();
     for frame in 0..2000 {
         let i = Input {
@@ -317,15 +342,7 @@ impl Tour {
             self.failed = true;
             return input;
         }
-        let m = lab.placement.matrix();
-        input.hands[i % 2] = Hand {
-            aim: Some((
-                m.transform_point3(point.unwrap() + Vec3::Z),
-                m.transform_vector3(Vec3::NEG_Z).normalize(),
-            )),
-            trigger: 1.,
-            ..Default::default()
-        };
+        input.hands[i % 2] = aimed(lab, point.unwrap(), i % 2, true);
         self.pressed = true;
         self.step += 1;
         if self.step == sequence.len() {
@@ -353,7 +370,7 @@ fn tour_evidence() {
                 .all(|x| CATALOG.iter().any(|p| p.0 == x))
     );
     let mut lab = Lab::new(dir.clone(), false);
-    lab.panel(protocol::Panel::Menu);
+    assert!(lab.gallery.menu);
     let mut ns = 0;
     for (i, &(id, _)) in CATALOG.iter().enumerate() {
         if !selection.is_empty() && !selection.split(',').any(|x| x == id) {
@@ -388,7 +405,13 @@ fn tour_evidence() {
                     let f = &g.frame;
                     assert_eq!(f, &r.frame(r.tick).unwrap());
                     let b = &lab.board;
-                    assert!(b.lines.len() > 9 || !b.beads.is_empty(), "absent geometry");
+                    assert!(
+                        b.lines.len() > 9
+                            || !b.beads.is_empty()
+                            || !b.faces.is_empty()
+                            || !b.solids.is_empty(),
+                        "absent geometry"
+                    );
                     states.push(json!({"params":r.params,"tick":r.tick,"readings":f.readings,"lines":b.lines.len(),"beads":b.beads.len(),"note":f.note}));
                 }
             }
@@ -418,7 +441,7 @@ fn tour_evidence() {
         }));
         if result.is_err() {
             errors.push(id);
-            lab.panel(protocol::Panel::Menu);
+            assert!(lab.gallery.menu);
         }
     }
     assert!(errors.is_empty(), "{errors:?}");

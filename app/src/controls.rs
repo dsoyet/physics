@@ -37,6 +37,12 @@ pub(super) struct Controls {
     pub ray: Option<(Vec3, Vec3)>,
 }
 impl Controls {
+    pub(super) fn edits(&self) -> impl Iterator<Item = (usize, i32)> + '_ {
+        self.adjustments
+            .iter()
+            .flatten()
+            .map(|a| (a.field, a.steps))
+    }
     pub fn held(&self) -> Option<Target> {
         self.drag.map(|d| d.target)
     }
@@ -70,10 +76,32 @@ impl Lab {
         });
         // Let a newly aimed hand take over before a click. A light trigger
         // pull also selects it when both rays are over valid controls.
-        let pointing = hands.map(|h| {
+        let world = self.placement.matrix();
+        let views = self
+            .views
+            .map(|eyes| eyes.map(|(vp, eye)| (vp * world, inv.transform_point3(eye))));
+        let scene = self.scene();
+        let hits = hands.map(|h| {
             h.aim
-                .is_some_and(|(o, d)| view::hit(&self.scene(), o, d).is_some())
+                .and_then(|(o, d)| view::hit(&scene, o, d))
+                .filter(|&(target, p)| {
+                    views.is_none_or(|eyes| {
+                        view::visible(&scene, p, eyes)
+                            && view::visible(&scene, view::center(&scene, target), eyes)
+                    })
+                })
         });
+        let pointing = hits.map(|hit| hit.is_some());
+        let near_visible = self
+            .board
+            .tiles
+            .iter()
+            .filter(|t| {
+                matches!(t.action, Some(protocol::Panel::Handle(_)))
+                    && views.is_none_or(|eyes| view::visible(&scene, t.at, eyes))
+            })
+            .map(|t| t.at)
+            .collect::<Vec<_>>();
         let c = &mut self.controls;
         if c.drag.is_none() && !pointing[c.side] && pointing[1 - c.side] {
             c.side = 1 - c.side;
@@ -154,12 +182,16 @@ impl Lab {
                             return None;
                         };
                         if press[side][1]
+                            && near_visible.contains(&t.at)
                             && h.grip
                                 .is_some_and(|p| p.distance(t.at) * self.placement.scale < 0.065)
                         {
                             return Some((field, h.grip.unwrap(), true));
                         }
                         if press[side][0]
+                            && hits[side].is_some_and(|(target, _)| {
+                                target == PanelAction(protocol::Panel::Handle(field))
+                            })
                             && let Some((o, d)) = h.aim
                             && d.z < -0.01
                             && o.z > t.at.z
@@ -338,7 +370,7 @@ impl Lab {
                 p.distance = (p.distance + x).clamp(0.44, 2.0);
             }
         }
-        let hit = h.aim.and_then(|(o, d)| view::hit(&self.scene(), o, d));
+        let hit = hits[i];
         if let Some((o, d)) = h.aim {
             self.controls.ray = Some((o, hit.map_or(o + 3. * d, |(_, p)| p)));
         }
@@ -350,6 +382,9 @@ impl Lab {
                 .into_iter()
                 .find(|&t| {
                     view::center(&self.scene(), t).distance(p) * self.placement.scale < 0.085
+                        && views.is_none_or(|eyes| {
+                            view::visible(&self.scene(), view::center(&self.scene(), t), eyes)
+                        })
                 })
                 .map(|t| (t, p))
         });

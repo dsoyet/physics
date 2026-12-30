@@ -175,7 +175,7 @@ def verify(r, other):
     p, v = r.p, r.v
     match r.lab:
         case "MEC-02":
-            check(p == [1, 1, 0], "drag or preparation")
+            check(p == [1, 1, 0, 0.5], "drag or preparation")
             n = int(v["已飞时间"] / 0.05) + 1
             for j in range(n):
                 t = 0.05 * j

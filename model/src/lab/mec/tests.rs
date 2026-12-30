@@ -80,3 +80,60 @@ fn attractor() {
         assert!(v[1] > 0. && v[1] < 1.);
     }
 }
+
+#[test]
+fn rolling_encoder_contact_and_latched_gate() {
+    for tilt in [PI / 12., PI / 6., PI / 4.] {
+        for swap in [0., 1.] {
+            let frame = |tick| {
+                solve(3, &[tilt, swap], spec(3).time(tick), 0)
+                    .rolling
+                    .unwrap()
+            };
+            let mut last = frame(0);
+            for tick in 1..=630 {
+                let now = frame(tick);
+                for (u, v) in last.into_iter().zip(now) {
+                    let delta = v.distance - u.distance;
+                    assert!((delta - RADIUS * (v.angle - u.angle)).abs() < 1e-12);
+                    assert!(v.contact_speed().abs() < 1e-12);
+                    assert!(
+                        (v.translation + v.rotation - G * tilt.sin() * v.distance).abs() < 1e-12
+                    );
+                    if u.arrival.is_some() {
+                        assert_eq!(u, v);
+                        assert_eq!(v.omega, 0.);
+                        assert!(v.meter_speed > 0.);
+                    } else if v.arrival.is_none() {
+                        assert!((delta * 300. - 0.5 * (v.speed + u.speed)).abs() < 1e-12);
+                        let mut slip = v;
+                        slip.omega *= 0.75;
+                        assert!(slip.contact_speed() > 0.);
+                    }
+                }
+                last = now;
+            }
+            assert!(last.iter().all(|w| w.arrival.is_some()));
+        }
+    }
+}
+
+#[test]
+fn original_mechanics_archives_are_validated_without_replacing_samples() {
+    for index in [1, 2] {
+        let mut r = Recipe::new(index, 22, protocol::Source::Headless).unwrap();
+        r.tick = 900;
+        r.measure().unwrap();
+        if index == 1 {
+            r.params.pop();
+            r.units.pop();
+        } else {
+            let data = &mut r.samples[0].readings;
+            data.truncate(data.iter().position(|q| q.0 == "接触点速度").unwrap() + 1);
+        }
+        let restore = |r: &Recipe| Recipe::restore(&serde_json::to_string(r).unwrap());
+        assert_eq!(restore(&r).unwrap().samples, r.samples);
+        r.samples[0].readings[0].1 += 1.;
+        assert!(restore(&r).is_err());
+    }
+}

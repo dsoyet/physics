@@ -130,7 +130,7 @@ impl Mesh {
             ],
             [0x1d303c, 0x1d303c, 0x526978, 0x526978],
         );
-        self.rect(vec3(0., -0.79, 0.15), 3.44, 0.337, 0x081525, 0x213646);
+        self.rect(APRON, APRON_SIZE.0, APRON_SIZE.1, 0x081525, 0x213646);
         self.rect(vec3(0., -0.95, 0.151), 3.39, 0.008, 0x427592, 0x427592);
         for x in [-1.59, 1.59] {
             self.rod(desk(x, -0.14), vec3(x, -1.45, -0.14), 0.057, LINE);
@@ -818,6 +818,12 @@ impl Mesh {
         if let Some(board) = s.board {
             if board.detail & 8 != 0 {
                 self.backing(board.detail);
+            }
+            for &(vertices, color) in &board.faces {
+                self.triangle(vertices, color);
+            }
+            for &(p, radius, color) in &board.solids {
+                self.sphere(p, radius, color);
             }
             for &(a, b, c) in &board.lines {
                 let normal = (b - a)

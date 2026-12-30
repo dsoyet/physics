@@ -75,6 +75,8 @@ impl Spec {
 }
 #[derive(Clone, Debug, Serialize, Default, PartialEq)]
 pub struct Frame {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rolling: Option<[mec::Rolling; 3]>,
     pub readings: Vec<(Text, f64, Text)>,
     pub lines: Vec<(Point, Point, u32)>,
     pub balls: Vec<(Point, f64, u32)>,
@@ -253,9 +255,15 @@ impl Recipe {
     }
     pub fn restore(json: &str) -> Result<Self> {
         ensure!(json.len() <= 2_000_000);
-        let r: Self = serde_json::from_str(json)?;
+        let mut r: Self = serde_json::from_str(json)?;
         let base = Self::new(r.index()?, r.run_id, r.source)
             .ok_or_else(|| anyhow::anyhow!("model unavailable"))?;
+        // The receiver is a passive target. Setting it on import must not
+        // invent a historical prediction or change the trajectory and samples.
+        if r.experiment == "MEC-02" && r.params.len() == 3 && r.units == base.units[..3] {
+            r.params.push(base.params[3]);
+            r.units.push(base.units[3].clone());
+        }
         ensure!(
             r.model == base.model
                 && r.units == base.units
@@ -274,8 +282,10 @@ impl Recipe {
         r.frame(r.tick)?;
         let mut prev = 0;
         for (j, c) in r.samples.iter().enumerate() {
+            ensure!(c.tick >= prev && c.tick <= r.tick, "sample mismatch");
+            let expected = r.capture(c.tick, j as u64 + 1)?;
             ensure!(
-                c.tick >= prev && c.tick <= r.tick && *c == r.capture(c.tick, j as u64 + 1)?,
+                *c == expected || (r.experiment == "MEC-03" && mec::legacy_gate(c, &expected)),
                 "sample mismatch"
             );
             prev = c.tick;

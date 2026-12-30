@@ -20,7 +20,7 @@ fn head(eyes: [Mat4; 2]) -> Mat4 {
     Mat4::from_rotation_translation(Quat::from_rotation_y(yaw), center)
 }
 
-fn projection(eye: Mat4, [left, right, down, up]: [f32; 4]) -> Mat4 {
+pub(super) fn projection(eye: Mat4, [left, right, down, up]: [f32; 4]) -> Mat4 {
     let n = 0.03;
     Mat4::frustum_rh(
         n * left.tan(),

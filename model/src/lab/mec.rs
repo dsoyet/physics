@@ -17,6 +17,7 @@ pub fn spec(n: u8) -> Spec {
                 param("水平初速", "m/s", 0.5, 4., 1., 0.5),
                 param("高度", "m", 0.5, 2., 1., 0.5),
                 param("线阻率", "1/s", 0., 1., 0., 0.25),
+                param("接球盘位置", "m", 0., 2.6, 0.5, 0.05),
             ],
             1.,
             "用上半段定位接球盘，翻倍初速会更晚落地吗",
@@ -28,7 +29,7 @@ pub fn spec(n: u8) -> Spec {
                 bit("球环换芯"),
             ],
             4.,
-            "由终点速度反推惯量，换芯后谁先到",
+            "拖起点调坡，右拖剖面换芯。哪道最先触发光门？",
             "两米斜坡，质量各一千克，纯滚动无滑移",
         ),
         4 => Spec::new(
@@ -139,63 +140,129 @@ fn projectile(f: &mut Frame, v: f64, h: f64, b: f64, t: f64) {
         f.read("落地时差", 0., "s");
     }
 }
-fn ramp(f: &mut Frame, angle: f64, swap: bool, t: f64) {
-    let mut energies = vec![];
-    for j in 0..3 {
-        let index = if swap { 2 - j } else { j };
-        let beta = [0.4, 0.5, 1.][index];
-        let a = G * angle.sin() / (1. + beta);
-        let travel = (4. / a).sqrt();
-        let v = a * t.min(travel);
-        let s = v * v / (2. * a);
-        let z = j as f64 * 0.3 - 0.3;
-        let at = |d: f64| {
-            [
-                0.66 * (d - 1.) * angle.cos() - 0.19,
-                0.05 - 0.66 * (d - 1.) * angle.sin() + z * 0.24,
-                z,
-            ]
+/// Positive travel is downhill. At the gate the pose and meter latch independently:
+/// the stationary exhibit keeps the crossing sample, but has no further rotation.
+pub const RADIUS: f64 = 0.18;
+pub const LENGTH: f64 = 2.;
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Rolling {
+    pub core: usize,
+    pub inertia_ratio: f64,
+    pub distance: f64,
+    pub angle: f64,
+    pub speed: f64,
+    pub omega: f64,
+    pub meter_speed: f64,
+    pub arrival: Option<f64>,
+    pub translation: f64,
+    pub rotation: f64,
+}
+impl Rolling {
+    pub fn contact_speed(self) -> f64 {
+        self.speed - RADIUS * self.omega
+    }
+    fn at(angle: f64, core: usize, t: f64) -> Self {
+        let inertia_ratio = [0.4, 0.5, 1.][core];
+        // mgh = mv²/2 + I(v/R)²/2, I = k m R². All three masses are 1 kg.
+        let a = G * angle.sin() / (1. + inertia_ratio);
+        let gate = (2. * LENGTH / a).sqrt();
+        let meter_speed = a * t.min(gate);
+        let arrival = (t >= gate).then_some(gate);
+        let (speed, distance) = if arrival.is_some() {
+            (0., LENGTH)
+        } else {
+            (meter_speed, 0.5 * meter_speed * t)
         };
-        let q = at(s);
-        let color = [BLUE, MINT, GOLD][index];
-        f.handle(q, if j == 0 { 0 } else { 1 });
-        f.line(at(0.), at(2.), WHITE);
-        let center = [q[0] + 0.068 * angle.sin(), q[1] + 0.068 * angle.cos(), z];
-        let radius = 0.068 * if index == 0 { 0.7 } else { 1. };
-        for i in 0..24 {
-            let pt = |k: i32| {
-                let phase = k as f64 * TAU / 24. - 10. * s;
-                [
-                    center[0] + radius * phase.cos(),
-                    center[1] + radius * phase.sin(),
-                    z,
-                ]
-            };
-            f.line(pt(i), pt(i + 1), color);
-            if i % 6 == 0 {
-                f.line(pt(i), center, WHITE);
-            }
+        let translation = 0.5 * meter_speed.powi(2);
+        Self {
+            core,
+            inertia_ratio,
+            distance,
+            angle: distance / RADIUS,
+            speed,
+            omega: speed / RADIUS,
+            meter_speed,
+            arrival,
+            translation,
+            rotation: inertia_ratio * translation,
         }
-        f.ball(center, if index == 2 { 0.012 } else { radius * 0.6 }, color);
-        let ke = 0.5 * v * v;
-        let x = 0.56 + j as f64 * 0.14;
-        f.line(xy(x, -0.46), xy(x, -0.46 + 0.06 * ke), MINT);
+    }
+}
+
+// Older snapshots end at the single nominal contact channel. Keep them intact
+// and validate every measured field. Never backfill the new encoder samples.
+pub(super) fn legacy_gate(old: &Capture, expected: &Capture) -> bool {
+    let Some((last, prefix)) = old.readings.split_last() else {
+        return false;
+    };
+    old.seq == expected.seq
+        && old.tick == expected.tick
+        && last.0 == "接触点速度"
+        && last.1 == 0.
+        && last.2 == "m/s"
+        && expected.readings.get(..prefix.len()) == Some(prefix)
+        && expected
+            .readings
+            .get(prefix.len())
+            .is_some_and(|(key, v, _)| key == "接触点速度" && v.abs() < 1e-12)
+}
+
+fn ramp(f: &mut Frame, angle: f64, swap: bool, t: f64) {
+    let lanes: [Rolling; 3] =
+        std::array::from_fn(|j| Rolling::at(angle, if swap { 2 - j } else { j }, t));
+    f.rolling = Some(lanes);
+    for (j, wheel) in lanes.iter().enumerate() {
+        // The classroom's 2D observer gets a plan view and an encoder pointer.
+        // Full geometry on the bench uses the same wheel at the same tick.
+        let y = 0.32 - j as f64 * 0.32;
+        let x = -0.75 + 1.5 * wheel.distance / LENGTH;
+        f.line(xy(-0.75, y), xy(0.75, y), WHITE);
+        f.ball(xy(x, y), 0.07, [BLUE, MINT, GOLD][wheel.core]);
         f.line(
-            xy(x, -0.46 + 0.06 * ke),
-            xy(x, -0.46 + 0.06 * ke * (1. + beta)),
-            GOLD,
+            [x, y, 0.07],
+            [
+                x + 0.07 * wheel.angle.sin(),
+                y + 0.07 * wheel.angle.cos(),
+                0.07,
+            ],
+            WHITE,
         );
-        f.read(["甲速度", "乙速度", "丙速度"][j], v, "m/s");
-        energies.push((ke, beta * ke, travel));
+        f.read(["甲速度", "乙速度", "丙速度"][j], wheel.meter_speed, "m/s");
     }
-    for (i, (k, r, end)) in energies.into_iter().enumerate() {
-        f.read(["甲平动", "乙平动", "丙平动"][i], k, "J");
-        f.read(["甲转动", "乙转动", "丙转动"][i], r, "J");
-        if t >= end {
-            f.read(["甲到达", "乙到达", "丙到达"][i], end, "s");
+    for (j, wheel) in lanes.iter().enumerate() {
+        f.read(["甲平动", "乙平动", "丙平动"][j], wheel.translation, "J");
+        f.read(["甲转动", "乙转动", "丙转动"][j], wheel.rotation, "J");
+        if let Some(time) = wheel.arrival {
+            f.read(["甲到达", "乙到达", "丙到达"][j], time, "s");
         }
     }
-    f.read("接触点速度", 0., "m/s");
+    f.read("接触点速度", lanes[0].contact_speed(), "m/s");
+    for (j, wheel) in lanes.iter().enumerate() {
+        f.read(["甲行程", "乙行程", "丙行程"][j], wheel.distance, "m");
+        f.read(["甲转角", "乙转角", "丙转角"][j], wheel.angle, "rad");
+        f.read(
+            ["甲角速度", "乙角速度", "丙角速度"][j],
+            wheel.omega,
+            "rad/s",
+        );
+        f.read(
+            ["甲接触", "乙接触", "丙接触"][j],
+            wheel.contact_speed(),
+            "m/s",
+        );
+        if wheel.arrival.is_some() {
+            f.read(
+                ["甲反推惯量比", "乙反推惯量比", "丙反推惯量比"][j],
+                2. * G * LENGTH * angle.sin() / wheel.meter_speed.powi(2) - 1.,
+                "1",
+            );
+        }
+    }
+    f.note = if lanes.iter().any(|w| w.arrival.is_some()) {
+        "模拟光门 · 到站定格，速度和动能保留触发瞬时值。看转角验证是否停转"
+    } else {
+        "同高同质量，半径 0.18 m · 接触速度为平动与轮缘速度之差"
+    };
 }
 fn collision(f: &mut Frame, p: &[f64], t: f64) {
     let (e, m, h) = (p[0], p[1], p[2]);
@@ -450,7 +517,13 @@ fn chaotic(f: &mut Frame, lorenz: bool, p: &[f64], t: f64) {
 pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
     let mut f = Frame::default();
     match n {
-        2 => projectile(&mut f, p[0], p[1], p[2], t),
+        2 => {
+            projectile(&mut f, p[0], p[1], p[2], t);
+            f.handle(
+                xy(-0.72 + 0.48 * p.get(3).copied().unwrap_or(0.5), -0.48),
+                3,
+            );
+        }
         3 => ramp(&mut f, p[0], p[1] > 0., t),
         4 => collision(&mut f, p, t),
         5 => rotor(&mut f, p[0], p[1], t),

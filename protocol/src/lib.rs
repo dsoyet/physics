@@ -182,6 +182,9 @@ pub struct Board {
     pub tiles: Vec<Tile>,
     pub lines: Vec<(Vec3, Vec3, u32)>,
     pub beads: Vec<(Vec3, f32, u32)>,
+    /// Opaque apparatus geometry in bench space, shared by both eyes.
+    pub faces: Vec<([Vec3; 3], u32)>,
+    pub solids: Vec<(Vec3, f32, u32)>,
 }
 #[derive(Debug)]
 pub struct Tile {
@@ -228,6 +231,8 @@ pub enum Panel {
     Guess(i8),
     Help,
     Next,
+    Previous,
+    Resume(usize),
     More,
     Palette,
     Motion,
