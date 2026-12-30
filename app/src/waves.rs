@@ -86,7 +86,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         9 => pulse(&mut r, f, &p, t as f32),
         10 => string(&mut r, f, &p),
         11 => pipe(&mut r, f, &p),
-        12 => doppler(&mut r, f, &p, t as f32, g.probe),
+        12 => doppler(&mut r, f, &p, t, g.probe, &recipe.params),
         13 => beats(&mut r, f, &p),
         14 => packet(&mut r, f, &p, t as f32, g.probe),
         15 => array(&mut r, f, &p, t as f32, g.probe),
@@ -503,35 +503,43 @@ fn pipe(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.rack(0.085, format!("每格 {:.3} ms", 250. / freq), WHITE);
 }
 
-fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
+fn doppler(r: &mut Rig, f: &Frame, p: &[f32], time: f64, probe: u16, params: &[f64]) {
+    use model::lab::wav::{acoustic_position, arrival};
+    let t = time as f32;
+    let reversed = p[2] > 0. && time >= 2. / params[1];
     let source = v(f.balls[2].0);
     for z in [-0.09, 0.09] {
         r.rod(vec3(-0.88, -0.239, z), vec3(0.88, -0.239, z), 0.016, STEEL);
     }
     ticks(r, vec3(-0.84, -0.303, 0.21), vec3(0.84, -0.303, 0.21), 28);
     for (side, j) in [(1., 0), (-1., 1)] {
-        let detector = vec3(0.84 * side, 0., 0.);
+        let detector = v(f.balls[j].0);
+        r.handle(detector + vec3(0., -0.085, 0.139), 4 - j, PINK);
         r.block(detector - Vec3::Y * 0.12, vec3(0.058, 0.257, 0.09), STEEL);
         r.rod(detector, detector + Vec3::X * 0.045 * side, 0.09, BRASS);
         r.rod(detector - Vec3::X * 0.012 * side, detector, 0.075, PINK);
-        let first = f.readings[j * 3 + 3].1 as f32;
-        let interval = f.readings[j * 3 + 4].1 as f32 - first;
+        let mut stamps = Vec::new();
         let start = vec3(0.49 * side - 0.372, -0.486, 0.12);
         let scale = 0.74 / 0.2;
         r.line(start, start + Vec3::X * 0.74, STEEL);
         for n in 0..=(t * p[1]) as usize {
-            let x = first + n as f32 * interval;
-            if x <= t {
-                let center = start + Vec3::X * (scale * x);
-                r.rod(center, center + Vec3::Y * 0.086, 0.008, PINK);
+            let x = arrival(params, n as f64, side as f64);
+            if x <= time {
+                stamps.push(x);
+                let center = start + Vec3::X * (scale * x as f32);
+                r.rod(
+                    center,
+                    center + Vec3::Y * 0.086,
+                    0.008,
+                    if n >= 3 && reversed { GOLD } else { PINK },
+                );
             }
         }
         let cursor = start + Vec3::X * (scale * t);
         r.line(cursor - 0.018 * Vec3::Y, cursor + Vec3::Y * 0.12, WHITE);
-        let hz = if t < first + interval {
-            "待两次到达".to_owned()
-        } else {
-            format!("{:.1} Hz", interval.recip())
+        let hz = match stamps.as_slice() {
+            [.., a, b] => format!("{:.1} Hz", (b - a).recip()),
+            _ => "待两次到达".into(),
         };
         r.label(
             start + vec3(0.37, -0.086, 0.),
@@ -549,7 +557,7 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     }
     let turns = (p[1] * t).floor() as i32;
     for i in 0..=turns {
-        let x = 0.03 * p[0] * i as f32 / p[1];
+        let x = 0.03 * acoustic_position(params, i as f64 / params[1]) as f32;
         let marker = vec3(x, -0.156, 0.206);
         r.line(marker, marker + Vec3::Y * 0.098, WHITE);
         r.b.beads.push((r.map(marker), 0.012, WHITE));
@@ -559,7 +567,8 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
             let edge = |j: i32| {
                 let emit = j as f32 / p[1];
                 vec3(
-                    0.03 * (p[0] * emit + side * 340. * (t - emit)),
+                    0.03 * (acoustic_position(params, j as f64 / params[1]) as f32
+                        + side * 340. * (t - emit)),
                     0.204,
                     0.198,
                 )
@@ -575,18 +584,26 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
         }
     }
     r.rack(
-        0.264,
+        -0.024,
         format!(
-            "左间距 {:.2} m · 右 {:.2} m",
+            "首段左距 {:.2} m · 右 {:.2} m",
             f.readings[8].1, f.readings[5].1
         ),
         MINT,
     );
-    r.rack(0.132, "白针为各次发射位置", WHITE);
+    r.rack(
+        -0.169,
+        if reversed {
+            "金线 · 折返后到达"
+        } else {
+            "白针为各次发射位置"
+        },
+        WHITE,
+    );
     super::tile(
         r.b,
         1.08,
-        -0.025,
+        -0.314,
         1.08,
         if probe == 0 {
             "冻结波前剖面"
@@ -615,7 +632,7 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     }
     r.arrow(
         source + Vec3::Y * 0.16,
-        source + vec3(p[0] * 0.002, 0.16, 0.),
+        source + vec3(p[0] * if reversed { -0.002 } else { 0.002 }, 0.16, 0.),
         0.012,
         GOLD,
     );
@@ -637,7 +654,7 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     r.label(
         vec3(0., -0.345, 0.195),
         1.55,
-        "−28 m    /    到达时间 0–0.2 s    /   +28 m",
+        format!("−{} m    /    到达时间 0–0.2 s    /   +{} m", p[3], p[4]),
         WHITE,
     );
 }

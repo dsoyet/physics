@@ -479,6 +479,11 @@ fn potential(g: &Gallery, r: &mut Rig) {
     r.ball(probe, 0.03, GOLD);
     r.rod(probe, probe + Z * 0.37, 0.009, STEEL);
     r.handle(probe + Z * 0.393, 0, GOLD);
+    if g.runs[&26].tick > 0 {
+        let handle = probe + Z * 0.398 + Y * 0.177;
+        r.line(probe + Z * 0.37, handle, MINT);
+        r.socket(handle, Probe(4000), MINT);
+    }
     let source = at(f.balls[2].0);
     r.rod(source, source - Y * 0.19 + Z * 0.304, 0.013, COPPER);
     r.handle(source - Y * 0.19 + Z * 0.34, 1, WHITE);
@@ -534,6 +539,11 @@ fn helix(g: &Gallery, r: &mut Rig) {
         r.tube(at - X * 0.008, at + X * 0.008, radius + 0.013, radius, col)
     };
     hoop(r, station, STEEL);
+    if g.runs[&27].tick > 0 {
+        let knob = station + Z * (radius + 0.079);
+        r.rod(station + Z * radius, knob, 0.011, GOLD);
+        r.socket(knob + Z * 0.022, Probe(4000), MINT);
+    }
     let latch = vec3(0.0, -0.466, 0.198);
     r.socket(latch, Probe(u16::from(g.probe != 1)), GOLD);
     r.label(latch + X * 0.253, 0.35, "测螺距", GOLD);
@@ -692,7 +702,7 @@ fn rc(g: &Gallery, r: &mut Rig) {
 fn resonance(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let p = &g.runs[&29].params;
-    let exploded = g.probe == 1;
+    let exploded = (1..=3).contains(&g.probe);
     let at = |x| vec3(x, 0.52, 0.);
     let left = at(-0.78);
     let right = at(0.78);
@@ -705,31 +715,48 @@ fn resonance(g: &Gallery, r: &mut Rig) {
     r.rod(supply - Z * 0.03, supply, 0.062, SLATE);
     r.label(supply + Z * 0.012, 0.13, "~", WHITE);
     let tray = vec3(-0.82, 0.301, 0.213);
-    r.socket(tray, Probe(u16::from(!exploded)), GOLD);
+    r.socket(tray, Probe(if exploded { 0 } else { 1 }), GOLD);
     r.label(
         tray + X * 0.214,
         0.29,
         if exploded { "装回" } else { "拆看" },
         GOLD,
     );
-    let shift = if exploded { Z * 0.243 } else { Vec3::ZERO };
+    let shift = |stage| {
+        if exploded && g.probe <= stage {
+            Z * 0.243
+        } else {
+            Vec3::ZERO
+        }
+    };
     r.rod(at(-0.78), at(-0.56), 0.012, STEEL);
-    r.rod(at(-0.56) + shift, at(-0.30) + shift, 0.038, COPPER);
+    r.rod(at(-0.56) + shift(1), at(-0.30) + shift(1), 0.038, COPPER);
     r.rod(at(-0.3), at(-0.17), 0.012, STEEL);
     let coil = |k: f32| {
         at(-0.17 + k * 0.0035) + 0.05 * (Y * (k * TAU / 14.).cos() + Z * (k * TAU / 14.).sin())
     };
     for j in 0..98 {
-        r.line(coil(j as f32) + shift, coil((j + 1) as f32) + shift, COPPER);
+        r.line(
+            coil(j as f32) + shift(2),
+            coil((j + 1) as f32) + shift(2),
+            COPPER,
+        );
     }
     r.rod(at(0.17), at(0.40), 0.012, STEEL);
     r.rod(at(0.46), at(0.78), 0.012, STEEL);
     for x in [0.4, 0.46] {
-        r.rod(at(x) + shift, at(x + 0.01) + shift, 0.074, GOLD);
+        r.rod(at(x) + shift(3), at(x + 0.01) + shift(3), 0.074, GOLD);
     }
     r.dial(vec3(0.59, 0.201, 0.1), 0, p[0] as f32 * TAU / 120., GOLD);
     for (x, j) in [(-0.43, 1), (0., 3), (0.43, 2)] {
-        r.handle(at(x) + Z * 0.102 + shift, j, WHITE);
+        let stage = [0, 1, 3, 2][j];
+        let shift = shift(stage);
+        let grip = at(x) + Z * 0.102 + shift;
+        if exploded && g.probe == stage {
+            r.socket(grip, Probe(if stage == 3 { 4 } else { stage + 1 }), GOLD);
+        } else {
+            r.handle(grip, j, WHITE);
+        }
         if exploded {
             r.line(at(x), at(x) + shift, WHITE);
             r.label(at(x) - Y * 0.092, 0.19, ["", "R", "C", "L"][j], WHITE);
@@ -794,7 +821,7 @@ fn resonance(g: &Gallery, r: &mut Rig) {
     r.rack(
         -0.44,
         if exploded {
-            "拆解示意 · 读数保留闭路模型"
+            "按金圈装回 R L C · 闭路预测"
         } else {
             "电流为参考 · 细线为 A"
         },

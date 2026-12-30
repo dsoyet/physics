@@ -76,11 +76,44 @@ fn bragg(g: &Gallery, r: &mut Rig) {
     r.label(control - X * 0.219, 0.28, "波长", WHITE);
     r.label(vec3(-0.49, 0.542, 0.), 0.86, "晶体  /  正空间", MINT);
     r.label(vec3(0.443, 0.542, 0.), 0.8, "倒点阵与球面", BLUE);
-    r.rack(0.205, "拖绿色晶面或转动铜柄", WHITE);
+    // Independent shutters at calibrated detector positions. They select a
+    // bin on the screen without rotating the sample or changing the beam.
+    for (j, deg) in [45_f32, 60., 75.].into_iter().enumerate() {
+        let q = arc(deg.to_radians(), 0.372);
+        let selected = g.probe == 11 + j as u16;
+        if selected {
+            r.line(
+                q + Z * 0.046,
+                arc(deg.to_radians(), 0.287) + Z * 0.046,
+                MINT,
+            );
+            r.rack(
+                -0.461,
+                format!(
+                    "游标 {:.0}° · {}",
+                    deg,
+                    if sample(f, "布拉格残差").is_some_and(|v| v.abs() < 1e-8)
+                        && sample(f, "散射角").is_some_and(|a| (a - deg as f64).abs() < 1e-8)
+                    {
+                        "命中"
+                    } else {
+                        "未命中"
+                    }
+                ),
+                GOLD,
+            );
+        }
+        r.socket(
+            q + Z * 0.146,
+            Probe(11 + j as u16),
+            if selected { MINT } else { GOLD },
+        );
+    }
+    r.rack(0.205, "转铜柄 · 点弧尺选 45/60/75°", WHITE);
     r.rack(0.071, format!("面距 {:.3} nm", p[0] * 1e9), MINT);
     let residual = sample(f, "布拉格残差").unwrap();
     if let Some(deg) = sample(f, "散射角") {
-        r.rack(-0.355, format!("一级散射角 {:.2}° · 粉环 A", deg), MINT);
+        r.rack(-0.343, format!("一级预测 {:.2}° · 粉环 A", deg), MINT);
     }
     r.rack(-0.073, format!("布拉格残差 {residual:+.4}"), GOLD);
     r.rack(
@@ -115,6 +148,13 @@ fn structure(g: &Gallery, r: &mut Rig) {
         } else if a[1] == -0.57 {
             r.rod(point(a), point(b), 0.033, c);
         } else {
+            if c == PINK && point(a).distance(point(b)) < 1e-9 {
+                // Equal and opposite amplitudes close at the original point.
+                // Even a short offset stem would imply a spurious imaginary part.
+                r.tube(origin + Z * 0.087, origin + Z * 0.091, 0.030, 0.025, PINK);
+                r.rack(-0.265, "合振幅 0 · 原点粉环", PINK);
+                continue;
+            }
             let shift = if c == PINK {
                 normal * 0.049
             } else if c == GOLD {
@@ -215,7 +255,9 @@ fn chain(g: &Gallery, r: &mut Rig) {
             r.handle(tip + Z * 0.018, j, WHITE);
         } else {
             let delta = if two && j == 0 {
-                -Y * 0.113
+                // Keep the mass grip above the chain, out of the optical
+                // branch at k=0, including in the equal-mass comparison.
+                Y * 0.173 + Z * 0.088
             } else {
                 Vec3::ZERO
             };
@@ -238,16 +280,18 @@ fn chain(g: &Gallery, r: &mut Rig) {
     }
     let detail = vec3(0.378, 0.535, 0.124);
     r.socket(detail, Probe(u16::from(g.probe != 1)), GOLD);
-    r.label(
-        detail - X * 0.409,
-        0.597,
-        if two {
-            "点金圈放大首胞"
-        } else {
-            "点金圈查看位移"
-        },
-        GOLD,
-    );
+    if g.probe != 1 || !two {
+        r.label(
+            detail - X * 0.409,
+            0.597,
+            if two {
+                "点金圈放大首胞"
+            } else {
+                "点金圈查看位移"
+            },
+            GOLD,
+        );
+    }
     r.label(
         vec3(0.02, -0.636, 0.),
         1.341,
@@ -264,12 +308,20 @@ fn chain(g: &Gallery, r: &mut Rig) {
             0.006,
             WHITE,
         );
+        let old = g.reference_at_cursor();
+        if let Some(a) = old.as_ref() {
+            for j in 0..2 {
+                let q = point(a.balls[j].0);
+                r.tube(q + Z * 0.048, q + Z * 0.053, 0.043, 0.038, WHITE);
+            }
+        }
         if g.probe == 1 {
             for j in 0..2 {
                 let q = vec3(-0.814 + 0.304 * j as f32, 0.538, 0.07);
                 let d = X * f.readings[j].1 as f32 * 0.478;
                 r.ball(q + d, if j == 0 { 0.024 } else { 0.043 }, [MINT, GOLD][j]);
-                if let Some(old) = g.reference_at_cursor() {
+                r.arrow(q - Y * 0.049, q - Y * 0.049 + d, 0.005, [MINT, GOLD][j]);
+                if let Some(old) = old.as_ref() {
                     r.arrow(
                         q + Y * 0.069,
                         q + Y * 0.069 + X * old.readings[j].1 as f32 * 0.478,
@@ -281,13 +333,27 @@ fn chain(g: &Gallery, r: &mut Rig) {
         }
         r.rack(0.21, format!("光学支 {:.3} rad/s", f.readings[3].1), GOLD);
         r.rack(0.06, format!("声学支 {:.3} rad/s", f.readings[4].1), BLUE);
-        r.rack(-0.09, "白线标首胞质心", WHITE);
+        r.rack(-0.09, "白线为质心 · 白环为 A", WHITE);
         r.rack(
             -0.24,
-            if p[2] == 0. {
-                "声学支 · 区中心整体平移"
+            if p[1].abs() < 1e-10 {
+                if p[2] == 0. {
+                    "零模 · 各原子同向等位移"
+                } else {
+                    "区中心光学模 · 质心不动"
+                }
+            } else if (p[1] - std::f64::consts::PI).abs() < 1e-10 {
+                if (p[0] - 1.).abs() < 1e-10 {
+                    "区边等质量 · 两支简并"
+                } else if p[2] == 0. {
+                    "区边声学支 · 重原子振动"
+                } else {
+                    "区边光学支 · 轻原子振动"
+                }
+            } else if p[2] == 0. {
+                "声学支 · 相邻胞有相位差"
             } else {
-                "光学支 · 区中心质心不动"
+                "光学支 · 相邻胞有相位差"
             },
             MINT,
         );
@@ -305,7 +371,36 @@ fn chain(g: &Gallery, r: &mut Rig) {
         r.rack(0.323, "金标包络中心，粉标波峰", WHITE);
         r.rack(0.17, format!("探针位移  {:.4} m", f.readings[3].1), GOLD);
         r.rack(0.014, "切线斜率表示群速", BLUE);
-        r.rack(-0.14, "纵轴 ω  单位 rad/s", MINT);
+        let packet = point(f.balls[48].0);
+        let crest = f.balls.get(49).filter(|x| x.2 == PINK).map(|x| point(x.0));
+        if let Some(crest) = crest {
+            for (j, q, x, c) in [(2, packet, -0.096, GOLD), (3, crest, 0.096, PINK)] {
+                let pin = q + vec3(x, 0.056, 0.146);
+                r.line(q, pin, c);
+                r.socket(pin, Probe(j), c);
+                if g.probe == j {
+                    r.line(q, q.with_y(0.143), c);
+                    r.rack(
+                        -0.391,
+                        format!(
+                            "{}  x={:.3} m",
+                            if j == 2 { "包络" } else { "波峰" },
+                            (q.x + 0.94) / 0.04
+                        ),
+                        c,
+                    );
+                }
+            }
+        }
+        r.rack(
+            -0.14,
+            if g.probe == 1 {
+                "下图纵轴 · 格点位移 ±0.12 m"
+            } else {
+                "色散纵轴 ω · rad/s"
+            },
+            MINT,
+        );
         if g.probe == 1 {
             let run = &g.runs[&74];
             let p = &run.params;
@@ -333,6 +428,7 @@ fn chain(g: &Gallery, r: &mut Rig) {
 
 fn band(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
+    let p = &g.runs[&76].params;
     let axis = vec3(0.048, 0., -0.052);
     r.arrow(axis - Y * 0.46, axis + Y * 0.449, 0.003, STEEL);
     r.arrow(axis, axis + X * 0.692, 0.003, STEEL);
@@ -341,13 +437,32 @@ fn band(g: &Gallery, r: &mut Rig) {
         r.line(q - X * 0.017, q + X * 0.014, WHITE);
         r.label(q - X * 0.063, 0.109, j.to_string(), WHITE);
     }
-    r.tube(
-        vec3(-0.51, 0., -0.05),
-        vec3(-0.51, 0., -0.029),
-        0.343,
-        0.301,
-        SLATE,
-    );
+    let centre = -0.51 * X;
+    let loose = p[0].abs() < 1e-10 && g.probe == 1;
+    for j in 0..64 {
+        if loose && j == 0 {
+            continue;
+        }
+        let at = |n: i32| {
+            let a = n as f32 * std::f32::consts::TAU / 64.;
+            centre + vec3(a.cos() * 0.32, a.sin() * 0.32, -0.052)
+        };
+        r.rod(at(j), at(j + 1), 0.009, SLATE);
+    }
+    if p[0].abs() < 1e-10 {
+        let latch = vec3(-0.183, if loose { 0.194 } else { 0.023 }, 0.109);
+        r.block(latch, vec3(0.056, 0.039, 0.045), COPPER);
+        r.socket(latch + Z * 0.044, Probe(u16::from(!loose)), GOLD);
+        r.rack(
+            -0.04,
+            if loose {
+                "零跃迁 · 右端点扣合环"
+            } else {
+                "零跃迁 · 所有能级重合"
+            },
+            WHITE,
+        );
+    }
     for &(p, rad, c) in &f.balls {
         r.b.beads.push((r.map(point(p)), rad as f32 * 0.88, c));
     }
@@ -355,15 +470,23 @@ fn band(g: &Gallery, r: &mut Rig) {
         if c == PINK {
             r.rod(point(a), point(b), 0.011, c);
         } else if a[0] < 0. && b[0] < 0. {
-            r.arrow(point(a), point(b), 0.004, c);
+            let origin = point(a);
+            let tail = centre + (origin - centre) * 0.811 + Z * 0.058;
+            r.line(origin, tail, STEEL);
+            let direction = (point(b) - origin).with_z(0.);
+            r.arrow(
+                tail,
+                tail + direction * if p[1] > 20. { 0.552 } else { 0.82 },
+                0.003,
+                c,
+            );
         } else {
             r.line(point(a), point(b), c);
         }
     }
-    let p = &g.runs[&76].params;
     r.dial(vec3(-0.53, -0.502, 0.), 0, p[0] as f32 * 4.71, GOLD);
-    let selected = point(f.handles[0].0);
-    let lever = selected + (selected + X * 0.51).normalize() * 0.144 + Z * 0.092;
+    let selected = point(f.handles[1].0);
+    let lever = selected + Z * 0.109;
     r.line(selected, lever, WHITE);
     r.handle(lever, 4, WHITE);
     let window = point(f.handles[2].0);
@@ -385,7 +508,17 @@ fn band(g: &Gallery, r: &mut Rig) {
         r.tube(dot - Z * 0.012, dot, 0.033, 0.026, PINK);
         r.rack(-0.445, format!("粉环 A 选态 {:.3} eV", dot.y / 0.22), PINK);
     }
-    r.rack(-0.043, "拖格点选态，右拖动能窗", WHITE);
+    if p[0].abs() >= 1e-10 {
+        r.rack(
+            -0.043,
+            format!(
+                "态 {:.0} · 相邻相位 {:.3} rad",
+                p[4],
+                std::f64::consts::TAU * p[4] / p[1]
+            ),
+            WHITE,
+        );
+    }
     r.rack(-0.18, format!("窗态密度 {:.3} /eV", f.readings[3].1), MINT);
     r.rack(-0.32, "每箱 0.2 eV · 积分归一", PINK);
 }
@@ -396,6 +529,7 @@ fn hall(g: &Gallery, r: &mut Rig) {
     let pose = Quat::from_rotation_x(-0.46);
     let at = |v| pose * point(v);
     let cut = g.probe == 1;
+    let lifted = g.probe == 2;
     r.oriented(
         -X * 0.475 - pose * Z * 0.02,
         X * 0.443,
@@ -414,13 +548,16 @@ fn hall(g: &Gallery, r: &mut Rig) {
     for &(q, rad, c) in &f.balls {
         if c == WHITE {
             r.ball(point(q), rad as f32, c);
-        } else {
-            r.b.beads.push((r.map(at(q)), rad as f32 * 0.88, c));
+        } else if p[0].abs() > 1e-10 {
+            // Steady-state charge separation. Keep sign, encode |V_H| by
+            // disk area and never depict an unevaluated switching transient.
+            let size = 0.027 * (f.readings[1].1.abs() * 1602.176634).sqrt() as f32;
+            r.b.beads.push((r.map(at(q)), size, c));
         }
     }
     for side in [-1., 1.] {
-        let probe = pose * Y * 0.26 * side - X * 0.413;
-        let meter = vec3(-0.389, side * 0.413, 0.116);
+        let probe = pose * Y * (if lifted { 0.365 } else { 0.26 }) * side - X * 0.413;
+        let meter = vec3(-0.389, side * if lifted { 0.513 } else { 0.413 }, 0.116);
         r.rod(probe, meter, 0.011, COPPER);
         r.block(meter, vec3(0.08, 0.041, 0.076), STEEL);
         r.label(
@@ -430,6 +567,12 @@ fn hall(g: &Gallery, r: &mut Rig) {
             if side > 0. { WHITE } else { PINK },
         );
     }
+    let clamp = vec3(-0.394, -0.50, 0.224);
+    r.socket(
+        clamp,
+        Probe(if lifted { 1 } else { 2 }),
+        if lifted { GOLD } else { WHITE },
+    );
     let switch = vec3(-0.142, -0.397, 0.161);
     r.socket(switch, Probe(u16::from(!cut)), GOLD);
     r.arrow(
@@ -462,10 +605,19 @@ fn hall(g: &Gallery, r: &mut Rig) {
     }
     r.dial(vec3(-0.761, 0.467, 0.), 0, p[0] as f32 * 2.35, GOLD);
     let source = at(f.handles[1].0);
-    r.line(source, source + X * 0.121 + Z * 0.158, BLUE);
-    r.handle(source + X * 0.121 + Z * 0.173, 2, BLUE);
+    let grip = vec3(-0.846, 0.049, 0.204);
+    r.line(source, grip, BLUE);
+    r.handle(grip, 2, BLUE);
     r.label(vec3(0.493, 0.514, 0.), 0.928, "电压 V / 磁场 T", MINT);
-    r.rack(0.09, "拖金盘转磁场 · 拖蓝柄换载流子", WHITE);
+    r.rack(
+        0.09,
+        if lifted {
+            "探针抬起 · 表值为模型预测"
+        } else {
+            "稳态扫场 · 白环夹放探针"
+        },
+        WHITE,
+    );
     r.rack(
         -0.043,
         if p[2] == 0. {
@@ -480,7 +632,7 @@ fn hall(g: &Gallery, r: &mut Rig) {
     r.rack(
         -0.437,
         if cut {
-            "稳态横向电势 · 电表取红减黑"
+            "电势右正左负 · 读红减黑"
         } else {
             "点金圈剖切 · 每格 0.5 T"
         },
@@ -533,6 +685,13 @@ fn ssh(g: &Gallery, r: &mut Rig) {
     }
     r.handle(point(f.handles[0].0) - Y * 0.04 + Z * 0.057, 1, WHITE);
     r.handle(point(f.handles[1].0) + Y * 0.04 + Z * 0.057, 0, GOLD);
+    if g.runs[&78].tick > 0
+        && let Some(&(_, tip, _)) = f.lines.iter().find(|line| line.2 == WHITE)
+    {
+        let q = point(tip);
+        r.socket(q + Z * 0.161, Probe(4000), MINT);
+        r.line(q, q + Z * 0.148, MINT);
+    }
     r.label(vec3(-0.536, 0.573, 0.), 0.847, "下剪上调 · 胞间金键", GOLD);
     r.label(vec3(0.235, 0.557, 0.), 0.729, "复平面 q(k)", MINT);
     r.rack(0.178, "拖谱线选态 · 下方格点权重", WHITE);
@@ -566,6 +725,30 @@ fn ssh(g: &Gallery, r: &mut Rig) {
             format!("11/12  {:.5} / {:.5} eV", spectrum[0], spectrum[1]),
             BLUE,
         );
+        if spectrum.iter().all(|e| e.abs() < 0.01) {
+            let scale = 0.092 / spectrum[1].abs().max(1e-9) as f32;
+            let zero = vec3(0.642, 0.14, 0.05);
+            r.line(zero - X * 0.058, zero + X * 0.058, STEEL);
+            for (index, e) in spectrum.iter().enumerate() {
+                let pos = zero + Y * (*e as f32 * scale);
+                r.line(
+                    pos - X * 0.05,
+                    pos + X * 0.05,
+                    if p[2] as usize == index + 11 {
+                        GOLD
+                    } else {
+                        BLUE
+                    },
+                );
+                r.line(
+                    pos + X * 0.05,
+                    vec3(0.77, 0.14 + *e as f32 * 0.13, 0.),
+                    STEEL,
+                );
+                r.label(pos - X * 0.101, 0.121, format!("{}", 11 + index), WHITE);
+            }
+            r.label(zero + Y * 0.208, 0.211, "局放", WHITE);
+        }
     }
     r.rack(-0.407, "下方格点 0–23 · 粉矢量为 A", WHITE);
 }
@@ -577,18 +760,29 @@ fn haldane(g: &Gallery, r: &mut Rig) {
         Quat::from_rotation_x(0.78) * Quat::from_rotation_y(if g.probe == 1 { 0.56 } else { 0. });
     let at = |v| pose * (point(v) + X * 0.46) * 0.84 + Y * 0.128 - X * 0.46;
     let side = 0.66 / p[2] as f32;
-    r.oriented(
-        at([-0.50, 0.1, -0.027]),
-        pose * X * 0.379,
-        pose * Y * 0.003,
-        pose * Z * 0.392,
-        SLATE,
-    );
+    // A solid sheet at the zero level hides the negative flux. Use a
+    // perimeter grid and butt each signed bar exactly against the plane.
     let origin = at([-0.88, 0.1, -0.44]);
+    for step in 0..=4 {
+        let q = step as f32 / 4.;
+        let a = origin + pose * X * (0.696 * q);
+        let b = origin + pose * Z * (0.739 * q);
+        r.line(a, a + pose * Z * 0.739, SLATE);
+        r.line(b, b + pose * X * 0.696, SLATE);
+    }
     for (d, name) in [(X, "k1"), (Z, "k2")] {
         let end = origin + pose * d * 0.785;
         r.arrow(origin, end, 0.006, WHITE);
-        r.label(end + Z * 0.07, 0.13, name, WHITE);
+        r.label(
+            end + if d == X {
+                vec3(-0.034, -0.084, 0.086)
+            } else {
+                vec3(-0.057, 0.077, 0.068)
+            },
+            0.126,
+            name,
+            WHITE,
+        );
     }
     for (i, u) in [1. / 3., 2. / 3.].into_iter().enumerate() {
         let q = at([-0.88 + 0.83 * u, 0.1, -0.44 + 0.88 * (1. - u)]);
@@ -602,7 +796,7 @@ fn haldane(g: &Gallery, r: &mut Rig) {
             r.oriented(
                 (at(a) + at(b)) * 0.5,
                 pose * X * side * 0.5,
-                pose * Y * (0.003 + d.abs() * 0.42),
+                pose * Y * (d.abs() * 0.42).max(0.0004),
                 pose * Z * side * 0.5,
                 c,
             );
@@ -624,6 +818,29 @@ fn haldane(g: &Gallery, r: &mut Rig) {
     r.dial(vec3(-0.47, -0.265, 0.131), 0, p[0] as f32, GOLD);
     r.handle(point(f.handles[1].0) + Z * 0.067, 3, MINT);
     r.dial(vec3(0.784, -0.287, 0.), 4, p[4] as f32 * 0.327, GOLD);
+    let idx = (p[3] * 12. / std::f64::consts::PI).round() as usize;
+    if (9..=15).contains(&idx) && idx != 12 {
+        // Direct selection on the two central branches. A leader separates
+        // the adjacent pick regions without displacing either energy.
+        let series = f.lines.iter().filter(|x| x.0[0] > 0. && x.0[1] != -0.57);
+        for (j, c) in [(7, PINK), (8, MINT)] {
+            let (_, end, _) = series.clone().nth((idx - 1) * 16 + j).unwrap();
+            let q = point(*end);
+            let tab = q + vec3(
+                if j == 7 { -0.171 } else { 0.171 },
+                if j == 7 { -0.046 } else { 0.046 },
+                0.13,
+            );
+            r.line(q, tab, c);
+            r.socket(tab, Probe(101 + (j - 7) as u16), c);
+            r.label(
+                tab + Y * if j == 7 { -0.102 } else { 0.102 },
+                0.128,
+                j.to_string(),
+                WHITE,
+            );
+        }
+    }
     r.socket(
         vec3(-0.803, -0.266, 0.285),
         Probe(u16::from(g.probe != 1)),

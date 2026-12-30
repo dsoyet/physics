@@ -51,23 +51,26 @@ pub fn bisector(p: &[f64], t: f64) -> Vec<(f64, f64, f64)> {
 /// Amplitudes registered by the 20 mm sensor grid below the tank. Each
 /// element takes the same 256 samples as the movable probe. Factor the common
 /// clock out of the spatial phases to avoid a trig call per pixel per tick.
-pub fn level_map(p: &[f64], t: f64) -> [[f64;31];21] {
-    let phases:[_;256]=std::array::from_fn(|i| (TAU*3.6*(t-i as f64/(128.*3.6))).sin_cos());
-    std::array::from_fn(|j| std::array::from_fn(|i| {
-        // The entire grid lies at z >= 10 cm, beyond both source masks.
-        let w=sources((i as f64-15.)*0.02,(j+5) as f64*0.02,p).unwrap();
-        let [(a,u),(b,v)]=w;
-        let x=a*u.cos()+b*v.cos();
-        let y=a*u.sin()+b*v.sin();
-        let mut hi=f64::NEG_INFINITY;
-        let mut lo=f64::INFINITY;
-        for &(s,c) in &phases {
-            let h=x*c+y*s;
-            hi=hi.max(h);
-            lo=lo.min(h);
-        }
-        (hi-lo)*0.5
-    }))
+pub fn level_map(p: &[f64], t: f64) -> [[f64; 31]; 21] {
+    let phases: [_; 256] =
+        std::array::from_fn(|i| (TAU * 3.6 * (t - i as f64 / (128. * 3.6))).sin_cos());
+    std::array::from_fn(|j| {
+        std::array::from_fn(|i| {
+            // The entire grid lies at z >= 10 cm, beyond both source masks.
+            let w = sources((i as f64 - 15.) * 0.02, (j + 5) as f64 * 0.02, p).unwrap();
+            let [(a, u), (b, v)] = w;
+            let x = a * u.cos() + b * v.cos();
+            let y = a * u.sin() + b * v.sin();
+            let mut hi = f64::NEG_INFINITY;
+            let mut lo = f64::INFINITY;
+            for &(s, c) in &phases {
+                let h = x * c + y * s;
+                hi = hi.max(h);
+                lo = lo.min(h);
+            }
+            (hi - lo) * 0.5
+        })
+    })
 }
 
 fn beam(theta: f64, p: &[f64]) -> f64 {
@@ -113,13 +116,13 @@ mod tests {
         assert!(a.iter().all(|v| (v.2 - 2.).abs() < 0.01));
         p[0] = PI;
         assert!(bisector(&p, 0.12).iter().all(|v| v.2 < 0.01));
-        for phase in [0.,PI,0.73] {
-            p[0]=phase;
-            let grid=level_map(&p,0.123);
-            for (j,i) in [(0,0),(10,15),(20,30)] {
-                let w=sources((i as f64-15.)*0.02,(j+5) as f64*0.02,&p).unwrap();
-                let (lo,hi)=amplitude(&w,0.123)[2];
-                assert!((grid[j][i]-(hi-lo)/2.).abs()<1e-12);
+        for phase in [0., PI, 0.73] {
+            p[0] = phase;
+            let grid = level_map(&p, 0.123);
+            for (j, i) in [(0, 0), (10, 15), (20, 30)] {
+                let w = sources((i as f64 - 15.) * 0.02, (j + 5) as f64 * 0.02, &p).unwrap();
+                let (lo, hi) = amplitude(&w, 0.123)[2];
+                assert!((grid[j][i] - (hi - lo) / 2.).abs() < 1e-12);
             }
         }
     }
@@ -165,6 +168,17 @@ mod tests {
         let b = obs(5, &[(0, -68.)], 0.);
         assert!((a[0] / a[2] - 1.25).abs() < 0.01 && (a[1] / a[2] - 5. / 6.).abs() < 0.008);
         assert!((a[0] - b[1]).abs() < 1e-9);
+        let mut p = spec(5).defaults();
+        p[2] = 1.;
+        let left = arrival(&p, 3., -1.);
+        let right = arrival(&p, 3., 1.);
+        assert!(right < left);
+        assert!(solve(5, &p, right - 1e-7, 0).readings.len() == 9);
+        let turn = solve(5, &p, right + 1e-7, 0);
+        assert_eq!(turn.readings.len(), 10);
+        assert!((turn.readings[9].1 - 40. * 5. / 6.).abs() < 1e-9);
+        assert!((solve(5, &p, left, 0).readings[10].1 - 50.).abs() < 1e-9);
+        assert!((acoustic_position(&p, 0.05) - 3.4).abs() < 1e-12);
     }
     #[test]
     fn beats() {
@@ -245,6 +259,9 @@ pub fn spec(n: u8) -> Spec {
             vec![
                 param("源速度", "m/s", -102., 102., 68., 17.),
                 param("源频率", "Hz", 20., 80., 40., 5.),
+                toggle("第三次发射后折返"),
+                param("左探头距离", "m", 22., 30., 28., 1.),
+                param("右探头距离", "m", 22., 30., 28., 1.),
             ],
             0.2,
             "用两侧到达时差推断运动方向",
@@ -294,8 +311,19 @@ pub(super) fn path(f: &mut Frame, n: usize, color: u32, at: impl Fn(f64) -> Poin
     }
 }
 
-fn arrival(p: &[f64], j: f64, side: f64) -> f64 {
-    j / p[1] + (28. - side * p[0] * j / p[1]) / 340.
+/// Piecewise-uniform trajectory. At the third pulse the source turns;
+/// propagation of all previously emitted wavefronts remains unchanged.
+pub fn acoustic_position(p: &[f64], time: f64) -> f64 {
+    p[0] * if p[2] == 0. {
+        time
+    } else {
+        time - 2. * (time - 2. / p[1]).max(0.)
+    }
+}
+pub fn arrival(p: &[f64], j: f64, side: f64) -> f64 {
+    let time = j / p[1];
+    let distance = p[if side < 0. { 3 } else { 4 }];
+    time + (distance - side * acoustic_position(p, time)) / 340.
 }
 pub(super) fn forecast(p: &[f64], time: f64, key: &str) -> bool {
     let side = if key.starts_with('右') {
@@ -512,14 +540,29 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                 f.read(["右首达", "左首达"][j], arrival(0., s), "s");
                 f.read(["右次达", "左次达"][j], arrival(1., s), "s");
                 f.read(["右间距", "左间距"][j], (340. - k * s) / x, "m");
-                f.ball([0.84 * s, 0., 0.], 0.05, PINK);
+                f.ball([p[4 - j] * 0.03 * s, 0., 0.], 0.05, PINK);
             }
-            let src = [k * t * 0.03, 0., 0.];
+            if p[2] != 0. {
+                for s in [1., -1.] {
+                    if t >= arrival(3., s) {
+                        f.read(
+                            if s > 0. {
+                                "折返后右探头"
+                            } else {
+                                "折返后左探头"
+                            },
+                            (arrival(3., s) - arrival(2., s)).recip(),
+                            "Hz",
+                        );
+                    }
+                }
+            }
+            let src = [acoustic_position(p, t) * 0.03, 0., 0.];
             f.ball(src, 0.04, GOLD);
             f.handle(src, 0);
             for j in 0..=(x * t) as i32 {
                 let emission = j as f64 / x;
-                let center = emission * k * 0.03;
+                let center = acoustic_position(p, emission) * 0.03;
                 let r = (t - emission) * 340. * 0.03;
                 for c in [0., 1.] {
                     let mut a = None;
@@ -541,7 +584,11 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                     }
                 }
             }
-            f.note = "到达时刻由匀速段两次波前外推";
+            f.note = if p[2] > 0. {
+                "下方首段频率 · 折返后等新波前抵达再读"
+            } else {
+                "到达时刻由匀速段两次波前外推"
+            };
         }
         6 => {
             let wave = |u: f64| {

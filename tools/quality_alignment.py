@@ -107,10 +107,22 @@ def replay(root, revision, key, frames, pins):
     return None
 
 
+def verified_capture(frame):
+    c = frame.get("measurement")
+    return (
+        c
+        and c["seq"] > 0
+        and c["tick"] == frame["tick"]
+        and c["readings"] == frame["readings"]
+        and not frame.get("preview")
+    )
+
+
 def reconcile(root, revision, key, frames, peer, reviews, pins):
     review_path = Path(reviews) / peer["file"]
     require(sha(review_path) == peer["sha256"], "review changed")
-    note = physical_note(review_path.read_text("utf8"), peer)
+    doc = review_path.read_text("utf8")
+    note = physical_note(doc, peer)
     if not note:
         return None
     samples = [frames[s + "-L.png"] for s in ("before", "after", "readout")]
@@ -119,10 +131,60 @@ def reconcile(root, revision, key, frames, peer, reviews, pins):
         a["tick"] < b["tick"] <= c["tick"]
         and a["run"] == b["run"] == c["run"]
         and a["params"] == b["params"] == c["params"]
-        and a["readings"] != b["readings"]
         and not any(r.get("preview") for r in samples),
-        "no aligned physical change",
+        "no aligned physical sequence",
     )
+    if key != "MEC-01" and "measurement" in c:
+        require(verified_capture(c), "readout does not match captured sample")
+    if a["readings"] == b["readings"]:
+        # For a fixed apparatus or an oscillation returning to the same phase,
+        # require a distinct measured state mentioned by the independent peer.
+        # The alternate reference must be sampled at the *same* instant with
+        # only one physical control changed. Never infer motion from clock ticks.
+        observed = " ".join(
+            line
+            for line in doc.splitlines()
+            if line.startswith(("| 物理过程", "| 测量与反例", "| 对照与复演"))
+        )
+        candidate = None
+        for stage in ("middle", "reference"):
+            frame = frames.get(stage + "-L.png")
+            if not (
+                frame
+                and stage in observed
+                and verified_capture(frame)
+                and frame["readings"] != c["readings"]
+                and verified_capture(c)
+            ):
+                continue
+            if stage == "middle":
+                if not (
+                    frame["run"] == c["run"]
+                    and a["tick"] < frame["tick"] < c["tick"]
+                    and frame["params"] == c["params"]
+                ):
+                    continue
+            elif not (
+                frame["run"] != c["run"]
+                and frame["tick"] == c["tick"]
+                and sum(
+                    x != y for x, y in zip(frame["params"], c["params"], strict=True)
+                )
+                == 1
+            ):
+                continue
+            source = {(k, u): v for k, v, u in c["readings"]}
+            different = [
+                (k, v, u)
+                for k, v, u in frame["readings"]
+                if (k, u) in source and source[k, u] != v
+            ]
+            excerpt = observed.split(stage, 1)[1]
+            if mentioned(excerpt, different):
+                candidate = frame
+                break
+        require(candidate is not None, "no aligned physical change")
+        samples.append(candidate)
     value = mentioned(note, c["readings"])
     if not value:
         return None

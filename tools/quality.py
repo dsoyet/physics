@@ -41,7 +41,7 @@ from scope import labs, milestones, requirements, tasks
 
 DIST = Path("dist/quality/q04")
 REVIEWS = Path("progress/quality/q04/review")
-DEVELOPERS = {"/root", "/root/mechanics", "/root/score"}
+DEVELOPERS = {"/root", "/root/mechanics", "/root/score", "/root/transport"}
 INVALID = (
     OSError,
     KeyError,

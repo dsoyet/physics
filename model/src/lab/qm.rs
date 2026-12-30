@@ -210,8 +210,10 @@ fn light(p: &[f64], x: f64, phase: f64) -> f64 {
 }
 /// Response of the selected finite-width pixel. This scan is a prediction,
 /// independent of the stored random detection counts and point visibility.
-pub fn phase_signal(p:&[f64],angle:f64,phase:f64)->f64{
-    opt::pixel((p[2]-199.5)*0.2,|x|opt::slit(p[4],p[5],p[6],x,phase,angle.cos())[0])
+pub fn phase_signal(p: &[f64], angle: f64, phase: f64) -> f64 {
+    opt::pixel((p[2] - 199.5) * 0.2, |x| {
+        opt::slit(p[4], p[5], p[6], x, phase, angle.cos())[0]
+    })
 }
 fn cdf(p: &[f64]) -> [f64; 400] {
     let mut v = 0.;
@@ -319,6 +321,13 @@ fn packet(f: &mut Frame, d: f64, v: f64, t: f64) {
     f.note = "垒宽与高度示意，区域概率含干涉项";
 }
 
+pub fn orbital_amplitude(orbital: usize, r: f64, z: f64) -> f64 {
+    match orbital {
+        0 => (-r).exp() / PI.sqrt(),
+        1 => (2. - r) * (-r / 2.).exp() / (32. * PI).sqrt(),
+        _ => z * (-r / 2.).exp() / (32. * PI).sqrt(),
+    }
+}
 pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
     let mut f = Frame::default();
     let (a, b) = (p[0], p[1]);
@@ -458,11 +467,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
         }
         6 => {
             let orbital = a as usize;
-            let psi = |r: f64, z: f64| match orbital {
-                0 => (-r).exp() / PI.sqrt(),
-                1 => (2. - r) * (-r / 2.).exp() / (32. * PI).sqrt(),
-                _ => z * (-r / 2.).exp() / (32. * PI).sqrt(),
-            };
+            let psi = |r: f64, z: f64| orbital_amplitude(orbital, r, z);
             let radial = |r: f64| 4. * PI * r * r * psi(r, r / 3f64.sqrt()).powi(2);
             f.read("赤道密度", psi(b, 0.).powi(2), "1/a0^3");
             f.read("径向密度", radial(b), "1/a0");

@@ -115,6 +115,26 @@ fn tile(
         color,
     });
 }
+// Changing an instrument re-evaluates the existing physical prefix.
+fn readout_only(id: &str, j: usize) -> bool {
+    matches!(
+        (id, j),
+        ("QM-01", 3)
+            | ("THM-04", 0)
+            | ("THM-05", 1)
+            | ("THM-06", 2)
+            | ("THM-08", 2)
+            | ("FLU-03", 3)
+            | ("FLU-06", 2 | 3)
+            | ("FLU-07", 1)
+            | ("FLU-08", 2)
+            | ("AST-04", 1 | 2)
+            | ("HEP-05", 1..=3)
+            | ("QO-01", 2)
+            | ("QO-08" | "QO-02", 1)
+            | ("QO-05", 1 | 2)
+    )
+}
 impl Gallery {
     pub(super) fn start(dir: &std::path::Path, demo: bool) -> Self {
         let mut g = Self {
@@ -575,7 +595,9 @@ impl Gallery {
                 1.02,
                 format!(
                     "{}{k}  {other}{} {}",
-                    if r.forecast(tick, k) {
+                    if i == 56 && r.params[2] > 0.5 && k.starts_with("双光子") {
+                        "模拟分流 · "
+                    } else if r.forecast(tick, k) {
                         "预测"
                     } else if i == 60 && k.starts_with("保真") {
                         "条件模型"
@@ -730,12 +752,11 @@ impl Lab {
             }
             // Preparing a different experiment is a new run at rest.
             // Readout-only changes preserve the measured prefix.
-            if !self.controls.edits().all(|(j, _)| {
-                matches!(
-                    (g.index, j),
-                    (48, 3) | (84, 1..=3) | (56, 2) | (63 | 57, 1) | (60, 1 | 2)
-                )
-            }) {
+            if !self
+                .controls
+                .edits()
+                .all(|(j, _)| readout_only(&r.experiment, j))
+            {
                 r.tick = 0;
                 g.cursor = None;
             }
@@ -766,7 +787,10 @@ impl Lab {
                 } else {
                     ""
                 },
-            )
+            );
+            if g.index == 32 && g.probe == 2 && g.graph.is_none() {
+                thermal::hand_cloud(&mut b, &g.frame, self.controls.ray);
+            }
         } else {
             let t = self.exp.track();
             tile(&mut b, 0.42, 1.26, 0.41, "上一项", Some(Previous), BLUE);
@@ -1034,6 +1058,13 @@ impl Lab {
                     ids.len()
                 ));
             }
+            Probe(n @ 101..=102) if !g.menu && i == 79 => {
+                let delta = i32::from(n) - 94 - g.runs[&i].params[4] as i32;
+                self.panel(Parameter(4));
+                if delta != 0 {
+                    self.panel(Change(delta));
+                }
+            }
             Probe(n) if !g.menu && i > 0 => {
                 g.probe = n;
                 g.playing = false;
@@ -1227,13 +1258,7 @@ impl Lab {
                             Ok(mut next) => {
                                 // Detector resolution is a view of the same event prefix.
                                 // Never copy measured values under the new readout mode.
-                                if matches!(
-                                    (r.experiment.as_str(), j),
-                                    ("HEP-05", 1..=3)
-                                        | ("QO-01", 2)
-                                        | ("QO-08" | "QO-02", 1)
-                                        | ("QO-05", 1 | 2)
-                                ) {
+                                if readout_only(&r.experiment, j) {
                                     next.tick = tick;
                                 }
                                 g.comparisons.entry(i).or_insert_with(|| r.clone());
@@ -1242,7 +1267,7 @@ impl Lab {
                                 g.cursor = None;
                                 // The map, micrometer pitch and white-light analyzer are
                                 // instrument settings, independent of slider detents.
-                                if !matches!(i, 8 | 20 | 21) {
+                                if !(matches!(i, 8 | 20 | 21 | 77) || (i == 88 && j == 2)) {
                                     g.probe = 0;
                                 }
                                 g.accumulator = 0;

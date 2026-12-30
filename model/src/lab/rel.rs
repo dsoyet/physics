@@ -142,7 +142,9 @@ pub fn spec(n: u8) -> Spec {
         ),
         5 => Spec::new(
             vec![
-                param("珠团半径", "m", 0.0001, 0.1, 0.05, 0.0001),
+                // Five-millimetre detents keep a 2:1 change within a
+                // seated drag. Retain the previous floor and imported radii.
+                param("珠团半径", "m", 0.0001, 0.1, 0.05, 0.005),
                 param("点质量", "1", 0., 1., 1., 1.),
             ],
             0.4,

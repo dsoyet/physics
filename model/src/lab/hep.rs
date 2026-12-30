@@ -193,9 +193,10 @@ fn plot(f: &mut Frame, n: usize, col: u32, g: impl Fn(f64) -> Point) {
         a = b;
     }
 }
+fn level(n:f64)->f64 { -13.6 / (n*n) }
+pub fn hydrogen_nm(start:f64,end:f64)->f64{1240./(level(start)-level(end))}
 fn hydrogen(f: &mut Frame, p: &[f64], t: f64) {
-    let en = |n: f64| -13.6 / (n * n);
-    let l = |n: f64| 1240. / (en(n) - en(p[1]));
+    let l = |n: f64| hydrogen_nm(n,p[1]);
     let y = |n: f64| 0.54 - 1.05 / n;
     for i in 1..=12 {
         let n = i as f64;
@@ -216,13 +217,16 @@ fn hydrogen(f: &mut Frame, p: &[f64], t: f64) {
     for i in [0, 1] {
         f.handle([-0.57, y(p[i]), 0.], i);
     }
-    let end = y(p[0]) + (y(p[1]) - y(p[0])) * (t / 5.);
+    // The animation is the movement of the spectrometer on its guide.
+    // There are no intermediate electron states on the diagram.
+    let end = y(p[1]);
     f.line([-0.57, y(p[0]), 0.04], [-0.57, end, 0.04], GOLD);
     f.line([-0.62, end + 0.06, 0.04], [-0.57, end, 0.04], GOLD);
     f.line([-0.52, end + 0.06, 0.04], [-0.57, end, 0.04], GOLD);
     f.read("真空波长", l(p[0]), "nm");
-    f.read("能级差", en(p[0]) - en(p[1]), "eV");
-    f.note = "纵轴按能级序号展开，箭头表示跃迁";
+    f.read("能级差", level(p[0]) - level(p[1]), "eV");
+    f.note = if t < 5. {"蓝线为参考 · 对准后显示谱线，箭头只连接能级"}
+             else {"光谱仪已对准 · 金色为选中跃迁，点击波长刻度核对"};
 }
 fn zeeman(f: &mut Frame, p: &[f64], t: f64) {
     let shift = p[0] * 1.39962449e10;
@@ -470,6 +474,15 @@ fn klein(f: &mut Frame, p: &[f64], t: f64) {
     f.read("均方根误差", (error / 128.).sqrt(), "1");
     f.read("共轭模", -k, "1");
 }
+/// Region charge and the two oriented boundary currents. These use the same
+/// phase convention as the frame and are independent of global phase.
+pub fn charge_window(p:&[f64],t:f64)->[f64;3]{
+    let (a,b)=(p[1],p[1]+p[2]);
+    let (u,v)=(2f64.sqrt(),5f64.sqrt());
+    let j=|x:f64|1.5+1.5*(x-(v-u)*t).cos();
+    let area=|x:f64|(u+v/4.)*x+0.5*(u+v)*(x-(v-u)*t).sin();
+    [area(b)-area(a),j(a),j(b)]
+}
 fn charge(f: &mut Frame, p: &[f64], t: f64) {
     let (phase, a, b) = (p[0], p[1], p[1] + p[2]);
     let (u, v) = (2f64.sqrt(), 5f64.sqrt());
@@ -493,15 +506,17 @@ fn charge(f: &mut Frame, p: &[f64], t: f64) {
             [pos, re * 0.26, im * 0.26],
             if x >= a && x <= b { MINT } else { BLUE },
         );
+        if j%4==0{
+            f.line([pos,0.,0.],[pos,dt_re*0.117,dt_im*0.117],PINK);
+        }
     }
-    let j = |x: f64| 1.5 + 1.5 * (x - (v - u) * t).cos();
-    let area = |x: f64| (u + v / 4.) * x + 0.5 * (u + v) * (x - (v - u) * t).sin();
-    for (x, h) in [(a, 1), (b, 2)] {
+    let [local,left,right]=charge_window(p,t);
+    for (x, h,current) in [(a, 1,left), (b, 2,right)] {
         let pos = -0.92 + x * 0.29;
         f.line([pos, -0.41, 0.], [pos, 0.41, 0.], WHITE);
         f.line(
-            [pos - 0.03 * j(x), -0.49, 0.],
-            [pos + 0.03 * j(x), -0.49, 0.],
+            [pos - 0.03 * current, -0.49, 0.],
+            [pos + 0.03 * current, -0.49, 0.],
             GOLD,
         );
         f.handle([pos, 0.41, 0.], h);
@@ -510,10 +525,10 @@ fn charge(f: &mut Frame, p: &[f64], t: f64) {
     for (k, x) in [
         ("总荷", total),
         ("总能量", energy),
-        ("局域荷", area(b) - area(a)),
-        ("净流入", j(a) - j(b)),
-        ("左流", j(a)),
-        ("右流", j(b)),
+        ("局域荷", local),
+        ("净流入", left - right),
+        ("左流", left),
+        ("右流", right),
     ] {
         f.read(k, x, "1");
     }

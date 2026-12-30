@@ -266,6 +266,9 @@ fn lattice(f: &mut Frame, n: u8, p: &[f64], t: f64) {
         f.handle(origin, 1);
         let mismatch = (l - 2. * d * s) / l;
         f.read("布拉格残差", mismatch, "1");
+        if l <= 2. * d && mismatch.abs() >= 1e-8 {
+            f.note = "本次无斑点 · 读数区掠射角和散射角为理论峰位";
+        }
         let beam = [-0.53, 0., 0.];
         f.line([-0.95, 0., 0.], beam, GOLD);
         f.ball([-0.95 + 0.42 * (t % 1.), 0., 0.], 0.019, GOLD);
@@ -470,6 +473,7 @@ fn hall(f: &mut Frame, p: &[f64], t: f64) {
     f.read("电压", slope * b + p[3], "V");
     f.read("霍尔项", slope * b, "V");
     f.read("斜率", slope, "V/T");
+    f.note = "稳态扫场 · 边缘圆点面积随霍尔项绝对值变化";
     for i in 0..13 {
         let x = -0.91 + 0.072 * i as f64;
         f.line([x, -0.26, 0.], [x, 0.26, 0.], BLUE);

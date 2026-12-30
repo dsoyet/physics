@@ -41,6 +41,32 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     match g.index {
         32 => {
             speed(&mut r, f, &p, t);
+            if recipe.tick > 0 {
+                let grip = vec3(0.5 + t * 0.07, 0.13, 0.37);
+                r.line(grip, grip - Z * 0.37, GOLD);
+                r.socket(grip, Panel::Probe(4000), GOLD);
+            }
+            super::tile(
+                r.b,
+                1.08,
+                -0.484,
+                1.08,
+                if g.probe == 2 {
+                    "收起手柄托架"
+                } else {
+                    "移至手柄射线托架"
+                },
+                Some(Panel::Probe(if g.probe == 2 { 0 } else { 2 })),
+                GOLD,
+            );
+            if g.probe == 2 {
+                r.label(
+                    vec3(0., -0.305, 0.206),
+                    1.21,
+                    "手柄射线托架 · 左甲右乙",
+                    GOLD,
+                );
+            }
             if focus {
                 for j in 0..2 {
                     let center = vec3(j as f32 - 0.5, -0.113, 0.368);
@@ -65,20 +91,20 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                         WHITE,
                     );
                 }
-                r.rack(-0.47, "分轴均方速 · km²/s²", WHITE);
+                r.label(vec3(0., -0.299, 0.385), 1.146, "分轴均方速 · km²/s²", WHITE);
             }
         }
-        33 => compression(&mut r, f, &p),
-        34 => engine(&mut r, f, &p, t),
+        33 => compression(&mut r, f, &p, g),
+        34 => engine(&mut r, f, &p, t, g),
         35 => {
-            expansion(&mut r, f, &p, t);
+            expansion(&mut r, f, &p, t, g);
             if focus {
                 entropy_window(&mut r, recipe, tick);
             }
         }
-        36 => cloud(&mut r, f, &p, focus),
+        36 => cloud(&mut r, f, &p, g),
         37 => conduction(&mut r, f, &p, t, focus),
-        38 => contact(&mut r, f, &p, t, focus),
+        38 => contact(&mut r, f, &p, t, g),
         39 => melt(&mut r, f, &p, t, if g.previewing { 0 } else { recipe.tick }),
         _ => unreachable!(),
     }
@@ -136,6 +162,29 @@ fn bar(r: &mut Rig, a: Vec3, delta: Vec3, w: f32, col: u32) {
     }
 }
 
+/// Hand-held reference rack. Use the actual controller ray origin, never an
+/// inferred wrist pose. The two samples undergo the same display scaling.
+pub(super) fn hand_cloud(b: &mut Board, f: &Frame, ray: Option<(Vec3, Vec3)>) {
+    let Some((o, end)) = ray else {
+        return;
+    };
+    let d = (end - o).normalize_or_zero();
+    if d.length_squared() < 0.5 {
+        return;
+    }
+    let pivot = o + d * 0.32 + Y * 0.086;
+    for (j, col) in [MINT, PINK].into_iter().enumerate() {
+        let center = pivot + X * (j as f32 - 0.5) * 0.154;
+        b.lines.push((o, center, col));
+        for &(a, z, c) in &f.lines {
+            if c == col && a[1] > -0.5 {
+                let tip = center + (point(z) - point(a)) * 0.235;
+                b.lines.push((center, tip, c));
+                b.beads.push((tip, 0.003, c));
+            }
+        }
+    }
+}
 fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     let radius = t * 0.07;
     for (j, col) in [MINT, PINK].into_iter().enumerate() {
@@ -248,19 +297,41 @@ fn piston(r: &mut Rig, x: f32, base: f32, height: f32, top: f32, col: u32) {
     }
 }
 
-fn compression(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn compression(r: &mut Rig, f: &Frame, p: &[f32], g: &Gallery) {
+    // At the initial mark the reservoir and insulation have no work or heat
+    // history. Moving them in or out there cannot rewrite a recorded stroke.
+    let setup = g.moment() == 0 && g.probe >= 2;
+    let has_bath = !setup || g.probe == 3;
+    if g.moment() == 0 {
+        let at = vec3(if setup && has_bath { 0.775 } else { -0.775 }, -0.22, 0.388);
+        let next = if !setup {
+            2
+        } else if has_bath {
+            0
+        } else {
+            3
+        };
+        r.socket(at, Panel::Probe(next), GOLD);
+    } else if g.runs[&33].tick > 0 {
+        let head = vec3(0.5, -0.346 + 0.8 / f.readings[0].1 as f32, 0.291);
+        r.socket(head, Panel::Probe(4000), GOLD);
+    }
     let h = -0.45 + 0.8 / f.readings[0].1 as f32;
     for (j, col) in [MINT, PINK].into_iter().enumerate() {
         let x = j as f32 - 0.5;
         piston(r, x, -0.45, h, 0.35, col);
         if j == 0 {
             for y in [-0.304, -0.256, -0.208] {
-                r.tube(vec3(x, y, 0.), vec3(x, y + 0.015, 0.), 0.291, 0.26, BLUE);
+                if has_bath {
+                    r.tube(vec3(x, y, 0.), vec3(x, y + 0.015, 0.), 0.291, 0.26, BLUE);
+                }
             }
             r.handle(vec3(x, h + 0.104, 0.285), 0, GOLD);
         } else {
             for x in [x - 0.26, x + 0.26] {
-                r.block(vec3(x, -0.051, 0.), vec3(0.04, 0.833, 0.326), COPPER);
+                if !setup {
+                    r.block(vec3(x, -0.051, 0.), vec3(0.04, 0.833, 0.326), COPPER);
+                }
             }
             r.dial(vec3(0.752, -0.343, 0.257), 1, p[1] / 100., PINK);
         }
@@ -318,7 +389,17 @@ fn compression(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.label(
         vec3(0., -0.58, 0.174),
         1.74,
-        "准静态 · 金线为目标体积 · 右侧为功",
+        if setup {
+            if has_bath {
+                "点右金环 · 套入绝热层"
+            } else {
+                "点左金环 · 接入热浴"
+            }
+        } else if g.moment() == 0 {
+            "左金环重装 · 准静态 · 金线为目标体积"
+        } else {
+            "准静态 · 右柄拖时刻 · 阴影为功"
+        },
         GOLD,
     );
     r.rack(-0.05, "压比 / 体积比   青等温 · 粉绝热", WHITE);
@@ -326,7 +407,7 @@ fn compression(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.rack(0.123, format!("绝热输入 {:.0} J", f.readings[4].1), PINK);
 }
 
-fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
     let phase = (t as usize).min(3);
     let stage = ["吸热膨胀", "绝热膨胀", "放热压缩", "绝热压缩"][phase];
     let height = -0.392 + f.readings[0].1 as f32 * 5.58;
@@ -339,6 +420,32 @@ fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
         [PINK, WHITE, BLUE, GOLD][phase],
     );
     r.handle(vec3(-0.535, height + 0.102, 0.271), 2, GOLD);
+    if g.runs[&34].tick > 0 {
+        // A four-way detent selects the recorded start of each junction.
+        // Pull the independent right grip along time to retrace the stroke.
+        let grip = vec3(-0.358, height + 0.102, 0.307);
+        r.rod(grip - X * 0.065, grip, 0.009, COPPER);
+        r.socket(grip + Z * 0.03, Panel::Probe(4000), MINT);
+        for (j, (name, color)) in [("热", PINK), ("绝", GOLD), ("冷", BLUE), ("绝", WHITE)]
+            .into_iter()
+            .enumerate()
+        {
+            let tick = j as u64 * 300;
+            let at = vec3(-0.093, 0.426 - j as f32 * 0.199, 0.258);
+            r.block(
+                at,
+                vec3(0.118, 0.123, 0.028),
+                if j == phase { color } else { SLATE },
+            );
+            if tick <= g.runs[&34].tick {
+                r.socket(at + Z * 0.034, Panel::Locate(tick), color);
+            }
+            r.label(at + Z * 0.045, 0.101, name, WHITE);
+        }
+        if t < 4. {
+            r.rack(-0.242, "点四程接头 · 拖青柄回看", MINT);
+        }
+    }
     for (j, col) in [PINK, BLUE].into_iter().enumerate() {
         let x = -0.73 + j as f32 * 0.386;
         let y = if phase == j * 2 { -0.456 } else { -0.539 };
@@ -417,7 +524,7 @@ fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     );
 }
 
-fn expansion(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+fn expansion(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
     cage(r, Vec3::ZERO, vec3(0.811, 0.415, 0.238));
     for &(a, b, c) in &f.lines {
         if c == BLUE {
@@ -428,7 +535,32 @@ fn expansion(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     if t == 0. {
         r.block(Vec3::ZERO, vec3(0.021, 0.82, 0.484), COPPER);
     }
-    r.block(vec3(0., 0.461, 0.), vec3(0.217, 0.043, 0.472), GOLD);
+    if t == 0. {
+        r.block(vec3(0., 0.461, 0.), vec3(0.217, 0.043, 0.472), GOLD);
+        r.socket(vec3(0., 0.461, 0.310), Panel::Run, GOLD);
+    } else {
+        let j = match g.probe {
+            2 => 0,
+            3 => 1,
+            _ => -1,
+        };
+        let x = 0.344 * j as f32;
+        let origin = vec3(x, 0., 0.248);
+        r.line(origin - Y * 0.419, origin + Y * 0.419, GOLD);
+        let n = f.balls.iter().filter(|(p, _, _)| p[0] < x as f64).count();
+        let k = match j {
+            -1 => 2,
+            0 => 3,
+            _ => 0,
+        };
+        r.socket(origin + Y * 0.448 + Z * 0.054, Panel::Probe(k), GOLD);
+        r.label(
+            vec3(0.524, 0.454, 0.276),
+            0.60,
+            format!("切面左 {n}/100"),
+            GOLD,
+        );
+    }
     particles(r, f, Vec3::ZERO, 1.);
     r.dial(vec3(-0.64, -0.497, 0.234), 0, p[0] / 32. * TAU, BLUE);
     r.dial(vec3(0.64, -0.497, 0.234), 1, p[1] / 2000. * TAU, MINT);
@@ -445,7 +577,7 @@ fn expansion(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
         vec3(0., -0.503, 0.11),
         0.952,
         if t == 0. {
-            "播放抽板 · 左分格右粒数"
+            "金环抽板 · 左分格右粒数"
         } else {
             "分箱熵允许短时下降"
         },
@@ -456,35 +588,55 @@ fn expansion(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
 }
 
 fn entropy_window(r: &mut Rig, recipe: &model::lab::Recipe, tick: u64) {
-    // No stochastic resampling: evaluate prior states of this exact seed and
-    // bin width. Pick the largest observed decrease, never force a dip.
-    let mut previous = None;
-    let mut decline = (0., 0);
-    for i in (0..=tick).step_by(30) {
-        let Ok(frame) = recipe.frame(i) else { continue };
-        let entropy = frame.readings[4].1;
-        let normalized = entropy / (1.380649e-23 * recipe.params[1] * recipe.params[0].ln());
-        let mark = vec3(
-            0.603 + i as f32 * 0.00072,
-            -0.354 + 0.25 * normalized as f32,
-            0.116,
-        );
-        if let Some((last, v)) = previous {
-            r.b.lines
-                .push((last, mark, if entropy < v { PINK } else { MINT }));
-            if i >= 630 && v - entropy > decline.0 {
-                decline = (v - entropy, i);
-            }
-        }
-        previous = Some((mark, entropy));
+    // The full recorded prefix stays visible when the cursor moves. Expand
+    // the measured range after 2 seconds, excluding the initial expansion.
+    let end = recipe.tick;
+    if end < 630 {
+        r.rack(-0.431, "需录到 2.1 s 以上", WHITE);
+        return;
     }
+    let trace = (600..=end)
+        .step_by(30)
+        .chain((end % 30 != 0).then_some(end))
+        .filter_map(|i| recipe.frame(i).ok().map(|f| (i, f.readings[4].1)))
+        .collect::<Vec<_>>();
+    let min = trace.iter().map(|v| v.1).fold(f64::INFINITY, f64::min);
+    let max = trace.iter().map(|v| v.1).fold(f64::NEG_INFINITY, f64::max);
+    let at = |(i, h): (u64, f64)| {
+        vec3(
+            0.601 + (i - 600) as f32 * 0.88 / (end - 600) as f32,
+            -0.307 + 0.149 * ((h - min) / (max - min).max(1e-32)) as f32,
+            0.135,
+        )
+    };
+    let mut decline = (0., 0);
+    for pair in trace.windows(2) {
+        let diff = pair[0].1 - pair[1].1;
+        r.b.lines.push((
+            at(pair[0]),
+            at(pair[1]),
+            if diff > 0. { PINK } else { MINT },
+        ));
+        if diff > decline.0 {
+            decline = (diff, pair[1].0);
+        }
+    }
+    if tick >= 600 {
+        let x = at((tick, min));
+        r.b.lines.push((x - Y * 0.012, x + Y * 0.161, WHITE));
+    }
+    r.rack(
+        -0.105,
+        format!("2–{:.2} s · 跨度 {:.2e} J/K", end as f64 / 300., max - min),
+        WHITE,
+    );
     if decline.0 > 0. {
         super::tile(
             r.b,
             1.08,
             -0.431,
             1.08,
-            format!("回到 {:.1} s 熵降", decline.1 as f64 / 300.),
+            format!("回到 {:.2} s 熵降", decline.1 as f64 / 300.),
             Some(Panel::Locate(decline.1)),
             PINK,
         );
@@ -492,7 +644,9 @@ fn entropy_window(r: &mut Rig, recipe: &model::lab::Recipe, tick: u64) {
         r.rack(-0.431, "已录前缀未见 2 s 后熵降", WHITE);
     }
 }
-fn cloud(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
+
+fn cloud(r: &mut Rig, f: &Frame, p: &[f32], g: &Gallery) {
+    let focus = g.probe == 1;
     let center = vec3(-0.284, 0.043, 0.);
     let n = 0.712;
     let yaw = glam::Quat::from_rotation_x(0.37) * glam::Quat::from_rotation_y(-0.57);
@@ -534,7 +688,12 @@ fn cloud(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     };
     for chunk in f.lines.chunks_exact(4) {
         let (a, b, c) = chunk[0];
-        r.line(transform(point(a)), transform(point(b)), c);
+        let (a, b) = (transform(point(a)), transform(point(b)));
+        if g.probe == 2 {
+            r.rod(a, b, 0.0049, c);
+        } else {
+            r.line(a, b, c);
+        }
         let mut total = [Vec3::ZERO; 2];
         for &(a, b, c) in &chunk[1..] {
             r.line(chart(a), chart(b), c);
@@ -549,21 +708,36 @@ fn cloud(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     }
     let at = transform(point(f.balls[0].0));
     if focus && p[1] == 0. {
-        for (i, j, x, lab) in [
-            (0, 1, -0.256, "xy"),
-            (1, 2, 0.127, "yz"),
-            (0, 2, 0.51, "xz"),
-        ] {
-            let at = vec3(x, -0.359, 0.323);
-            r.block(at, vec3(0.339, 0.277, 0.017), 0x10243b);
+        // Keep the measurements and projection selector visible below the tray.
+        for (i, j, x, lab) in [(0, 1, -0.50, "xy"), (1, 2, -0.20, "yz"), (0, 2, 0.10, "xz")] {
+            let at = vec3(x, -0.344, 0.256);
+            r.block(at, vec3(0.277, 0.244, 0.014), 0x10243b);
             for k in &f.balls {
-                let proj = vec3(k.0[i] as f32, k.0[j] as f32, 0.) * 0.26;
+                let proj = vec3(k.0[i] as f32, k.0[j] as f32, 0.) * 0.211;
                 r.b.beads.push((r.map(at + proj + Z * 0.017), 0.004, MINT));
             }
-            r.label(at + vec3(0., 0.183, 0.022), 0.265, lab, WHITE);
+            r.label(at + vec3(0., 0.152, 0.018), 0.192, lab, WHITE);
         }
     }
     r.ball(at, 0.022, GOLD);
+    if g.runs[&36].tick > 0 && !focus {
+        let track = vec3(-0.657, 0.277, 0.318);
+        r.line(at, track, GOLD);
+        r.socket(track, Panel::Probe(2), GOLD);
+        let edge = center + yaw * X * width(1);
+        let grip = vec3(-0.092, 0.346, 0.329);
+        r.line(edge, grip, WHITE);
+        r.socket(grip, Panel::Probe(4000), WHITE);
+    }
+    r.rack(
+        -0.281,
+        if g.probe == 2 {
+            "金色为首条示踪轨迹"
+        } else {
+            "金圈选轨 · 拖白圈看椭球"
+        },
+        GOLD,
+    );
     // At t=0 every tracer and the z axis coincide. Keep the release
     // aperture on its own forward control arm, clear of the projected cloud.
     let nozzle = vec3(-0.74, -0.477, 0.294);
@@ -611,8 +785,10 @@ fn conduction(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
         }
     }
     let needle = point(f.handles[0].0) + shift;
-    r.rod(needle, needle + Z * 0.162, 0.014, GOLD);
-    r.handle(needle + Z * if focus { 0.325 } else { 0.175 }, 2, GOLD);
+    if !focus {
+        r.rod(needle, needle + Z * 0.162, 0.014, GOLD);
+        r.handle(needle + Z * 0.175, 2, GOLD);
+    }
     r.dial(vec3(0.587, -0.419, 0.175), 1, p[1] / 0.035 * TAU, MINT);
     r.dial(vec3(0.587, 0.439, 0.175), 0, p[0] * TAU / 3., GOLD);
     let log = f.readings[3].1 as f32;
@@ -647,7 +823,10 @@ fn conduction(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
             r.line(at(i as f32 / 96.), at((i + 1) as f32 / 96.), MINT);
         }
         r.line(at(0.), at(1.), WHITE);
-        r.ball(at(p[2] / TAU), 0.017, GOLD);
+        let mark = at(p[2] / TAU);
+        r.ball(mark, 0.017, GOLD);
+        r.handle(mark + Z * 0.054, 2, GOLD);
+        r.line(mark, vec3(mark.x, 0., mark.z), GOLD);
         r.rack(-0.081, "环长 1 m · 300 ±30 K", MINT);
     }
     r.label(
@@ -661,12 +840,14 @@ fn conduction(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
     r.rack(0.21, format!("对数幅比 {:.3}", log), GOLD);
 }
 
-fn contact(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
+fn contact(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
+    let focus = g.probe == 1;
+    let apart = t == 0. && g.probe == 2;
     for (j, sign) in [-1., 1.].into_iter().enumerate() {
         let temperature = f.readings[j].1 as f32;
         let k = ((temperature - 300.) / 200.).clamp(0., 1.);
         let metal = u32::from_be_bytes([0, (54. + 201. * k) as u8, 134, (235. - 178. * k) as u8]);
-        let block = vec3(sign * 0.268, -0.249, 0.);
+        let block = vec3(sign * (if apart { 0.354 } else { 0.268 }), -0.249, 0.);
         r.block(block, vec3(0.535, 0.39, 0.362), metal);
         for a in [-0.157, 0.157] {
             r.rod(
@@ -711,7 +892,13 @@ fn contact(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
         }
     }
     r.block(vec3(0., -0.482, 0.), vec3(1.235, 0.067, 0.414), SLATE);
-    r.line(vec3(0., -0.421, 0.193), vec3(0., -0.069, 0.193), WHITE);
+    if !apart {
+        r.line(vec3(0., -0.421, 0.193), vec3(0., -0.069, 0.193), WHITE);
+    }
+    if t == 0. {
+        let handle = vec3(if apart { 0.411 } else { 0.294 }, -0.334, 0.255);
+        r.socket(handle, Panel::Probe(if apart { 0 } else { 2 }), MINT);
+    }
     for j in 0..=6 {
         let a = vec3(-0.8 + j as f32 * 1.6 / 6., 0.064, 0.06);
         r.line(a, a + Y * 0.023, WHITE);
@@ -722,7 +909,7 @@ fn contact(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
         format!("温差 {:.4} K", f.readings[0].1 - f.readings[1].1),
         WHITE,
     );
-    let flux = f.readings[2].1 as f32;
+    let flux = if apart { 0. } else { f.readings[2].1 as f32 };
     r.arrow(
         vec3(-0.224, -0.012, 0.192),
         vec3(-0.224 + flux * 0.0001, -0.012, 0.192),
@@ -740,7 +927,13 @@ fn contact(r: &mut Rig, f: &Frame, p: &[f32], t: f32, focus: bool) {
     r.label(
         vec3(0., -0.595, 0.13),
         1.6,
-        "拖中央接触热导 · 调左块初温",
+        if apart {
+            "点右块青环贴合 · 读数为接触初值"
+        } else if t == 0. {
+            "调热导 · 右块青环分离再贴合"
+        } else {
+            "拖中央接触热导 · 调左块初温"
+        },
         GOLD,
     );
     r.rack(0.312, format!("总熵变 {:.4} J/K", f.readings[5].1), MINT);
@@ -802,6 +995,9 @@ fn melt(r: &mut Rig, f: &Frame, p: &[f32], t: f32, recorded: u64) {
     }
     let x = 0.05 + t * 0.0011;
     r.line(vec3(x, -0.46, 0.017), vec3(x, 0.47, 0.017), WHITE);
+    if recorded > 0 {
+        r.socket(vec3(x, 0.444, 0.127), Panel::Probe(4000), GOLD);
+    }
     r.label(vec3(-0.507, 0.602, 0.136), 0.814, "剖面仅示意质量比", WHITE);
     r.label(vec3(0.427, 0.6, 0.133), 0.887, "液相分数 0–1", MINT);
     r.label(

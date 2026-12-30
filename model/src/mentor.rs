@@ -65,7 +65,10 @@ impl Evidence {
                 .ok_or_else(|| anyhow::anyhow!("选区已失效"))?;
             ensure!(c.tick <= r.tick, "样本超出运行");
             for (j, (k, v, u)) in c.readings.iter().enumerate() {
-                if locked
+                // Keep all three observed gate velocities. Include their
+                // inferred inertia ratios only when the corresponding gates fired.
+                if (r.experiment == "MEC-03" && !k.ends_with("反推惯量比") && j >= 3)
+                    || locked
                     || r.forecast(c.tick, k)
                     || k.contains("理论")
                     || k.contains("隐藏")
@@ -191,6 +194,23 @@ impl Evidence {
                 );
             }
             return format!("{pair}。同向间隔 {delta:.6} s。相邻同向才是一周期");
+        }
+        if self.experiment == "MEC-03" && depth >= 2 {
+            let inferred: Vec<_> = ["甲反推惯量比", "乙反推惯量比", "丙反推惯量比"]
+                .iter()
+                .filter_map(|name| self.samples.iter().find(|r| r.name == *name))
+                .collect();
+            if inferred.len() != 3 {
+                return format!("{cite}。还缺终点样本，等三门触发再用末速反推惯量比");
+            }
+            let ratios = inferred
+                .iter()
+                .map(|r| format!("#{} {:.3}", r.id, r.value))
+                .collect::<Vec<_>>()
+                .join(" / ");
+            return format!(
+                "{cite}。纯滚动 I/(mR²)=2gh/v²−1，甲乙丙 {ratios}。交换内芯复验，打滑时失效"
+            );
         }
         let extra = concept(&self.experiment);
         let note = match self.experiment.as_str() {

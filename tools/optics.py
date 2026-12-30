@@ -41,9 +41,10 @@ def check(x, expected, label, limit=EPS):
 
 def expected_origin(code,r,sample,k):
     if code=="WAV-05" and k.startswith(("左","右")):
-        v,f=r["params"]
+        v,f=r["params"][:2]
         second=0 if k.endswith("首达") else 1/f
-        t=second+(28-(v if k.startswith("右") else -v)*second)/340
+        distance=r["params"][4 if k.startswith("右") else 3] if len(r["params"])==5 else 28
+        t=second+(distance-(v if k.startswith("右") else -v)*second)/340
         if sample["tick"]*r["clock"][0]/r["clock"][1]<t:
             return "prediction"
     return "simulation"

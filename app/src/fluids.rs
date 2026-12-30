@@ -51,12 +51,12 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 for data in &record.samples {
                     let pressure = data.readings[0].1 as f32;
                     let mark = origin
-                        + X * record.params[0] as f32 * 0.89
+                        + X * (pressure / data.readings[1].1 as f32) * 0.89
                         + Y * (pressure / 12000. * 0.219);
                     r.b.beads.push((mark, 0.015, c));
                 }
             }
-            r.rack(-0.177, "已采压强 / 深度 · 金A 绿B", WHITE);
+            r.rack(-0.166, "已采压强 / 深度 · 金A 绿B", WHITE);
             r.rack(-0.49, "0–12 kPa / 0–1 m", WHITE);
         }
         41 => {
@@ -70,7 +70,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.b.beads.push((mark(p[0] + p[1]), 0.016, WHITE));
             r.rack(-0.454, "浸深 0–1.8 m · 1 m 起全浸", WHITE);
         }
-        42 => venturi(&mut r, f, &p, focus),
+        42 => venturi(&mut r, f, &p, focus, t),
         43 => {
             laminar(&mut r, f, &p, focus);
             let origin = vec3(0.61, -0.382, 0.13);
@@ -86,19 +86,31 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 for s in &record.samples {
                     let y = s.readings[0].1;
                     if y > 0. {
+                        // Even during a radius preview the sample is still
+                        // the original pair (Q,v_mean), so recover A=Q/v_mean.
+                        let radius = (y / (std::f64::consts::PI * s.readings[2].1)).sqrt();
                         let spot = origin
-                            + X * ((record.params[0] * 1000.).log2() as f32 * 0.422)
+                            + X * ((radius * 1000.).log2() as f32 * 0.422)
                             + Y * (0.039 * (y * 1e9).log10() as f32);
                         r.b.beads.push((spot, 0.016, c));
                     }
                 }
             }
-            r.rack(-0.465, "已采 log 流量 / log 半径", WHITE);
+            for n in 0..=2 {
+                let x = origin + X * (0.422 * n as f32);
+                r.b.lines.push((x, x + Y * 0.019, WHITE));
+            }
+            for n in 0..=6 {
+                let y = origin + Y * (0.039 * n as f32);
+                r.b.lines.push((y, y + X * 0.022, WHITE));
+            }
+            r.rack(-0.119, "流量每格 ×10 · 起点 1 μL/s", WHITE);
+            r.rack(-0.465, "双对数 · 半径 1 / 2 / 4 mm", WHITE);
         }
         44 => couette(&mut r, f, &p, t as f32),
         45 => stokes(&mut r, f, &recipe.params, t),
-        46 => bucket(&mut r, f, &p),
-        47 => wake(&mut r, f, &p, focus, recipe),
+        46 => bucket(&mut r, f, &p, g.probe),
+        47 => wake(&mut r, f, &p, g.probe, recipe),
         _ => unreachable!(),
     }
     true
@@ -130,7 +142,7 @@ fn pressure(r: &mut Rig, f: &Frame, p: &[f32]) {
                 r.line(a + z, b + z, c);
                 wall.push((a, b));
             }
-            PINK => r.arrow(a + Z * 0.195, b + Z * 0.195, 0.008, c),
+            PINK => r.arrow(a + Z * 0.195, a + 0.69 * (b - a) + Z * 0.195, 0.006, c),
             _ => level(r, (a + b) * 0.5, (a.x - b.x).abs() * 0.5, c),
         }
     }
@@ -242,48 +254,62 @@ fn flange(r: &mut Rig, x: f32, radius: f32, c: u32) {
     r.tube(at - 0.019 * X, at + 0.019 * X, radius + 0.02, radius, c);
 }
 
-fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
+fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, t: f64) {
     for x in [-0.849, 0.849] {
         flange(r, x, 0.34, STEEL);
     }
-    let dye = f
-        .lines
-        .iter()
-        .filter(|v| v.2 == MINT)
-        .map(|v| v.0[0] as f32)
-        .collect::<Vec<_>>();
     for &(a, b, c) in &f.lines {
-        let (a, b) = (point(a), point(b));
-        if c == WHITE {
-            for j in 0..5 {
-                let (s, cos) = (j as f32 * TAU / 10.).sin_cos();
-                let radial = Y * cos + Z * s;
-                r.line(
-                    X * a.x + radial * a.y,
-                    X * b.x + radial * b.y,
-                    if j == 0 { WHITE } else { SLATE },
-                );
-            }
-        } else if c == MINT {
-            let edge = [-1., 1.]
-                .iter()
-                .any(|sign| !dye.iter().any(|&x| (x - a.x - 0.017 * sign).abs() < 0.0001));
-            if !edge {
-                continue;
-            }
-            let normal = Y * b.y;
-            for i in 0..20 {
-                let at = |j| {
-                    let (s, c) = (j as f32 * TAU / 20.).sin_cos();
-                    X * a.x + normal * c + Z * (b.y * s)
-                };
-                r.line(at(i), at(i + 1), c);
-            }
+        if c != WHITE {
+            continue;
         }
+        let (a, b) = (point(a), point(b));
+        for j in 0..5 {
+            let (s, k) = (j as f32 * TAU / 10.).sin_cos();
+            let radial = Y * k + Z * s;
+            r.line(
+                X * a.x + radial * a.y,
+                X * b.x + radial * b.y,
+                if j == 0 { WHITE } else { SLATE },
+            );
+        }
+    }
+    // Draw the two tracked faces of a material slug on a common axial
+    // slice. Further pulses remain dim and do not obscure the first.
+    let first = flu::dye_interval(p[0] as f64, p[1] as f64, t);
+    let mut section = 0;
+    for &(a, b, c) in &f.lines {
+        if c != MINT {
+            continue;
+        }
+        let (a, b) = (point(a), point(b));
+        let color = if section < 2 && first.is_some() {
+            if section == 0 { PINK } else { MINT }
+        } else {
+            0x367a81
+        };
+        r.line(a + Z * 0.128, b + Z * 0.128, color);
+        if section < 2 && first.is_some() {
+            r.ball(a + Z * 0.13, 0.011, color);
+            r.ball(b + Z * 0.13, 0.011, color);
+        }
+        section += 1;
+    }
+    if let Some([a, b]) = first {
+        let start = vec3(0.85 * a as f32, 0.384, 0.286);
+        let end = vec3(0.85 * b as f32, 0.384, 0.286);
+        r.line(start, end, WHITE);
+        r.line(start - Y * 0.031, start + Y * 0.031, PINK);
+        r.line(end - Y * 0.031, end + Y * 0.031, MINT);
+        r.label(
+            vec3(-0.478, 0.465, 0.299),
+            0.737,
+            format!("首段 {:.1} cm", 100. * (b - a)),
+            MINT,
+        );
     }
     if focus {
         let at = |x: f32, j: usize| {
-            let area = p[0] + (1. - p[0]) * ((x.abs() - 0.15) / 0.55).clamp(0., 1.);
+            let area = flu::area_ratio(x as f64, p[0] as f64) as f32;
             let speed = p[1] / area;
             let dynamic = 500. * speed.powi(2);
             let loss = 500. * p[2] * (p[1] / p[0]).powi(2) * ((x + 0.7) / 0.7).clamp(0., 1.);
@@ -292,7 +318,7 @@ fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
                 (500. * p[1] * p[1] - dynamic - loss) / 36000.,
                 dynamic / 36000.,
             ][j];
-            vec3(0.85 * x, 0.29 * y, 0.363)
+            vec3(0.85 * x, [0.126, -0.092, 0.011][j] + 0.139 * y, 0.363)
         };
         r.block(vec3(0., 0., 0.33), vec3(1.72, 0.579, 0.02), INK);
         for (j, c) in [GOLD, PINK, BLUE].into_iter().enumerate() {
@@ -329,7 +355,7 @@ fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     r.label(
         vec3(0., 0.595, 0.155),
         1.61,
-        "等时染色 0.05 s · 金色流量环",
+        "染色 0.05 s · 青首粉尾 · 金环测压",
         MINT,
     );
     r.label(
@@ -353,12 +379,18 @@ fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     );
 }
 
-fn profile(r: &mut Rig, f: &Frame, expanded: bool) {
+fn profile(r: &mut Rig, f: &Frame, expanded: bool, plate: bool) {
     let mut last = None;
     for &(a, b, c) in &f.lines {
         if c == BLUE {
-            let base = if expanded { 0.067 } else { -0.412 };
-            let from = vec3(base, a[1] as f32, 0.318);
+            let base = if plate {
+                0.477
+            } else if expanded {
+                0.067
+            } else {
+                -0.412
+            };
+            let from = vec3(base, a[1] as f32, if plate { 0.026 } else { 0.318 });
             let to = from + (point(b) - point(a)) * if expanded { 0.925 } else { 0.54 };
             r.arrow(from, to, 0.004, c);
             if let Some(q) = last {
@@ -367,11 +399,11 @@ fn profile(r: &mut Rig, f: &Frame, expanded: bool) {
             last = Some(to);
         }
     }
-    let mut old = None;
+    let mut old: Option<Vec3> = None;
     for &(a, _, _) in &f.balls {
-        let at = point(a) + Z * 0.033;
+        let at = point(a) + Z * if plate { 0.127 } else { 0.191 };
         if let Some(q) = old
-            && at.distance(q) < 0.20
+            && (at.y - q.y).abs() <= 0.034
         {
             r.line(q, at, MINT);
         }
@@ -396,7 +428,15 @@ fn laminar(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
             if j % 4 == 2 { WHITE } else { SLATE },
         );
     }
-    profile(r, f, focus);
+    profile(r, f, focus, false);
+    for &(xyz, _, _) in &f.balls {
+        let at = point(xyz);
+        if (at.y.abs() - rad).abs() < 0.0001 {
+            let mark = at + vec3(0., 0., rad + 0.093);
+            r.line(at, mark, MINT);
+            r.ball(mark, 0.016, MINT);
+        }
+    }
     if focus {
         for j in -12..=12 {
             let u = j as f32 / 12.;
@@ -440,7 +480,7 @@ fn couette(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             r.line(vec3(x, s * h, 0.205), vec3(x, s * (h + 0.05), 0.205), WHITE);
         }
     }
-    profile(r, f, false);
+    profile(r, f, false, true);
     r.rack(
         0.047,
         format!("每 1 m² 维持力 {:.3} N", f.readings[1].1),
@@ -494,9 +534,9 @@ fn stokes(r: &mut Rig, f: &Frame, p: &[f64], t: f64) {
     r.dial(vec3(-0.825, 0.457, 0.142), 0, p[0] as f32 * 15200., GOLD);
     let ratio = f.readings[0].1 / f.readings[3].1;
     for (dx, size, c) in [
-        (-0.076, -0.10, PINK),
-        (0.068, 0.05, MINT),
-        (0.122, 0.05 * ratio as f32, BLUE),
+        (0.031, -0.10, PINK),
+        (0.086, 0.05, MINT),
+        (0.138, 0.05 * ratio as f32, BLUE),
     ] {
         let start = center + X * dx + Z * 0.245;
         r.arrow(start, start + Y * size, 0.007, c);
@@ -514,10 +554,10 @@ fn stokes(r: &mut Rig, f: &Frame, p: &[f64], t: f64) {
             let tick = (time * 60000.).ceil() as u64;
             super::tile(
                 r.b,
-                1.08,
-                -0.294 - j as f32 * 0.137,
-                1.08,
-                format!("定位门{} {:.3} ms", j + 1, time * 1000.),
+                0.799 + j as f32 * 0.561,
+                -0.314,
+                0.533,
+                format!("门{} {:.3} ms", j + 1, time * 1000.),
                 Some(Panel::Locate(tick)),
                 GOLD,
             );
@@ -546,7 +586,7 @@ fn stokes(r: &mut Rig, f: &Frame, p: &[f64], t: f64) {
     r.rack(-0.167, "红重力 · 绿浮力 · 蓝阻力", WHITE);
 }
 
-fn bucket(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn bucket(r: &mut Rig, f: &Frame, p: &[f32], section: u16) {
     // Axial exaggeration is the model's 8 display units per metre.
     let offset = vec3(-0.222, 0., 0.);
     let map = |a| offset + point(a) * vec3(1., 1., 1.2);
@@ -568,6 +608,43 @@ fn bucket(r: &mut Rig, f: &Frame, p: &[f32]) {
             r.rod(map(a) + Y * 0.026, map(b) + Y * 0.026, 0.008, c);
         }
     }
+    let depth = match section {
+        1 => -0.304,
+        2 => 0.304,
+        _ => 0.,
+    };
+    let axis = offset + Z * depth;
+    let chord = (0.6_f32.powi(2) - depth * depth).sqrt();
+    let height = |x: f32| {
+        axis + vec3(
+            x,
+            -0.3 + 8. * f.readings[1].1 as f32 * (x * x + depth * depth) / (2.4 * 2.4),
+            0.,
+        )
+    };
+    for n in -18..18 {
+        let q = |j: i32| height(chord * j as f32 / 18.);
+        r.line(q(n), q(n + 1), GOLD);
+        if n % 3 == 0 {
+            r.line(q(n), q(n).with_y(-0.397), STEEL);
+        }
+    }
+    let grip = vec3(0.632, 0.295, 0.341);
+    r.line(height(chord), grip, WHITE);
+    r.socket(
+        grip,
+        Panel::Probe(match section {
+            0 => 2,
+            2 => 1,
+            _ => 0,
+        }),
+        WHITE,
+    );
+    r.rack(
+        -0.199,
+        format!("白环移剖面 · 偏轴 {:+.3} m", depth / 2.4),
+        GOLD,
+    );
     let needle = map(f.balls[0].0);
     r.ball(needle, 0.027, MINT);
     r.rod(needle, vec3(needle.x, 0.501, needle.z), 0.009, GOLD);
@@ -623,7 +700,8 @@ fn bucket(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.ball(marker, 0.018, MINT);
 }
 
-fn wake(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, recipe: &model::lab::Recipe) {
+fn wake(r: &mut Rig, f: &Frame, p: &[f32], selector: u16, recipe: &model::lab::Recipe) {
+    let focus = selector == 1;
     if f.readings.is_empty() {
         return;
     }
@@ -676,20 +754,46 @@ fn wake(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, recipe: &model::lab::Rec
                 ],
                 color,
             );
-        } else {
+        } else if c == WHITE || selector != 4 && !(selector == 2 && c == GOLD) {
             r.line(a, b, c);
         }
     }
-    if p[2] != 0. {
-        for (h, c) in [(6., MINT), (13., GOLD)] {
+    if p[2] != 0. || selector >= 2 {
+        for (j, (h, c)) in [(6., MINT), (13., GOLD)].into_iter().enumerate() {
             let u = vec3(-0.68, -0.24 + 0.038 * h, 0.);
-            r.rod(u + Z * 0.139, u + Z * 0.012, 0.014, c);
-            r.ball(u, 0.018, c);
+            let active = if selector == 4 {
+                false
+            } else if selector == 2 {
+                j == 0
+            } else {
+                p[2] != 0. || selector == 3
+            };
+            let grip = u + Z * 0.205;
+            if active {
+                r.rod(grip, u + Z * 0.012, 0.014, c);
+                r.ball(u, 0.018, c);
+            }
+            if selector == 4 && j == 0 {
+                r.socket(grip, Panel::Probe(2), c);
+            } else if selector == 2 && j == 1 {
+                r.socket(grip, Panel::Probe(3), c);
+            }
         }
+    }
+    if p[2] != 0. && !focus && selector != 4 && selector != 2 {
+        super::tile(
+            r.b,
+            1.08,
+            -0.05,
+            1.08,
+            "拔起染料针",
+            Some(Panel::Probe(4)),
+            MINT,
+        );
     }
     let probe = point(f.handles[0].0);
     r.rod(probe, probe + Z * 0.16, 0.009, WHITE);
-    let knob = vec3(probe.x, 0.477, 0.187);
+    let knob = vec3(probe.x, 0.396, 0.187);
     r.rod(probe + Z * 0.16, knob, 0.005, WHITE);
     r.handle(knob + 0.058 * Z, 0, WHITE);
     r.dial(vec3(-0.834, 0.36, 0.177), 2, p[2] * 1.57, GOLD);
@@ -733,6 +837,9 @@ fn wake(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, recipe: &model::lab::Rec
     }
     let marker = vec3(-0.8 + (f.readings[2].1 as f32 - 25.) * 0.32, -0.492, 0.026);
     r.line(marker - Y * 0.083, marker + Y * 0.083, WHITE);
+    if focus && recipe.tick > 0 {
+        r.socket(marker + Z * 0.157, Panel::Probe(4000), MINT);
+    }
     for v in &mut history {
         v.y = -0.499 + (v.y + 0.48) * 0.756;
     }

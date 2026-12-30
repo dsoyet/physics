@@ -66,6 +66,23 @@ def tour(root):
     write(root / "tour/audit.json", rows)
 
 
+class SampleLink(unittest.TestCase):
+    def test_capture_is_not_a_preview_or_stale_meter(self):
+        from quality_alignment import verified_capture
+
+        row = {"tick": 240, "seq": 1, "readings": [["速度", 2.0, "m/s"]]}
+        frame = {**row, "preview": False, "measurement": row}
+        self.assertTrue(verified_capture(frame))
+        for change in (
+            {"tick": 241},
+            {"readings": [["速度", 2.01, "m/s"]]},
+            {"readings": [["速度", 2.0, "m"]]},
+            {"measurement": None},
+            {"preview": True},
+        ):
+            self.assertFalse(verified_capture({**frame, **change}))
+
+
 class Contract(unittest.TestCase):
     def setUp(self):
         run = tempfile.TemporaryDirectory()

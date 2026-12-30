@@ -92,21 +92,21 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             }
         }
         51 => {
-            barrier(&mut r, f, &recipe.params);
+            barrier(&mut r, f, &recipe.params, g.probe);
             super::tile(
                 r.b,
                 1.08,
                 -0.011,
                 1.08,
-                if g.probe == 1 {
+                if g.probe & 1 == 1 {
                     "收起剖面"
                 } else {
                     "展开垒内振幅"
                 },
-                Some(Panel::Probe(u16::from(g.probe != 1))),
+                Some(Panel::Probe(g.probe ^ 1)),
                 GOLD,
             );
-            if g.probe == 1 {
+            if g.probe & 1 == 1 {
                 let origin = vec3(0.598, -0.354, 0.141);
                 let mut last = None;
                 for &(a, b, c) in &f.lines {
@@ -162,7 +162,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 );
             }
         }
-        53 => hydrogen(&mut r, f, &p),
+        53 => hydrogen(&mut r, f, &p, g.probe == 1),
         54 => spin(&mut r, f, &p),
         55 => phase(&mut r, f, &p),
         _ => unreachable!(),
@@ -361,7 +361,7 @@ fn net_flux(f: &Frame, p: &[f64]) -> [f64; 2] {
     [initial[0] - now[0], now[1] - initial[1]]
 }
 
-fn barrier(r: &mut Rig, f: &Frame, p: &[f64]) {
+fn barrier(r: &mut Rig, f: &Frame, p: &[f64], probe: u16) {
     let width = p[0] as f32 / 46.;
     let h = 0.28 * p[1] as f32;
     rail(r, vec3(0., -0.3, 0.), 0.932);
@@ -385,6 +385,16 @@ fn barrier(r: &mut Rig, f: &Frame, p: &[f64]) {
         let side = j as f32 * 2. - 1.;
         let sensor = vec3(0.584 * side, 0.292, 0.144);
         r.block(sensor, vec3(0.442, 0.123, 0.052), SLATE);
+        let bit = 2 << j;
+        r.socket(
+            sensor - Y * 0.121 + Z * 0.041,
+            Panel::Probe(probe ^ bit),
+            GOLD,
+        );
+        if probe & bit != 0 {
+            r.label(sensor + Z * 0.058, 0.403, "插入通量计", GOLD);
+            continue;
+        }
         r.label(sensor + Z * 0.058, 0.403, format!("{:+.4}", flux[j]), MINT);
         r.rod(at, at + Y * (h + 0.31), 0.006, GOLD);
         r.line(at + Y * (h + 0.31), sensor, GOLD);
@@ -461,7 +471,7 @@ fn oscillator(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn hydrogen(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn hydrogen(r: &mut Rig, f: &Frame, p: &[f32], density: bool) {
     let center = -0.38 * X;
     let z = p[3] * 0.058;
     // Keep the shell, plane and analytic nodes on one a0 scale.
@@ -485,7 +495,27 @@ fn hydrogen(r: &mut Rig, f: &Frame, p: &[f32]) {
         } else {
             let a = on_slice(a);
             let delta = on_slice(b).z - a.z;
-            r.block(a + Z * delta * 0.5, vec3(0.017, 0.017, delta), c);
+            if density {
+                let v = (a - center) / 0.058;
+                let psi = qm::orbital_amplitude(p[0] as usize, v.length() as f64, v.y as f64);
+                let peak = match p[0] as usize {
+                    0 => 1. / std::f64::consts::PI,
+                    1 => 1. / (8. * std::f64::consts::PI),
+                    _ => 1. / (8. * std::f64::consts::PI * std::f64::consts::E.powi(2)),
+                };
+                let fraction = (psi * psi / peak).clamp(0., 1.) as f32;
+                let dz = 0.004 + 0.129 * fraction;
+                let scale = fraction.sqrt();
+                let c = u32::from_be_bytes([
+                    0,
+                    (18. + 209. * scale) as u8,
+                    (47. + 202. * scale) as u8,
+                    (79. + 90. * scale) as u8,
+                ]);
+                r.block(a + Z * dz * 0.5, vec3(0.017, 0.017, dz), c);
+            } else {
+                r.block(a + Z * delta * 0.5, vec3(0.017, 0.017, delta), c);
+            }
         }
     }
     if p[0] == 1. {
@@ -511,12 +541,28 @@ fn hydrogen(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.label(
         vec3(-0.345, 0.576, 0.139),
         1.11,
-        "波函数正蓝负红 · 金为解析节点",
+        if density {
+            "柱高为相对密度 · 暗低亮高"
+        } else {
+            "波函数正蓝负红 · 金为解析节点"
+        },
         WHITE,
     );
     r.label(vec3(0.514, 0.548, 0.05), 0.748, "径向计数", MINT);
     r.label(vec3(0.527, -0.498, 0.159), 0.678, "0–20 a0", WHITE);
-    r.rack(0.138, "左下切轨道 · 白环调壳径", WHITE);
+    super::tile(
+        r.b,
+        1.08,
+        0.138,
+        1.08,
+        if density {
+            "切回波函数正负"
+        } else {
+            "查看概率密度"
+        },
+        Some(Panel::Probe(u16::from(!density))),
+        GOLD,
+    );
     r.rack(0.003, "壳层概率不同于点密度", GOLD);
     r.rack(-0.136, format!("独立样本 {:.0} 次", f.readings[3].1), MINT);
     r.rack(
@@ -562,7 +608,7 @@ fn spin(r: &mut Rig, f: &Frame, p: &[f32]) {
         };
         r.label(at + vec3(0.178, 0., 0.069), 0.179, label, col);
     }
-    let center = vec3(-0.18, 0.358, 0.);
+    let center = vec3(-0.40, 0.358, 0.);
     let u = vec3(p[0].sin(), p[0].cos(), 0.) * (2. * p[1] - 1.);
     for (x, y) in [(X, Y), (Y, Z), (Z, X)] {
         circle(r, center, x * 0.164, y * 0.164, STEEL);

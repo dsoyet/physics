@@ -471,9 +471,18 @@ impl Lab {
         if self.restoring || !press[i][grip as usize] {
             return;
         }
-        if target == PanelAction(protocol::Panel::Rewind) {
+        // An instrument-local time grip starts at its current recorded
+        // position. Tapping the separate rewind key still advances back 10%.
+        let grip_time = target == PanelAction(protocol::Panel::Probe(4000));
+        if grip_time || target == PanelAction(protocol::Panel::Rewind) {
             self.controls.scrub = Some((i, p, self.gallery.cursor));
-            self.panel(protocol::Panel::Rewind);
+            if grip_time {
+                let g = &mut self.gallery;
+                g.playing = false;
+                g.cursor = Some(g.cursor.unwrap_or(g.runs[&g.index].tick));
+            } else {
+                self.panel(protocol::Panel::Rewind);
+            }
             self.say("按住回看左右拖动 · 仅在已有记录内选时刻 · 次键取消");
             return;
         }

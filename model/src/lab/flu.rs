@@ -122,6 +122,46 @@ pub fn stokes_gates(p: &[f64]) -> [(f64, f64, f64); 2] {
         (x, hi, stokes(hi, tau, terminal).1)
     })
 }
+/// Cross-section in units of inlet area. Continuity gives dT/dx=A(x)/u0.
+/// Integrate the linear taper exactly, then invert that monotone transit
+/// function. This keeps both ends of a 50 ms dye slug on one material path
+/// instead of snapping them independently to a 2 cm display grid.
+pub fn area_ratio(x: f64, throat: f64) -> f64 {
+    throat + (1. - throat) * ((x.abs() - 0.15) / 0.55).clamp(0., 1.)
+}
+pub fn dye_interval(throat: f64, inlet: f64, age: f64) -> Option<[f64; 2]> {
+    let primitive = |d: f64| {
+        let ramp = (d - 0.15).clamp(0., 0.55);
+        throat * d + (1. - throat) * (ramp * ramp / 1.1 + (d - 0.70).max(0.))
+    };
+    let mid = primitive(1.);
+    if age < 0. || (age - 0.05) * inlet > 2. * mid {
+        return None;
+    }
+    Some([age - 0.05, age].map(|elapsed| {
+        let goal = (elapsed * inlet - mid).clamp(-mid, mid);
+        let (mut lo, mut hi) = (0., 1.);
+        for _ in 0..32 {
+            let u = (lo + hi) * 0.5;
+            if primitive(u) < goal.abs() {
+                lo = u;
+            } else {
+                hi = u;
+            }
+        }
+        goal.signum() * (lo + hi) * 0.5
+    }))
+}
+#[test]
+fn venturi_equal_injection_time() {
+    let extent = |t| {
+        let [a, b] = dye_interval(0.5, 1., t).unwrap();
+        b - a
+    };
+    assert!((extent(0.15) - 0.05).abs() < 1e-8);
+    assert!((extent(0.81) - 0.10).abs() < 1e-8);
+    assert!(dye_interval(0.5, 1., 1.7).is_none());
+}
 pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
     let mut f = Frame::default();
     let (a, b) = (p[0], p[1]);
@@ -193,17 +233,17 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
             f.read("排量", 0.1 * d, "m^3");
         }
         3 => {
-            let area = |x: f64| a + (1. - a) * ((x.abs() - 0.15) / 0.55).clamp(0., 1.);
+            let area = |x: f64| area_ratio(x, a);
             let pos = p[3];
             let v = b / area(pos);
             let loss = 500. * p[2] * (b / a).powi(2) * ((pos + 0.7) / 0.7).clamp(0., 1.);
             f.handle(q(0., 0.34 * a.sqrt()), 0);
             f.handle(q(0.85 * pos, 0.), 3);
-            let mut transit = 0.;
+
             for i in 0..100 {
                 let x = i as f64 * 0.02 - 1.;
                 let r = 0.34 * area(x).sqrt();
-                transit += 0.02 * area(x) / b;
+
                 for s in [-1., 1.] {
                     f.line(
                         q(0.85 * x, s * r),
@@ -211,10 +251,16 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                         WHITE,
                     );
                 }
-                if (transit - t).rem_euclid(0.18) < 0.05 {
-                    f.line(q(0.85 * x, -r), q(0.85 * x, r), MINT);
-                }
+
                 f.ball(q(0.85 * x, 0.54 - 0.12 * area(x)), 0.008, GOLD);
+            }
+            for n in 0..=(t / 0.18).floor() as i32 {
+                if let Some([trailing, leading]) = dye_interval(a, b, t - n as f64 * 0.18) {
+                    for x in [trailing, leading] {
+                        let radius = 0.34 * area(x).sqrt();
+                        f.line(q(0.85 * x, -radius), q(0.85 * x, radius), MINT);
+                    }
+                }
             }
             f.line(q(pos * 0.85, -0.34), q(pos * 0.85, 0.34), PINK);
             f.read("流速", v, "m/s");

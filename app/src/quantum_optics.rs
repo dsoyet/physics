@@ -41,12 +41,28 @@ fn tomography(g: &Gallery, r: &mut Rig) {
         let axis = pose * [X, Y, Z][j];
         r.arrow(center - axis * 0.34, center + axis * 0.46, 0.004, c);
         r.label(
-            center + axis * 0.557 + Z * 0.068 + if j == 0 { Y * 0.135 } else { Vec3::ZERO },
+            center
+                + axis * 0.557
+                + Z * 0.068
+                + if j == 0 {
+                    Y * 0.207 + Z * 0.52 + X * 0.094
+                } else {
+                    Vec3::ZERO
+                },
             0.16,
             name,
             c,
         );
         if let Some(raw) = sample(f, ["对角差", "圆偏振差", "水平差"][j]) {
+            if basis == j {
+                let d = center + axis * 0.30 * raw as f32;
+                r.tube(d - Z * 0.011, d + Z * 0.011, 0.036, 0.029, GOLD);
+                r.rack(
+                    -0.219,
+                    format!("金环 · {}归一差 {raw:+.3}", labels[j]),
+                    GOLD,
+                );
+            }
             r.rod(
                 center + axis * (0.30 * raw as f32),
                 center + axis * (0.30 * raw as f32 + 0.009),
@@ -111,7 +127,9 @@ fn tomography(g: &Gallery, r: &mut Rig) {
         },
         PINK,
     );
-    r.rack(-0.23, "水平等分不足以判定混态", WHITE);
+    if n == 0. {
+        r.rack(-0.23, "水平等分不足以判定混态", WHITE);
+    }
     r.label(vec3(0.13, 0.62, 0.), 1.3, "偏振态空间  /  无量纲", BLUE);
 }
 
@@ -363,6 +381,24 @@ fn correlation(g: &Gallery, r: &mut Rig) {
                 let mean = blocks.iter().sum::<f64>() / 8.;
                 let se = (blocks.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / 56.).sqrt();
                 r.rack(-0.31, format!("实测 {g2:.3} ± {se:.3}  八组标准误"), MINT);
+                let at = |value: f64| vec3((0.425 + 0.191 * value) as f32, 0.447, 0.043);
+                r.line(at(0.), at(2.5), STEEL);
+                for i in 0..=5 {
+                    let a = at(i as f64 / 2.);
+                    r.line(a - Y * 0.018, a + Y * 0.018, WHITE);
+                }
+                r.line(at(g2 - se) + Z * 0.02, at(g2 + se) + Z * 0.02, GOLD);
+                for v in [g2 - se, g2 + se] {
+                    let a = at(v) + Z * 0.021;
+                    r.line(a - Y * 0.033, a + Y * 0.033, GOLD);
+                }
+                r.ball(at(g2) + Z * 0.034, 0.008, MINT);
+                r.label(
+                    vec3(0.65, 0.573, 0.055),
+                    0.66,
+                    "关联 0–2.5 · 金标 ±1 SE",
+                    GOLD,
+                );
             }
         } else {
             r.rack(-0.31, format!("实测 {g2:.3} · 暂停查看分组误差"), MINT);
@@ -633,7 +669,7 @@ fn teleport(g: &Gallery, r: &mut Rig) {
     r.block(latch, vec3(0.194, 0.094, 0.11), COPPER);
     r.handle(latch + Z * 0.076, 1, GOLD);
     r.label(
-        latch + Y * 0.13,
+        latch + Y * 0.161 + Z * 0.128,
         0.42,
         if n == 0 {
             "准备发送"
@@ -741,14 +777,19 @@ fn homodyne(g: &Gallery, r: &mut Rig) {
     if let Some(old) = g.reference_at_cursor() {
         for &(a, b, c) in &old.lines {
             if c == MINT {
-                r.line(point(a) - Z * 0.173, point(b) - Z * 0.173, BLUE);
+                let height = (b[1] - a[1]) as f32;
+                r.line(
+                    point(a) - Z * 0.173,
+                    point(a) + Y * height * 0.65 - Z * 0.173,
+                    BLUE,
+                );
             }
         }
         r.rack(-0.429, "分批投影 · 后排蓝 A，前排青 B", BLUE);
     }
     for &(a, b, c) in &f.lines {
         if c == MINT {
-            bar(r, point(a), (b[1] - a[1]) as f32, 0.009, MINT);
+            bar(r, point(a), (b[1] - a[1]) as f32 * 0.65, 0.009, MINT);
         } else if c == PINK {
             r.arrow(point(a), point(b), 0.006, PINK);
         } else {

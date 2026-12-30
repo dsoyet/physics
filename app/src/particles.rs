@@ -23,57 +23,128 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     };
     match g.index {
         80 => {
+            let time = g.moment();
+            let ready = time == run.clock.1;
+            let u = time as f32 / run.clock.1 as f32;
             r.block(vec3(-0.88, 0., -0.09), vec3(0.06, 1.08, 0.12), STEEL);
-            r.block(vec3(0.48, 0., -0.09), vec3(0.87, 0.64, 0.08), SLATE);
+            r.block(vec3(0.48, 0., -0.09), vec3(0.87, 0.61, 0.08), SLATE);
             r.block(vec3(0.48, 0., -0.041), vec3(0.83, 0.56, 0.035), INK);
+            let inspector = (3..=12).contains(&g.probe).then_some(g.probe);
+            let mut n = 2;
             for &(a, b, c) in &f.lines {
-                let u = point(a);
-                let v = point(b);
-                if a[0] > 0. {
-                    r.rod(u, v, if c == GOLD { 0.009 } else { 0.003 }, c)
-                } else if a[1] == b[1] && a[2] == 0. {
-                    r.block((u + v) * 0.5, vec3(v.x - u.x, 0.008, 0.08), c)
+                let (a, b) = (point(a), point(b));
+                if a.x > 0. {
+                    n += 1;
+                    let lit = ready && c == GOLD;
+                    r.rod(
+                        a,
+                        b,
+                        if lit { 0.009 } else { 0.003 },
+                        if lit { GOLD } else { BLUE },
+                    );
+                    if inspector == Some(n) {
+                        r.line(a - Z * 0.02, b - Z * 0.02, WHITE);
+                        r.tube(b + Z * 0.013, b + Z * 0.018, 0.022, 0.015, WHITE);
+                    }
+                } else if a.y == b.y && a.z == 0. {
+                    r.block((a + b) * 0.5, vec3(b.x - a.x, 0.008, 0.08), c);
                 } else {
-                    r.line(u, v, c)
+                    r.line(a + Z * 0.022, b + Z * 0.022, c);
                 }
             }
             for &(a, j) in &f.handles {
-                let grip = point(a) + X * (if j == 0 { -0.19 } else { 0.19 }) + Z * 0.085;
-                r.block(grip, vec3(0.124, 0.046, 0.06), COPPER);
+                let grip = point(a) + X * (if j == 0 { -0.162 } else { 0.187 }) + Z * 0.085;
+                r.block(grip, vec3(0.117, 0.046, 0.060), COPPER);
                 r.handle(grip + Z * 0.04, j, GOLD);
-                r.label(
-                    grip + Y * 0.106 + Z * 0.06,
-                    0.24,
-                    format!("n={}", p[j]),
-                    WHITE,
-                )
+                let label = grip + X * (if j == 0 { -0.179 } else { 0.199 }) + Z * 0.092;
+                r.block(label - Z * 0.01, vec3(0.193, 0.073, 0.012), INK);
+                r.label(label, 0.19, format!("n={}", p[j]), WHITE);
             }
-            for j in 0..=20 {
-                let a = at(0.10 + 0.0385 * j as f32, -0.27);
-                r.line(a, a + Y * if j % 5 == 0 { 0.04 } else { 0.016 }, WHITE)
+            r.rod(
+                vec3(-0.864, -0.295, 0.078),
+                vec3(-0.053, -0.295, 0.078),
+                0.011,
+                STEEL,
+            );
+            let aperture = vec3(-0.016, -0.195, 0.083);
+            r.tube(
+                aperture - X * 0.02,
+                aperture + X * 0.054,
+                0.048,
+                0.031,
+                if ready { GOLD } else { STEEL },
+            );
+            let scope = vec3(-0.713 + 0.568 * u, -0.195, 0.083);
+            r.tube(
+                scope - X * 0.123,
+                scope + X * 0.111,
+                0.059,
+                0.043,
+                if ready { MINT } else { COPPER },
+            );
+            r.rod(scope, scope - Y * 0.105, 0.016, STEEL);
+            if run.tick > 0 {
+                r.socket(scope + Z * 0.082, Probe(4000), MINT);
             }
             r.label(
-                at(0.48, -0.39),
-                0.86,
-                format!("发射窗  {:.1} nm", sample(f, "真空波长").unwrap()),
-                GOLD,
+                vec3(-0.467, -0.403, 0.111),
+                0.803,
+                if ready {
+                    "已对准 · 左拖离窗"
+                } else {
+                    "播放移镜 · 回看时可拖"
+                },
+                MINT,
             );
-            let wavelength = |n: f64| 1240. / (13.6 * (1. / p[1].powi(2) - 1. / n.powi(2)));
-            for n in [12., 3.] {
+            for j in 0..=20 {
+                let a = at(0.1 + 0.0385 * j as f32, -0.27);
+                r.line(a, a + Y * if j % 5 == 0 { 0.04 } else { 0.016 }, WHITE);
+            }
+            let wavelength = |n: f64| model::lab::hep::hydrogen_nm(n, p[1]);
+            for i in [3., 12.] {
                 r.label(
-                    at(if n == 12. { 0.16 } else { 0.82 }, 0.345),
-                    0.38,
-                    format!("{:.1} nm", wavelength(n)),
+                    at(if i == 12. { 0.16 } else { 0.82 }, 0.342),
+                    0.378,
+                    format!("{:.1} nm", wavelength(i)),
                     WHITE,
                 );
             }
-            r.rack(0.25, "横轴 · 真空波长向右增大", BLUE);
+            for i in 3..=12 {
+                let pos = vec3(
+                    0.151 + ((i - 3) % 5) as f32 * 0.165,
+                    -0.406 - 0.108 * ((i - 3) / 5) as f32,
+                    0.043,
+                );
+                r.b.tiles.push(Tile {
+                    at: r.map(pos),
+                    width: 0.132,
+                    height: 0.086,
+                    text: i.to_string(),
+                    action: Some(Probe(i)),
+                    color: if Some(i) == inspector { MINT } else { WHITE },
+                });
+            }
+            r.rack(0.263, "横轴 · 真空波长向右增大", BLUE);
             r.rack(
-                0.11,
+                0.13,
                 if p[1] == 1. {
                     "紫外区 · 伪彩"
                 } else {
                     "高阶线向短波聚集"
+                },
+                WHITE,
+            );
+            r.rack(
+                -0.007,
+                format!("模型线 {:.2} nm", sample(f, "真空波长").unwrap()),
+                GOLD,
+            );
+            r.rack(
+                -0.152,
+                if let Some(i) = inspector {
+                    format!("核对 {i}→{}  {:.2} nm", p[1], wavelength(i as f64))
+                } else {
+                    "选窗下级号定位参考线".to_owned()
                 },
                 WHITE,
             );
@@ -100,10 +171,37 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.dial(vec3(-0.84, -0.43, 0.12), 0, p[0] as f32 * 10., GOLD);
             r.label(vec3(-0.45, -0.46, 0.12), 0.48, "磁场 / 转镜筒", GOLD);
             r.rack(0.13, "中央 π · 两侧 σ 分量", WHITE);
-            r.block(vec3(0.47, -0.16, -0.05), vec3(0.94, 0.54, 0.045), INK);
-            trace(&mut r);
+            r.rod(lens, lens + axis * 0.114, 0.013, STEEL);
+            let phase = g.moment() as f64 * run.clock.0 / run.clock.1 as f64;
+            let mut other = p.clone();
+            other[1] = if p[1] < std::f64::consts::FRAC_PI_4 {
+                std::f64::consts::FRAC_PI_2
+            } else {
+                0.
+            };
+            let comparison = model::lab::hep::solve(2, &other, phase, run.seed);
+            for (row, data) in [f, &comparison].into_iter().enumerate() {
+                let base = 0.027 - row as f32 * 0.31;
+                let map = |a| {
+                    let point = point(a);
+                    vec3(point.x, base + (point.y + 0.4) * 0.476, 0.)
+                };
+                r.block(
+                    vec3(0.47, base + 0.087, -0.05),
+                    vec3(0.95, 0.225, 0.045),
+                    INK,
+                );
+                for &(a, b, c) in &data.lines {
+                    if c == BLUE {
+                        r.line(map(a), map(b), if row == 0 { MINT } else { PINK });
+                    } else if row == 0 {
+                        r.line(point(a), point(b), c);
+                    }
+                }
+                r.ball(map(data.balls[1].0), 0.012, GOLD);
+            }
             for k in -1..=1 {
-                let y = 0.36 + k as f32 * sample(f, "频移").unwrap() as f32 * 3.6e-11;
+                let y = 0.40 + k as f32 * sample(f, "频移").unwrap() as f32 * 3.1e-11;
                 r.rod(
                     at(0.19, y),
                     at(0.74, y),
@@ -111,7 +209,18 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     if k == 0 { MINT } else { GOLD },
                 );
             }
-            r.label(at(0.47, -0.5), 0.97, "频偏 −5.5 至 +5.5 GHz", WHITE);
+            r.handle(vec3(0.817, -0.473, 0.119), 2, WHITE);
+            r.label(at(0.388, -0.467), 0.731, "±5.5 GHz   拖环调宽", WHITE);
+            r.rack(
+                -0.027,
+                format!(
+                    "上窗  {:.0}°   下窗对照  {:.0}°",
+                    p[1].to_degrees(),
+                    other[1].to_degrees()
+                ),
+                MINT,
+            );
+            r.rack(-0.174, "同磁场、同谱宽 · 峰强示意", PINK);
         }
         82 => {
             r.block(vec3(-0.53, 0., -0.05), vec3(0.86, 0.85, 0.07), SLATE);
@@ -133,11 +242,20 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.rack(-0.20, "阵列 1 号尚未衰变", WHITE);
             }
             if let Some(v) = sample(f, "半对数斜率") {
-                r.rack(-0.36, format!("斜率 {:.3e} /s", v), MINT);
+                r.rack(-0.36, format!("半对数斜率 {:.3e} /s", v), MINT);
             }
             r.rack(0.24, "存活率  /  时间 0–6 μs", MINT);
             r.rack(0.10, "蓝线 95% 近似区间", BLUE);
             r.rack(-0.04, "金线为指数模型", GOLD);
+            r.rack(
+                0.377,
+                if p[1] == 0. {
+                    "固有时钟 · 阵列共用种子"
+                } else {
+                    "实验室钟 · 同组寿命样本"
+                },
+                WHITE,
+            );
         }
         83 | 84 => {
             let hist = g.index == 84;
@@ -146,19 +264,27 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.rod(o - d * 0.39, o + d * 0.39, 0.004, STEEL)
             }
             r.tube(o - Z * 0.07, o - Z * 0.04, 0.413, 0.4, SLATE);
-            r.ball(o, 0.035, WHITE);
+            r.ball(o, 0.013, WHITE);
+            // The parent moves along +x. In the two-body exercise the
+            // transverse component is z. Show the x-z plane face-on.
+            let vectors = if hist {
+                Quat::IDENTITY
+            } else {
+                Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2)
+            };
+            let split = hist && g.probe == 31;
             for &(a, b, c) in &f.lines {
                 let u = point(a);
                 let v = point(b);
                 if u == o {
-                    r.arrow(u, v, 0.011, c);
+                    let sign = if c == GOLD { 1. } else { -1. };
+                    let start = if split { o + Y * 0.19 * sign } else { o };
+                    let end = start + vectors * (v - o) * if split { 0.47 } else { 1. };
+                    r.arrow(start, end, if hist { 0.009 } else { 0.007 }, c);
                     if hist {
-                        r.label(
-                            v + Y * 0.055,
-                            0.13,
-                            if c == GOLD { "μ+" } else { "μ−" },
-                            WHITE,
-                        )
+                        let label = vec3(-0.49, 0.392 * sign, 0.219);
+                        r.line(end, label - Y * sign * 0.053, c);
+                        r.label(label, 0.179, if c == GOLD { "μ+" } else { "μ−" }, WHITE)
                     }
                 } else if hist && v.y > u.y {
                     let count = ((v.y - u.y) * sample(f, "总数").unwrap() as f32).round();
@@ -169,18 +295,19 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                         vec3(0.70 / p[1] as f32, h, 0.11),
                         if g.probe == bin { GOLD } else { c },
                     );
-                    let at = r.map(u + Y * (h * 0.52) + Z * 0.075);
-                    let width = 0.68 / p[1] as f32;
+                    let slot = u.with_y(-0.446 + 0.101 * ((bin - 1) % 2) as f32) + Z * 0.095;
+                    let at = r.map(slot);
+                    let width = 0.686 / p[1] as f32;
                     r.b.tiles.push(Tile {
                         at,
                         width,
-                        height: 0.105,
-                        text: String::new(),
+                        height: 0.068,
+                        text: format!("{bin}"),
                         action: Some(Probe(bin)),
                         color: WHITE,
                     });
                     r.label(
-                        u + Y * (h + 0.06) + Z * 0.061,
+                        u + Y * (h + 0.06).max(0.225) + Z * 0.065,
                         0.12,
                         format!("{count}"),
                         WHITE,
@@ -188,9 +315,34 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 }
             }
             if hist {
+                let shelf = vec3(-0.492, -0.551, 0.134);
+                r.block(shelf, vec3(0.738, 0.073, 0.088), SLATE);
+                for j in 0..5 {
+                    let record = shelf + X * (0.113 * (j as f32 - 2.));
+                    r.block(record + Y * 0.04, vec3(0.096, 0.08, 0.023), STEEL);
+                    for side in [-1., 1.] {
+                        let q = record + X * side * 0.023 + Y * 0.049 + Z * 0.021;
+                        r.line(
+                            q - Y * 0.014,
+                            q + Y * 0.014,
+                            if side > 0. { MINT } else { GOLD },
+                        );
+                    }
+                }
+                if sample(f, "重建质量").is_some() {
+                    r.socket(shelf + Z * 0.089, Probe(if split { 32 } else { 31 }), GOLD);
+                }
                 r.block(vec3(0.49, 0., -0.12), vec3(0.90, 1.0, 0.06), INK);
                 r.handle(vec3(0.49, -0.56, 0.13), 1, BLUE);
-                r.rack(-0.45, "选柱查事例，重复选取轮换", MINT);
+                r.rack(
+                    -0.45,
+                    if split {
+                        "再点架上金圈合并 · 只对准动量"
+                    } else {
+                        "点架上金圈取对 · 点箱号轮换"
+                    },
+                    MINT,
+                );
                 r.dial(vec3(-0.86, 0.44, 0.13), 0, p[0] as f32 * 3., MINT);
                 r.dial(vec3(-0.15, 0.44, 0.13), 3, p[3] as f32 * 0.2, GOLD);
                 r.label(at(0.49, 0.56), 0.87, "合成事例 70–110 GeV", WHITE);
@@ -240,7 +392,16 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.dial(at(-0.79, 0.), 0, p[0] as f32, GOLD);
                 r.dial(at(0.79, 0.), 1, p[1] as f32 * 3., BLUE);
                 if f.handles.len() > 1 {
-                    r.handle(point(f.handles[1].0) + Z * 0.06, 2, MINT);
+                    let target = vectors * point(f.handles[1].0);
+                    r.handle(target + Z * 0.066, 2, MINT);
+                    let (u, v) = (vectors * point(f.lines[0].1), vectors * point(f.lines[1].1));
+                    if u.length() > 0.00001 && v.length() > 0.00001 {
+                        r.rack(
+                            -0.491,
+                            format!("动量夹角 {:.2}°", u.angle_between(v).to_degrees()),
+                            MINT,
+                        );
+                    }
                     let mut x = -0.52;
                     for (name, c) in [("能量一", GOLD), ("能量二", MINT)] {
                         let w = sample(f, name).unwrap() as f32 * 0.085;
@@ -248,10 +409,11 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                         x += w;
                     }
                 }
-                r.label(at(0., 0.53), 1.2, "动量空间  /  下方为两子能量", WHITE);
+                r.label(at(0., 0.53), 1.43, "右 +px / 上 +pz · 下方两子能量", WHITE);
             }
         }
         85 => {
+            let cut = g.probe == 1;
             for z in [-0.32, 0.32] {
                 for x in [-0.94, 0.10] {
                     r.rod(vec3(x, -0.44, z), vec3(x, 0.49, z), 0.013, STEEL)
@@ -259,8 +421,20 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.rod(vec3(-0.94, -0.44, z), vec3(0.10, -0.44, z), 0.015, STEEL)
             }
             for &(a, b, c) in &f.lines {
-                if a[1] == 0.28 {
-                    r.rod(point(a), point(b), 0.009, c)
+                if a[1] == 0.28 && a[0] > 0.1 {
+                    r.rod(point(a), point(b), 0.009, c);
+                    if c == GOLD {
+                        r.ball(point(b), 0.012, GOLD);
+                    }
+                } else if a[0] <= 0.11 && a[2] == b[2] && a[0] != b[0] {
+                    if !cut || a[2] <= 0. {
+                        let tilt = Quat::from_rotation_x(0.255);
+                        r.line(
+                            tilt * point(a),
+                            tilt * point(b),
+                            if a[2] == 0. { MINT } else { 0x345680 },
+                        );
+                    }
                 } else {
                     r.line(point(a), point(b), c)
                 }
@@ -269,11 +443,46 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.ball(point(a), d as f32, c)
             }
             r.dial(vec3(-0.78, -0.27, 0.36), 0, p[0] as f32 * 2., GOLD);
-            r.handle(vec3(-0.42, 0., 0.38), 2, MINT);
-            r.handle(point(f.handles[0].0) + Z * 0.05, 1, WHITE);
-            r.label(at(0.54, 0.57), 0.8, "±波矢 · 自然单位", WHITE);
-            r.rack(0.13, "左 · 周期截面平行复制", BLUE);
-            r.rack(-0.02, "右下 · 模振幅相图", MINT);
+            let packet = f.lines[2 * 64 + 32].0;
+            let knob = vec3(-0.42, 0.29 * packet[1] as f32, 0.379);
+            r.rod(point(packet), knob, 0.006, STEEL);
+            r.handle(knob + Z * 0.036, 2, MINT);
+            let mode = point(f.handles[0].0).with_y(0.052) + Z * 0.103;
+            r.line(mode, point(f.handles[0].0), STEEL);
+            r.handle(mode, 1, WHITE);
+            r.socket(vec3(-0.128, -0.269, 0.386), Probe(u16::from(!cut)), GOLD);
+            r.label(
+                at(0.54, 0.583),
+                0.81,
+                format!("k = ±{}  /  截断 {}", p[1], p[2]),
+                WHITE,
+            );
+            let origin = at(0.54, -0.26);
+            r.line(origin - X * 0.27, origin + X * 0.27, STEEL);
+            r.line(origin - Y * 0.247, origin + Y * 0.241, STEEL);
+            r.label(origin + X * 0.328, 0.122, "q", WHITE);
+            r.label(origin - Y * 0.29, 0.32, "q′/ω", WHITE);
+            r.rack(0.196, "青环调扰动带宽 · 金环切面", MINT);
+            r.rack(
+                0.053,
+                if cut {
+                    "已移开前层 · 中央为实场"
+                } else {
+                    "周期盒 · 各深度为平行截面"
+                },
+                BLUE,
+            );
+            r.rack(-0.105, "白环选模 · 金柱为正负伙伴", GOLD);
+            r.rack(-0.27, "相图横轴振幅，纵轴导数 / ω", WHITE);
+            r.rack(
+                -0.412,
+                if p[1] > p[2] {
+                    "所选模式在重构截止之外"
+                } else {
+                    "经典振幅平方不代表概率"
+                },
+                BLUE,
+            );
         }
         86 => {
             r.rod(-X * 0.92, X * 0.92, 0.018, SLATE);
@@ -281,29 +490,59 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 if c == WHITE {
                     r.rod(point(a), point(b), 0.011, c)
                 } else if c == GOLD {
-                    r.arrow(point(a), point(b), 0.007, c)
+                    r.arrow(point(a), point(b), 0.007, c);
+                    let middle = (point(a) + point(b)) * 0.5;
+                    r.rod(middle - Y * 0.051, middle - Y * 0.054, 0.013, c);
                 } else {
-                    r.rod(point(a), point(b), 0.005, c);
-                    r.ball(point(b), 0.009, c)
+                    r.rod(point(a), point(b), if c == PINK { 0.006 } else { 0.004 }, c);
+                    r.b.beads.push((r.map(point(b)), 0.009, c));
                 }
             }
             r.dial(vec3(-0.82, 0.4, 0.24), 0, p[0] as f32, MINT);
             for &(u, j) in f.handles.iter().take(2) {
                 r.handle(point(u) + Z * 0.08, j, GOLD)
             }
-            r.rack(0.15, "框内青针 · 复场相位", MINT);
-            r.rack(0.01, "下方金箭头 · 边界流量", GOLD);
+            let t = g.moment() as f64 / 150.;
+            let [q0, ..] = model::lab::hep::charge_window(p, 0.);
+            let delta = sample(f, "局域荷").unwrap() - q0;
+            // Integrate the two physical currents independently of Q(t).
+            let mut integral = 0.;
+            let at_t =
+                |u: f64, q: f64| vec3(1.235 + u as f32 * 0.126, -0.51 + 0.016 * q as f32, 0.061);
+            let mut prev = at_t(0., q0);
+            for j in 0..96 {
+                let (u, v) = (t * (j as f64 + 0.5) / 96., t * (j + 1) as f64 / 96.);
+                let [_, left, right] = model::lab::hep::charge_window(p, u);
+                integral += (left - right) * t / 96.;
+                let pos = at_t(v, model::lab::hep::charge_window(p, v)[0]);
+                r.b.lines.push((r.map(prev), r.map(pos), MINT));
+                prev = pos;
+            }
+            r.line(at_t(0., 0.), at_t(8., 0.), STEEL);
+            r.rack(0.204, "青色复场 · 粉色时间导数", MINT);
+            r.rack(
+                0.071,
+                format!(
+                    "左入 {:+.4}  右出 {:+.4}",
+                    sample(f, "左流").unwrap(),
+                    sample(f, "右流").unwrap()
+                ),
+                GOLD,
+            );
+            r.rack(-0.055, format!("净流入积分 {integral:+.4}"), WHITE);
+            r.rack(-0.178, format!("局域荷变化 {delta:+.4}"), MINT);
+            r.rack(-0.466, "局域荷 / 自然时间 0–8", BLUE);
         }
         87 => {
             let tilt = Quat::from_rotation_x(1.02);
-            let map = |a| tilt * point(a);
+            let map = |a| tilt * (point(a) * vec3(0.84, 0.87, 0.42 / 0.38)) + Y * 0.105;
             for (j, &(a, b, c)) in f.lines.iter().enumerate() {
                 if a[2] > 0.14 && a[0].abs() < 0.31 {
                     continue;
                 }
                 let [u, v] = if j < 44 {
-                    let z = vec3(0., a[1] as f32, 0.);
-                    [tilt * z, tilt * z]
+                    let z = map(f.handles[1].0);
+                    [z, z]
                 } else {
                     let (m, n, _) = f.lines[j - 44];
                     [map(m), map(n)]
@@ -312,15 +551,59 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     [u, map(a), map(b), v],
                     if j % 2 == 0 { SLATE } else { STEEL },
                 );
-                r.line(map(a) + Y * 0.006, map(b) + Y * 0.006, c)
+                r.line(
+                    map(a) + Y * 0.006,
+                    map(b) + Y * 0.006,
+                    if p[0] == 1. { c } else { BLUE },
+                )
             }
-            let probe = map(f.balls[0].0);
-            r.rod(probe, probe + Y * 0.30, 0.014, COPPER);
-            r.ball(probe, 0.036, GOLD);
-            r.handle(probe + Y * 0.30 + Z * 0.05, 3, WHITE);
+            let (s, c) = (p[3] as f32).sin_cos();
+            let base = tilt * vec3(0., -0.38 * 0.87, 0.) + Y * 0.105;
+            let radial = tilt * vec3(c, 0., s);
+            let tangent = tilt * vec3(-s, 0., c);
+            let foot = base + radial * (p[0].max(0.).sqrt() as f32 * 0.42);
+            let mut conjugate = p.clone();
+            conjugate[2] = 1. - p[2];
+            let other = model::lab::hep::solve(8, &conjugate, g.moment() as f64 / 200., run.seed);
+            let probes = if p[2] > 0.5 { [f, &other] } else { [&other, f] };
+            for (j, probe) in probes.iter().enumerate() {
+                let tip = map(probe.balls[0].0);
+                let c = [GOLD, MINT][j];
+                let dir = [radial, tangent][j];
+                r.arrow(foot + Z * 0.065, foot + dir * 0.195 + Z * 0.065, 0.007, c);
+                r.rod(tip, tip + Z * 0.112, 0.008, c);
+                r.ball(tip + Z * 0.112, 0.021, c);
+                r.rack(
+                    -0.139 - j as f32 * 0.13,
+                    format!(
+                        "{} ΔV {:.6}",
+                        ["径向", "切向"][j],
+                        sample(probe, "势能增量").unwrap()
+                    ),
+                    c,
+                );
+            }
+            let cap = foot.with_z(0.478) + Y * 0.073;
+            r.rod(foot, cap, 0.008, COPPER);
+            r.handle(cap + Z * 0.039, 3, WHITE);
+            let origin = vec3(-0.746, -0.36, 0.131);
+            for (axis, name) in [(X, "x"), (-Z, "y"), (Y, "V")] {
+                let d = tilt * axis;
+                r.arrow(origin, origin + d * 0.157, 0.005, WHITE);
+                r.label(origin + d * 0.226, 0.116, name, WHITE);
+            }
             r.dial(vec3(-0.78, 0.24, 0.14), 0, p[0] as f32 * 2., GOLD);
             r.dial(vec3(0.79, 0.24, 0.14), 2, p[2] as f32 * 1.57, BLUE);
-            r.rack(0.02, "场分量平面 · 高度为势能密度", MINT);
+            r.rack(
+                0.01,
+                format!(
+                    "二次系数 {:+.3} · {}",
+                    -2. * p[0] * p[1],
+                    if p[0] > 0. { "环谷" } else { "单碗" }
+                ),
+                WHITE,
+            );
+            r.rack(-0.41, "x、y 为场分量 · V 势能密度", BLUE);
         }
         _ => unreachable!(),
     }

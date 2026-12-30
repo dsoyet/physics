@@ -689,7 +689,7 @@ def tube(r):
 
 
 def doppler(r):
-    velocity, f = r.p
+    velocity, f = r.p[:2]
     for _, y in r.points():
         r.check("源频", f)
         for side, sign in [("右", 1), ("左", -1)]:

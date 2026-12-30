@@ -209,14 +209,19 @@ fn plot(f: &mut Frame, n: usize, col: u32, g: impl Fn(f64) -> Point) {
         a = b;
     }
 }
+fn binary_phase(j:usize)->f64{
+    TAU * j as f64 / 80.
+}
+/// Wavelength pair at one acquisition date, before applying either tracking
+/// hypothesis. A coincidence must not be assigned to an individual star.
+pub fn wavelengths(p:&[f64],j:usize)->[f64;2] {
+    let rv=p[1]*p[0].sin()*binary_phase(j).cos();
+    [500.*(1.+rv/C),500.*(1.-2.*rv/C)]
+}
 fn binary(f: &mut Frame, p: &[f64], t: f64) {
     let (inc, v, reveal, swap) = (p[0], p[1], p[2] > 0.5, p[3] > 0.5);
     let n = ((t * 80. / PERIOD + 1e-10).floor() as usize).min(159);
-    let phase = |j: usize| TAU * j as f64 / 80.;
-    let waves = |j: usize| {
-        let rv = v * inc.sin() * phase(j).cos();
-        [500. * (1. + rv / C), 500. * (1. - 2. * rv / C)]
-    };
+    let waves = |j:usize| wavelengths(p,j);
     let mut series: [Vec<(usize, f64)>; 2] = Default::default();
     let mut mixed = 0;
     let chart = |j: usize, w: f64| [0.48 + 3.9 * (w - 500.), -0.53 + j as f64 * 0.0066, 0.];
@@ -287,9 +292,11 @@ fn binary(f: &mut Frame, p: &[f64], t: f64) {
     f.ball(pivot, 0.024, WHITE);
     f.handle(pivot, 2);
     f.handle([0.48, 0., 0.], 0);
-    for w in waves(n) {
-        let x = -0.5 + 3.9 * (w - 500.);
-        f.line([x, 0.43, 0.], [x, 0.57, 0.], MINT);
+    let [first,second]=waves(n);
+    for (j,w) in [first,second].into_iter().enumerate() {
+        if j==1 && (first-second).abs()<1e-10 { continue; }
+        let x=-0.5+3.9*(w-500.);
+        f.line([x,0.43,0.],[x,0.57,0.],MINT);
     }
     if reveal {
         for (s, col) in [(1., MINT), (-2., GOLD)] {
@@ -302,14 +309,16 @@ fn binary(f: &mut Frame, p: &[f64], t: f64) {
                 ]
             };
             plot(f, 64, col, |u| orbit(TAU * u));
-            let pt = orbit(phase(n));
+            let pt = orbit(binary_phase(n));
             f.ball(pt, 0.027, col);
             f.handle(pt, 0);
-            f.line(
-                pt,
-                [pt[0], pt[1], pt[2] - d * inc.sin() * phase(n).cos() * 0.35],
-                col,
-            );
+            let (sin,cos)=binary_phase(n).sin_cos();
+            let scale=0.56*d;
+            let velocity=[pt[0]-scale*sin,pt[1]+scale*cos*inc.cos(),pt[2]-scale*cos*inc.sin()];
+            let projection=[pt[0],pt[1],velocity[2]];
+            f.line(pt,velocity,BLUE);
+            f.line(velocity,projection,PINK);
+            f.line(pt,projection,col);
         }
         f.read("间距", 3. * v * PERIOD / TAU, "m");
     }
