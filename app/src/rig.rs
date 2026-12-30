@@ -301,7 +301,11 @@ mod tests {
     #[test]
     fn induction_and_clock_event_anchors_match_the_selected_tick() {
         let (g, b) = frame(24, 600);
-        assert!(handle(&b, 3).x.abs() < 1e-6);
+        // The probe is in front of the magnet. Undo the whole apparatus yaw
+        // before comparing its coordinate with the coil centre in local space.
+        let yaw = crate::gallery::electromagnetism::yaw(&g);
+        let magnet = Quat::from_rotation_y(-yaw) * handle(&b, 3);
+        assert!(magnet.x.abs() < 1e-6);
         assert!(sample(&g.frame, "开路电压").unwrap().abs() < 5e-5);
         assert!((sample(&g.frame, "单匝磁通").unwrap() - 0.0001).abs() < 1e-10);
         let (g, b) = frame(64, 300);

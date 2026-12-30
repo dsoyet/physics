@@ -18,6 +18,19 @@ pub struct Param {
     pub step: f64,
 }
 impl Param {
+    /// Express UI steps relative to the calibrated default. Otherwise +0.05
+    /// then -0.05 can turn 0.1 into 0.10000000000000002, moving an endpoint
+    /// test to the wrong side of a gate. Preserve off-grid imported values.
+    pub fn detent(&self, value: f64, steps: i32) -> f64 {
+        let n = (value - self.default) / self.step;
+        let tolerance = 8. * f64::EPSILON * value.abs().max(self.default.abs()).max(self.step);
+        let x = if (value - (self.default + n.round() * self.step)).abs() <= tolerance {
+            self.default + (n.round() + f64::from(steps)) * self.step
+        } else {
+            value + f64::from(steps) * self.step
+        };
+        x.clamp(self.min, self.max)
+    }
     fn accepts(&self, v: f64) -> bool {
         if !(self.min..=self.max).contains(&v) {
             return false;
@@ -387,6 +400,12 @@ fn no_future_event_disclosure() {
     );
     old.samples[0].readings[0].1 *= 2.;
     assert!(Recipe::restore(&serde_json::to_string(&old).unwrap()).is_err());
+}
+#[test]
+fn return_to_calibrated_gate() {
+    let p = &lookup(24).unwrap().0.params[0];
+    assert_eq!(p.detent(p.detent(0.1, 1), -1), 0.1);
+    assert_eq!(p.detent(0.112, 1), 0.112 + 0.05);
 }
 #[test]
 fn clock_contract() {

@@ -26,6 +26,7 @@ struct Adjust {
 #[derive(Default)]
 pub(super) struct Controls {
     adjustments: [Option<Adjust>; 2],
+    scrub: Option<(usize, Vec3, Option<u64>)>,
     interrupted: [bool; 2],
     scale_start: Option<(f32, f32)>,
     neutral: [[bool; 2]; 2],
@@ -52,6 +53,10 @@ impl Lab {
     pub(super) fn cancel(&mut self) {
         if let Some((_, original)) = self.controls.scale_start.take() {
             self.placement.scale = original;
+        }
+        if let Some((_, _, prior)) = self.controls.scrub.take() {
+            self.gallery.cursor = prior;
+            self.gallery.refresh();
         }
         self.controls.adjustments = [None; 2];
         self.controls.interrupted = [false; 2];
@@ -86,8 +91,22 @@ impl Lab {
                 .and_then(|(o, d)| view::hit(&scene, o, d))
                 .filter(|&(target, p)| {
                     views.is_none_or(|eyes| {
-                        view::visible(&scene, p, eyes)
-                            && view::visible(&scene, view::center(&scene, target), eyes)
+                        // Two physical selectors can adjust the same parameter
+                        // (e.g. the basis dial and highlighted tomography axis).
+                        let center = if let PanelAction(action) = target {
+                            self.board
+                                .tiles
+                                .iter()
+                                .filter(|t| t.action == Some(action))
+                                .min_by(|a, b| {
+                                    a.at.distance_squared(p)
+                                        .total_cmp(&b.at.distance_squared(p))
+                                })
+                                .map_or(p, |t| t.at)
+                        } else {
+                            view::center(&scene, target)
+                        };
+                        view::visible(&scene, p, eyes) && view::visible(&scene, center, eyes)
                     })
                 })
         });
@@ -145,6 +164,35 @@ impl Lab {
                 c.side = i;
             }
         }
+        // Rewind also serves as a continuous time ruler. Only replay already
+        // recorded ticks. Moving or losing a hand must not edit the source run.
+        if let Some((side, start, prior)) = c.scrub {
+            let h = hands[side];
+            let point = h.aim.and_then(|(o, d)| {
+                (d.z < -0.001 && o.z > start.z).then(|| (o, o + d * ((start.z - o.z) / d.z)))
+            });
+            if let Some((o, p)) = point.filter(|_| !h.secondary && !press[1 - side].contains(&true))
+            {
+                let g = &mut self.gallery;
+                let end = g.runs[&g.index].tick;
+                let dx = p.x - start.x;
+                if dx.abs() > 0.014 {
+                    let from = prior.unwrap_or(end) as f64;
+                    let dest = (from + dx as f64 * end as f64 / 1.1)
+                        .round()
+                        .clamp(0., end as f64) as u64;
+                    g.cursor = Some(dest);
+                    g.refresh();
+                }
+                c.ray = Some((o, p));
+                if h.trigger < 0.32 {
+                    c.scrub = None;
+                }
+            } else {
+                self.cancel();
+            }
+            return;
+        }
         // Independent hands own separate targets. Only explicit releases
         // commit, and crossing a panel while dragging never presses it.
         if c.drag.is_none() {
@@ -189,8 +237,9 @@ impl Lab {
                             return Some((field, h.grip.unwrap(), true));
                         }
                         if press[side][0]
-                            && hits[side].is_some_and(|(target, _)| {
+                            && hits[side].is_some_and(|(target, p)| {
                                 target == PanelAction(protocol::Panel::Handle(field))
+                                    && (p.z - t.at.z).abs() < 0.0001
                             })
                             && let Some((o, d)) = h.aim
                             && d.z < -0.01
@@ -240,7 +289,9 @@ impl Lab {
                 let (s, _) = model::lab::lookup(active).unwrap();
                 let def = &s.params[a.field];
                 let x = self.gallery.runs[&active].params[a.field];
-                let pitch = if active == 8 && (1..=2).contains(&a.field) {
+                let pitch = if active == 20 && a.field == 0 && self.gallery.probe == 1 {
+                    0.10
+                } else if active == 8 && (1..=2).contains(&a.field) {
                     0.88 * 2.2 * def.step as f32
                 } else {
                     0.05
@@ -249,7 +300,7 @@ impl Lab {
                 if (if a.near { h.squeeze } else { h.trigger }) < 0.32 {
                     commits.push((a.field, a.steps, side));
                 } else {
-                    let y = (x + def.step * a.steps as f64).clamp(def.min, def.max);
+                    let y = def.detent(x, a.steps);
                     hint = Some(
                         if active == 88 && a.field < 2 && self.gallery.runs[&active].params[2] == 0.
                         {
@@ -371,6 +422,9 @@ impl Lab {
 
         if clicks[i] {
             self.placement.anchor(input.head);
+            if let Some(views) = self.views {
+                self.placement.fit(views)
+            }
             return;
         }
         if h.grip.is_some() || h.aim.is_some() {
@@ -411,6 +465,12 @@ impl Lab {
         };
         self.controls.hover = Some(target);
         if self.restoring || !press[i][grip as usize] {
+            return;
+        }
+        if target == PanelAction(protocol::Panel::Rewind) {
+            self.controls.scrub = Some((i, p, self.gallery.cursor));
+            self.panel(protocol::Panel::Rewind);
+            self.say("按住回看左右拖动 · 仅在已有记录内选时刻 · 次键取消");
             return;
         }
         if matches!(target, Ball | Length | Seek(_)) {

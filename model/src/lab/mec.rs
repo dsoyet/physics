@@ -400,6 +400,50 @@ struct Trace {
 thread_local! {
 static CHAOS:RefCell<Option<Trace>>=const{RefCell::new(None)};
 }
+
+fn lorenz_rate([x, y, z, _]: State, rho: f64) -> State {
+    [10. * (y - x), x * (rho - z) - y, x * y - 8. * z / 3., 0.]
+}
+fn lorenz_point([x, y, z, _]: State) -> Point {
+    [x * 0.023, y * 0.017, (z - 25.) * 0.018]
+}
+
+/// Four prepared neighbours for the optional ensemble layer. The two measured
+/// trajectories retain their original initial conditions and sample history.
+/// Cache one trajectory head only. Seeking backwards deterministically restarts.
+pub fn neighbors(p: &[f64], tick: u64) -> [Point; 4] {
+    struct Cloud {
+        key: [f64; 2],
+        step: usize,
+        states: [State; 4],
+    }
+    thread_local! {
+        static CLOUD: RefCell<Option<Cloud>>=const{RefCell::new(None)};
+    }
+    let key = [p[0], p[1]];
+    let h = 1. / (240. * p[1]);
+    let n = (tick as f64 / 12. / h).round() as usize;
+    CLOUD.with_borrow_mut(|cache| {
+        if cache.as_ref().is_none_or(|a| a.key != key || a.step > n) {
+            *cache = Some(Cloud {
+                key,
+                step: 0,
+                states: [
+                    [0.99999, 1., 1., 0.],
+                    [1., 1.00001, 1., 0.],
+                    [1., 0.99999, 1., 0.],
+                    [1., 1., 1.00001, 0.],
+                ],
+            });
+        }
+        let run = cache.as_mut().unwrap();
+        while run.step < n {
+            run.states = run.states.map(|x| rk4(x, h, |y| lorenz_rate(y, p[0])));
+            run.step += 1;
+        }
+        run.states.map(lorenz_point)
+    })
+}
 fn chaotic(f: &mut Frame, lorenz: bool, p: &[f64], t: f64) {
     let h = if lorenz {
         1. / (240. * p[1])
@@ -409,7 +453,7 @@ fn chaotic(f: &mut Frame, lorenz: bool, p: &[f64], t: f64) {
     let key = [if lorenz { -p[0] } else { p[0] }, p[1], p[2]];
     let deriv = |[a, b, u, v]: State| {
         if lorenz {
-            [10. * (b - a), a * (p[0] - u) - b, a * b - 8. * u / 3., 0.]
+            lorenz_rate([a, b, u, v], p[0])
         } else {
             let (s, c) = (a - b).sin_cos();
             let z = -G * b.sin() + s * u * u;
@@ -420,7 +464,7 @@ fn chaotic(f: &mut Frame, lorenz: bool, p: &[f64], t: f64) {
     let first = |a: f64| [0.225 * a.sin(), 0.09 - 0.225 * a.cos(), 0.];
     let at = |[a, b, c, _]: State| {
         if lorenz {
-            [a * 0.023, b * 0.017, (c - 25.) * 0.018]
+            lorenz_point([a, b, c, 0.])
         } else {
             let q = first(a);
             [q[0] + 0.225 * b.sin(), q[1] - 0.225 * b.cos(), 0.]
@@ -455,14 +499,21 @@ fn chaotic(f: &mut Frame, lorenz: bool, p: &[f64], t: f64) {
         }
         let state = rows[n];
         let current = state[0];
-        let rate = n.div_ceil(400).max(1);
         for (index, color) in [(0, MINT), (1, PINK)] {
             let q = at(state[index]);
             f.ball(q, 0.03, color);
             if index == 0 {
                 f.handle(q, 0);
             }
-            for i in (0..n).step_by(rate) {
+            // Integrate and count the complete prefix. Limit only the visual
+            // tails so late-time samples cannot shortcut across the attractor.
+            let first_step = if lorenz {
+                n.saturating_sub(([6., 2.][index] / h) as usize)
+            } else {
+                0
+            };
+            let rate = (n - first_step).div_ceil(400).max(1);
+            for i in (first_step..n).step_by(rate) {
                 let j = (i + rate).min(n);
                 f.line(at(rows[i][index]), at(rows[j][index]), color);
                 if !lorenz && index == 0 {

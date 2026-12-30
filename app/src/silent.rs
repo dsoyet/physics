@@ -315,8 +315,7 @@ fn camera<const W: u32, const H: u32>() -> impl FnMut(&Lab, [Mat4; 2], usize, &s
         device.poll(PollType::wait_indefinitely()).unwrap();
         let mut png = png::Encoder::new(File::create(path).unwrap(), W, H);
         png.set_color(png::ColorType::Rgba);
-        png.set_compression(png::Compression::Fast);
-        png.set_filter(png::Filter::NoFilter);
+        png.set_compression(png::Compression::Balanced);
         let bytes = staging.slice(..).get_mapped_range().unwrap();
         let pixels: Vec<u8> = bytes
             .chunks_exact(stride as usize)

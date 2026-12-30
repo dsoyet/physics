@@ -218,6 +218,8 @@ pub enum Panel {
     Page,
     Parameter(usize),
     Handle(usize),
+    Probe(u16),
+    Locate(u64),
     Change(i32),
     Run,
     Advance,

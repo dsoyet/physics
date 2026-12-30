@@ -77,8 +77,10 @@ pub(crate) struct Gallery {
     pub runs: BTreeMap<usize, Recipe>,
     pub(crate) comparisons: BTreeMap<usize, Recipe>,
     pub frame: Frame,
+    pub(super) probe: u16,
+    previewing: bool,
     #[cfg(test)]
-    pub preview: Option<(Vec<f64>, Frame)>,
+    pub preview: Option<(u64, Vec<f64>, Frame)>,
     watch: Option<u64>,
     stopwatch: f64,
     energy: bool,
@@ -409,6 +411,7 @@ impl Gallery {
         self.help = false;
         self.menu = false;
         self.visited |= i == 0;
+        self.probe = 0;
         self.spin = 0.;
         self.refresh()
     }
@@ -508,10 +511,27 @@ impl Gallery {
                 if j == self.selected { GOLD } else { BLUE },
             );
         }
-        let readings = &f.readings;
+        let readings = if i == 59 && self.probe == 1 {
+            &[][..]
+        } else {
+            &f.readings[..]
+        };
         let compare = a
             .filter(|old| old.tick >= tick)
             .and_then(|old| old.frame(tick).ok());
+        if let Some(at) = self.cursor {
+            // Complete prefixes, including stochastic experiments. The ruler
+            // refers to the same tick used by the instrument snapshot above.
+            let mark = |n: u64| vec3(-1.22 + 1.62 * n as f32 / r.tick.max(1) as f32, -1.132, 0.19);
+            b.lines.push((mark(0), mark(r.tick.max(1)), BLUE));
+            for s in &r.samples {
+                let p = mark(s.tick);
+                b.lines
+                    .push((p - Vec3::Y * 0.022, p + Vec3::Y * 0.022, GOLD));
+            }
+            b.beads.push((mark(at) + Vec3::Z * 0.009, 0.018, MINT));
+            tile(b, -1.45, -1.132, 0.29, "回看轴", None, WHITE);
+        }
         let mut info = f.note.to_owned();
         if let Some(old) = a {
             let changed: Vec<_> = s
@@ -547,20 +567,37 @@ impl Gallery {
                 1.02,
                 format!(
                     "{}{k}  {other}{} {}",
-                    if r.forecast(tick, k) { "预测" } else { "" },
+                    if r.forecast(tick, k) {
+                        "预测"
+                    } else if i == 60 && k.starts_with("保真") {
+                        "条件模型"
+                    } else {
+                        ""
+                    },
                     fmt(v),
                     if u == "1" { "" } else { u }
                 ),
                 None,
                 MINT,
             );
+            // On deep benches mount the readout in front of the projecting
+            // hardware. Preserve the seated angular position and text size.
+            if matches!(i, 1 | 8 | 9 | 10 | 40 | 44 | 45 | 46 | 51) {
+                let eye = vec3(0., 0.10 / 0.62, 1.25 / 0.62);
+                let meter = b.tiles.last_mut().unwrap();
+                let ratio = (eye.z - 0.60) / (eye.z - meter.at.z);
+                meter.at = eye + (meter.at - eye) * ratio;
+                meter.height *= ratio;
+                meter.width *= ratio;
+            }
         }
         if self.help {
-            info = match r
-                .samples
-                .last()
-                .and_then(|c| c.readings.first().map(|v| (c, v)))
-            {
+            info = match r.samples.last().and_then(|c| {
+                c.readings
+                    .iter()
+                    .find(|(k, _, _)| !r.forecast(c.tick, k))
+                    .map(|v| (c, v))
+            }) {
                 Some((c, (k, v, u))) => format!(
                     "本地提示  #{}  {} {} {} · 仅凭一点不能归因。{} ",
                     c.seq,
@@ -671,12 +708,15 @@ impl Lab {
             original = Some((r.params.clone(), r.tick, g.cursor));
             for (j, n) in self.controls.edits() {
                 let d = &defs[j];
-                r.params[j] = (r.params[j] + d.step * f64::from(n)).clamp(d.min, d.max);
+                r.params[j] = d.detent(r.params[j], n);
             }
             // Preparing a different experiment is a new run at rest.
             // Readout-only changes preserve the measured prefix.
             if !self.controls.edits().all(|(j, _)| {
-                matches!((g.index, j), (48, 3) | (56, 2) | (63 | 57, 1) | (60, 1 | 2))
+                matches!(
+                    (g.index, j),
+                    (48, 3) | (84, 1..=3) | (56, 2) | (63 | 57, 1) | (60, 1 | 2)
+                )
             }) {
                 r.tick = 0;
                 g.cursor = None;
@@ -684,8 +724,9 @@ impl Lab {
             if let Ok(frame) = r.frame(g.cursor.unwrap_or(r.tick)) {
                 #[cfg(test)]
                 {
-                    g.preview = Some((r.params.clone(), frame.clone()));
+                    g.preview = Some((g.cursor.unwrap_or(r.tick), r.params.clone(), frame.clone()));
                 }
+                g.previewing = true;
                 prior = Some(std::mem::replace(&mut g.frame, frame));
             } else {
                 (r.params, r.tick, g.cursor) = original.take().unwrap();
@@ -911,6 +952,21 @@ impl Lab {
             let r = g.runs.get_mut(&g.index).unwrap();
             (r.params, r.tick, g.cursor) = (params, tick, cursor);
             g.frame = prior.unwrap();
+            g.previewing = false;
+            if let Some((_, end)) = self.controls.ray {
+                for (j, _) in self.controls.edits() {
+                    if let Some(t) = b.tiles.iter().find(|t| t.action == Some(Handle(j))) {
+                        let start = t.at;
+                        for n in (0..10).step_by(2) {
+                            b.lines.push((
+                                start.lerp(end, n as f32 / 10.),
+                                start.lerp(end, (n + 1) as f32 / 10.),
+                                GOLD,
+                            ));
+                        }
+                    }
+                }
+            }
         }
         self.board = b;
     }
@@ -927,6 +983,48 @@ impl Lab {
             optics::remember(g);
         }
         match k {
+            Probe(n @ 1..=30) if !g.menu && i == 84 => {
+                let run = &g.runs[&84];
+                let tick = g.cursor.unwrap_or(run.tick);
+                let ids = model::lab::hep::members(&run.params, run.seed, tick, n as usize - 1);
+                if ids.is_empty() {
+                    self.say("此箱未入选事例");
+                    return;
+                }
+                let pos = if g.probe == n {
+                    ids.iter()
+                        .position(|&id| id == run.params[3] as u64)
+                        .map_or(0, |x| (x + 1) % ids.len())
+                } else {
+                    0
+                };
+                let value = ids[pos] as f64;
+                let delta = (value - run.params[3]) as i32;
+                g.playing = false;
+                if delta != 0 {
+                    self.panel(Parameter(3));
+                    self.panel(Change(delta));
+                }
+                self.gallery.probe = n;
+                self.say(format!(
+                    "箱 {n} · 第 {} / {} 对 · 再选查看下一对",
+                    pos + 1,
+                    ids.len()
+                ));
+            }
+            Probe(n) if !g.menu && i > 0 => {
+                g.probe = n;
+                g.playing = false;
+            }
+            Locate(t) if !g.menu && i > 0 => {
+                if t <= g.runs[&i].tick {
+                    g.playing = false;
+                    g.cursor = Some(t);
+                    g.refresh();
+                } else {
+                    self.say("此刻尚无记录");
+                }
+            }
             Stereo => {
                 self.stereo = !self.stereo;
                 self.focus = 0;
@@ -1088,7 +1186,7 @@ impl Lab {
                     Change(sign) => {
                         let j = g.selected;
                         let d = &s.params[j];
-                        let value = (r.params[j] + sign as f64 * d.step).clamp(d.min, d.max);
+                        let value = d.detent(r.params[j], sign);
                         if value == r.params[j] {
                             self.say("已达限位，未更改");
                             return;
@@ -1109,7 +1207,10 @@ impl Lab {
                                 // Never copy measured values under the new readout mode.
                                 if matches!(
                                     (r.experiment.as_str(), j),
-                                    ("QO-01", 2) | ("QO-08" | "QO-02", 1) | ("QO-05", 1 | 2)
+                                    ("HEP-05", 1..=3)
+                                        | ("QO-01", 2)
+                                        | ("QO-08" | "QO-02", 1)
+                                        | ("QO-05", 1 | 2)
                                 ) {
                                     next.tick = tick;
                                 }
@@ -1117,6 +1218,7 @@ impl Lab {
                                 *r = next;
                                 g.playing = false;
                                 g.cursor = None;
+                                g.probe = 0;
                                 g.accumulator = 0;
                             }
                             Err(_) => {

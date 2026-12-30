@@ -704,6 +704,34 @@ def main():
             extra = root / "science" / (key + ".json")
             if extra.exists():
                 supplement(data, extra)
+                # Cross-reference the same physical measurement in the experiment
+                # and the owning SCI clause. No task or verdict is a measurement.
+                from quality_scope import OWNER
+                from quality import observed
+
+                for n in range(1, 7):
+                    req = f"SCI-{n:02}"
+                    src = root / "checks" / (req + ".json")
+                    if not src.is_file():
+                        continue
+                    receipt = read(src)
+                    obs = receipt["observations"].get(OWNER[key])
+                    if obs is None:
+                        continue
+                    actual = (
+                        root / "observations" / key / "host.json"
+                        if key == "MEC-01"
+                        else extra
+                    )
+                    require(
+                        receipt["id"] == req
+                        and receipt["revision"] == rev
+                        and receipt["files"].get(actual.as_posix()) == sha(actual)
+                        and observed(obs),
+                        "mismatched science owner",
+                    )
+                    add_file(data, src)
+                    data["observations"][req] = obs
         except (*INVALID, ArithmeticError) as exc:
             print(key, exc)
             data["failure"] = str(exc)

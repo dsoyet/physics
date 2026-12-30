@@ -324,14 +324,23 @@ fn lattice(f: &mut Frame, n: u8, p: &[f64], t: f64) {
         }
     }
 }
+fn wave_shape(k: f64, t: f64, x: f64) -> (f64, f64) {
+    let omega = 2. * (k / 2.).sin();
+    let center = 10. + (k / 2.).cos() * t;
+    let env = (-(x - center).powi(2) / 72.).exp();
+    (env, 0.12 * env * (k * (x - 10.) - omega * t).cos())
+}
+pub fn lattice_probe(k: f64, t: f64, x: f64) -> f64 {
+    wave_shape(k, t, x).1
+}
 fn chain(f: &mut Frame, n: u8, p: &[f64], t: f64) {
     if n == 3 {
         let k = p[0];
         let omega = 2. * (k / 2.).sin();
         let vg = (k / 2.).cos();
         let center = 10. + vg * t;
-        let env = |x: f64| (-(x - center).powi(2) / 72.).exp();
-        let y = |x: f64| 0.12 * env(x) * (k * (x - 10.) - omega * t).cos();
+        let env = |x: f64| wave_shape(k, t, x).0;
+        let y = |x: f64| lattice_probe(k, t, x);
         f.read("包络中心", center, "m");
         f.read("群速", vg, "m/s");
         f.read("角频率", omega, "rad/s");

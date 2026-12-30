@@ -5,7 +5,7 @@ use super::{
 };
 use glam::{Vec3, vec3};
 use model::lab::{BLUE, Frame, GOLD, MINT, PINK, WHITE, qm};
-use protocol::Board;
+use protocol::{Board, Panel};
 use std::cell::Cell;
 use std::f32::consts::TAU;
 
@@ -18,16 +18,174 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let f = &g.frame;
     let mut r = Rig::new(b, g.spin);
     match g.index {
-        49 => packet(&mut r, f, &p),
-        50 => well(&mut r, f, &p),
-        51 => barrier(&mut r, f, &recipe.params),
-        52 => oscillator(&mut r, f, &p),
+        49 => {
+            packet(&mut r, f, &p);
+            r.rack(
+                -0.079,
+                format!("探针相位梯度 {:+.4}", f.readings[3].1),
+                MINT,
+            );
+            let mut sum = (0., 0., 0., 0., 0.);
+            let at = |x: f64, y: f64| vec3(0.612 + x as f32 * 0.05, -0.36 + y as f32 * 0.009, 0.12);
+            r.b.lines.push((at(0., 0.), at(16., 0.), STEEL));
+            r.b.lines.push((at(0., 0.), at(0., 18.), STEEL));
+            for data in &recipe.samples {
+                let time = data.tick as f64 * recipe.clock.0 / recipe.clock.1 as f64;
+                let sigma = data.readings[0].1;
+                // Only admit points with the displayed +/-4 sigma range in view.
+                // This analytic free-space solution has no periodic boundary.
+                let (x, y) = (time * time, sigma * sigma);
+                let valid = data.readings[2].1.abs() + 4. * sigma <= 18.;
+                r.b.beads
+                    .push((at(x, y), 0.012, if valid { GOLD } else { PINK }));
+                if valid {
+                    sum.0 += x;
+                    sum.1 += y;
+                    sum.2 += x * x;
+                    sum.3 += x * y;
+                    sum.4 += 1.;
+                }
+            }
+            let (sx, sy, xx, xy, n) = sum;
+            let den = n * xx - sx * sx;
+            if den > 1e-14 {
+                let slope = (n * xy - sx * sy) / den;
+                let intercept = (sy - slope * sx) / n;
+                r.b.lines
+                    .push((at(0., intercept), at(16., intercept + 16. * slope), GOLD));
+                r.rack(-0.435, format!("方差 / t² 斜率 {:.4}", slope), GOLD);
+            } else {
+                r.rack(-0.435, "拟合需两时刻 · 4σ 越界停用", WHITE);
+            }
+        }
+        50 => {
+            well(&mut r, f, &p);
+            let at = |t: f64, value: f64| {
+                vec3(
+                    0.592 + 0.222 * t as f32,
+                    -0.319 + value as f32 * 0.214,
+                    0.127,
+                )
+            };
+            let density = |t: f64| {
+                0.5 + (1. - recipe.params[3])
+                    * 8.
+                    * (recipe.params[1] * (1. - recipe.params[1])).sqrt()
+                    / (3. * std::f64::consts::PI)
+                    * (f.readings[2].1 * t - recipe.params[2]).cos()
+            };
+            for j in 0..192 {
+                let t = j as f64 / 48.;
+                let u = (j + 1) as f64 / 48.;
+                r.b.lines.push((at(t, density(t)), at(u, density(u)), MINT));
+            }
+            let t = g.cursor.unwrap_or(recipe.tick) as f64 / 300.;
+            r.b.beads.push((at(t, f.readings[1].1), 0.015, GOLD));
+            for row in &recipe.samples {
+                r.b.beads
+                    .push((at(row.tick as f64 / 300., row.readings[1].1), 0.012, WHITE));
+            }
+            r.rack(0.062, "左半阱概率 · 自然时间 0–4", MINT);
+            r.rack(-0.429, "绿预测 · 白样本 · 金游标", WHITE);
+            if p[3] == 1. || p[1] == 0. || p[1] == 1. {
+                r.rack(-0.040, "无拍频 · 周期栏为能隙换算", GOLD);
+            }
+        }
+        51 => {
+            barrier(&mut r, f, &recipe.params);
+            super::tile(
+                r.b,
+                1.08,
+                -0.011,
+                1.08,
+                if g.probe == 1 {
+                    "收起剖面"
+                } else {
+                    "展开垒内振幅"
+                },
+                Some(Panel::Probe(u16::from(g.probe != 1))),
+                GOLD,
+            );
+            if g.probe == 1 {
+                let origin = vec3(0.598, -0.354, 0.141);
+                let mut last = None;
+                for &(a, b, c) in &f.lines {
+                    if c != MINT || a[0] < 0. || a[0] * 46. > recipe.params[0] {
+                        continue;
+                    }
+                    let amp = ((b[1] - a[1]) / 5.).sqrt();
+                    let mark = origin
+                        + X * (0.913 * (a[0] * 46. / recipe.params[0]) as f32)
+                        + Y * (amp as f32 * 0.407);
+                    r.b.beads.push((mark, 0.011, MINT));
+                    if let Some(q) = last {
+                        r.b.lines.push((q, mark, MINT));
+                    }
+                    last = Some(mark);
+                }
+                r.b.lines.push((origin, origin + X * 0.913, WHITE));
+                r.b.lines.push((origin, origin + Y * 0.202, WHITE));
+                r.rack(-0.428, format!("|ψ|   0–{:.1}  垒内网格", p[0]), MINT);
+            }
+        }
+        52 => {
+            oscillator(&mut r, f, &p);
+            let mut observed = vec![];
+            for j in [1, 3] {
+                let tick = (300. * j as f64 / recipe.params[1]).round() as u64;
+                let y = 0.186 - 0.144 * ((j - 1) / 2) as f32;
+                let label = if j == 1 { "负向" } else { "正向" };
+                if tick <= recipe.tick {
+                    if let Some(t) = crossing(recipe, tick) {
+                        observed.push(t);
+                    }
+                    super::tile(
+                        r.b,
+                        1.08,
+                        y,
+                        1.08,
+                        format!("{label}过零  t≈{:.4}", tick as f64 * recipe.clock.0 / 1200.),
+                        Some(Panel::Locate(tick)),
+                        GOLD,
+                    );
+                } else {
+                    r.rack(y, format!("{label}过零未到"), WHITE);
+                }
+            }
+            if let [a, b] = observed[..] {
+                let gap = b - a;
+                r.rack(-0.115, format!("反向间隔 {gap:.4}"), WHITE);
+                r.rack(
+                    -0.254,
+                    format!("估计角频率 {:.4}", std::f64::consts::PI / gap),
+                    MINT,
+                );
+            }
+        }
         53 => hydrogen(&mut r, f, &p),
         54 => spin(&mut r, f, &p),
         55 => phase(&mut r, f, &p),
         _ => unreachable!(),
     }
     true
+}
+
+// The oscillator model bounds the search interval. Read the actual adjacent
+// packet centres before reporting an event or estimating the frequency.
+fn crossing(recipe: &model::lab::Recipe, tick: u64) -> Option<f64> {
+    let dt = recipe.clock.0 / recipe.clock.1 as f64;
+    let mut before = sample(&recipe.frame(tick - 1).ok()?, "中心")?;
+    for i in tick..=(tick + 1).min(recipe.tick) {
+        let next = sample(&recipe.frame(i).ok()?, "中心")?;
+        if next.abs() <= 1e-14 {
+            return Some(i as f64 * dt);
+        }
+        if next.signum() != before.signum() {
+            return Some((i as f64 - 1. + before / (before - next)) * dt);
+        }
+        before = next;
+    }
+    None
 }
 
 fn circle(r: &mut Rig, p: Vec3, u: Vec3, v: Vec3, c: u32) {
@@ -213,6 +371,7 @@ fn barrier(r: &mut Rig, f: &Frame, p: &[f64]) {
     for &(a, b, c) in &f.lines {
         if c == MINT {
             let (a, b) = (point(a), point(b));
+            let b = b.with_y(-0.3 + (b.y + 0.3) * 0.43);
             r.line(a, b, MINT);
             if let Some(last) = previous {
                 ribbon(r, last, b, MINT);
@@ -339,9 +498,13 @@ fn hydrogen(r: &mut Rig, f: &Frame, p: &[f32]) {
         r.line(center - X * 0.372 + Z * z, center + X * 0.372 + Z * z, GOLD);
     }
     let tool = center + vec3(-0.41, 0., z);
+    r.ball(center, 0.011, WHITE);
     r.rod(tool - Y * 0.364, tool + Y * 0.364, 0.009, STEEL);
     r.handle(tool + Z * 0.064, 3, GOLD);
-    r.handle(center + vec3(0.058 * p[1], 0., 0.372), 1, WHITE);
+    let tip = center + vec3(0.058 * p[1], 0., 0.);
+    let grip = tip + vec3(0., 0.264, 0.318);
+    r.rod(tip, grip, 0.006, STEEL);
+    r.handle(grip + Z * 0.039, 1, WHITE);
     r.dial(vec3(-0.679, -0.445, 0.082), 0, p[0] * TAU / 3., GOLD);
     r.dial(vec3(-0.136, -0.466, 0.115), 2, p[2] * 5., BLUE);
     rail(r, vec3(0.512, -0.357, 0.), 0.354);
@@ -352,9 +515,18 @@ fn hydrogen(r: &mut Rig, f: &Frame, p: &[f32]) {
         WHITE,
     );
     r.label(vec3(0.514, 0.548, 0.05), 0.748, "径向计数", MINT);
-    r.label(vec3(0.527, -0.498, 0.159), 0.678, "0–20 a₀", WHITE);
+    r.label(vec3(0.527, -0.498, 0.159), 0.678, "0–20 a0", WHITE);
     r.rack(0.138, "左下切轨道 · 白环调壳径", WHITE);
     r.rack(0.003, "壳层概率不同于点密度", GOLD);
+    r.rack(-0.136, format!("独立样本 {:.0} 次", f.readings[3].1), MINT);
+    r.rack(
+        -0.278,
+        format!("测量壳 {:.2}–{:.2} a0", p[1], p[1] + 0.25),
+        WHITE,
+    );
+    if p[0] == 0. {
+        r.rack(-0.418, "1s 点密度峰 0 · 径向峰 1 a0", GOLD);
+    }
 }
 
 fn spin(r: &mut Rig, f: &Frame, p: &[f32]) {
@@ -372,6 +544,24 @@ fn spin(r: &mut Rig, f: &Frame, p: &[f32]) {
         }
         r.label(at + vec3(0., -0.197, 0.164), 0.45, label, WHITE);
     }
+    for (a, b) in [(-0.597, -0.309), (-0.047, 0.27)] {
+        r.rod(X * a, X * b, 0.009, STEEL);
+    }
+    let reject = if p[1] > 0. { -0.32 } else { 0.32 };
+    for (x, y, col) in [(0., reject, PINK), (0.65, 0.32, MINT), (0.65, -0.32, PINK)] {
+        let at = vec3(x, y, 0.);
+        let start = if x == 0. { -0.057 } else { 0.523 };
+        r.rod(vec3(start, 0.06 * y.signum(), 0.), at, 0.008, STEEL);
+        r.block(at - 0.025 * Z, vec3(0.16, 0.157, 0.025), INK);
+        let label = if x == 0. {
+            if y > 0. { "拒 +" } else { "拒 −" }
+        } else if y > 0. {
+            "末 +"
+        } else {
+            "末 −"
+        };
+        r.label(at + vec3(0.178, 0., 0.069), 0.179, label, col);
+    }
     let center = vec3(-0.18, 0.358, 0.);
     let u = vec3(p[0].sin(), p[0].cos(), 0.) * (2. * p[1] - 1.);
     for (x, y) in [(X, Y), (Y, Z), (Z, X)] {
@@ -384,11 +574,11 @@ fn spin(r: &mut Rig, f: &Frame, p: &[f32]) {
         let loc = point(a);
         let index = ((loc.z + 0.4) / 0.008).round();
         let at = vec3(
-            loc.x + 0.008 * (index % 10. - 4.5),
-            loc.y + 0.008 * ((index / 10.).floor() - 4.5),
+            loc.x + 0.014 * (index % 10. - 4.5),
+            (if loc.x == 0. { reject } else { loc.y }) + 0.014 * ((index / 10.).floor() - 4.5),
             0.,
         );
-        r.b.beads.push((r.map(at), 0.004, c));
+        r.b.beads.push((r.map(at), 0.0058, c));
     }
     let n = |k| sample(f, k).unwrap() as usize;
     r.label(
@@ -425,7 +615,9 @@ fn phase(r: &mut Rig, f: &Frame, p: &[f32]) {
     for (u, v) in [(X, Y), (Y, Z), (Z, X)] {
         circle(r, center, 0.44 * u, 0.44 * v, STEEL);
     }
-    let tip = point(f.handles[0].0);
+    let tilt = glam::Quat::from_rotation_x(0.58);
+    let pivot = |p| center + tilt * (point(p) - center);
+    let tip = pivot(f.handles[0].0);
     r.arrow(center, tip, 0.011, MINT);
     r.ball(tip, 0.025, GOLD);
     r.handle(tip + Z * 0.067, 0, GOLD);
@@ -435,7 +627,7 @@ fn phase(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.block(panel, vec3(0.749, 0.673, 0.045), INK);
     for &(a, b, c) in &f.lines {
         if c == MINT {
-            r.line(point(a), point(b), MINT);
+            r.line(pivot(a), pivot(b), MINT);
         }
         if c == GOLD {
             let phase = (a[1] / 0.34).clamp(-1., 1.);
@@ -458,11 +650,22 @@ fn phase(r: &mut Rig, f: &Frame, p: &[f32]) {
         if p[2] > 0. {
             "非绝热 · 预测停用"
         } else {
-            "闭合后预测 / 蓝参考"
+            "理想闭环 / 蓝参考"
         },
         WHITE,
     );
     r.label(vec3(-0.404, 0.594, 0.083), 0.907, "磁场方向球", MINT);
+    if let Some(phase) = sample(f, "闭合几何相位") {
+        r.rack(
+            0.233,
+            format!("闭环预测相移 {:+.4} 周期", phase / std::f64::consts::TAU),
+            GOLD,
+        );
+        for n in 0..=3 {
+            let x = 0.2 + 0.65 * n as f32 / 3.;
+            r.line(vec3(x, -0.208, 0.041), vec3(x, 0.285, 0.041), WHITE);
+        }
+    }
     r.label(
         vec3(-0.359, -0.575, 0.11),
         1.135,

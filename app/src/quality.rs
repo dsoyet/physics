@@ -6,8 +6,11 @@ use serde_json::json;
 use std::path::Path;
 const W: u32 = 1680;
 const H: u32 = 1760;
-// Resolution from DEV-01. Simulated asymmetric frusta, not device telemetry.
-const FOV: [[f32; 4]; 2] = [[-0.91, 0.79, -0.86, 0.86], [-0.79, 0.91, -0.86, 0.86]];
+// FOV and target size from the 23ccf10 Quest catalog session. Simulated poses.
+const FOV: [[f32; 4]; 2] = [
+    [-0.94247776, 0.6981317, -0.9599311, 0.7679449],
+    [-0.6981317, 0.94247776, -0.9599311, 0.7679449],
+];
 pub(crate) fn eyes(near: bool) -> [(Mat4, Vec3); 2] {
     std::array::from_fn(|i| {
         let p = Vec3::new(if i == 0 { -0.032 } else { 0.032 }, 0., 0.)
@@ -50,6 +53,32 @@ fn start(dir: &Path) -> Lab {
     send(&mut l, Hand::default(), 0);
     assert!(l.gallery.menu && l.gallery.runs.is_empty() && l.exp.b.is_none());
     l
+}
+
+#[test]
+fn scrub_cancellation_preserves_capture_and_clock() {
+    let mut l = start(&std::env::temp_dir().join("physics-rewind"));
+    press(&mut l, P::Domain(6));
+    press(&mut l, P::Open(48));
+    press(&mut l, P::Skip);
+    press(&mut l, P::Sample);
+    let original = l.gallery.runs[&48].clone();
+    let t = PanelAction(P::Rewind);
+    let p = aim(&mut l, t, 0);
+    for pos in [p, p - Vec3::X * 0.55] {
+        let h = script::aimed(&l, pos, 0, true);
+        send(&mut l, h, 0)
+    }
+    assert_eq!(l.gallery.cursor, Some(original.tick / 2));
+    assert_eq!(l.gallery.frame, original.frame(original.tick / 2).unwrap());
+    send(&mut l, Hand::default(), 0);
+    assert_eq!(l.gallery.cursor, None);
+    assert_eq!(l.gallery.runs[&48], original);
+    assert_eq!(l.gallery.frame, original.frame(original.tick).unwrap());
+    let p = aim(&mut l, t, 1);
+    drag(&mut l, t, p - Vec3::X * 0.825, |_| {});
+    assert_eq!(l.gallery.cursor, Some(original.tick / 4));
+    assert_eq!(l.gallery.runs[&48], original);
 }
 
 #[test]
@@ -208,11 +237,11 @@ fn contrasts(i: usize) -> &'static [Shot] {
         "MEC-02" => &[("drag-air", &[(2, 3)], 4)],
         "MEC-05" => &[("half-inertia", &[(0, -1)], 2)],
         "MEC-06" => &[("coarse", &[(1, -2)], 4)],
-        "MEC-07" => &[("quiet", &[(1, -6)], 4)],
+        "MEC-07" => &[("fine", &[(0, 1), (2, 1)], 4), ("quiet", &[(1, -19)], 4)],
         "MEC-08" => &[("stable", &[(2, 2)], 1)],
         "WAV-03" => &[("node-one", &[(2, -10)], 1), ("node-two", &[(2, 20)], 1)],
         "WAV-04" => &[("probe", &[(1, 30)], 1), ("extend", &[(2, 5)], 1)],
-        "WAV-06" => &[("cancel", &[(0, -2), (1, 12)], 1)],
+        "WAV-06" => &[("unison", &[(0, -2)], 1), ("cancel", &[(1, 12)], 1)],
         "WAV-07" => &[("linear", &[(2, 1)], 2)],
         "WAV-08" => &[
             ("mirror", &[(0, -12)], 2),
@@ -239,7 +268,7 @@ fn contrasts(i: usize) -> &'static [Shot] {
         "THM-01" => &[("heavy", &[(0, 3)], 4)],
         "THM-02" => &[("half-volume", &[(0, -1)], 4)],
         "THM-03" => &[("reservoir", &[(0, -1), (1, 1)], 4)],
-        "THM-04" => &[("bins", &[(0, 4)], 4)],
+        "THM-04" => &[("bins", &[(0, 4)], 4), ("particle-count", &[(1, 10)], 4)],
         "THM-05" => &[("projection", &[(1, 1)], 2)],
         "THM-06" => &[("needle", &[(2, 2)], 1)],
         "THM-07" => &[("equilibrium", &[(1, -2)], 4)],
@@ -252,9 +281,9 @@ fn contrasts(i: usize) -> &'static [Shot] {
         "FLU-06" => &[("clamps", &[(2, 1), (3, -1)], 4)],
         "FLU-07" => &[("corotating", &[(2, 1)], 2)],
         "FLU-08" => &[
-            ("streak", &[(2, 1)], 1),
-            ("stream", &[(2, 1)], 1),
-            ("path", &[(2, 1)], 1),
+            ("streamline", &[(2, 1)], 1),
+            ("pathline", &[(2, 1)], 1),
+            ("streakline", &[(2, 1)], 1),
         ],
         "QM-01" => &[("sixty", &[(0, -2)], 4), ("prefix", &[(3, 1)], 0)],
         "QM-02" => &[("momentum", &[(1, -5)], 2)],
@@ -265,6 +294,8 @@ fn contrasts(i: usize) -> &'static [Shot] {
             ("plane", &[(3, 1)], 1),
             ("shell", &[(0, -1), (3, -1), (2, 3)], 1),
             ("ground", &[(0, -1)], 1),
+            ("nucleus", &[(1, -8)], 1),
+            ("bohr", &[(1, 4)], 1),
         ],
         "QM-07" => &[("unfiltered", &[(1, -1)], 4)],
         "QM-08" => &[
@@ -289,8 +320,8 @@ fn contrasts(i: usize) -> &'static [Shot] {
         ],
         "QO-06" => &[("loss", &[(2, -5)], 4)],
         "QO-07" => &[("node", &[(0, 2), (1, -10)], 4)],
-        "QO-08" => &[("diagonal", &[(1, 1)], 0), ("circular", &[(1, 1)], 0)],
-        "REL-01" => &[("camera", &[(1, -2)], 2), ("slice", &[(2, -1)], 2)],
+        "QO-08" => &[("circular", &[(1, 1)], 0), ("horizontal", &[(1, 1)], 0)],
+        "REL-01" => &[("camera", &[(1, -4)], 2), ("slice", &[(2, -1)], 2)],
         "REL-02" => &[("exposure", &[(0, -1), (1, 5)], 2)],
         "REL-05" => &[("uniform", &[(1, -1)], 2)],
         "REL-06" => &[("inward", &[(0, 7), (1, -8)], 2)],
@@ -317,7 +348,7 @@ fn contrasts(i: usize) -> &'static [Shot] {
             ("degenerate", &[(0, 4), (1, -10)], 4),
             ("swap", &[(3, 1)], 4),
         ],
-        "AST-02" => &[("grazing", &[(0, -1)], 2)],
+        "AST-02" => &[("outside", &[(0, 1)], 2)],
         "AST-03" => &[("magnify", &[(0, -1), (1, 4)], 2)],
         "AST-04" => &[("overlay", &[(0, -1), (2, 1)], 2)],
         "AST-05" => &[
@@ -333,6 +364,10 @@ fn contrasts(i: usize) -> &'static [Shot] {
 fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     let i = l.gallery.index;
     let end = l.gallery.runs[&i].clock.1;
+    if i == 7 {
+        press(l, P::Probe(1));
+        snap(l, "nearby", "release neighboring initial states");
+    }
     if i == 2 {
         let handle = PanelAction(P::Handle(0));
         let p = view::center(&l.scene(), handle);
@@ -431,7 +466,9 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     let mut elapsed = 0;
     for &(tick, label) in match i {
         6 => &[(393u64, "separation")] as &[(u64, &str)],
+        7 => &[(24, "early"), (72, "wings")],
         8 => &[(18, "zero"), (28, "rebound")],
+        13 => &[(60, "cancel-phase"), (120, "in-phase")],
         9 => &[(300, "outbound")],
         24 => &[(525, "approach")],
         30 => &[(100, "loaded")],
@@ -469,6 +506,27 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     press(l, P::Sample);
     press(l, P::Compare);
     snap(l, "reference", "A at end");
+    if i == 6 {
+        let tick = (l
+            .gallery
+            .frame
+            .readings
+            .iter()
+            .find(|r| r.0 == "首次分离")
+            .unwrap()
+            .1
+            * 60.
+            - 1e-8)
+            .ceil() as u64;
+        press(l, P::Locate(tick));
+        snap(l, "crossing", "select first separating event");
+    }
+    if i == 88 {
+        press(l, P::Locate(300));
+        snap(l, "blend-a", "first unresolved sample");
+        press(l, P::Locate(600));
+        snap(l, "peaks", "measure adjacent extremal spectra");
+    }
     let (j, p) = l
         .board
         .tiles
@@ -498,7 +556,7 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         "QO-01" => 10,
         "REL-01" | "REL-03" | "MAT-08" => -12,
         "REL-08" => 3,
-        "AST-02" => 11,
+        "AST-02" => 10,
         _ if d.default >= d.max => -1,
         _ => 1,
     };
@@ -524,6 +582,15 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         let point = view::center(&l.scene(), t);
         drag(l, t, point - Vec3::X * dx, |_| {});
     }
+    if i == 8 {
+        press(l, P::Probe(1));
+        snap(l, "bisector", "probe median");
+    }
+    if (25..=29).contains(&i) {
+        press(l, P::Probe(1));
+        snap(l, "instrument-open", "inspect active instrument section");
+        press(l, P::Probe(0));
+    }
     if i == 25 {
         adjust(l, 0, -5);
         snap(l, "enclosed", "zero net charge");
@@ -535,9 +602,30 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         adjust(l, 1, -1);
     }
     if i == 1 {
+        press(l, P::Run);
+        l.gallery.advance(10_000_000_000);
+        l.rebuild();
+        snap(l, "normal-speed", "second launch at standard playback");
+        press(l, P::Reset);
         press(l, P::Slow);
     }
     if i == 63 {
+        let axis = l
+            .board
+            .tiles
+            .iter()
+            .rev()
+            .find(|t| t.action == Some(P::Handle(1)))
+            .unwrap()
+            .at;
+        for (x, down) in [(0., false), (0., true), (0.055, true), (0.055, false)] {
+            send(l, script::aimed(l, axis + Vec3::X * x, 1, down), 1);
+            if down && x == 0. {
+                snap(l, "axis-hit", "basis axis grabbed separately from dial")
+            }
+        }
+        assert_eq!(l.gallery.runs[&i].params[1], 1.);
+        adjust(l, 1, -1);
         adjust(l, 1, 1);
         snap(l, "circular-zero", "select circular basis");
         adjust(l, 1, 1);
@@ -549,6 +637,9 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         adjust(l, 2, 1);
     }
     if i == 31 {
+        adjust(l, 1, -1);
+        snap(l, "separation", "shorter probe baseline");
+        adjust(l, 1, 1);
         adjust(l, 2, 2);
         snap(l, "polar", "polarization 45 degrees");
     }
@@ -556,6 +647,42 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         adjust(l, 0, -1);
         adjust(l, 1, if i == 82 { 1 } else { 6 });
         snap(l, "boost", "same event, laboratory frame");
+    }
+    if i == 92 {
+        let grip = PanelAction(P::Handle(1));
+        let p = view::center(&l.scene(), grip);
+        drag(l, grip, p + Vec3::X * 0.20, |l| {
+            snap(l, "radius-drag", "manual radius preview")
+        });
+        snap(l, "radius-fixed", "double radius");
+        adjust(l, 1, -4);
+        press(l, P::Parameter(2));
+        press(l, P::Change(-1));
+        snap(l, "exposure", "relative exposure");
+        press(l, P::Change(1));
+        snap(l, "lock", "fixed exposure");
+    }
+    if i == 9 {
+        adjust(l, 1, 2);
+        snap(l, "pulse-probe", "move the pulse detector");
+        adjust(l, 1, -2);
+    }
+    if i == 72 {
+        adjust(l, 2, 1);
+        snap(l, "rock", "move crystal through Bragg condition");
+        adjust(l, 2, -1);
+    }
+    if i == 78 {
+        adjust(l, 1, -1);
+        snap(l, "joined", "close the bond");
+        adjust(l, 1, 1);
+        adjust(l, 2, 1);
+        snap(l, "adjacent", "neighbor eigenstate");
+    }
+    if i == 17 {
+        adjust(l, 2, -4);
+        snap(l, "screen", "move frosted screen");
+        adjust(l, 2, 4);
     }
     if i == 88 {
         press(l, P::Guess(0));
@@ -591,6 +718,23 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             ("middle", 600),
             ("leave", 675),
             ("after", end),
+        ]
+    } else if i == 28 {
+        vec![("before", 0), ("middle", 300), ("after", end)]
+    } else if i == 18 || i == 16 {
+        vec![
+            ("before", 0),
+            ("phase-a", 50),
+            ("phase-b", 100),
+            ("middle", 351),
+            ("after", end),
+        ]
+    } else if i == 66 {
+        vec![
+            ("before", 0),
+            ("middle", 180),
+            ("second", 255),
+            ("after", 300),
         ]
     } else if i == 71 {
         vec![
@@ -648,6 +792,31 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         vec![("before", 0), ("sweep", 38), ("middle", 75), ("after", 150)]
     } else if i == 12 {
         vec![("before", 0), ("one", 600), ("middle", 900), ("after", end)]
+    } else if i == 48 {
+        vec![
+            ("before", 0),
+            ("one", 1),
+            ("first-batch", 64),
+            ("second-batch", 1024),
+            ("middle", end / 2),
+            ("after", end),
+        ]
+    } else if i == 50 {
+        vec![
+            ("before", 0),
+            ("coherent", 125),
+            ("middle", 255),
+            ("beat", 509),
+            ("after", end),
+        ]
+    } else if i == 52 {
+        vec![
+            ("before", 0),
+            ("center", 300),
+            ("middle", 600),
+            ("second-crossing", 900),
+            ("after", end),
+        ]
     } else if i == 84 || spec.trials {
         vec![
             ("before", 0),
@@ -655,12 +824,17 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             ("middle", end / 2),
             ("after", end),
         ]
-    } else if i == 47 {
+    } else if i == 45 {
         vec![
             ("before", 0),
-            ("middle", end * 17 / 500),
-            ("after", end * 33 / 500),
+            ("acceleration", 4),
+            ("early", 12),
+            ("approach", 36),
+            ("middle", end / 2),
+            ("after", end),
         ]
+    } else if i == 47 {
+        vec![("before", 0), ("middle", 90), ("after", 132)]
     } else {
         vec![("before", 0), ("middle", end / 2), ("after", end)]
     };
@@ -686,6 +860,183 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     snap(l, "selection", "highlight earlier sample on chart");
     press(l, P::Chart(5));
     snap(l, "replay", "locate measured event");
+    // All gallery tools share the same hold-and-scrub control.
+    let target = PanelAction(P::Rewind);
+    let at = view::center(&l.scene(), target);
+    let frozen = l.gallery.runs[&i].clone();
+    drag(l, target, at + Vec3::X * 0.13, |l| {
+        snap(l, "scrub", "scrub an existing prefix")
+    });
+    assert_eq!(l.gallery.runs[&i], frozen);
+    press(l, P::Chart(0));
+    press(l, P::Chart(2));
+    press(l, P::Chart(5));
+    if matches!(i, 12 | 14 | 15 | 16 | 18..=23 | 32 | 35..=38 | 42 | 43 | 51 | 56 | 58 | 59 | 65 | 71 | 74 | 75 | 77 | 79)
+    {
+        press(l, P::Probe(1));
+        assert_eq!(l.gallery.probe, 1);
+        snap(
+            l,
+            "instrument-view",
+            "activate on-apparatus instrument at recorded tick",
+        );
+        press(l, P::Probe(0));
+    }
+    if i == 73 {
+        adjust(l, 0, -5);
+        snap(l, "corner-only", "remove central scatterer");
+        adjust(l, 0, 5);
+    }
+    if i == 79 {
+        adjust(l, 4, 1);
+        snap(l, "spectral-state", "move to a neighboring strip state");
+    }
+    match i {
+        8 => {
+            adjust(l, 4, 2);
+            snap(l, "probe-move", "move along perpendicular bisector");
+            adjust(l, 2, 1);
+            snap(l, "off-axis", "move right source");
+        }
+        9 => {
+            adjust(l, 1, -4);
+            snap(l, "sensor", "probe offset");
+        }
+        10 => {
+            adjust(l, 1, 1);
+            snap(l, "mode", "fourth mode");
+            adjust(l, 1, -1);
+            adjust(l, 3, 2);
+            snap(l, "stretch", "extend active string");
+            adjust(l, 3, -2);
+        }
+        24 => {
+            adjust(l, 0, 2);
+            snap(l, "velocity", "twice the rail speed");
+            adjust(l, 0, -2);
+        }
+        59 | 60 | 82 | 84 => {
+            let event = l
+                .board
+                .tiles
+                .iter()
+                .find_map(|t| match t.action {
+                    Some(k @ P::Locate(_)) if i != 84 => Some(k),
+                    Some(k @ P::Probe(_)) if i == 84 => Some(k),
+                    _ => None,
+                })
+                .expect("no recorded event marker");
+            press(l, event);
+            snap(l, "event-selection", "point to the recorded event");
+        }
+        39 => {
+            press(l, P::Chart(0));
+            press(l, P::Chart(5));
+            let t = l
+                .board
+                .tiles
+                .iter()
+                .find_map(|t| {
+                    if let Some(P::Locate(n)) = t.action {
+                        Some(n)
+                    } else {
+                        None
+                    }
+                })
+                .unwrap();
+            assert_eq!(t, 1000);
+            press(l, P::Locate(t));
+            snap(l, "melted", "end of 600 s latent heat interval");
+        }
+        40 => {
+            adjust(l, 2, 1);
+            snap(l, "central-vessel", "move to central vessel");
+            adjust(l, 2, -1);
+        }
+        41 => {
+            adjust(l, 1, 6);
+            snap(l, "submerge", "press plunger to full immersion");
+            adjust(l, 1, -6);
+        }
+        42 => {
+            adjust(l, 3, 7);
+            snap(l, "ring", "move flow ring");
+        }
+        44 => {
+            adjust(l, 1, 1);
+            snap(l, "upper", "set upper plate speed");
+            adjust(l, 1, -1);
+            adjust(l, 3, 2);
+            snap(l, "slice", "slide measurement plane");
+        }
+        45 => {
+            adjust(l, 2, 1);
+            snap(l, "upper-gate", "move upper gate");
+            adjust(l, 3, -1);
+            snap(l, "lower-gate", "move lower gate");
+            adjust(l, 2, -1);
+            adjust(l, 3, 1);
+        }
+        47 => {
+            press(l, P::Probe(1));
+            for (t, name) in [(50, "valley"), (90, "opposite-sign"), (130, "next-valley")] {
+                press(l, P::Locate(t));
+                snap(l, name, "choose the paired lift minima");
+            }
+        }
+        46 => {
+            adjust(l, 1, -3);
+            snap(l, "section", "move height probe");
+        }
+        70 => {
+            press(l, P::Probe(1));
+            snap(l, "positive", "select positive image");
+            press(l, P::Probe(2));
+            snap(l, "negative", "select negative image");
+        }
+        52 => {
+            press(l, P::Locate(300));
+            snap(l, "leftward", "first zero crossing");
+            press(l, P::Locate(900));
+            snap(l, "rightward", "opposite crossing");
+        }
+        66 => {
+            press(l, P::Locate(180));
+            snap(l, "pulse-one", "first reception");
+            press(l, P::Locate(255));
+            snap(l, "pulse-two", "second reception");
+        }
+        91 => {
+            press(l, P::Locate(50));
+            snap(l, "first-stamp", "select sector one");
+            press(l, P::Locate(600));
+            snap(l, "last-stamp", "select sector twelve");
+            adjust(l, 2, 1);
+            snap(l, "stamp", "align sector edges");
+            adjust(l, 2, -1);
+        }
+        89 => {
+            press(l, P::Locate(600));
+            snap(l, "minimum", "return to transit centre");
+        }
+        90 => {
+            for (k, label) in [(0, "month-zero"), (600, "month-six")] {
+                press(l, P::Locate(k));
+                snap(l, label, "select Earth on orbit");
+            }
+        }
+
+        92 => {
+            adjust(l, 1, 1);
+            snap(l, "stellar-radius", "move radius ring");
+            adjust(l, 1, -1);
+        }
+        95 => {
+            press(l, P::Locate(300));
+            snap(l, "receive", "pin earlier reception epoch");
+        }
+        _ => (),
+    }
     for &(name, edits, quarters) in contrasts(i) {
         for &(j, steps) in edits {
             press(l, P::Parameter(j));
@@ -697,6 +1048,26 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             press(l, P::Skip);
         }
         snap(l, name, "contrast via parameter and time controls");
+        if i == 10 {
+            press(l, P::Reset);
+            snap(l, &format!("{name}-start"), "start node exposure");
+            press(l, P::Run);
+            l.gallery.advance(1_666_666_667);
+            l.rebuild();
+            assert_eq!(l.gallery.runs[&i].tick, 200);
+            press(l, P::Run);
+            snap(l, &format!("{name}-periods"), "compare standing envelope");
+        }
+    }
+    if i == 61 {
+        press(l, P::Parameter(0));
+        for _ in 0..12 {
+            press(l, P::Change(-1))
+        }
+        for _ in 0..4 {
+            press(l, P::Skip)
+        }
+        snap(l, "attenuated", "loss on squeezed axis");
     }
     if i == 31 {
         press(l, P::Parameter(3));
@@ -775,8 +1146,8 @@ fn quality_frames() {
                     )
                 } else {
                     let r = &g.runs[&g.index];
-                    if let Some((params, frame)) = &g.preview {
-                        (r.run_id, 0, json!(frame.readings), json!(params))
+                    if let Some((time, params, frame)) = &g.preview {
+                        (r.run_id, *time, json!(frame.readings), json!(params))
                     } else {
                         (
                             r.run_id,
@@ -804,7 +1175,7 @@ fn quality_frames() {
                     let side = ["L", "R"][eye];
                     let name = format!("{stage}-{side}.png");
                     render(l, matrices, eye, &folder.join(&name));
-                    frames.push(json!({"preview":g.preview.is_some(),"stage":stage,"eye":side,"file":name,"id":(!g.menu).then_some(CATALOG[g.index].0),"run":run,"tick":tick,"action":action,"readings":values,"params":params,"matrix":matrices[eye].to_cols_array()}));
+                    frames.push(json!({"preview":g.preview.is_some(),"probe":g.probe,"cursor":g.cursor,"stage":stage,"eye":side,"file":name,"id":(!g.menu).then_some(CATALOG[g.index].0),"run":run,"tick":tick,"action":action,"readings":values,"params":params,"matrix":matrices[eye].to_cols_array()}));
                 }
             };
             if i == 0 {
@@ -828,7 +1199,7 @@ fn quality_frames() {
             click(&mut l, PanelAction(P::Menu), 0);
             assert!(l.gallery.menu);
             snap(&l, "return", "return to catalog");
-            fs::write(folder.join("manifest.json"),serde_json::to_vec_pretty(&json!({"id":id,"revision":rev,"source":"host","input":"host controller samples and solver clock","camera":{"size":[W,H],"source":"M01 DEV01 size, simulated frusta","fov":FOV,"ipd_m":0.064},"frames":frames})).unwrap()).unwrap();
+            fs::write(folder.join("manifest.json"),serde_json::to_vec_pretty(&json!({"id":id,"revision":rev,"source":"host","input":"host controller samples and solver clock","camera":{"size":[W,H],"source":"Quest 3 23ccf10 DEV01 FOV and size, simulated eye poses","fov":FOV,"ipd_m":0.064},"frames":frames})).unwrap()).unwrap();
         }));
         if result.is_err() {
             failed.push(id)

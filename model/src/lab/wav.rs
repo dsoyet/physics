@@ -34,6 +34,20 @@ fn amplitude(w: &[(f64, f64); 2], t: f64) -> [(f64, f64); 3] {
     bounds
 }
 
+/// Simultaneous probes along the bisector, using exactly the sensor's
+/// two-period window. Missing near-field locations are never zero-filled.
+pub fn bisector(p: &[f64], t: f64) -> Vec<(f64, f64, f64)> {
+    let mid = (p[1] + p[2]) * 0.5;
+    (5..=25)
+        .filter_map(|i| {
+            let z = i as f64 * 0.02;
+            let wave = sources(mid, z, p)?;
+            let [(a, b), _, (c, d)] = amplitude(&wave, t);
+            Some((z, (d - c) / 2., (d - c) / (b - a)))
+        })
+        .collect()
+}
+
 fn beam(theta: f64, p: &[f64]) -> f64 {
     let phase = TAU * p[1] * theta.sin() - p[0];
     let mut r = 0.;
@@ -70,6 +84,13 @@ mod tests {
         assert!(obs(1, &[(0, PI), (3, 0.025)], 0.)[0] > 0.1);
         let zero = obs(1, &[], (0.12f64.hypot(0.30) / 0.12 - 0.25) / 3.6);
         assert!(zero[3].abs() < 1e-10 && zero[0] > 1.);
+        let mut p = spec(1).defaults();
+        p[1] = -0.22;
+        let a = bisector(&p, 0.12);
+        assert_eq!(a.len(), 21);
+        assert!(a.iter().all(|v| (v.2 - 2.).abs() < 0.01));
+        p[0] = PI;
+        assert!(bisector(&p, 0.12).iter().all(|v| v.2 < 0.01));
     }
     #[test]
     fn reflection() {
@@ -242,12 +263,18 @@ pub(super) fn path(f: &mut Frame, n: usize, color: u32, at: impl Fn(f64) -> Poin
     }
 }
 
-fn arrival(p:&[f64],j:f64,side:f64)->f64{
-    j/p[1]+(28.-side*p[0]*j/p[1])/340.
+fn arrival(p: &[f64], j: f64, side: f64) -> f64 {
+    j / p[1] + (28. - side * p[0] * j / p[1]) / 340.
 }
-pub(super) fn forecast(p:&[f64],time:f64,key:&str)->bool{
-    let side=if key.starts_with('右'){1.}else if key.starts_with('左'){-1.}else{return false};
-    time<arrival(p,if key.ends_with("首达"){0.}else{1.},side)
+pub(super) fn forecast(p: &[f64], time: f64, key: &str) -> bool {
+    let side = if key.starts_with('右') {
+        1.
+    } else if key.starts_with('左') {
+        -1.
+    } else {
+        return false;
+    };
+    time < arrival(p, if key.ends_with("首达") { 0. } else { 1. }, side)
 }
 pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
     let mut f = Frame::default();
@@ -441,7 +468,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
         }
 
         5 => {
-            let arrival = |j: f64, side: f64| arrival(p,j,side);
+            let arrival = |j: f64, side: f64| arrival(p, j, side);
             for s in [1., -1.] {
                 f.read(
                     if s > 0. { "右探头" } else { "左探头" },

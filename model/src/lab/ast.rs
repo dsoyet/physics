@@ -375,7 +375,7 @@ fn parallax(f: &mut Frame, p: &[f64], t: f64) {
     f.read("距离", p[0] / PC, "pc");
     f.read("角放大", p[1], "1");
 }
-pub(super) fn anomaly(e: f64, u: f64) -> f64 {
+pub fn anomaly(e: f64, u: f64) -> f64 {
     let m = TAU * u;
     let mut x = m;
     for _ in 0..12 {

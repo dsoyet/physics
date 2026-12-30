@@ -127,6 +127,8 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.label(at(-0.53, 0.51), 0.9, "阵列示例 256 / 4096", WHITE);
             if let Some(t) = sample(f, "首个寿命") {
                 r.rack(-0.20, format!("阵列 1 号 {:.3} μs", t * 1e6), GOLD);
+                let at = (t * run.clock.1 as f64 / run.clock.0).ceil() as u64;
+                r.socket(vec3(-0.91, 0.38, 0.08), Locate(at), GOLD);
             } else {
                 r.rack(-0.20, "阵列 1 号尚未衰变", WHITE);
             }
@@ -161,7 +163,22 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 } else if hist && v.y > u.y {
                     let count = ((v.y - u.y) * sample(f, "总数").unwrap() as f32).round();
                     let h = count * 0.033;
-                    r.block(u + Y * (h / 2.), vec3(0.70 / p[1] as f32, h, 0.11), c);
+                    let bin = 1 + (((u.x - 0.09) / 0.8) * p[1] as f32).floor() as u16;
+                    r.block(
+                        u + Y * (h / 2.),
+                        vec3(0.70 / p[1] as f32, h, 0.11),
+                        if g.probe == bin { GOLD } else { c },
+                    );
+                    let at = r.map(u + Y * (h * 0.52) + Z * 0.075);
+                    let width = 0.68 / p[1] as f32;
+                    r.b.tiles.push(Tile {
+                        at,
+                        width,
+                        height: 0.105,
+                        text: String::new(),
+                        action: Some(Probe(bin)),
+                        color: WHITE,
+                    });
                     r.label(
                         u + Y * (h + 0.06) + Z * 0.061,
                         0.12,
@@ -172,7 +189,8 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             }
             if hist {
                 r.block(vec3(0.49, 0., -0.12), vec3(0.90, 1.0, 0.06), INK);
-                r.handle(vec3(0.49, -0.48, 0.13), 1, BLUE);
+                r.handle(vec3(0.49, -0.56, 0.13), 1, BLUE);
+                r.rack(-0.45, "选柱查事例，重复选取轮换", MINT);
                 r.dial(vec3(-0.86, 0.44, 0.13), 0, p[0] as f32 * 3., MINT);
                 r.dial(vec3(-0.15, 0.44, 0.13), 3, p[3] as f32 * 0.2, GOLD);
                 r.label(at(0.49, 0.56), 0.87, "合成事例 70–110 GeV", WHITE);

@@ -71,7 +71,7 @@ fn clock(g: &Gallery, r: &mut Rig) {
     for y in [0., 2.] {
         r.block(at(x, y) - Z * 0.015, vec3(0.145, 0.022, 0.097), BLUE);
     }
-    r.handle(car - Y * 0.064 + Z * 0.103, 0, GOLD);
+    r.handle(car - Y * 0.096 + Z * 0.103, 0, GOLD);
     let mut prev = at(0., 0.);
     for (j, p) in [
         prev,
@@ -81,10 +81,18 @@ fn clock(g: &Gallery, r: &mut Rig) {
     .into_iter()
     .enumerate()
     {
+        let tick = (f.readings[0].1 * j as f64 * 120.).round() as u64;
+        if tick <= g.runs[&64].tick && (travel > 0.1 || j == 1) {
+            r.socket(
+                p + Z * 0.103,
+                Locate(tick),
+                if tick == g.moment() { MINT } else { GOLD },
+            );
+        }
         r.line(prev + Z * 0.051, p + Z * 0.051, GOLD);
         r.tube(p + Z * 0.051, p + Z * 0.056, 0.023, 0.018, WHITE);
         if travel > 0.1 {
-            r.label(p + Z * 0.065 + Y * 0.062, 0.1, format!("{}", j + 1), WHITE);
+            r.label(p + Z * 0.102 + Y * 0.099, 0.1, format!("{}", j + 1), WHITE);
         }
         prev = p;
     }
@@ -95,6 +103,20 @@ fn clock(g: &Gallery, r: &mut Rig) {
         r.block(cabin + Y * y, vec3(0.133, 0.021, 0.079), BLUE);
     }
     r.ball(cabin + Y * (h * 0.147) + Z * 0.048, 0.022, MINT);
+    if g.runs[&64].tick == 0 && !g.playing {
+        r.socket(cabin + Z * 0.089, Run, GOLD);
+        r.label(cabin - Y * 0.102, 0.264, "发射", GOLD);
+    }
+    for (pos, name) in [(0., "1/3"), (0.294, "2")] {
+        r.tube(
+            cabin + Y * pos + Z * 0.047,
+            cabin + Y * pos + Z * 0.052,
+            0.039,
+            0.032,
+            WHITE,
+        );
+        r.label(cabin + Y * pos - X * 0.105, 0.153, name, WHITE);
+    }
     watch(
         r,
         vec3(-0.53, -0.343, 0.),
@@ -102,8 +124,8 @@ fn clock(g: &Gallery, r: &mut Rig) {
         MINT,
     );
     r.label(
-        vec3(-0.341, -0.533, 0.),
-        0.819,
+        vec3(-0.398, -0.56, 0.),
+        0.627,
         format!("车载钟 {:.3} ns", f.readings[2].1),
         MINT,
     );
@@ -113,6 +135,18 @@ fn clock(g: &Gallery, r: &mut Rig) {
             r.line(point(a), point(b), c);
         }
     }
+    let time = g.moment() as f32 / 120.;
+    for i in 0..3 {
+        let pos = vec3(-0.25, -0.147 - i as f32 * 0.125, 0.);
+        r.tube(pos - Z * 0.01, pos, 0.05, 0.04, STEEL);
+        let (s, c) = (time * TAU / 10.).sin_cos();
+        r.rod(pos, pos + 0.042 * (X * s + Y * c), 0.005, GOLD);
+        r.label(pos + X * 0.14, 0.13, format!("S{}", i + 1), WHITE);
+    }
+    for (j, name) in ["左闪", "右闪"].into_iter().enumerate() {
+        let q = point(f.balls[2 + j * if g.runs[&64].params[3] > 0.5 { 3 } else { 2 }].0);
+        r.label(q + Y * 0.087 + Z * 0.106, 0.23, name, MINT);
+    }
     for &(q, rad, c) in &f.balls[2..] {
         r.ball(point(q), rad as f32, c);
     }
@@ -121,7 +155,7 @@ fn clock(g: &Gallery, r: &mut Rig) {
     let cam = point(f.handles[2].0);
     r.rod(cam, cam - Y * 0.192, 0.009, PINK);
     camera(r, cam - Y * 0.192 + Z * 0.072);
-    r.label(vec3(0.48, -0.55, 0.), 0.87, "x  /  ct  (光纳秒)", WHITE);
+    r.rack(-0.441, "水平 x · 竖直 ct  (光纳秒)", WHITE);
     r.rack(0.087, "拖车厢改速 · 拖粉色相机", WHITE);
     r.rack(
         -0.051,
@@ -136,56 +170,126 @@ fn clock(g: &Gallery, r: &mut Rig) {
         ),
         GOLD,
     );
-    r.rack(-0.322, "实心发射 / 空环接收", WHITE);
+    if time >= f.readings[0].1 as f32 {
+        let ratio = 2_f64.hypot(f.readings[7].1) / f.readings[0].1;
+        r.rack(-0.322, format!("站台 #1→2  光速 {ratio:.3} c"), WHITE);
+    } else {
+        r.rack(-0.322, "实心发射 / 空环接收", WHITE);
+    }
 }
 
 fn exposure(g: &Gallery, r: &mut Rig) {
+    // All simultaneous coordinates are metres on a fixed scale. Draw the
+    // optical rays separately as a pinhole angular projection: only directions
+    // belong in that inset, not a rescaled version of the simultaneous rod.
     let f = &g.frame;
-    // A uniform zoom fits both past light rays and simultaneous stamps.
-    let far = f
-        .balls
-        .iter()
-        .map(|(q, _, _)| q[0].abs() as f32)
-        .fold(0., f32::max);
-    let scale = (0.794 / far.max(0.01)).min(8.);
-    let at = |v| point(v) * vec3(scale, 1., 1.) - Y * 0.075;
-    let camera_pos = at(f.balls[0].0);
+    let run = &g.runs[&65];
+    let xcam = run.params[1] as f32;
+    let camera_pos = vec3(xcam * 0.063, -0.369, 0.);
     camera(r, camera_pos);
-    for &(a, b, col) in &f.lines {
-        if col == MINT {
-            r.rod(at(a), at(b), 0.022, col);
-        } else {
-            r.line(at(a), at(b), col);
+    let at = |x: f32| vec3(x * 0.070, 0.311, 0.);
+    let ct = 8. * g.moment() as f32 / 1200.;
+    let beta = run.params[0] as f32;
+    let half = 0.5 * f.readings[0].1 as f32;
+    let stamped = g.probe == 1;
+    let root = at(ct * beta);
+    r.rod(root - X * half * 0.07, root + X * half * 0.07, 0.021, MINT);
+    r.block(vec3(0., 0.207, -0.07), vec3(1.81, 0.102, 0.09), SLATE);
+    for j in -12..=12 {
+        let q = at(j as f32) - Y * 0.069;
+        r.line(q, q - Y * if j % 5 == 0 { 0.067 } else { 0.03 }, WHITE);
+        if j % 5 == 0 {
+            r.label(q - Y * 0.121, 0.21, format!("{j}"), WHITE);
         }
     }
-    for j in [1, 3] {
-        let flash = at(f.balls[j].0);
-        let stamp = at(f.balls[j + 1].0);
-        r.ball(flash, 0.029, GOLD);
-        r.rod(stamp, stamp + Y * 0.091, 0.017, STEEL);
-        r.block(stamp + Y * 0.106, vec3(0.068, 0.03, 0.12), MINT);
+    for (j, sign) in [-1., 1.].into_iter().enumerate() {
+        let stamp = at(beta * ct + sign * half);
+        r.rod(stamp, stamp + Y * 0.10, 0.016, STEEL);
+        r.block(stamp + Y * 0.102, vec3(0.068, 0.031, 0.081), MINT);
+        if stamped {
+            r.rod(stamp, stamp - Y * 0.129, 0.006, MINT);
+            r.block(stamp - Y * 0.129, vec3(0.049, 0.021, 0.042), MINT);
+        }
+        let source = f.readings[j + 1].1 as f32 * beta + sign * half;
+        let incident = vec3(source - xcam, 5., 0.).normalize();
+        let emit = camera_pos + incident * 0.383;
+        r.arrow(emit, camera_pos + incident * 0.067, 0.006, GOLD);
+        r.ball(emit, 0.019, GOLD);
     }
-    r.handle(at(f.balls[4].0) + Y * 0.106 + Z * 0.075, 0, MINT);
-    r.block(Y * 0.286 - Z * 0.057, vec3(1.87, 0.043, 0.124), SLATE);
+    r.handle(root + X * (half * 0.07) + Y * 0.102 + Z * 0.068, 0, MINT);
+    let latch = vec3(-0.783, 0.477, 0.133);
+    r.socket(latch, Probe(u16::from(!stamped)), MINT);
+    r.label(
+        latch + X * 0.258,
+        0.343,
+        if stamped { "松开" } else { "双印同盖" },
+        MINT,
+    );
     r.label(
         vec3(0., -0.537, 0.),
         1.56,
-        "拖镜头改变曝光 · 青色等时尺",
+        "下方投影仅示入射方向 · 拖针孔",
         WHITE,
     );
-    r.rack(0.347, format!("曝光角宽  {:.4} rad", f.readings[3].1), GOLD);
-    r.rack(0.197, "金点为不同发射时刻", GOLD);
-    r.rack(0.047, "两枚印章记录同一时刻", MINT);
-    r.rack(-0.122, "移动相机不改变坐标长度", BLUE);
+    r.rack(0.343, format!("曝光角宽  {:.4} rad", f.readings[3].1), GOLD);
+    r.rack(0.205, "上尺每格 1 m · 等时坐标", MINT);
+    r.rack(
+        0.065,
+        if stamped {
+            format!("左右同刻 ct={ct:.2} m")
+        } else {
+            "选左上青圈同步盖章".into()
+        },
+        WHITE,
+    );
+    if let Some(old) = g.reference_at_cursor() {
+        let center = ct * g.comparisons[&65].params[0] as f32;
+        let h = 0.5 * old.readings[0].1 as f32;
+        for sign in [-1., 1.] {
+            let p = at(center + sign * h);
+            r.line(p - X * 0.017 - Y * 0.035, p + X * 0.017 - Y * 0.035, PINK);
+        }
+        r.rack(
+            -0.093,
+            format!("A 粉印 · 角宽 {:.4} rad", old.readings[3].1),
+            PINK,
+        );
+    }
+    r.rack(-0.237, "移动针孔不改变坐标长度", BLUE);
 }
 
 fn pulses(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
-    let beta = g.runs[&66].params[0] as f32;
-    for &(a, b, c) in &f.lines {
+    let beta = g.runs[&66].params[0];
+    let separation = (2.4 + beta * g.moment() as f64 / 120.) > 1e-8;
+    let group = f.readings[4].1 as usize;
+    let run = &g.runs[&66];
+    let archive = g.cursor.and_then(|_| run.frame(run.tick).ok());
+    let recorded = archive.as_ref().unwrap_or(f);
+    for (j, &(a, b, c)) in recorded.lines.iter().filter(|v| v.2 == GOLD).enumerate() {
         if c == GOLD {
-            r.rod(point(a), point(b), 0.008, GOLD);
-        } else {
+            let group = j + 1;
+            let tick = (((2.4 + group as f64 - 1.) / (1. - beta)) * 120. - 1e-8).ceil() as u64;
+            let shade = if tick <= g.moment() { GOLD } else { STEEL };
+            r.rod(point(a), point(b), 0.008, shade);
+            if tick <= g.runs[&66].tick {
+                let hot = point(b)
+                    + Z * (0.1 + 0.009 * group as f32)
+                    + Y * (0.041 + 0.091 * (group % 2) as f32);
+                r.line(point(b), hot, shade);
+                r.b.tiles.push(Tile {
+                    at: r.map(hot),
+                    width: 0.072,
+                    height: 0.075,
+                    text: format!("{group}"),
+                    action: Some(Locate(tick)),
+                    color: shade,
+                });
+            }
+        }
+    }
+    for &(a, b, c) in &f.lines {
+        if c != GOLD {
             r.line(point(a), point(b), c);
         }
     }
@@ -194,37 +298,101 @@ fn pulses(g: &Gallery, r: &mut Rig) {
     r.rod(source - X * 0.124, source, 0.044, STEEL);
     r.tube(source - X * 0.014, source, 0.08, 0.061, GOLD);
     r.ball(source, 0.026, GOLD);
-    r.rod(receiver - Y * 0.19, receiver + Y * 0.19, 0.011, STEEL);
-    r.block(receiver - Y * 0.19, vec3(0.165, 0.04, 0.105), SLATE);
+    r.rod(receiver - Y * 0.157, receiver + Y * 0.19, 0.011, STEEL);
+    r.block(receiver - Y * 0.157, vec3(0.164, 0.036, 0.105), SLATE);
     r.ball(receiver, 0.036, MINT);
-    let end = receiver + Y * 0.192 + X * (0.3 * beta);
+    let end = receiver + Y * 0.192 + X * (0.3 * beta as f32);
     r.arrow(receiver + Y * 0.192, end, 0.009, MINT);
     r.handle(end + Z * 0.044, 0, MINT);
-    r.block(vec3(0., -0.512, -0.031), vec3(1.63, 0.1, 0.039), SLATE);
+    r.block(vec3(0.052, -0.512, -0.031), vec3(1.73, 0.1, 0.039), SLATE);
     for j in 0..=10 {
         let q = vec3(-0.74 + 0.16 * j as f32, -0.543, 0.);
         r.line(q, q + Y * 0.036, WHITE);
     }
+    let time = (g.moment() as f64 / 120.).min(if beta < 0. { -2.4 / beta } else { 10. });
+    for j in 0..=time.floor() as usize {
+        let x = -0.58 + 0.12 * (time as f32 - j as f32);
+        r.label(
+            vec3(x, 0.077 + 0.067 * (j % 2) as f32, 0.081),
+            0.116,
+            format!("{}", j + 1),
+            BLUE,
+        );
+    }
     r.label(
-        vec3(-0.02, 0.541, 0.),
+        vec3(-0.02, 0.542, 0.),
         1.66,
-        "拖接收站速度箭头 · 蓝色波前",
+        "拖速度箭头 · 点金色收峰号回看",
         BLUE,
     );
-    r.rack(0.44, format!("已接收 {:.0} 个波峰", f.readings[4].1), GOLD);
-    r.rack(0.299, "接收钟每格 1 ns", WHITE);
-    r.rack(0.158, "反向验证 · 波源频率不变", BLUE);
+    r.rack(0.441, format!("已接收 {group} 个波峰"), GOLD);
+    r.rack(0.314, format!("发射钟 {:.3} ns", time), WHITE);
+    r.rack(
+        0.185,
+        format!("接收钟 {:.3} ns", time * (1. - beta * beta).sqrt()),
+        MINT,
+    );
+    r.rack(
+        0.061,
+        if separation {
+            "接收钟尺 · 每格 1 ns"
+        } else {
+            "已相遇 · 运动与接收计数截止"
+        },
+        if separation { WHITE } else { PINK },
+    );
+    r.rack(
+        -0.09,
+        if group < 2 {
+            "频率比为预测 · 等待第二峰"
+        } else {
+            "已锁存相邻波峰"
+        },
+        GOLD,
+    );
+    if group >= 2 {
+        let shelf = vec3(1.321, -0.407, 0.072);
+        let mut rack = Rig::new(r.b, 0.);
+        rack.line(shelf, shelf + X * 0.91, WHITE);
+        for k in 0..=4 {
+            let q = shelf + X * 0.2275 * k as f32;
+            rack.line(q - Y * 0.021, q + Y * 0.021, WHITE);
+        }
+        let marker = shelf + X * (0.455 * f.readings[1].1 as f32);
+        rack.rod(marker - Y * 0.062, marker + Y * 0.062, 0.008, MINT);
+        rack.rack(-0.41, "频率比谱尺 0 至 2", WHITE);
+    }
 }
 
 fn twins(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
-    for &(a, b, c) in &f.lines {
-        r.rod(
-            point(a),
-            point(b),
-            if c == MINT || c == GOLD { 0.011 } else { 0.005 },
-            c,
+    let old = g.reference_at_cursor();
+    if let Some(a) = old.as_ref() {
+        for &(start, stop, c) in &a.lines[..3] {
+            if c == GOLD {
+                for j in 0..12 {
+                    let q = |x: f32| point(start).lerp(point(stop), x / 24.) - Z * 0.017;
+                    r.line(q(2. * j as f32), q(2. * j as f32 + 1.), WHITE);
+                }
+            }
+        }
+        r.rack(
+            -0.34,
+            format!("虚线 A · 钟差 {:.3} 年", a.readings[0].1 - a.readings[1].1),
+            WHITE,
         );
+    }
+    for &(a, b, c) in &f.lines {
+        if c == BLUE || c == PINK {
+            let (src, dst) = if c == PINK {
+                (point(b), point(a))
+            } else {
+                (point(a), point(b))
+            };
+            r.arrow(src, dst, 0.006, c);
+        } else {
+            r.rod(point(a), point(b), 0.011, c);
+        }
     }
     for &(q, rad, c) in &f.balls {
         r.ball(point(q), rad as f32, c);
@@ -238,16 +406,31 @@ fn twins(g: &Gallery, r: &mut Rig) {
         watch(r, q, t as f32 * TAU / 10., c);
         r.label(q - Y * 0.159, 0.435, format!("{label} {t:.2}"), c);
     }
+    for t in (0..=g.runs[&67].tick).step_by(240) {
+        let q = vec3(-0.655, -0.55 + 0.11 * t as f32 / 120., 0.119);
+        r.b.tiles.push(Tile {
+            at: r.map(q),
+            width: 0.109,
+            height: 0.074,
+            text: format!("{}", t / 120),
+            action: Some(Locate(t)),
+            color: BLUE,
+        });
+    }
     let t = f.readings[4].1 as f32;
     let traveller = point(f.balls[f.balls.len() - 2].0);
     let assigned = vec3(-0.5, -0.55 + 0.11 * t, 0.);
     r.line(assigned, traveller, WHITE);
-    r.label(vec3(-0.747, 0.421, 0.), 0.327, "ct / 光年", WHITE);
+    r.label(vec3(-0.851, 0.061, 0.), 0.249, "ct 光年", WHITE);
     r.rack(0.43, "拖折点改速度 · 钟面单位年", WHITE);
     r.rack(0.28, format!("收到地球  {:.3} 年", f.readings[2].1), BLUE);
     r.rack(0.13, format!("收到旅行  {:.3} 年", f.readings[3].1), PINK);
     r.rack(-0.02, format!("远处赋时  {t:.3} 年"), WHITE);
-    r.rack(-0.17, "折点赋时跳变，固有钟连续", GOLD);
+    r.rack(
+        -0.17,
+        format!("两钟差  {:.3} 年", f.readings[0].1 - f.readings[1].1),
+        GOLD,
+    );
 }
 
 fn tides(g: &Gallery, r: &mut Rig) {
@@ -265,8 +448,21 @@ fn tides(g: &Gallery, r: &mut Rig) {
         }
     }
     r.ball(Vec3::ZERO, 0.034, WHITE);
-    for d in [X, Y, Z] {
-        r.rod(pose * d * (-0.41), pose * d * 0.41, 0.003, STEEL);
+    let colors = [PINK, BLUE, MINT];
+    let radius = g.runs[&68].params[0];
+    for (j, (a, b)) in [(0, 72), (36, 42), (39, 45)].into_iter().enumerate() {
+        let u = at(f.balls[a].0);
+        let v = at(f.balls[b].0);
+        r.rod(u, v, 0.004, colors[j]);
+        let name = ["径", "横", "深"][j];
+        r.label(u + Z * 0.058 + X * 0.036, 0.102, name, colors[j]);
+        let length = u.distance(v) as f64 * radius / 0.38;
+        let delta = 2. * radius * f.readings[j].1;
+        r.rack(
+            -0.109 - j as f32 * 0.137,
+            format!("{name} {:.2} mm  {delta:+.3e} m/s²", length * 1000.),
+            colors[j],
+        );
     }
     for sign in [-1., 1.] {
         let q = X * 0.59 * sign;
@@ -331,6 +527,18 @@ fn redshift(g: &Gallery, r: &mut Rig) {
         PINK,
     );
     let ratio = f.readings[0].1 as f32;
+    let below = g.runs[&69].params.iter().any(|&v| v <= 1.25);
+    // Consecutive crest intervals in local proper seconds for a unit-frequency
+    // emitter. The shared zero is a phase origin, not a quoted time of flight.
+    for (j, period) in [1., f.readings[1].1].into_iter().enumerate() {
+        let origin = vec3(-0.815 + j as f32 * 0.914, -0.603, 0.036);
+        r.line(origin, origin + X * 0.724, STEEL);
+        let span = f.readings[j + 2].1;
+        for i in 0..=(span / period).floor() as i32 {
+            let q = origin + X * 0.12 * (i as f64 * period) as f32;
+            r.line(q - Y * 0.016, q + Y * 0.017, [GOLD, MINT][j]);
+        }
+    }
     let mut shelf = Rig::new(r.b, 0.);
     let spec = |k: f32| vec3(1.31 + 0.36 * k, 0.214, 0.069);
     shelf.block(spec(1.12), vec3(1.11, 0.158, 0.033), SLATE);
@@ -346,15 +554,37 @@ fn redshift(g: &Gallery, r: &mut Rig) {
         }
     }
     shelf.rack(0.413, "谱线  白为本地，虚线为 A", WHITE);
-    shelf.rack(0.063, "拖两只钟交换位置核对倒数", MINT);
+    for j in 0..=4 {
+        let q = spec(j as f32 * 0.5) + Z * 0.024;
+        shelf.line(q - Y * 0.057, q - Y * 0.019, WHITE);
+    }
+    shelf.rack(0.063, "频率比向右增大 · 每格 0.5", MINT);
+    shelf.rack(
+        -0.079,
+        format!("发射峰隔 1 s · 接收 {:.4} s", f.readings[1].1),
+        BLUE,
+    );
+    shelf.rack(
+        -0.22,
+        if below {
+            "已到安全下限 1.25 rs · 禁入视界"
+        } else {
+            "下方相位尺 · 各地固有秒"
+        },
+        if below { PINK } else { WHITE },
+    );
 }
 
 fn lens(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
-    let pose = glam::Quat::from_rotation_y(0.81);
+    let pose = glam::Quat::from_rotation_x(-0.54) * glam::Quat::from_rotation_y(0.81);
     let at = |v| pose * point(v) * 0.82 - X * 0.15;
     for &(a, b, c) in &f.lines {
-        r.line(at(a), at(b), c);
+        if g.probe > 0 && c == if g.probe == 1 { MINT } else { PINK } {
+            r.rod(at(a), at(b), 0.008, c);
+        } else {
+            r.line(at(a), at(b), c);
+        }
     }
     for &(q, rad, c) in &f.balls {
         r.ball(at(q), rad as f32, c);
@@ -363,8 +593,38 @@ fn lens(g: &Gallery, r: &mut Rig) {
     let n = pose * Z;
     r.tube(zero - n * 0.007, zero + n * 0.007, 0.294, 0.282, STEEL);
     let source = at(f.balls[1].0);
-    r.rod(source, source - Y * 0.22, 0.01, STEEL);
-    r.handle(source - Y * 0.22 + Z * 0.038, 0, WHITE);
+    let lever = source - X * 0.135 - Y * 0.118;
+    r.rod(source, lever, 0.01, STEEL);
+    r.handle(lever + Z * 0.061, 0, WHITE);
+    let observer = at([0., 0., 0.51]);
+    r.label(observer + Y * 0.09, 0.24, "观测点", WHITE);
+    r.tube(
+        observer - Z * 0.014,
+        observer + Z * 0.014,
+        0.044,
+        0.028,
+        STEEL,
+    );
+    let sky = vec3(0.654, 0.194, 0.048);
+    r.tube(sky - Z * 0.008, sky, 0.125, 0.118, STEEL);
+    let az = g.runs[&70].params[1] as f32;
+    let unit = glam::Quat::from_rotation_z(az) * X;
+    for j in -2..=2 {
+        let q = sky + unit * j as f32 * 0.12;
+        r.line(q - Y * 0.019, q + Y * 0.019, STEEL);
+    }
+    r.line(sky - unit * 0.25, sky + unit * 0.25, STEEL);
+    if f.readings.len() == 1 {
+        r.tube(sky, sky + Z * 0.009, 0.124, 0.116, MINT);
+    } else {
+        for j in 0..2 {
+            let q = sky + unit * 0.12 * f.readings[j].1 as f32;
+            let c = [MINT, PINK][j];
+            r.ball(q, 0.02, c);
+            r.socket(q + Z * 0.035, Probe(j as u16 + 1), c);
+        }
+    }
+    r.rack(-0.041, "点像斑选光束 · 每格 1 θE", WHITE);
     r.dial(
         vec3(0.676, -0.24, 0.),
         1,
@@ -400,8 +660,18 @@ fn strain(g: &Gallery, r: &mut Rig) {
         r.b.beads.push((r.map(point(q)), rad as f32, col));
     }
     r.ball(Vec3::ZERO, 0.033, STEEL);
-    for &(a, b, c) in &f.lines {
-        let (a, b) = (point(a), point(b));
+    let lift = Z * if g.probe == 1 { 0.142 } else { 0. };
+    for (i, &(a, b, c)) in f.lines.iter().enumerate() {
+        let (a, b) = (point(a) + lift, point(b) + lift);
+        if g.probe == 1 {
+            r.line(b, b - lift, WHITE);
+        }
+        r.label(
+            a.lerp(b, 0.78) + Z * 0.041 - X * 0.039,
+            0.121,
+            if i == 0 { "一" } else { "二" },
+            c,
+        );
         r.rod(a, b, 0.009, c);
         let orth = (a - b).cross(Z).normalize();
         for j in 1..=10 {
@@ -410,11 +680,35 @@ fn strain(g: &Gallery, r: &mut Rig) {
         }
         r.block(b, vec3(0.044, 0.044, 0.044), c);
     }
-    r.handle(point(f.handles[0].0) + Z * 0.034, 0, GOLD);
+    r.handle(point(f.handles[0].0) + Z * 0.034 + lift, 0, GOLD);
+    r.socket(lift + Z * 0.067, Probe(u16::from(g.probe != 1)), WHITE);
     let p = &g.runs[&71].params;
     r.dial(vec3(-0.74, 0.35, 0.), 1, p[1] as f32 * TAU / 8., BLUE);
-    r.label(vec3(-0.74, 0.51, 0.), 0.31, "偏振", BLUE);
+    r.label(
+        vec3(-0.74, 0.51, 0.),
+        0.33,
+        if p[1] == 0. { "加偏振" } else { "叉偏振" },
+        BLUE,
+    );
     r.rack(0.216, format!("形变放大 {:.2e} 倍", p[2]), GOLD);
-    r.rack(0.069, "拖金臂旋转正交尺", WHITE);
-    r.rack(-0.082, "加偏振下转 45° 差分归零", BLUE);
+    r.rack(0.069, "点中心拾尺，拖金臂旋转", WHITE);
+    r.rack(-0.082, "原始差分 ±1e-21  /  0–20 ms", BLUE);
+    if let Some(old) = g.reference_at_cursor() {
+        for &(a, b, _) in &old.lines {
+            for j in 0..5 {
+                let part = |k: f32| point(a).lerp(point(b), k / 10.) - Z * 0.011;
+                r.line(part(2. * j as f32), part(2. * j as f32 + 1.), WHITE);
+            }
+        }
+    }
+    let mut rack = Rig::new(r.b, 0.);
+    let origin = vec3(1.23, -0.418, 0.082);
+    rack.line(origin, origin + X * 1.014, STEEL);
+    let plot = |u: f32| {
+        origin + X * u + Y * 0.134 * (model::lab::rel::difference(p, u as f64 * 0.02) * 1e21) as f32
+    };
+    for i in 0..100 {
+        rack.line(plot(i as f32 * 0.01), plot((i + 1) as f32 * 0.01), MINT);
+    }
+    rack.ball(plot(g.moment() as f32 / 1200.), 0.015, GOLD);
 }

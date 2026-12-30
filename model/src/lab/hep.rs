@@ -48,6 +48,9 @@ mod tests {
     fn hep_05() {
         let a = solve(5, &[0., 10., 0., 1.], 100., 4101);
         let b = solve(5, &[0.8, 20., 0., 1.], 100., 4101);
+        let mut ids=(0..10).flat_map(|j|members(&[0.,10.,0.,1.],4101,100,j)).collect::<Vec<_>>();
+        ids.sort();
+        assert_eq!(ids,(1..=100).collect::<Vec<_>>());
         eq(r(&a, "入选"), 100.);
         eq(r(&b, "入选"), 100.);
         for i in 0..100 {
@@ -362,6 +365,22 @@ fn two_body(f: &mut Frame, p: &[f64], t: f64) {
     }
     f.handle([pair[1][1] * 0.08, pair[1][2] * 0.08, pair[1][3] * 0.08], 2);
 }
+fn accepted_pair(p:&[f64],pair:[Four;2])->Option<([Four;2],Option<usize>)>{
+    let boosted=pair.map(|q|boost(q,p[0]));
+    if boosted.iter().any(|q|q[1].hypot(q[2])<p[2]) {return None}
+    let mass=invariant(boosted);
+    let bin=(70.0..110.0).contains(&mass).then(||((mass-70.)/40.*p[1]).floor() as usize);
+    Some((boosted,bin))
+}
+
+/// One-based event IDs in an acquired synthetic histogram only.
+pub fn members(p:&[f64],seed:u64,tick:u64,bin:usize)->Vec<u64>{
+    (0..tick.min(100)).filter_map(|i|{
+        let (_,index)=accepted_pair(p,synthetic(seed,i))?;
+        (index==Some(bin)).then_some(i+1)
+    }).collect()
+}
+
 fn histogram(f: &mut Frame, p: &[f64], pairs: impl Iterator<Item = [Four; 2]>) {
     let n = p[1].round() as usize;
     let mut bins = vec![0; n];
@@ -369,15 +388,9 @@ fn histogram(f: &mut Frame, p: &[f64], pairs: impl Iterator<Item = [Four; 2]>) {
     let mut accepted = 0;
     let mut selected = None;
     for pair in pairs {
-        let boosted = pair.map(|q| boost(q, p[0]));
-        total += 1;
-        if boosted.iter().any(|q| q[1].hypot(q[2]) < p[2]) {
-            continue;
-        }
-        let m = invariant(boosted);
-        if (70.0..110.0).contains(&m) {
-            bins[((m - 70.) / 40. * n as f64).floor() as usize] += 1;
-        }
+        total+=1;
+        let Some((boosted,bin))=accepted_pair(p,pair) else{continue};
+        if let Some(j)=bin{bins[j]+=1;}
         accepted += 1;
         if total == p[3] as usize {
             selected = Some(boosted);

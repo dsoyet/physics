@@ -1,17 +1,20 @@
 //! Electric flux and circuit instruments, in the same frame as the sampled fields.
 use super::{rig::*, *};
+use model::lab::em;
 use std::f32::consts::TAU;
 
+pub(super) fn yaw(g: &Gallery) -> f32 {
+    g.spin
+        + match g.index {
+            24 => -0.144,
+            30 => 1.01,
+            31 => -0.36,
+            _ => 0.,
+        }
+}
+
 pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
-    let mut rig = Rig::new(
-        b,
-        g.spin
-            + match g.index {
-                30 => 1.01,
-                31 => -0.36,
-                _ => 0.,
-            },
-    );
+    let mut rig = Rig::new(b, yaw(g));
     match g.index {
         24 => induction(g, &mut rig),
         25 => gauss(g, &mut rig),
@@ -32,7 +35,15 @@ fn gauss(g: &Gallery, r: &mut Rig) {
     let negative = point(f.balls[1].0);
     let singular = sample(f, "总通量").is_none();
     for &(a, b, c) in &f.lines {
-        r.line(point(a), point(b), c);
+        r.line(
+            point(a),
+            point(b),
+            if g.probe == 1 && c != WHITE {
+                if c == PINK { 0x673c52 } else { 0x225251 }
+            } else {
+                c
+            },
+        );
     }
     r.rod(X * (-0.80), X * 0.83, 0.008, STEEL);
     for j in -8..=8 {
@@ -50,8 +61,11 @@ fn gauss(g: &Gallery, r: &mut Rig) {
     r.rod(foot - Z * 0.038, foot, 0.032, BLUE);
     r.handle(foot + Z * 0.012, 0, BLUE);
     r.rod(Y * 0.4, Y * 0.531, 0.016, STEEL);
-    r.dial(Y * 0.531, 1, p[1] as f32 * TAU / 4., GOLD);
-    r.label(vec3(-0.49, 0.53, 0.), 0.66, "右拖切换立方体", GOLD);
+    let stretch = vec3(-0.29 + 0.29 * p[1] as f32, 0.509, 0.05);
+    r.rod(Y * 0.4, stretch, 0.012, STEEL);
+    r.block(stretch, vec3(0.083, 0.044, 0.033), GOLD);
+    r.handle(stretch + Z * 0.035, 1, GOLD);
+    r.label(vec3(-0.65, 0.53, 0.), 0.51, "拉金柄变形", GOLD);
     if singular {
         for j in 0..3 {
             let unit = [X, Y, Z];
@@ -86,12 +100,39 @@ fn gauss(g: &Gallery, r: &mut Rig) {
         let normal = if p[1] == 1. { Z } else { q.normalize() };
         let u = Y.cross(normal).normalize();
         let v = normal.cross(u);
-        let center = q + normal * 0.074;
+        let open = g.probe == 1;
+        let center = if open {
+            vec3(-0.68, 0.115, 0.19)
+        } else {
+            q + normal * 0.074
+        };
         let e = (q - point(f.balls[0].0)).normalize() / (q - point(f.balls[0].0)).length_squared()
             - (q - negative).normalize() / (q - negative).length_squared();
-        r.oriented(center, u * 0.044, v * 0.044, normal * 0.005, GOLD);
-        r.arrow(center, center + normal * 0.16, 0.006, WHITE);
-        r.arrow(center, center + e.normalize() * 0.16, 0.006, GOLD);
+        r.line(q, center, WHITE);
+        if open {
+            let angle = normal.angle_between(e);
+            r.oriented(center, X * 0.101, Z * 0.081, Y * 0.012, STEEL);
+            r.arrow(center, center + Y * 0.252, 0.009, WHITE);
+            r.arrow(
+                center,
+                center + (Y * angle.cos() + X * angle.sin()) * 0.258,
+                0.009,
+                GOLD,
+            );
+            r.label(vec3(-0.69, -0.245, 0.18), 0.50, "面元局部剖面", GOLD);
+        } else {
+            r.oriented(center, u * 0.044, v * 0.044, normal * 0.005, GOLD);
+            r.arrow(center, center + normal * 0.16, 0.006, WHITE);
+            r.arrow(center, center + e.normalize() * 0.16, 0.006, GOLD);
+        }
+        let latch = vec3(-0.72, -0.114, 0.224);
+        r.socket(latch, Probe(u16::from(!open)), GOLD);
+        r.label(
+            latch - Y * 0.27,
+            0.48,
+            if open { "收回面元" } else { "展开面元" },
+            GOLD,
+        );
         r.rack(0.32, "白箭头  外法向", WHITE);
         r.rack(0.20, "金箭头  局部电场方向", GOLD);
         r.rack(
@@ -100,6 +141,15 @@ fn gauss(g: &Gallery, r: &mut Rig) {
             WHITE,
         );
         r.rack(-0.08, "正通量青色  负通量粉色", MINT);
+        r.rack(
+            -0.347,
+            if (p[0] - 0.4).abs() < 0.09 {
+                "近奇点加密 · 每面 12×12"
+            } else {
+                "每面 8×8 · 近边界自动加密"
+            },
+            BLUE,
+        );
         r.rack(
             -0.21,
             if negative.x < 0.4 {
@@ -110,12 +160,7 @@ fn gauss(g: &Gallery, r: &mut Rig) {
             BLUE,
         );
     }
-    r.label(
-        vec3(0., -0.545, 0.),
-        1.8,
-        "沿水平尺拖负电荷  /  每格 0.1 m",
-        WHITE,
-    );
+    r.label(vec3(0., -0.61, 0.), 1.2, "水平尺每格 0.1 m", WHITE);
 }
 
 fn induction(g: &Gallery, r: &mut Rig) {
@@ -158,7 +203,7 @@ fn induction(g: &Gallery, r: &mut Rig) {
             post,
             post + Z * 0.06,
             0.018,
-            if sign > 0. { PINK } else { BLUE },
+            if sign * p[2] as f32 > 0. { PINK } else { BLUE },
         );
     }
     r.rod(magnet, magnet + Z * 0.323 - Y * 0.098, 0.007, STEEL);
@@ -205,10 +250,12 @@ fn induction(g: &Gallery, r: &mut Rig) {
         "0–4 s  青电压 / 金磁通",
         WHITE,
     );
-    r.label(vec3(-0.50, -0.19, 0.16), 0.84, "右端看逆时针为正", BLUE);
+    r.label(vec3(-0.50, -0.192, 0.03), 0.84, "A 虚线 · B 实线", BLUE);
     r.arrow(Y * 0.54, Y * 0.54 + X * 0.24, 0.006, WHITE);
     r.label(vec3(-0.175, 0.54, 0.), 0.31, "+ 法向", WHITE);
-    r.rack(-0.025, "拖磁体设起点 · 每格 0.025 m", WHITE);
+    let t = g.moment() as f64 / 300.;
+    let [entry, exit] = em::coil_areas(p, t);
+    r.rack(-0.025, "拖磁体 · 每格 0.025 m", WHITE);
     // Sample a radial strip clipped to the actual aperture. This local estimate
     // uses the probe reading, not the analytic whole-coil flux.
     let inner = (p[4] - 0.0005).max(0.);
@@ -230,17 +277,31 @@ fn induction(g: &Gallery, r: &mut Rig) {
     );
     r.rack(
         -0.14,
-        format!("探针  {:+.4} mT", f.readings[3].1 * 1000.),
+        format!("进 {:+.5} / 出 {:+.5} V·s", entry, exit),
         GOLD,
     );
     r.rack(
         -0.255,
-        format!("单匝磁通 {:+.2} μWb", f.readings[1].1 * 1e6),
+        format!(
+            "探针 {:+.4} mT · {}",
+            f.readings[3].1 * 1000.,
+            if p[2] < 0. { "反接" } else { "正接" }
+        ),
         GOLD,
     );
     r.rack(
         -0.37,
-        format!("开路 {:+.2} mV  /  正向向右", f.readings[5].1),
+        format!(
+            "{} {:+.2} mV",
+            if p[0] == 0. || p[3] + t * p[0] > 0.2 {
+                "静止"
+            } else if x >= 0.8 {
+                "触端瞬间"
+            } else {
+                "开路"
+            },
+            f.readings[5].1
+        ),
         MINT,
     );
 }
@@ -248,45 +309,125 @@ fn induction(g: &Gallery, r: &mut Rig) {
 fn potential(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let p = &g.runs[&26].params;
-    let q = point(f.balls[0].0);
-    let depth = Z * 0.3;
-    for &(a, b, c) in &f.lines {
-        if c == MINT {
-            r.line(point(a) + depth, point(b) + depth, c);
-        } else {
-            let origin = point(a) - Z * 0.23;
-            r.oriented(origin, X * 0.019, Y * 0.011, Z * 0.005, c);
+    let volts = f.readings[1].1;
+    let at = |q: [f64; 3]| point(q) * 0.79 + Y * 0.13;
+    let cut = g.probe == 1;
+    // The source pair is axisymmetric. Solve a meridian from the actual
+    // voltage, then rotate it about the dipole axis. The midplane is exact.
+    if volts.abs() < 1e-8 {
+        for j in -5..=5 {
+            let h = j as f32 * 0.065;
+            r.line(
+                vec3(0., 0.13 + h, -0.325),
+                vec3(0., 0.13 + h, if cut { 0. } else { 0.325 }),
+                BLUE,
+            );
+            if !cut || h <= 0. {
+                r.line(vec3(0., -0.195, h), vec3(0., 0.455, h), BLUE);
+            }
+        }
+    } else {
+        let side = volts.signum();
+        let mut prev: Option<[f64; 3]> = None;
+        for i in 0..=24 {
+            let (s, c) = (std::f64::consts::PI * i as f64 / 24.).sin_cos();
+            let pos = |d: f64| [side * (d * c - p[1]), d * s, 0.];
+            let mut hi = if c > 0. { 0.62f64.min(p[1] / c) } else { 0.62 };
+            if em::dipole(pos(hi), p[1]).0.abs() > volts.abs() {
+                prev = None;
+                continue;
+            }
+            let mut lo = 0.;
+            for _ in 0..28 {
+                let mid = 0.5 * (lo + hi);
+                if em::dipole(pos(mid), p[1]).0.abs() > volts.abs() {
+                    lo = mid
+                } else {
+                    hi = mid
+                }
+            }
+            let [x, y, _] = pos(hi);
+            let ring = |j: i32| {
+                let (s, c) = (std::f64::consts::TAU * j as f64 / 24.).sin_cos();
+                at([x, c * y, s * y])
+            };
+            for j in if cut { 12..24 } else { 0..24 } {
+                let color = if side > 0. { 0x844854 } else { 0x336799 };
+                if i % 3 == 0 {
+                    r.line(ring(j), ring(j + 1), color);
+                }
+                if j % 4 == 0
+                    && let Some([old_x, old_y, _]) = prev
+                {
+                    let (a, b) = (std::f64::consts::TAU * j as f64 / 24.).sin_cos();
+                    r.line(ring(j), at([old_x, b * old_y, a * old_y]), color);
+                }
+            }
+            prev = Some(pos(hi));
         }
     }
-    for &(at, rad, c) in &f.balls[1..] {
-        let pos = point(at) + depth;
-        r.ball(pos, rad as f32, c);
-        r.label(
-            pos + Z * 0.053,
-            0.09,
-            if c == PINK { "+" } else { "−" },
-            INK,
-        );
+    let fraction = g.moment() as f32 / 1200.;
+    let axis = vec3(-0.74, -0.443, 0.21);
+    r.line(axis, axis + 1.48 * X, STEEL);
+    for mode in [0., 1.] {
+        let mut prev = None;
+        let color = if mode == 0. { MINT } else { GOLD };
+        for k in 0..=96 {
+            let u = k as f64 / 96.;
+            let (q, e) = em::probe_path(mode, p[1], u);
+            let dot = axis + X * (u as f32 * 1.48) + Y * (e as f32 * 0.00032);
+            if let Some((a, b)) = prev {
+                if mode == p[0] || k % 2 == 0 {
+                    r.line(a, at(q), color);
+                }
+                r.line(b, dot, color);
+            }
+            prev = Some((at(q), dot));
+        }
     }
-    r.ball(q + depth, 0.028, GOLD);
-    r.rod(q + depth, q + depth + Z * 0.1, 0.008, STEEL);
-    r.handle(q + depth + Z * 0.12, 0, GOLD);
-    let source = point(f.balls[2].0) + depth;
-    r.rod(source, source - Y * 0.13, 0.012, BLUE);
-    r.handle(source - Y * 0.13 + Z * 0.026, 1, BLUE);
+    let mark = axis + X * fraction * 1.48;
+    r.line(mark - Y * 0.119, mark + Y * 0.147, WHITE);
+    r.socket(vec3(-0.769, 0.389, 0.27), Probe(u16::from(!cut)), WHITE);
+    r.label(
+        vec3(-0.728, 0.535, 0.26),
+        0.435,
+        if cut {
+            "合上等势壳"
+        } else {
+            "剖切等势壳"
+        },
+        WHITE,
+    );
+    let probe = at(f.balls[0].0);
+    for &(q, rad, c) in &f.balls[1..] {
+        let q = at(q);
+        r.ball(q, rad as f32, c);
+        r.label(q + Z * 0.055, 0.09, if c == PINK { "+" } else { "−" }, INK);
+    }
+    r.ball(probe, 0.03, GOLD);
+    r.rod(probe, probe + Z * 0.37, 0.009, STEEL);
+    r.handle(probe + Z * 0.393, 0, GOLD);
+    let source = at(f.balls[2].0);
+    r.rod(source, source - Y * 0.19 + Z * 0.304, 0.013, COPPER);
+    r.handle(source - Y * 0.19 + Z * 0.34, 1, WHITE);
     r.rack(
         0.35,
-        ["水平直路", "上方弧路", "零电势中面"][p[0] as usize],
+        ["直路 · 青色", "弧路 · 金色", "等势面 x=0"][p[0] as usize],
         GOLD,
     );
-    r.rack(0.2, "拖探针换路径，拖蓝柄调源距", WHITE);
-    r.rack(0.04, "背景为电势高度图 · 红正蓝负", WHITE);
+    r.rack(0.2, "拖金探针换路 · 铜杆调源距", WHITE);
+    r.rack(
+        0.04,
+        format!("探针等势壳 {volts:+.2} V"),
+        if volts >= 0. { PINK } else { BLUE },
+    );
     r.rack(-0.12, format!("切向场  {:+.3} V/m", f.readings[3].1), MINT);
     r.rack(
         -0.27,
         format!("积分残差  {:+.3e} nJ", f.readings[0].1 - f.readings[2].1),
         GOLD,
     );
+    r.rack(-0.414, "下图模型 0–4 s · 青直金弧", WHITE);
 }
 
 fn helix(g: &Gallery, r: &mut Rig) {
@@ -294,32 +435,80 @@ fn helix(g: &Gallery, r: &mut Rig) {
     let p = &g.runs[&27].params;
     let q = point(f.balls[0].0);
     let radius = f.readings[0].1 as f32 * 0.7;
+    let pitch = 0.42 * f.readings[4].1 as f32;
     let station = X * q.x;
     let emitter = point(f.lines[0].0);
+    let launcher = vec3(1., 0., -(p[0] * p[1]) as f32).normalize();
     r.block(-X * 0.89, vec3(0.042, 0.97, 0.11), SLATE);
-    r.rod(emitter - X * 0.06, emitter, 0.039, STEEL);
+    r.rod(emitter - launcher * 0.105, emitter, 0.039, STEEL);
+    r.rod(emitter, emitter + launcher * 0.095, 0.023, COPPER);
     for &(a, b, c) in &f.lines {
         if c == BLUE || c == WHITE {
             r.line(point(a), point(b), c);
         }
     }
-    r.tube(
-        station - X * 0.008,
-        station + X * 0.008,
-        radius + 0.013,
-        radius,
-        STEEL,
-    );
-    r.ball(q, 0.029, MINT);
+    if let Some(a) = g.reference_at_cursor() {
+        for &(u, v, c) in a.lines.iter().step_by(2) {
+            if c == BLUE {
+                r.line(point(u), point(v), 0x93586b);
+            }
+        }
+        if let Some(&(q, _, _)) = a.balls.first() {
+            let q = point(q);
+            r.tube(q - Z * 0.007, q + Z * 0.007, 0.033, 0.026, PINK);
+        }
+    }
+    let hoop = |r: &mut Rig, at: Vec3, col| {
+        r.tube(at - X * 0.008, at + X * 0.008, radius + 0.013, radius, col)
+    };
+    hoop(r, station, STEEL);
+    let latch = vec3(0.0, -0.466, 0.198);
+    r.socket(latch, Probe(u16::from(g.probe != 1)), GOLD);
+    r.label(latch + X * 0.253, 0.35, "测螺距", GOLD);
+    let scale = vec3(-0.85, -0.364, 0.);
+    r.arrow(scale, scale + 1.73 * X, 0.005, WHITE);
+    for j in 0..=40 {
+        let q = scale + X * j as f32 * 0.042;
+        r.line(q, q + Y * if j % 5 == 0 { 0.047 } else { 0.018 }, WHITE);
+    }
+    if g.probe == 1 {
+        let other = station + X * if q.x + pitch <= 0.83 { pitch } else { -pitch };
+        hoop(r, other, GOLD);
+        let line = vec3(0., -0.304, 0.);
+        r.line(line + other, line + station, GOLD);
+        for pos in [station, other] {
+            r.line(pos, line + pos, GOLD);
+        }
+    }
+    r.ball(q, 0.023, MINT);
     let (_, head, _) = f.lines.last().unwrap();
-    r.arrow(q, point(*head), 0.007, GOLD);
-    r.arrow(q, q + (station - q) * 0.63, 0.006, PINK);
-    r.handle(emitter + Z * 0.067, 0, WHITE);
+    let v = point(*head) - q;
+    r.arrow(q, q + v, 0.009, GOLD);
+    r.arrow(q, q + (station - q).normalize() * 0.16, 0.009, PINK);
+    r.handle(emitter + Z * 0.129, 0, WHITE);
     r.dial(vec3(0., 0.5, 0.18), 1, p[1] as f32 * TAU / 4., BLUE);
     r.label(vec3(0.31, 0.51, 0.18), 0.34, "电荷符号", BLUE);
-    r.rack(0.18, "拖发射器调横向初速", MINT);
-    r.rack(0.04, "金色速度 · 粉色向心力", GOLD);
-    let v = point(*head) - q;
+    r.label(
+        vec3(-0.461, -0.537, 0.),
+        0.773,
+        "B 向右 · 大格 0.5 m",
+        WHITE,
+    );
+    // Rotate the velocity projection into the reader's view, preserving
+    // orthogonality instead of measuring an angle in a perspective image.
+    let center = vec3(0.711, 0.465, 0.187);
+    let radial = vec3(0., q.y, q.z);
+    let project = |a: Vec3| center + X * a.z + Y * a.y;
+    let speed = p[0] as f32 * 0.06;
+    r.tube(center - Z * 0.004, center, speed + 0.005, speed, STEEL);
+    r.arrow(center, project(v * 0.5), 0.005, GOLD);
+    r.arrow(center, project(-radial.normalize() * 0.115), 0.005, PINK);
+    r.rack(
+        0.18,
+        format!("发射角 {:.1}°", p[0].atan().to_degrees()),
+        MINT,
+    );
+    r.rack(0.04, "速度圆 · 金色速度 / 粉色力", GOLD);
     r.rack(
         -0.1,
         format!("夹角  {:.2}°", v.angle_between(station - q).to_degrees()),
@@ -335,81 +524,165 @@ fn rc(g: &Gallery, r: &mut Rig) {
     let voltage = f.readings[0].1 as f32;
     for side in [-1., 1.] {
         let center = X * side * 0.16;
-        r.block(center, vec3(0.026, 0.61, 0.43), COPPER);
+        r.block(center, vec3(0.026, 0.51, 0.36), COPPER);
         r.rod(center, X * side * 0.81, 0.009, STEEL);
         r.rod(X * side * 0.81, X * side * 0.81 + Y * 0.48, 0.009, STEEL);
-        r.rod(
-            X * side * 0.81 + Y * 0.48,
-            X * side * 0.035 + Y * 0.48,
-            0.009,
-            STEEL,
-        );
+        let corner = X * side * 0.81 + Y * 0.48;
+        let terminal = X * side * 0.035 + Y * 0.48;
+        r.rod(corner, terminal, 0.009, STEEL);
         r.block(
-            X * side * 0.035 + Y * 0.48,
+            terminal,
             vec3(0.02, if side < 0. { 0.19 } else { 0.1 }, 0.079),
             GOLD,
         );
         r.label(
-            center - Y * 0.365,
+            center - Y * 0.31,
             0.16,
             if side < 0. { "+" } else { "−" },
             WHITE,
         );
     }
+    let close = vec3(0.49, 0.48, 0.056);
+    r.rod(close - X * 0.095, close + X * 0.095, 0.018, COPPER);
+    r.socket(
+        close + Z * 0.041,
+        if g.moment() == 0 { Run } else { Reset },
+        MINT,
+    );
+    r.label(
+        close - Y * 0.119,
+        0.426,
+        if g.moment() == 0 {
+            "合闸计时"
+        } else {
+            "重新放电"
+        },
+        MINT,
+    );
     r.rod(vec3(-0.63, 0.48, 0.), vec3(-0.36, 0.48, 0.), 0.042, COPPER);
     r.handle(vec3(-0.50, 0.48, 0.067), 0, GOLD);
     r.handle(vec3(0.16, 0., 0.24), 1, WHITE);
     for &(a, b, c) in &f.lines {
         if c == GOLD {
-            r.arrow(point(a), point(b), 0.006, c);
-        } else if c == MINT || c == PINK || c == BLUE && a[0] < -0.3 {
-            r.line(point(a), point(b), c);
+            r.arrow(point(a), point(b), 0.005, c);
         }
     }
-    r.tube(-X * 0.512, -X * 0.49, 0.371, 0.358, MINT);
-    r.rack(0.35, "拖上方电阻或右极板调 RC", WHITE);
-    r.rack(0.22, format!("板压达到  {:.2}%", 20. * voltage), GOLD);
-    r.rack(0.08, format!("时间常数  {:.3} s", p[0] * p[1]), BLUE);
-    r.rack(-0.07, "蓝面截导线，粉面鼓入板间", WHITE);
-    r.rack(-0.22, "介质内无自由电荷穿过", MINT);
-    r.rack(
-        -0.37,
-        format!("磁场环量  {:.3e} T m", f.readings[3].1),
+    let open = g.probe == 1;
+    let start = -X * 0.5;
+    let radius = 0.354;
+    r.tube(
+        start - X * 0.012,
+        start + X * 0.01,
+        radius + 0.01,
+        radius,
         MINT,
     );
+    for i in 0..28 {
+        let (s, c) = (i as f32 * TAU / 28.).sin_cos();
+        let edge = radius * (Y * c + Z * s);
+        r.line(start + edge, start, BLUE);
+        if open {
+            // Radius clears the corners of the entire 0.51 x 0.36 plate.
+            r.line(start + edge, edge, PINK);
+            r.line(edge, Vec3::ZERO, PINK);
+        }
+    }
+    if open {
+        r.tube(-X * 0.003, X * 0.003, radius + 0.005, radius, PINK);
+    }
+    let latch = vec3(-0.524, -0.18, 0.366);
+    r.socket(latch, Probe(u16::from(!open)), PINK);
+    r.label(
+        vec3(-0.414, -0.50, 0.13),
+        1.0,
+        if open {
+            "收起粉色绕板跨面"
+        } else {
+            "点击粉圈绕开左板"
+        },
+        PINK,
+    );
+    r.rack(0.35, "同边界 · 理想阶跃合闸", WHITE);
+    r.rack(0.22, format!("板压达到  {:.2}%", 20. * voltage), GOLD);
+    r.rack(0.08, format!("时间常数  {:.3} s", p[0] * p[1]), BLUE);
+    r.rack(-0.07, "介质无自由电荷穿过", WHITE);
+    let mu = 1. / (8.8541878128e-12 * 299792458_f64.powi(2));
+    r.rack(-0.22, format!("蓝面 {:.3e} T m", f.readings[3].1), BLUE);
+    if open {
+        r.rack(
+            -0.37,
+            format!("粉面 {:.3e} T m", mu * f.readings[2].1),
+            PINK,
+        );
+    }
 }
 
 fn resonance(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let p = &g.runs[&29].params;
+    let exploded = g.probe == 1;
     let at = |x| vec3(x, 0.52, 0.);
+    let left = at(-0.78);
+    let right = at(0.78);
+    let supply = vec3(0., 0.283, -0.226);
+    for (q, s) in [(left, -1.), (right, 1.)] {
+        let elbow = q.with_z(-0.226).with_y(0.283);
+        r.rod(q, elbow, 0.008, STEEL);
+        r.rod(elbow, supply + X * s * 0.055, 0.008, STEEL);
+    }
+    r.rod(supply - Z * 0.03, supply, 0.062, SLATE);
+    r.label(supply + Z * 0.012, 0.13, "~", WHITE);
+    let tray = vec3(-0.82, 0.301, 0.213);
+    r.socket(tray, Probe(u16::from(!exploded)), GOLD);
+    r.label(
+        tray + X * 0.214,
+        0.29,
+        if exploded { "装回" } else { "拆看" },
+        GOLD,
+    );
+    let shift = if exploded { Z * 0.243 } else { Vec3::ZERO };
     r.rod(at(-0.78), at(-0.56), 0.012, STEEL);
-    r.rod(at(-0.56), at(-0.30), 0.038, COPPER);
+    r.rod(at(-0.56) + shift, at(-0.30) + shift, 0.038, COPPER);
     r.rod(at(-0.3), at(-0.17), 0.012, STEEL);
     let coil = |k: f32| {
         at(-0.17 + k * 0.0035) + 0.05 * (Y * (k * TAU / 14.).cos() + Z * (k * TAU / 14.).sin())
     };
     for j in 0..98 {
-        r.line(coil(j as f32), coil((j + 1) as f32), COPPER);
+        r.line(coil(j as f32) + shift, coil((j + 1) as f32) + shift, COPPER);
     }
     r.rod(at(0.17), at(0.40), 0.012, STEEL);
     r.rod(at(0.46), at(0.78), 0.012, STEEL);
     for x in [0.4, 0.46] {
-        r.rod(at(x), at(x + 0.01), 0.074, GOLD);
+        r.rod(at(x) + shift, at(x + 0.01) + shift, 0.074, GOLD);
     }
     r.dial(vec3(0.59, 0.201, 0.1), 0, p[0] as f32 * TAU / 120., GOLD);
     for (x, j) in [(-0.43, 1), (0., 3), (0.43, 2)] {
-        r.handle(at(x) + Z * 0.102, j, WHITE);
+        r.handle(at(x) + Z * 0.102 + shift, j, WHITE);
+        if exploded {
+            r.line(at(x), at(x) + shift, WHITE);
+            r.label(at(x) - Y * 0.092, 0.19, ["", "R", "C", "L"][j], WHITE);
+        }
+    }
+    let direction = (point(f.lines[0].1) - point(f.lines[0].0)).normalize();
+    if let Some(old) = g.reference_at_cursor() {
+        for &(a, b, c) in old.lines.iter().take(3) {
+            r.line(
+                point(a) - Z * 0.023,
+                point(b) - Z * 0.023,
+                if c == MINT { 0x3e9b87 } else { 0x9d8b8d },
+            );
+        }
     }
     for &(a, b, c) in &f.lines {
         if c == BLUE {
             r.line(point(a), point(b), BLUE);
         } else {
             let offset = if c == PINK {
-                Z * 0.023 + X * 0.014
+                Z * 0.023 + direction * 0.044
             } else {
                 Vec3::ZERO
             };
+            r.line(point(a), point(a) + offset, c);
             r.arrow(point(a) + offset, point(b) + offset, 0.007, c);
         }
     }
@@ -428,9 +701,14 @@ fn resonance(g: &Gallery, r: &mut Rig) {
         }
     }
     r.ball(point(f.balls[0].0), 0.023, WHITE);
+    r.handle(point(f.balls[0].0) + Z * 0.053, 0, WHITE);
+    for j in 0..=10 {
+        let q = vec3(0.08 + j as f32 * 0.08, -0.35, 0.);
+        r.line(q, q - Y * 0.026, STEEL);
+    }
     r.label(vec3(0.43, -0.47, 0.), 0.91, "频响 1–100 Hz", BLUE);
     r.label(vec3(0.43, -0.57, 0.), 0.91, "空环为半功率点", GOLD);
-    r.rack(0.09, "拖盘扫频 · 金色电感 / 粉色电容", WHITE);
+    r.rack(0.09, "青电阻同相 · 金电感 / 粉电容", WHITE);
     r.rack(-0.05, format!("磁场能  {:.4} J", f.readings[3].1), GOLD);
     r.rack(-0.18, format!("电场能  {:.4} J", f.readings[4].1), PINK);
     r.rack(
@@ -440,6 +718,15 @@ fn resonance(g: &Gallery, r: &mut Rig) {
             1. / (std::f64::consts::TAU * (p[2] * p[3]).sqrt())
         ),
         MINT,
+    );
+    r.rack(
+        -0.44,
+        if exploded {
+            "拆解示意 · 读数保留闭路模型"
+        } else {
+            "电流为参考 · 细线为 A"
+        },
+        BLUE,
     );
 }
 
@@ -470,13 +757,22 @@ fn generator(g: &Gallery, r: &mut Rig) {
         }
     }
     let handle = point(f.handles[0].0);
+    for j in 0..=24 {
+        let (s, c) = (j as f32 * TAU / 24.).sin_cos();
+        let v = X * c + Z * s;
+        r.line(
+            Y * 0.443 + v * 0.30,
+            Y * 0.443 + v * if j % 6 == 0 { 0.351 } else { 0.323 },
+            GOLD,
+        );
+    }
     let crank = Y * 0.437 + handle * 0.7;
     r.rod(Y * 0.437, crank, 0.012, STEEL);
     r.rod(crank, crank + Y * 0.077, 0.024, GOLD);
     r.handle(crank + Y * 0.077 + Z * 0.044, 0, GOLD);
     // Keep the load switch on the bench, outside the rotating magnet assembly.
     let mut r = Rig::new(r.b, 0.);
-    let hinge = vec3(0.72, -0.3, 0.13);
+    let hinge = vec3(0.772, -0.3, 0.343);
     let lever = hinge + Y * 0.2 + X * p[2] as f32 * 0.105;
     r.block(hinge, vec3(0.19, 0.08, 0.1), SLATE);
     r.rod(hinge, lever, 0.017, COPPER);
@@ -488,8 +784,43 @@ fn generator(g: &Gallery, r: &mut Rig) {
     // For the configured constant-speed ideal loop, integrate sin² over one turn.
     let cycle = (1. - p[2]) * std::f64::consts::TAU.powi(2) * p[0] / (2. * p[1]);
     r.rack(-0.39, format!("模型整周 功=热 {cycle:.3} J"), BLUE);
-    r.rod(hinge, vec3(0.0, -0.36, 0.13), 0.008, COPPER);
-    r.block(vec3(0.4, -0.33, 0.13), vec3(0.21, 0.053, 0.055), GOLD);
+    let pads = [-Y * 0.334, -Y * 0.41];
+    let terminal = hinge + Y * 0.2;
+    for q in pads {
+        r.rod(q, q - Y * 0.018, 0.034, COPPER);
+    }
+    r.rod(hinge, pads[0], 0.008, COPPER);
+    let elbow = vec3(0.702, -0.46, 0.198);
+    r.rod(pads[1], elbow, 0.008, COPPER);
+    r.rod(elbow, terminal, 0.008, COPPER);
+    r.block((hinge + pads[0]) * 0.5, vec3(0.21, 0.053, 0.055), GOLD);
+    // Plot the two independent power identities versus rotor angle.
+    let base = vec3(-0.881, -0.541, 0.198);
+    let scale = 0.092 / (std::f64::consts::TAU * p[0]).powi(2) * p[1];
+    let at = |j: i32, axis: i32| {
+        let a = std::f64::consts::TAU * j as f64 / 48.;
+        let w = std::f64::consts::TAU * p[0];
+        let current = w * a.sin() * (1. - p[2]) / p[1];
+        let y = if axis == 0 {
+            current * a.sin() * w
+        } else {
+            current * current * p[1]
+        };
+        base + X * (0.016 * j as f32) + Y * ((y * scale) as f32 + 0.13 * axis as f32)
+    };
+    for j in 0..48 {
+        for k in 0..2 {
+            r.line(at(j, k), at(j + 1, k), if k == 0 { GOLD } else { MINT });
+        }
+    }
+    let axis = base + X * ((p[0] * g.moment() as f64 / 400.).fract() as f32 * 0.768);
+    r.line(axis, axis + Y * 0.233, WHITE);
+    r.label(
+        base - Y * 0.056 + X * 0.348,
+        0.816,
+        "0–360° · 上热下功",
+        WHITE,
+    );
     r.rack(
         -0.25,
         if p[2] == 1. {
@@ -504,14 +835,15 @@ fn generator(g: &Gallery, r: &mut Rig) {
 fn poynting(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let p = &g.runs[&31].params;
+    let face = glam::Quat::from_rotation_x(0.44);
     for (j, &(a, b, c)) in f.lines.iter().enumerate() {
         if c == WHITE {
             continue;
         }
         if j % 9 < 3 {
-            r.arrow(point(a), point(b), 0.004, c);
+            r.arrow(face * point(a), face * point(b), 0.004, c);
         } else {
-            r.line(point(a), point(b), c);
+            r.line(face * point(a), face * point(b), c);
         }
     }
     let meter = X * p[1] as f32 * 0.8;
@@ -540,12 +872,19 @@ fn poynting(g: &Gallery, r: &mut Rig) {
     r.line(vec3(-0.80, -0.51, 0.), vec3(0.80, -0.51, 0.), STEEL);
     r.label(
         vec3(0., -0.60, 0.),
-        1.48,
-        "大格 0.25 m  /  电场每格 2.5 V/m",
+        1.81,
+        "大格 0.25 m · 蓝 2.5 V/m · 金 8.34 nT",
         WHITE,
     );
     r.rack(0.085, "拖右探头改间距", WHITE);
-    r.rack(-0.027, "蓝电场 / 金磁场 / 青能流", WHITE);
+    r.rack(-0.027, "青色能流 · 大格 35.4 mW/m²", WHITE);
+    if let Some(b) = sample(f, "磁场幅值") {
+        r.rack(
+            -0.425,
+            format!("B {:.3} nT · E/B {:.3e} m/s", b * 1e9, p[0] / b),
+            GOLD,
+        );
+    }
     r.rack(
         -0.148,
         format!("瞬时  {:.3e} W/m²", sample(f, "瞬时能流").unwrap()),

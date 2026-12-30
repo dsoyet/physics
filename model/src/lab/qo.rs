@@ -419,7 +419,7 @@ fn splitter(f: &mut Frame, p: &[f64], count: usize, seed: u64) {
 
 // Mean-one thermal mode is geometric. A coherent state split 50:50 yields
 // independent Poisson(1/2) counts. Use a single joint sample per pulse.
-fn hbt(p: &[f64], seed: u64, j: usize) -> (usize, usize) {
+pub fn hbt(p: &[f64], seed: u64, j: usize) -> (usize, usize) {
     let key = seed.wrapping_add((j as u64) << 20);
     let u = uniform(key, 0);
     let poisson = |u: f64| {
@@ -455,6 +455,20 @@ fn hbt(p: &[f64], seed: u64, j: usize) -> (usize, usize) {
     } else {
         (c, d)
     }
+}
+
+/// Bell latch for a particular preparation. All four outcomes are equiprobable.
+pub fn bell_latch(seed: u64, i: u64) -> usize {
+    (4. * uniform(seed, i)) as usize
+}
+
+/// Simulated balanced photocurrents. Both are derived from one quadrature;
+/// no independently sampled conjugate quadrature is available at this tick.
+pub fn currents(seed: u64, angle: f64, variance: f64, i: u64) -> [f64; 2] {
+    let stream = seed.wrapping_add(((angle + PI) * 1e8) as u64 * 65536);
+    let v = (-2. * variance * uniform(stream, 2 * i).ln()).sqrt()
+        * (TAU * uniform(stream, 2 * i + 1)).cos();
+    [100. + 0.5 * v, 100. - 0.5 * v]
 }
 
 pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
@@ -654,7 +668,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
         5 => {
             let mut cells = [0; 4];
             for i in 0..count {
-                cells[(4. * uniform(seed, i as u64)) as usize] += 1;
+                cells[bell_latch(seed, i as u64)] += 1;
             }
             let axis = a as usize / 2;
             // Inputs ±Z, ±X, ±Y. Bell outcomes index I,X,Z,XZ. A Pauli
@@ -706,11 +720,9 @@ pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
             let mut s = 0.;
             let mut sq = 0.;
             let mut bins = [0; 80];
-            let stream = seed.wrapping_add(((a + PI) * 1e8) as u64 * 65536);
             for i in 0..count as u64 {
-                let v = (-2. * variance * uniform(stream, 2 * i).ln()).sqrt()
-                    * (TAU * uniform(stream, 2 * i + 1)).cos();
-                let diff = (100. + 0.5 * v) - (100. - 0.5 * v);
+                let [left, right] = currents(seed, a, variance, i);
+                let diff = left - right;
                 s += diff;
                 sq += diff * diff;
                 bins[(diff * 5. + 40.).clamp(0., 79.) as usize] += 1;

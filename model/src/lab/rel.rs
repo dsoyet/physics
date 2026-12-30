@@ -469,9 +469,16 @@ fn lens(f: &mut Frame, p: &[f64], t: f64) {
         }
     }
 }
-fn strain(f: &mut Frame, p: &[f64], t: f64) {
+fn polarization(p: &[f64], t: f64) -> (f64, f64) {
     let h = 1e-21 * (TAU * 100. * t).cos();
-    let (a, b) = if p[1] < 0.5 { (h, 0.) } else { (0., h) };
+    if p[1] < 0.5 { (h, 0.) } else { (0., h) }
+}
+pub fn difference(p: &[f64], t: f64) -> f64 {
+    let (a, b) = polarization(p, t);
+    a * (2. * p[0]).cos() + b * (2. * p[0]).sin()
+}
+fn strain(f: &mut Frame, p: &[f64], t: f64) {
+    let (a, b) = polarization(p, t);
     let pos = |q: f64| {
         let (y, x) = q.sin_cos();
         [
@@ -486,7 +493,7 @@ fn strain(f: &mut Frame, p: &[f64], t: f64) {
     f.line([0.; 3], pos(p[0]), GOLD);
     f.line([0.; 3], pos(p[0] + PI / 2.), BLUE);
     f.handle(pos(p[0]), 0);
-    let diff = a * (2. * p[0]).cos() + b * (2. * p[0]).sin();
+    let diff = difference(p, t);
     f.read("臂一", 0.5 * diff, "1");
     f.read("臂二", -0.5 * diff, "1");
     f.read("差分", diff, "1");

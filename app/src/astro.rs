@@ -31,6 +31,19 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         )
     }
     let mut balls = true;
+    let tick = g.cursor.unwrap_or(run.tick);
+    let pin = |r: &mut Rig, pos: Vec3, time: u64, c: u32| {
+        if run.tick >= time {
+            r.b.tiles.push(Tile {
+                at: r.map(pos),
+                width: 0.105,
+                height: 0.105,
+                text: String::new(),
+                action: Some(Locate(time)),
+                color: c,
+            });
+        }
+    };
     // The same affine scale applies to both sectors including their common focus.
     let sector = |p| vec3(0.49, -0.08, 0.) + (point(p) - X * 0.13) * 0.49;
     // Convert the solver's peak-relative samples to a fixed physical axis.
@@ -46,6 +59,15 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     match g.index {
         88 => {
             let pivot = at(-0.51, 0.);
+            // Peaks and unresolved quadratures refer to actual acquired dates.
+            for j in [0u64, 20, 40, 60, 80, 100, 120, 140] {
+                let t = (j * run.clock.1).div_ceil(160);
+                let at = vec3(0.08, -0.53 + j as f32 * 0.0066, 0.094);
+                pin(&mut r, at, t, if j % 40 == 0 { MINT } else { GOLD });
+            }
+            if let Some(m) = sample(f, "总质量") {
+                r.rack(-0.395, format!("总质量 {m:.3e} kg"), WHITE);
+            }
             r.block(vec3(-0.5, 0.5, -0.065), vec3(0.9, 0.17, 0.06), STEEL);
             r.block(vec3(-0.5, 0.5, -0.02), vec3(0.84, 0.14, 0.02), INK);
             r.tube(pivot - Z * 0.04, pivot, 0.40, 0.385, COPPER);
@@ -97,7 +119,19 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     r.line(u, v, c)
                 }
             }
-            if let Some(a) = prev.as_ref().filter(|_| p[2] > 0.5) {
+            if let Some(a) = g
+                .comparisons
+                .get(&88)
+                .filter(|a| p[2] > 0.5 && tick <= a.tick)
+                .and_then(|a| {
+                    let mut revealed = a.clone();
+                    revealed.params[2] = 1.;
+                    revealed.frame(tick).ok()
+                })
+            {
+                if let Some((ma, mb)) = sample(&a, "总质量").zip(sample(f, "总质量")) {
+                    r.rack(-0.49, format!("总质量比 A/B {:.3}", ma / mb), WHITE);
+                }
                 for &(u, v, c) in &a.lines {
                     if u[0] < 0. && v[0] < 0. && u[1] < 0.41 && v[1] < 0.41 {
                         r.line(point(u), point(v), if c == MINT { PINK } else { STEEL })
@@ -120,11 +154,26 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.handle(lens + Z * 0.05, 0, MINT);
             r.handle(point(f.handles[1].0) + Z * 0.07, 1, WHITE);
             r.ball(point(f.balls[2].0), 0.021, MINT);
+            let low = point(f.handles[1].0);
+            let marker = low + Y * 0.15 + Z * 0.07;
+            r.line(marker, low, BLUE);
+            pin(&mut r, marker, run.clock.1 / 2, GOLD);
+            r.rack(-0.04, "点金环回看光变谷", GOLD);
             r.rack(0.26, "投影盘 · 左右拖相机改掠距", WHITE);
             r.rack(0.12, "右图 · 归一通量 / 时间", BLUE);
         }
         90 => {
             let star = point(f.handles[0].0);
+            for j in 0..12 {
+                let p = at(-0.47, 0.) + polar(j as f32 * pi / 6.) * 0.401 + Z * 0.336;
+                pin(
+                    &mut r,
+                    p,
+                    run.clock.1 * j / 12,
+                    if j == 0 || j == 6 { GOLD } else { MINT },
+                );
+            }
+            r.rack(-0.22, "轨道外圈选月 · 对径差为全幅", WHITE);
             r.tube(origin + Z * 0.25, origin + Z * 0.27, 0.336, 0.32, STEEL);
             r.rod(star - Y * 0.45, star, 0.016, STEEL);
             r.handle(star + Z * 0.07, 0, GOLD);
@@ -182,6 +231,28 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.dial(vec3(0.83, 0.4, 0.13), 1, p[1] as f32 * pi / 12., MINT);
             r.dial(vec3(0.19, 0.4, 0.13), 2, p[2] as f32 * pi, GOLD);
             r.rack(0.12, "左盘等时分割 · 右盘叠放", WHITE);
+            pin(&mut r, vec3(0.13, -0.36, 0.12), 50, MINT);
+            pin(&mut r, vec3(0.82, -0.36, 0.12), 600, GOLD);
+            r.label(vec3(0.48, -0.50, 0.1), 0.72, "首片 / 半周末片", WHITE);
+            let n = (tick * 24 / run.clock.1) as usize;
+            if n > 0 {
+                // Chord sum is a lower estimate for the actual arc; the model
+                // exports exact sector areas separately.
+                for (j, which) in [(0, (p[1] as usize).min(n - 1)), (1, n - 1)] {
+                    let a = which as f64 / 24.;
+                    let b = (1. - p[0].powi(2)).sqrt();
+                    let at = |k: usize| {
+                        let e = model::lab::ast::anomaly(p[0], a + k as f64 / (24. * 20.));
+                        glam::DVec2::new(e.cos(), b * e.sin())
+                    };
+                    let au: f64 = (0..20).map(|k| at(k).distance(at(k + 1))).sum();
+                    r.rack(
+                        -0.04 - j as f32 * 0.13,
+                        format!("扇面 {} 弧长约 {au:.4} au", which + 1),
+                        if j == 0 { MINT } else { GOLD },
+                    );
+                }
+            }
         }
         92 => {
             let (a, d, _) = f.balls[0];
@@ -228,6 +299,20 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     }
                 }
             }
+            if let Some(reference) = g.comparisons.get(&93).filter(|a| a.tick >= tick) {
+                let mut same_radius = reference.clone();
+                same_radius.params[1] = p[1];
+                if let Ok(value) = same_radius.frame(tick) {
+                    r.rack(
+                        -0.14,
+                        format!(
+                            "A 模型同半径 {:.1} km/s",
+                            sample(&value, "圆周速度").unwrap() / 1000.
+                        ),
+                        PINK,
+                    );
+                }
+            }
             r.rack(0.23, "青 · 速度    金 · 包围质量", MINT);
             r.rack(0.08, "圆环测速 · 粉色对照短弧", PINK);
         }
@@ -239,7 +324,12 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 }
             }
             r.handle(point(f.handles[0].0) + Z * 0.055, 0, GOLD);
-            r.dial(vec3(0.79, -0.37, 0.09), 1, p[1] as f32 * pi, BLUE);
+            r.dial(vec3(-0.05, -0.48, 0.16), 1, p[1] as f32 * pi, BLUE);
+            for (j, key) in ["右上共动", "右上固有"].into_iter().enumerate() {
+                if let Some(v) = sample(f, key) {
+                    r.rack(-0.08 - 0.13 * j as f32, format!("{key} {v:.3} Mpc"), WHITE);
+                }
+            }
             if let Some(a) = prev.as_ref() {
                 for &(v, d, _) in &a.balls {
                     if v[0] > 0. {
@@ -267,6 +357,22 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             }
             r.dial(vec3(-0.78, -0.32, 0.10), 0, p[0] as f32, GOLD);
             r.dial(vec3(-0.20, -0.32, 0.10), 1, p[1] as f32, BLUE);
+            for k in 0..=8 {
+                let pt = vec3(-0.90 + 0.1 * k as f32, 0.53, 0.07);
+                pin(&mut r, pt, run.clock.1 * k / 8, WHITE);
+            }
+            for j in 0..=48 {
+                let band = j as f32 / 48.;
+                let c = ((band * 218.) as u32) << 16 | 0x004e00 | ((1. - band) * 232.) as u32;
+                r.block(
+                    vec3(0.06 + 0.84 * band, -0.48, 0.02),
+                    vec3(0.0176, 0.045, 0.01),
+                    c,
+                );
+            }
+            let lambda = sample(f, "峰波长").unwrap() * 1000.;
+            r.rack(-0.04, format!("峰波长 {lambda:.3} mm"), GOLD);
+            r.rack(-0.18, "上轨选接收时刻 · 发射在左端", WHITE);
             r.rack(0.25, "合成背景 · 波长伪彩", MINT);
             r.rack(0.11, "金标峰值 · 青标扫谱", GOLD);
         }
@@ -288,6 +394,23 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             let peak = sample(old, "峰波长").unwrap();
             let x = 0.06 + 0.84 * (peak as f32) / if g.index == 92 { 4.1e-6 } else { 0.025 };
             r.line(at(x, -0.40), at(x, 0.41), PINK);
+            let factor = peak / sample(f, "峰波长").unwrap();
+            for &(a, b, c) in &old.lines {
+                if c == BLUE && a[0] >= 0. && b[0] >= 0. {
+                    let convert = |mut v: [f64; 3]| {
+                        v[0] =
+                            0.06 + 0.84 * (((v[0] - 0.06) * 4. / 0.84 + 0.15) * factor - 0.15) / 4.;
+                        if v[0] < 0. {
+                            None
+                        } else {
+                            Some(spectrum(v) - Z * 0.008)
+                        }
+                    };
+                    if let Some((q, w)) = convert(a).zip(convert(b)) {
+                        r.line(q, w, PINK);
+                    }
+                }
+            }
         }
     }
     if g.index != 88 {

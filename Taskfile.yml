@@ -6,6 +6,7 @@ tasks:
         sh: git rev-parse HEAD
     cmds:
       - uv run tools/font.py
+      - git diff --exit-code HEAD -- app model protocol view Cargo.toml Cargo.lock patches tools/font.py
       - cargo test --release --locked -p app --lib quality_frames -- --ignored --nocapture
   quality: uv run tools/quality.py {{.CLI_ARGS}}
   quality-science: uv run --no-project python -B tools/quality_science.py {{.CLI_ARGS}}

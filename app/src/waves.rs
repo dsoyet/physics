@@ -3,7 +3,7 @@
 use super::{Gallery, rig::Rig};
 use glam::{Quat, Vec3, vec3};
 use model::lab::{BLUE, Frame, GOLD, MINT, PINK, WHITE};
-use protocol::Board;
+use protocol::{Board, Panel};
 use std::f32::consts::{PI, TAU};
 
 const STEEL: u32 = 0x638da5;
@@ -21,14 +21,48 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let mut r = Rig::new(b, g.spin);
     let first = (r.b.lines.len(), r.b.tiles.len());
     match g.index {
-        8 => water(&mut r, f, &p),
+        8 => {
+            water(&mut r, f, &p);
+            super::tile(
+                r.b,
+                1.08,
+                -0.149,
+                1.08,
+                if g.probe == 1 {
+                    "收起测线"
+                } else {
+                    "实测中垂线"
+                },
+                Some(Panel::Probe(u16::from(g.probe != 1))),
+                GOLD,
+            );
+            if g.probe == 1 {
+                let mut nodes = 0;
+                let mid = 1.1 * (p[1] + p[2]);
+                let mut max = 0_f64;
+                for (z, y, ratio) in model::lab::wav::bisector(&recipe.params, t) {
+                    let at = Quat::from_rotation_x(0.51)
+                        * vec3(mid, 0.07 * y as f32, z as f32 * 1.6 - 0.43);
+                    let node = ratio < 0.01;
+                    nodes += usize::from(node);
+                    max = max.max(y);
+                    r.b.beads.push((
+                        r.map(at) + Vec3::Z * 0.018,
+                        0.009,
+                        if node { MINT } else { GOLD },
+                    ));
+                }
+                r.rack(-0.283, format!("节点 {nodes}/21 · 峰值 {max:.3} mm"), MINT);
+                r.rack(-0.404, "沿线间距 2 cm · 两周期", WHITE);
+            }
+        }
         9 => pulse(&mut r, f, &p, t as f32),
         10 => string(&mut r, f, &p),
         11 => pipe(&mut r, f, &p),
-        12 => doppler(&mut r, f, &p, t as f32),
+        12 => doppler(&mut r, f, &p, t as f32, g.probe),
         13 => beats(&mut r, f, &p),
-        14 => packet(&mut r, f, &p, t as f32),
-        15 => array(&mut r, f, &p, t as f32),
+        14 => packet(&mut r, f, &p, t as f32, g.probe),
+        15 => array(&mut r, f, &p, t as f32, g.probe),
         _ => unreachable!(),
     }
     if g.palette {
@@ -83,7 +117,7 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
     for &(a, b, c) in &f.lines {
         let (a, b) = (v(a), v(b));
         if a.z > 0.5 {
-            let graph = |u: Vec3| vec3(u.x, -0.493 + (u.y + 0.44) * 0.63, 0.584);
+            let graph = |u: Vec3| vec3(u.x, -0.402 + (u.y + 0.44) * 0.54, 0.535);
             r.line(graph(a), graph(b), c);
         } else if a.z < -0.42 && a.y > 0.29 && b.y > 0.29 {
             if c != WHITE {
@@ -158,11 +192,11 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
         },
         GOLD,
     );
-    r.block(vec3(0., -0.494, 0.55), vec3(1.64, 0.255, 0.04), 0x122431);
-    ticks(r, vec3(-0.75, -0.588, 0.578), vec3(0.75, -0.588, 0.578), 20);
-    r.line(vec3(-0.75, -0.493, 0.578), vec3(0.75, -0.493, 0.578), STEEL);
+    r.block(vec3(0., -0.395, 0.50), vec3(1.64, 0.238, 0.04), 0x122431);
+    ticks(r, vec3(-0.75, -0.501, 0.528), vec3(0.75, -0.501, 0.528), 20);
+    r.line(vec3(-0.75, -0.402, 0.528), vec3(0.75, -0.402, 0.528), STEEL);
     r.label(
-        vec3(0., -0.343, 0.584),
+        vec3(0., -0.247, 0.535),
         1.42,
         "两周期水位 ±4 mm   左源 · 右源 · 合成",
         WHITE,
@@ -171,15 +205,15 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
 
 fn pulse(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     let free = p[0] > 0.;
-    let endpoint = f.readings[2].1 as f32 * 0.22;
+    let endpoint = f.readings[2].1 as f32 * 0.166;
     let end = vec3(0.8, endpoint, 0.19);
     for &(a, b, c) in &f.lines {
         let map = |a| {
             let u = v(a);
             match c {
-                MINT => vec3(u.x, u.y, 0.19),
-                BLUE => vec3(u.x, 0.38 + u.y * 0.65, -0.15),
-                _ => vec3(u.x, -0.36 + u.y * 0.45, 0.34),
+                MINT => vec3(u.x, u.y * 0.166 / 0.22, 0.19),
+                BLUE => vec3(u.x, 0.413 + u.y * 0.42, 0.14),
+                _ => vec3(u.x, -0.34 + u.y * 0.32, 0.14),
             }
         };
         if c == MINT {
@@ -188,22 +222,20 @@ fn pulse(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             r.line(map(a), map(b), c);
         }
     }
-    for (y, s, c) in [(0.38, "入射  →", BLUE), (-0.36, "反射  ←", PINK)] {
-        r.line(vec3(-0.8, y, -0.16), vec3(0.8, y, -0.16), STEEL);
-        r.label(
-            vec3(-0.60, if y < 0. { -0.497 } else { y + 0.095 }, 0.342),
-            0.41,
-            s,
-            c,
-        );
+    for y in [0.413, -0.34] {
+        r.line(vec3(-0.8, y, 0.128), vec3(0.8, y, 0.128), STEEL);
     }
+    r.rack(0.32, "上层入射 → · 下层反射 ←", WHITE);
+    r.rack(0.177, format!("端斜率 {:.3} mm/m", f.readings[3].1), MINT);
+    r.rack(0.042, format!("往返时差 {:.3} s", f.readings[4].1), WHITE);
+    r.rack(-0.091, "底图波峰折返 0–1 m / 0–2 s", WHITE);
     if let Some((a, _, _)) = f.lines.iter().find(|line| line.2 == MINT) {
-        let pin = vec3(-0.8, a[1] as f32, 0.19);
+        let pin = vec3(-0.8, a[1] as f32 * 0.166 / 0.22, 0.19);
         r.rod(vec3(-0.8, -0.17, 0.19), pin, 0.021, BRASS);
         r.ball(pin, 0.026, GOLD);
     }
     let post = vec3(0.8, -0.215, 0.19);
-    r.block(vec3(0., -0.227, 0.13), vec3(1.8, 0.054, 0.22), DARK);
+    r.block(vec3(0., -0.228, 0.14), vec3(1.8, 0.038, 0.092), DARK);
     r.rod(post, vec3(0.8, 0.51, 0.19), 0.022, STEEL);
     if free {
         r.tube(
@@ -218,13 +250,20 @@ fn pulse(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             r.block(end + Vec3::Y * s * 0.033, vec3(0.142, 0.056, 0.09), BRASS);
         }
     }
-    r.handle(end + Vec3::Z * 0.092, 0, GOLD);
+    if free {
+        r.line(
+            end + vec3(-0.142, 0., 0.081),
+            end + vec3(0.079, 0., 0.081),
+            WHITE,
+        );
+    }
+    r.handle(end + vec3(0.079, -0.055, 0.11), 0, GOLD);
     let x = 1.6 * p[1] - 0.8;
-    let y = (f.readings[0].1 + f.readings[1].1) as f32 * 0.22;
+    let y = (f.readings[0].1 + f.readings[1].1) as f32 * 0.166;
     r.block(vec3(-0.821, -0.075, 0.19), vec3(0.095, 0.29, 0.111), STEEL);
     r.rod(vec3(x, -0.19, 0.252), vec3(x, y, 0.252), 0.008, WHITE);
     r.handle(vec3(x, -0.163, 0.29), 1, WHITE);
-    ticks(r, vec3(-0.8, -0.23, 0.25), vec3(0.8, -0.23, 0.25), 20);
+    ticks(r, vec3(-0.8, -0.253, 0.19), vec3(0.8, -0.253, 0.19), 20);
     // Reflection diagram. The outgoing and returning crests meet at x=1 m, t=1 s.
     let crest = |t: f32| vec3(-0.8 + 1.6 * (1. - (t - 1.).abs()), -0.604 + 0.061 * t, 0.16);
     r.line(crest(0.), crest(1.), BLUE);
@@ -240,12 +279,6 @@ fn pulse(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
         },
         GOLD,
     );
-    r.label(
-        vec3(0., -0.426, 0.23),
-        1.34,
-        "波峰折返  0–1 m / 0–2 s",
-        WHITE,
-    );
 }
 
 fn string(r: &mut Rig, f: &Frame, p: &[f32]) {
@@ -254,7 +287,13 @@ fn string(r: &mut Rig, f: &Frame, p: &[f32]) {
         if c == MINT {
             r.rod(v(a), v(b), 0.011, MINT);
         } else if c == GOLD {
-            let lift = |a: Vec3| vec3(a.x, a.y * 0.48 + 0.443 * a.z.signum(), -0.2);
+            let lift = |a: Vec3| {
+                vec3(
+                    a.x,
+                    a.y * 0.26 + if a.z < 0. { -0.494 } else { 0.444 },
+                    0.059,
+                )
+            };
             r.line(lift(v(a)), lift(v(b)), if a[2] < 0. { PINK } else { GOLD });
         } else {
             r.line(v(a), v(b), c);
@@ -272,7 +311,8 @@ fn string(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.rod(vec3(half, 0., -0.05), vec3(half, 0., 0.04), 0.055, BRASS);
     r.handle(vec3(half, 0., 0.09), 3, GOLD);
     let x = half * (2. * p[2] - 1.);
-    r.handle(vec3(x, 0., 0.35), 2, MINT);
+    let collar = vec3(x, 0., 0.07);
+    r.handle(collar, 2, MINT);
     ticks(r, vec3(-half, -0.37, 0.13), vec3(half, -0.37, 0.13), 30);
     r.label(
         vec3(-0.27, 0.61, 0.15),
@@ -292,21 +332,57 @@ fn string(r: &mut Rig, f: &Frame, p: &[f32]) {
         }
     }
     r.label(
-        vec3(0., -0.596, 0.14),
-        1.73,
+        vec3(0., -0.595, 0.083),
+        1.74,
+        "上层向左 ←    下层向右 →",
+        WHITE,
+    );
+    r.rack(
+        0.067,
         if f.readings[1].1 < 1e-6 {
-            "此处是节点 · 全周期包络为零"
+            "节点 · 整周期包络为零"
         } else {
-            "移光环找节点 · 瞬时过零不是节点"
+            "移环找节点 · 单帧过零不足"
         },
         MINT,
+    );
+    let base = f.readings[0].1 as f32;
+    let start = vec3(0.571, -0.217, 0.135);
+    let pitch = 0.799 / 6.;
+    r.b.lines.push((start, start + Vec3::X * 0.799, WHITE));
+    for k in 0..=6 {
+        let q = start + Vec3::X * (k as f32 * pitch);
+        r.b.lines.push((q, q - Vec3::Y * 0.022, WHITE));
+    }
+    for k in 1..=3 {
+        let q = start + Vec3::X * (base * k as f32 * pitch);
+        r.b.lines.push((q, q + Vec3::Y * 0.131, GOLD));
+    }
+    r.rack(-0.312, "共振峰 0–6 Hz · 每格 1 Hz", GOLD);
+    r.rack(
+        -0.43,
+        format!("{base:.3} / {:.3} / {:.3} Hz", 2. * base, 3. * base),
+        WHITE,
     );
 }
 
 fn pipe(r: &mut Rig, f: &Frame, p: &[f32]) {
     let half = 0.43 * p[2];
     for &(a, b, c) in &f.lines {
-        r.line(v(a), v(b), c);
+        if matches!(c, MINT | GOLD) {
+            let scope = |u: Vec3| {
+                vec3(
+                    u.x,
+                    -0.41 + if c == MINT { 0.063 } else { -0.063 } + (u.y + 0.42) * 0.43,
+                    0.312,
+                )
+            };
+            if c == MINT || (a[0] * 64.).round() as i32 % 3 != 0 {
+                r.line(scope(v(a)), scope(v(b)), c);
+            }
+        } else {
+            r.line(v(a), v(b), c);
+        }
     }
     for &(a, _, _) in &f.balls {
         let x = v(a);
@@ -323,7 +399,7 @@ fn pipe(r: &mut Rig, f: &Frame, p: &[f32]) {
         );
         r.block(vec3(side, -0.246, 0.), vec3(0.1, 0.086, 0.205), DARK);
     }
-    for a in 0..6 {
+    for a in [1, 2, 4, 5] {
         let (s, c) = (a as f32 * TAU / 6.).sin_cos();
         let rim = vec3(0., 0.25 * s, 0.25 * c);
         r.rod(rim - Vec3::X * half, rim + Vec3::X * half, 0.006, STEEL);
@@ -354,11 +430,24 @@ fn pipe(r: &mut Rig, f: &Frame, p: &[f32]) {
         },
         WHITE,
     );
-    r.label(vec3(-0.36, -0.611, 0.31), 0.83, "声压 / Pa", MINT);
-    r.label(vec3(0.36, -0.611, 0.31), 0.83, "位移 / μm", GOLD);
+    let freq = f.readings[0].1;
+    let span = 1e6 / (1.2 * 340. * std::f64::consts::TAU * freq);
+    r.label(vec3(-0.376, -0.589, 0.285), 0.736, "上实线 ±1 Pa", MINT);
+    r.label(
+        vec3(0.376, -0.589, 0.285),
+        0.736,
+        format!("下虚线 ±{span:.2} μm"),
+        GOLD,
+    );
+    for j in 0..=8 {
+        let a = vec3(-0.75 + 0.1875 * j as f32, -0.538, 0.315);
+        r.line(a, a + Vec3::Y * 0.022, WHITE);
+    }
+    r.rack(0.217, format!("双轨两周期 {:.2} ms", 2000. / freq), WHITE);
+    r.rack(0.085, format!("每格 {:.3} ms", 250. / freq), WHITE);
 }
 
-fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     let source = v(f.balls[2].0);
     for z in [-0.09, 0.09] {
         r.rod(vec3(-0.88, -0.239, z), vec3(0.88, -0.239, z), 0.016, STEEL);
@@ -395,12 +484,62 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             PINK,
         );
     }
-    // Every spherical section retains its own emission centre, including on seek.
+    // Each arc shares its own centre with a fixed emission pin, never with
+    // the moving source. The half-plane section removes the second latitude.
     for &(a, b, c) in &f.lines {
-        if a[1].min(b[1]) >= -0.18 {
+        if a[1].min(b[1]) >= 0. && (probe == 0 || a[2] == 0. && b[2] == 0.) {
             r.line(v(a), v(b), c);
         }
     }
+    let turns = (p[1] * t).floor() as i32;
+    for i in 0..=turns {
+        let x = 0.03 * p[0] * i as f32 / p[1];
+        let marker = vec3(x, -0.156, 0.206);
+        r.line(marker, marker + Vec3::Y * 0.098, WHITE);
+        r.b.beads.push((r.map(marker), 0.012, WHITE));
+    }
+    if turns >= 1 {
+        for side in [-1., 1.] {
+            let edge = |j: i32| {
+                let emit = j as f32 / p[1];
+                vec3(
+                    0.03 * (p[0] * emit + side * 340. * (t - emit)),
+                    0.204,
+                    0.198,
+                )
+            };
+            let a = edge(turns - 1);
+            let b = edge(turns);
+            if a.x.abs().max(b.x.abs()) < 0.92 {
+                r.line(a, b, MINT);
+                for e in [a, b] {
+                    r.line(e - Vec3::Y * 0.019, e + Vec3::Y * 0.019, MINT);
+                }
+            }
+        }
+    }
+    r.rack(
+        0.264,
+        format!(
+            "左间距 {:.2} m · 右 {:.2} m",
+            f.readings[8].1, f.readings[5].1
+        ),
+        MINT,
+    );
+    r.rack(0.132, "白针为各次发射位置", WHITE);
+    super::tile(
+        r.b,
+        1.08,
+        -0.025,
+        1.08,
+        if probe == 0 {
+            "冻结波前剖面"
+        } else {
+            "展开波前"
+        },
+        Some(Panel::Probe(u16::from(probe == 0))),
+        GOLD,
+    );
     r.block(source - Vec3::Y * 0.187, vec3(0.195, 0.064, 0.243), GOLD);
     r.block(source - Vec3::Y * 0.09, vec3(0.155, 0.143, 0.155), DARK);
     r.rod(
@@ -448,11 +587,11 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
 }
 
 fn beats(r: &mut Rig, f: &Frame, p: &[f32]) {
-    let signal = vec3(0., -0.061, -0.147);
+    let signal = vec3(0., -0.061, 0.007);
     r.block(signal, vec3(1.86, 0.685, 0.071), DARK);
     for i in 0..=10 {
-        let x = (i as f32 - 5.) * 0.176;
-        r.line(vec3(x, -0.37, -0.107), vec3(x, 0.25, -0.107), STEEL);
+        let x = (i as f32 - 5.) * 0.164;
+        r.line(vec3(x, -0.35, 0.05), vec3(x, 0.225, 0.05), STEEL);
     }
     let rotor = vec3(0., 0.473, 0.);
     r.tube(rotor - Vec3::Z * 0.035, rotor, 0.157, 0.147, STEEL);
@@ -474,7 +613,13 @@ fn beats(r: &mut Rig, f: &Frame, p: &[f32]) {
         } else {
             let trace = |u| {
                 let a = v(u);
-                vec3(a.x, a.y - 0.061, a.z * 0.25 + 0.023)
+                let y = match c {
+                    BLUE => 0.162 + a.y * 0.408,
+                    PINK => 0.025 + a.y * 0.408,
+                    WHITE => -0.058 + 0.875 * a.y,
+                    _ => -0.195 + a.y * 0.484,
+                };
+                vec3(a.x * 0.82 / 0.88, y, 0.059)
             };
             r.line(trace(a), trace(b), c);
         }
@@ -490,8 +635,14 @@ fn beats(r: &mut Rig, f: &Frame, p: &[f32]) {
             c,
             j,
         );
-        let cable = at - Vec3::X * 0.244 * side;
-        r.rod(cable, rotor + Vec3::X * 0.166 * side, 0.009, c);
+        let cable = at - Vec3::X * 0.188 * side - 0.023 * Vec3::Z;
+        r.rod(
+            cable,
+            rotor + Vec3::X * 0.151 * side - 0.023 * Vec3::Z,
+            0.012,
+            c,
+        );
+        r.ball(cable, 0.024, c);
         r.label(
             at - Vec3::Y * 0.174,
             0.65,
@@ -514,16 +665,29 @@ fn beats(r: &mut Rig, f: &Frame, p: &[f32]) {
         WHITE,
     );
     r.label(
-        vec3(0., -0.395, 0.138),
+        vec3(0., -0.379, 0.073),
         1.45,
         "五秒包络  /  每格 0.5 s",
         GOLD,
     );
+    r.rack(0.211, "中心为公共传感器", GOLD);
+    r.rack(0.073, "上、 中分别为两个输入", WHITE);
+    r.rack(-0.066, "下为合成与包络 ±2 Pa", MINT);
+    r.rack(
+        -0.207,
+        if p[0] == 0. {
+            "同频 · 包络恒定".to_owned()
+        } else {
+            format!("强峰间距 {:.3} s", 1. / p[0])
+        },
+        GOLD,
+    );
 }
 
-fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
-    let mag = 0.0225;
-    let front = 0.17;
+fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
+    let mag = 0.103;
+    let front = 0.122;
+    let x_axis = |m: f32| -0.416 + mag * m;
     for z in [-front, front] {
         r.rod(vec3(-0.91, -0.32, z), vec3(0.91, -0.32, z), 0.015, STEEL);
     }
@@ -532,29 +696,66 @@ fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
         r.block(vec3(0.912 * side, 0., 0.), vec3(0.026, 0.663, 0.38), STEEL);
     }
     for &(a, b, c) in &f.lines {
-        let (a, b) = (v(a), v(b));
+        let local = |v: Vec3| vec3(x_axis(v.x / 0.0225), v.y * 0.78, v.z);
+        let (a, b) = (local(v(a)), local(v(b)));
+        if a.x.abs().max(b.x.abs()) > 0.898 || a.y < -0.32 {
+            continue;
+        }
         if c == MINT {
             let d = Vec3::Z * front;
             r.quad([a + d, b + d, b - d, a - d], 0x1780a8);
             r.line(a + d, b + d, c);
         } else if a.y > -0.4 {
-            r.line(a, b, c);
+            r.line(a + 0.14 * Vec3::Z, b + 0.14 * Vec3::Z, c);
         }
     }
-    let gate = 4. * mag;
-    r.rod(
-        vec3(gate, -0.305, 0.19),
-        vec3(gate, 0.36, 0.19),
-        0.007,
-        WHITE,
-    );
+    let distance = if probe == 1 { 3. } else { 4. };
+    let gate = x_axis(distance);
+    let diagram = vec3(-0.49, -0.543, 0.22);
+    for j in -4..=12 {
+        let point = vec3(x_axis(j as f32), -0.297, 0.15);
+        r.line(
+            point,
+            point + Vec3::Y * if j % 4 == 0 { 0.066 } else { 0.035 },
+            WHITE,
+        );
+        if j % 4 == 0 {
+            r.label(point + Vec3::Y * 0.106, 0.12, j.to_string(), WHITE);
+        }
+    }
+    for j in 0..10 {
+        let at = vec3(gate, -0.304 + j as f32 * 0.076, 0.18);
+        r.line(at, at + Vec3::Y * 0.039, WHITE);
+    }
+    r.line(diagram, diagram + Vec3::X * 0.958, WHITE);
+    r.line(diagram, diagram + Vec3::Y * 0.185, WHITE);
     for (j, col) in [(0, GOLD), (1, PINK)] {
-        let x = f.readings[j].1 as f32 * mag;
-        let y = 0.338 + j as f32 * 0.077;
-        r.ball(vec3(x, y, 0.06), 0.025, col);
-        r.line(vec3(x, 0.25, 0.06), vec3(x, y, 0.06), col);
-        let t0 = vec3(-0.50, -0.58, 0.09);
-        r.line(t0, t0 + vec3(x * 4.5, t * 0.035, 0.), col);
+        let distance_m = f.readings[j].1 as f32;
+        let x = x_axis(distance_m);
+        let y = 0.326 + j as f32 * 0.082;
+        r.ball(vec3(x, y, 0.18), 0.018, col);
+        r.line(vec3(x, 0.249, 0.18), vec3(x, y, 0.18), col);
+        r.line(
+            diagram,
+            diagram + vec3(distance_m * 0.079, t * 0.030, 0.),
+            col,
+        );
+        let time = distance / f.readings[j + 2].1 as f32;
+        let label = if j == 0 { "包络" } else { "波峰" };
+        let at = 0.026 - j as f32 * 0.14;
+        if time <= t {
+            super::tile(
+                r.b,
+                1.08,
+                at,
+                1.08,
+                format!("{label}过门 {:.3} s", time),
+                Some(Panel::Locate((time * 200.).ceil() as u64)),
+                col,
+            );
+        } else {
+            r.rack(at, format!("{label}未过门"), col);
+        }
     }
     dial(r, vec3(-0.743, 0.49, 0.), TAU * p[0] / 2.5, 0.096, GOLD, 0);
     dial(r, vec3(0.729, 0.49, 0.), TAU * p[1] / 0.025, 0.096, PINK, 1);
@@ -564,11 +765,21 @@ fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     r.label(
         vec3(0., 0.59, 0.115),
         1.26,
-        "波长   /   白门 4 m   /   谱宽",
+        format!("波长   /   白门 {distance:.0} m   /   谱宽"),
         WHITE,
     );
-    r.label(vec3(-0.677, -0.476, 0.22), 0.43, "包络", GOLD);
-    r.label(vec3(-0.677, -0.571, 0.22), 0.43, "波峰", PINK);
+    r.label(vec3(-0.677, -0.437, 0.22), 0.37, "时间 6 s", WHITE);
+    r.label(vec3(-0.263, -0.596, 0.22), 0.56, "位置 0–12 m", WHITE);
+    r.rack(0.179, format!("二阶包络宽 {:.3} m", f.readings[4].1), WHITE);
+    super::tile(
+        r.b,
+        1.08,
+        -0.28,
+        1.08,
+        "移动测量门 3 / 4 m",
+        Some(Panel::Probe(u16::from(probe == 0))),
+        WHITE,
+    );
     r.label(
         vec3(0.438, -0.598, 0.21),
         0.88,
@@ -581,10 +792,10 @@ fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     );
 }
 
-fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     let origin = vec3(0., -0.31, 0.);
     for &(a, b, c) in &f.lines {
-        if a[1] > -0.45 {
+        if a[1] > -0.45 && (probe == 0 || c != BLUE) {
             r.line(v(a), v(b), c);
         }
     }
@@ -630,11 +841,20 @@ fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     r.handle(vec3(0.826, -0.499, 0.16), 2, WHITE);
     r.label(vec3(-0.62, 0.56, 0.19), 0.56, "相移环", GOLD);
     r.label(vec3(0.612, 0.56, 0.19), 0.56, "测角臂", PINK);
-    r.label(vec3(-0.66, -0.048, 0.3), 0.38, "间距", BLUE);
-    r.label(
-        vec3(0.66, -0.048, 0.3),
-        0.38,
-        format!("停用 {:.0}", p[2]),
-        WHITE,
+    r.rack(0.089, "左下调间距 · 右下停用", WHITE);
+    super::tile(
+        r.b,
+        1.08,
+        -0.068,
+        1.08,
+        if probe == 0 {
+            "单看极图剖面"
+        } else {
+            "展开远场波瓣"
+        },
+        Some(Panel::Probe(u16::from(probe == 0))),
+        MINT,
     );
+    r.rack(-0.207, format!("测角臂 {:+.1}°", p[3].to_degrees()), PINK);
+    r.rack(-0.343, format!("实测幅比 {:.4}", f.readings[1].1), MINT);
 }

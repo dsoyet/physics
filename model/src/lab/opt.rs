@@ -165,7 +165,7 @@ pub fn spec(n: u8) -> Spec {
 
 // Shared OPT-01/QM-01 coordinates. Probe x in mm, aperture dimensions
 // in micrometres. The camera integrates before exposure compensation.
-pub(super) fn slit(a: f64, d: f64, lambda: f64, x: f64, phase: f64, visibility: f64) -> [f64; 3] {
+pub fn slit(a: f64, d: f64, lambda: f64, x: f64, phase: f64, visibility: f64) -> [f64; 3] {
     let s = x / x.hypot(2000.);
     let u = PI * a * s * 1000. / lambda;
     let envelope = if u == 0. { 1. } else { (u.sin() / u).powi(2) };
@@ -181,6 +181,24 @@ pub(super) fn pixel(x: f64, irr: impl Fn(f64) -> f64) -> f64 {
     (irr(x - 0.1) + irr(x + 0.1) + 4. * (irr(x - 0.05) + irr(x + 0.05)) + 2. * irr(x)) / 12.
 }
 
+pub fn reflection(a: f64, b: f64) -> f64 {
+    let q = b * a.sin();
+    let z = b * a.cos();
+    let r = (1. - q * q).max(0.).sqrt();
+    if q >= 1. {
+        1.
+    } else {
+        ((z - r) / (z + r)).powi(2)
+    }
+}
+pub fn grating_power(theta: f64, l: f64, period: f64, slits: f64) -> f64 {
+    let d = TAU * period * theta.sin() / l / 2.;
+    if d.sin().abs() < 1e-10 {
+        1.
+    } else {
+        ((slits * d).sin() / (slits * d.sin())).powi(2)
+    }
+}
 fn arrow(f: &mut Frame, a: Point, r: f64, theta: f64, c: u32) -> Point {
     let b = [a[0] + r * theta.cos(), a[1] + r * theta.sin(), a[2]];
     f.line(a, b, c);
@@ -244,7 +262,11 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                 arrow(&mut f, y, 0.12 * env.sqrt(), w + phase, PINK);
             }
             f.handle(o, 4);
-            f.note = "金色单缝包络，青色双缝实测前强度";
+            f.note = if p[5] > 0.5 {
+                "遮右缝 · 青色为单缝强度，金色为归一包络"
+            } else {
+                "金色单缝包络，青色双缝平均强度"
+            };
         }
         2 => {
             let screen = p[2];
@@ -313,11 +335,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
             let z = b * a.cos();
             let beta = (q * q - 1.).max(0.).sqrt();
             let r = (1. - q * q).max(0.).sqrt();
-            let refl = if q >= 1. {
-                1.
-            } else {
-                ((z - r) / (z + r)).powi(2)
-            };
+            let refl = reflection(a, b);
             let amp = 2. * z / (z + r).hypot(beta);
             let h = |y: f64| amp * (-TAU * beta * y).exp();
             f.read("反射率", refl, "1");
@@ -442,14 +460,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
         7 => {
             let theta = p[2];
             let freq = |u: f64, l: f64| TAU * b * u.sin() / l;
-            let intensity = |u: f64, l: f64| {
-                let d = freq(u, l) / 2.;
-                if d.sin().abs() < 1e-10 {
-                    1.
-                } else {
-                    ((a * d).sin() / (a * d.sin())).powi(2)
-                }
-            };
+            let intensity = |u: f64, l: f64| grating_power(u, l, b, a);
             for (l, name, c, z) in [
                 (600., "六百纳米", PINK, -0.3),
                 (400., "四百纳米", BLUE, 0.3),

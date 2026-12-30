@@ -6,6 +6,33 @@ use std::f32::consts::TAU;
 
 const RED: u32 = 0xff7767;
 
+impl Rig<'_> {
+    /// A physical instrument switch or an event mark. Use the actual pick
+    /// plane in both eyes, just as for continuously adjustable handles.
+    pub(super) fn socket(&mut self, p: Vec3, action: Panel, color: u32) {
+        self.b.tiles.push(Tile {
+            at: self.map(p),
+            width: 0.125,
+            height: 0.125,
+            text: String::new(),
+            action: Some(action),
+            color,
+        });
+    }
+}
+
+impl Gallery {
+    pub(super) fn moment(&self) -> u64 {
+        self.cursor.unwrap_or(self.runs[&self.index].tick)
+    }
+    pub(super) fn reference_at_cursor(&self) -> Option<Frame> {
+        self.comparisons
+            .get(&self.index)
+            .filter(|a| a.tick >= self.moment())
+            .and_then(|a| a.frame(self.moment()).ok())
+    }
+}
+
 pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let mut rig = Rig::new(b, g.spin);
     match g.index {
@@ -530,7 +557,27 @@ fn rotor(g: &Gallery, r: &mut Rig) {
     for s in [-1., 1.] {
         let offset = n * 0.053 + side * s * 0.038;
         r.rod(offset - dir * 0.52, offset + dir * 0.52, 0.007, WHITE);
-        let q = at(f.handles[0].0) * s + n * 0.077;
+        // A proposed radial setting is a mechanical stop, not an earlier
+        // measurement. Show the paired stops at r/R = sqrt(I_final/I_initial)
+        // and the unmodified starting positions in outline until release.
+        let target = 0.5 * (g.runs[&4].params[0] as f32).sqrt();
+        let reach = if g.previewing {
+            target
+        } else {
+            at(f.handles[0].0).length()
+        };
+        let q = dir * (s * reach) + n * 0.077;
+        r.rod(
+            dir * (s * target) - side * 0.065 + n * 0.052,
+            dir * (s * target) + side * 0.065 + n * 0.052,
+            0.008,
+            GOLD,
+        );
+        if g.previewing {
+            let src = dir * (s * 0.5) + n * 0.077;
+            r.tube(src, src + n * 0.015, 0.049, 0.044, WHITE);
+            r.arrow(src + n * 0.059, q + n * 0.059, 0.006, GOLD);
+        }
         r.oriented(q, dir * 0.054, side * 0.062, n * 0.036, MINT);
         r.rod(q, q + n * 0.049, 0.03, GOLD);
         if s > 0. {
@@ -554,7 +601,7 @@ fn rotor(g: &Gallery, r: &mut Rig) {
             WHITE,
         );
     }
-    r.rack(-0.17, "转动能增加来自执行器做功", GOLD);
+    r.rack(-0.17, format!("双侧限位  {:.3} m", speed[0].sqrt()), GOLD);
     r.rack(-0.3, "收回时别漏掉径向动能", MINT);
 }
 
@@ -714,11 +761,22 @@ fn double(g: &Gallery, r: &mut Rig) {
     if let Some(t) = sample(f, "首次分离") {
         let p = vec3(-0.7 + t as f32 * 0.07, threshold, 0.);
         r.ball(p, 0.016, GOLD);
-        r.rack(-0.20, format!("首次分离  {t:.3} s"), GOLD);
+        let tick = (t * 60. - 1e-8).ceil() as u64;
+        r.socket(p + Z * 0.11, Locate(tick), GOLD);
+        r.rack(-0.20, format!("选金圈回看越界  {t:.3} s"), GOLD);
     } else {
         r.rack(-0.20, "未超过杆长一成", WHITE);
     }
     r.rack(-0.33, "加密复查 · 一次分离不足以判混沌", BLUE);
+    if let Some(row) = g
+        .comparisons
+        .get(&6)
+        .and_then(|a| a.samples.iter().find(|row| row.tick == g.moment()))
+    {
+        if let Some((_, distance, _)) = row.readings.iter().find(|(k, _, _)| k == "端点距离") {
+            r.rack(-0.445, format!("A 同刻端距 {:.4} m", distance), WHITE);
+        }
+    }
 }
 
 fn attractor(g: &Gallery, r: &mut Rig) {
@@ -734,7 +792,11 @@ fn attractor(g: &Gallery, r: &mut Rig) {
     }
     for &(a, b, c) in &f.lines {
         if c != WHITE {
-            r.line(local(a), local(b), c);
+            r.line(
+                local(a),
+                local(b),
+                if c == MINT { 0x339487 } else { 0x7d4860 },
+            );
         }
     }
     let (s, c) = (p[2] as f32).sin_cos();
@@ -748,7 +810,9 @@ fn attractor(g: &Gallery, r: &mut Rig) {
         let offset = v * j as f32 / 5.;
         r.line(offset - u, offset + u, SLATE);
     }
-    r.arrow(v, v + u.cross(v).normalize() * 0.16, 0.006, GOLD);
+    let tail = v + u * 0.65;
+    r.arrow(tail, tail + u.cross(v).normalize() * 0.21, 0.01, GOLD);
+    r.label(tail + Y * 0.078, 0.30, "正向", GOLD);
     r.handle(u + v + Z * 0.025, 2, GOLD);
     for &(q, rad, col) in &f.balls {
         if col == GOLD {
@@ -759,6 +823,27 @@ fn attractor(g: &Gallery, r: &mut Rig) {
     }
     r.dial(vec3(-0.78, 0.24, 0.), 0, p[0] as f32 * TAU / 35., GOLD);
     r.label(vec3(-0.77, 0.414, 0.), 0.32, "ρ", GOLD);
+    let seed = local([0.023, 0.017, -0.432]);
+    r.rod(seed, seed - X * 0.2, 0.006, STEEL);
+    r.socket(
+        seed - X * 0.2 + Z * 0.047,
+        Probe(1 - u16::from(g.probe == 1)),
+        BLUE,
+    );
+    if g.probe == 1 {
+        for q in model::lab::mec::neighbors(p, g.moment()) {
+            r.ball(local(q), 0.013, BLUE);
+        }
+    }
+    r.rack(
+        -0.38,
+        if g.probe == 1 {
+            "新增四邻点 · 点击收起"
+        } else {
+            "点蓝圈放入初值团"
+        },
+        BLUE,
+    );
     r.rack(0.18, "无量纲状态空间 · 非粒子路径", WHITE);
     r.rack(0.04, "拖截面转法向，正穿亮点", GOLD);
     r.rack(-0.10, format!("已正穿  {} 次", f.balls.len() - 2), MINT);

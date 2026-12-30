@@ -102,6 +102,26 @@ fn emf(x: f64, v: f64, s: f64) -> (f64, f64) {
     let phi = s * 0.0001 * (0.0025 / k).powf(1.5);
     (300. * v * x * phi / k, phi)
 }
+/// Independent halves of the voltage integral, accumulated only through the
+/// current cursor. Midpoints avoid the velocity discontinuity at the end stop.
+pub fn coil_areas(p: &[f64], t: f64) -> [f64; 2] {
+    let v = p[0];
+    if v == 0. {
+        return [0.; 2];
+    }
+    let end = t.min((0.2 - p[3]) / v);
+    let mid = (-p[3] / v).clamp(0., end);
+    [(0., mid), (mid, end)].map(|(begin, stop)| {
+        let dt = (stop - begin) / 128.;
+        let sum = (0..128)
+            .map(|i| {
+                let x = p[3] + v * (begin + dt * (i as f64 + 0.5));
+                emf(x, v, p[1]).0
+            })
+            .sum::<f64>();
+        p[2] * dt * sum
+    })
+}
 fn field(x: f64, r: f64, s: f64) -> f64 {
     let k = x * x + 0.0009;
     s * 0.0001 * 0.05_f64.powi(3) * (k - r * r * 0.5) / (PI * 0.0016 * (r * r + k).powf(2.5))
@@ -264,28 +284,39 @@ fn gaussian(f: &mut Frame, x: f64, cube: f64, t: f64) {
     f.read("面元贡献", local, "V m");
     f.read("包围电量", if x > 0.4 { 1. } else { 0. }, "nC");
 }
+fn dipole_path(path: f64, u: f64) -> Point {
+    if path == 2. {
+        xy(0., u - 0.5)
+    } else {
+        xy(1.4 * u - 0.7, 0.16 + path * 0.36 * (PI * u).sin())
+    }
+}
+pub fn dipole(q: Point, s: f64) -> (f64, Point) {
+    let mut v = 0.;
+    let mut e = [0.; 3];
+    for sign in [-1., 1.] {
+        let a = sub(q, xy(-sign * s, 0.));
+        let r = norm(a);
+        let coeff = sign * 1e-9 / (4. * PI * EPS * r);
+        v += coeff;
+        for k in 0..3 {
+            e[k] += coeff * a[k] / (r * r);
+        }
+    }
+    (v, e)
+}
+pub fn probe_path(path: f64, s: f64, u: f64) -> (Point, f64) {
+    let q = dipole_path(path, u);
+    let tangent = if path == 2. {
+        xy(0., 1.)
+    } else {
+        xy(1.4, path * 0.36 * PI * (PI * u).cos())
+    };
+    (q, dot(dipole(q, s).1, tangent) / norm(tangent))
+}
 fn electro(f: &mut Frame, path: f64, s: f64, t: f64) {
-    let at = |u: f64| {
-        if path == 2. {
-            xy(0., u - 0.5)
-        } else {
-            xy(1.4 * u - 0.7, 0.16 + path * 0.36 * (PI * u).sin())
-        }
-    };
-    let pot = |q: Point| {
-        let mut v = 0.;
-        let mut e = [0.; 3];
-        for sign in [-1., 1.] {
-            let a = sub(q, xy(-sign * s, 0.));
-            let r = norm(a);
-            let coeff = sign * 1e-9 / (4. * PI * EPS * r);
-            v += coeff;
-            for k in 0..3 {
-                e[k] += coeff * a[k] / (r * r);
-            }
-        }
-        (v, e)
-    };
+    let at = |u| dipole_path(path, u);
+    let pot = |q| dipole(q, s);
     let mut work = 0.;
     let mut tang = 0.;
     for j in 1..=1024 {

@@ -102,6 +102,24 @@ impl Placement {
             * Mat4::from_translation(Vec3::new(0., self.height, -self.distance))
             * Mat4::from_scale(Vec3::splat(self.scale))
     }
+    /// Fit once while placing the bench. Subsequent head motion only changes
+    /// the view, never the physical or virtual apparatus.
+    fn fit(&mut self, views: [(Mat4, Vec3); 2]) {
+        for n in 0..=30 {
+            self.distance = 1.25 + n as f32 * 0.025;
+            let bench = self.matrix();
+            if views.iter().all(|(vp, _)| {
+                [-1.68, 1.68].into_iter().all(|x| {
+                    [-1.23, 1.33].into_iter().all(|y| {
+                        let p = *vp * bench * Vec3::new(x, y, 0.24).extend(1.);
+                        p.w > 0. && p.x.abs() < 0.94 * p.w && p.y.abs() < 0.94 * p.w
+                    })
+                })
+            }) {
+                break;
+            }
+        }
+    }
     fn anchor(&mut self, head: Mat4) {
         *self = Self {
             head: Some(head),
@@ -536,6 +554,9 @@ impl Lab {
         self.speech_input(&input);
         if self.placement.head.is_none() || input.recenter {
             self.placement.anchor(input.head);
+            if let Some(views) = self.views {
+                self.placement.fit(views)
+            }
         }
         if !input.focused || input.interrupted || input.recenter {
             self.gallery.playing = false;

@@ -5,7 +5,7 @@ use super::{
 };
 use glam::{Quat, Vec3, vec3};
 use model::lab::{BLUE, Frame, GOLD, MINT, PINK, WHITE};
-use protocol::Board;
+use protocol::{Board, Panel};
 use std::f32::consts::{PI, TAU};
 
 pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
@@ -16,16 +16,40 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let p = recipe.params.iter().map(|&x| x as f32).collect::<Vec<_>>();
     let f = &g.frame;
     let mut r = Rig::new(b, g.spin + if g.index == 17 { 0.39 } else { 0. });
+    let focus = g.probe == 1;
+    let time =
+        (recipe.clock.0 * g.cursor.unwrap_or(recipe.tick) as f64 / recipe.clock.1 as f64) as f32;
+    let control = match g.index {
+        16 => Some((-0.454, "分解双缝相量")),
+        18 => Some((-0.291, "扫描临界角")),
+        19 => Some((-0.279, "展开三路角度曲线")),
+        20 => Some((-0.205, "细调手轮")),
+        21 => Some((-0.131, "切换白光谱")),
+        22 => Some((-0.211, "双探头量一级角")),
+        23 => Some((-0.196, "单频分解")),
+        _ => None,
+    };
+    if let Some((y, name)) = control {
+        super::tile(
+            r.b,
+            1.08,
+            y,
+            1.08,
+            if focus { "恢复原视图" } else { name },
+            Some(Panel::Probe(u16::from(!focus))),
+            GOLD,
+        );
+    }
     let start = r.b.lines.len();
     match g.index {
-        16 => slits(&mut r, f, &p),
+        16 => slits(&mut r, f, &p, focus),
         17 => lens(&mut r, f, &p),
-        18 => interface(&mut r, f, &p),
-        19 => polarizers(&mut r, f, &p),
-        20 => michelson(&mut r, f, &p),
-        21 => film(&mut r, f, &p),
-        22 => grating(&mut r, f, &p),
-        23 => fourier(&mut r, f, &p),
+        18 => interface(&mut r, f, &p, focus),
+        19 => polarizers(&mut r, f, &p, focus),
+        20 => michelson(&mut r, f, &p, focus, time),
+        21 => film(&mut r, f, &p, focus),
+        22 => grating(&mut r, f, &p, focus),
+        23 => fourier(&mut r, f, &p, focus, time),
         48 => photons(&mut r, g, f, &p),
         _ => unreachable!(),
     }
@@ -107,7 +131,7 @@ fn slit_plate(r: &mut Rig, p: Vec3, half: f32, offset: f32, closed: bool) {
     r.block(p - Y * 0.078, vec3(1.16, 0.019, 0.093), STEEL);
 }
 
-fn slits(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn slits(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     let half = p[0] * 0.0013;
     let offset = p[1] * 0.0013;
     let closed = p[5] > 0.5;
@@ -120,8 +144,14 @@ fn slits(r: &mut Rig, f: &Frame, p: &[f32]) {
     for &(a, b, c) in &f.lines {
         let (a, b) = (point(a), point(b));
         if a.z < -0.4 {
-            let phasor = |u: Vec3| vec3(u.x - 0.73, u.y - 0.629, 0.11);
-            r.arrow(phasor(a), phasor(b), 0.009, c);
+            let center = vec3(-0.74, if c == PINK { -0.31 } else { -0.054 }, 0.079);
+            let d = b - a;
+            r.tube(center - 0.034 * Z, center, 0.12, 0.112, STEEL);
+            if d.length() > 0.0001 {
+                r.arrow(center, center + d * 0.88, 0.009, c);
+            } else {
+                r.ball(center, 0.011, c);
+            }
         } else if c == MINT || c == GOLD {
             let graph = |u: Vec3| vec3(u.x, 0.268 + 0.44 * (u.y - 0.06), 0.16);
             r.line(graph(a), graph(b), c);
@@ -146,6 +176,20 @@ fn slits(r: &mut Rig, f: &Frame, p: &[f32]) {
     for j in -4..=4 {
         let a = vec3(j as f32 * 0.21, 0.086, 0.18);
         r.line(a, a + Y * 0.024, WHITE);
+    }
+    if focus && !closed {
+        let line = |x: f64| {
+            let delta =
+                model::lab::opt::slit(p[0] as f64, p[1] as f64, p[2] as f64, x, p[4] as f64, 1.)[2];
+            vec3(
+                0.021 * x as f32,
+                0.272 + 0.21 * (delta * 0.5).cos().powi(2) as f32,
+                0.173,
+            )
+        };
+        for i in -200..200 {
+            r.line(line(i as f64 * 0.2), line((i + 1) as f64 * 0.2), BLUE);
+        }
     }
     let sin3 = 3. * 0.001 * p[2] / p[1];
     let third = 42. * sin3 / (1. - sin3 * sin3).sqrt();
@@ -181,7 +225,15 @@ fn slits(r: &mut Rig, f: &Frame, p: &[f32]) {
         "−40 mm    /    屏距 2 m    /    +40 mm",
         WHITE,
     );
-    r.rack(-0.185, format!("探针 {:.1} mm", p[3]), WHITE);
+    r.rack(
+        -0.185,
+        if focus && !closed {
+            format!("蓝线干涉因子 {:.3}", (f.readings[3].1 * 0.5).cos().powi(2))
+        } else {
+            format!("探针 {:.1} mm", p[3])
+        },
+        WHITE,
+    );
     r.rack(
         -0.32,
         if closed {
@@ -266,7 +318,7 @@ fn lens(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn interface(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn interface(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     let d = vec3(-p[0].sin(), -p[0].cos(), 0.);
     let beam = d * 0.58;
     r.block(vec3(0., -0.306, -0.225), vec3(1.806, 0.60, 0.065), 0x1b546e);
@@ -310,6 +362,30 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32]) {
         format!("临界角 {:.1}°", f.readings[3].1.to_degrees()),
         WHITE,
     );
+    if focus {
+        let axis = vec3(0.588, -0.456, 0.149);
+        let angle = |v: f32| {
+            axis + vec3(
+                0.919 * v / (PI / 2.),
+                0.104 * model::lab::opt::reflection(v as f64, p[1] as f64) as f32,
+                0.,
+            )
+        };
+        for i in 0..90 {
+            r.b.lines.push((
+                angle((i as f32).to_radians()),
+                angle(((i + 1) as f32).to_radians()),
+                BLUE,
+            ));
+        }
+        r.b.lines.push((axis, axis + 0.92 * X, WHITE));
+        for (u, color) in [(p[0], GOLD), (f.readings[3].1 as f32, PINK)] {
+            let pt = angle(u);
+            r.b.lines.push((pt, pt.with_y(axis.y), color));
+            r.b.beads.push((pt, 0.012, color));
+        }
+        r.rack(-0.166, "反射率 0–1 · 角度 0–90°", WHITE);
+    }
     r.rack(0.23, format!("玻璃侧入射 {:.1}°", p[0].to_degrees()), GOLD);
     if let Some(depth) = sample(f, "衰减深度波长比") {
         r.rack(-0.06, format!("1/e 深度  {depth:.3} λ"), WHITE);
@@ -325,9 +401,9 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn polarizers(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn polarizers(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     let mid = p[1] > 0.5;
-    let turn = Quat::from_rotation_y(-0.27);
+    let turn = Quat::from_rotation_x(0.34) * Quat::from_rotation_y(-0.31);
     rail(r, -0.39);
     for (j, angle) in [0., p[0], PI / 2.].into_iter().enumerate() {
         let x = (j as f32 - 1.) * 0.6;
@@ -373,30 +449,39 @@ fn polarizers(r: &mut Rig, f: &Frame, p: &[f32]) {
         if c == MINT {
             r.line(turn * point(a), turn * point(b), MINT);
         }
-        if c == GOLD && mid {
-            r.line(point(a) - Y * 0.065, point(b) - Y * 0.065, c);
-        }
     }
     r.dial(vec3(0., 0.246, 0.338), 0, p[0], GOLD);
     r.handle(vec3(0., -0.316, 0.3), 1, WHITE);
     r.rack(0.21, format!("转角 {:.1}°", p[0].to_degrees()), GOLD);
-    for j in 0..=4 {
-        r.line(
-            vec3(0.08 + 0.20 * j as f32, -0.515, 0.37),
-            vec3(0.08 + 0.20 * j as f32, -0.48, 0.37),
-            WHITE,
-        );
-    }
-    r.label(
-        vec3(0.589, -0.57, 0.41),
-        0.58,
-        if mid {
-            "末强 / 转角"
+    let chart = |deg: f32, channel: usize| {
+        let theta = deg.to_radians();
+        let y = if mid {
+            [1., theta.cos().powi(2), (theta.cos() * theta.sin()).powi(2)]
         } else {
-            "正交暗场"
-        },
-        GOLD,
-    );
+            [1., 1., 0.]
+        };
+        vec3(-0.78 + 1.56 * deg / 90., -0.546 + 0.12 * y[channel], 0.25)
+    };
+    for (j, col) in [BLUE, PINK, GOLD].into_iter().enumerate() {
+        if focus || j == 2 {
+            for i in 0..90 {
+                if j != 1 || i % 3 != 0 {
+                    r.line(chart(i as f32, j), chart((i + 1) as f32, j), col);
+                }
+            }
+            r.ball(chart(p[0].to_degrees(), j), 0.012, col);
+        }
+    }
+    for i in 0..=6 {
+        let x = -0.78 + 0.26 * i as f32;
+        r.line(vec3(x, -0.549, 0.25), vec3(x, -0.567, 0.25), WHITE);
+        if i % 2 == 0 {
+            r.label(vec3(x, -0.593, 0.25), 0.198, format!("{}°", i * 15), WHITE);
+        }
+    }
+    if focus {
+        r.rack(0.05, "模型 · 初蓝 中红虚线 末金", WHITE);
+    }
     r.rack(
         0.383,
         if mid {
@@ -408,8 +493,27 @@ fn polarizers(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn michelson(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn michelson(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
     let m = 0.56 + p[0] / 5000.;
+    // Six reference wavelengths are drawn schematically. Only the round-trip
+    // phase difference carries the mirror displacement.
+    let phi = f.readings[2].1 as f32;
+    for (direction, path, phase, color) in [(X, m, phi, GOLD), (Y, 0.396, 0., BLUE)] {
+        let at = |s: f32| {
+            let u = if s < 1. { s } else { 2. - s };
+            let shift = if s < 1. {
+                Vec3::ZERO
+            } else {
+                (X + Y - direction) * 0.016
+            };
+            direction * u * path
+                + shift
+                + Z * (0.075 + 0.06 * (TAU * (3. * s - time) + phase * s * 0.5).sin())
+        };
+        for j in 0..144 {
+            r.line(at(j as f32 / 72.), at((j + 1) as f32 / 72.), color);
+        }
+    }
     r.block(vec3(0., 0.063, -0.175), vec3(1.86, 0.93, 0.048), SLATE);
     for (x, y) in [(-0.88, 0.46), (0.88, 0.46), (-0.88, -0.336), (0.88, -0.336)] {
         r.rod(vec3(x, y, -0.16), vec3(x, y, -0.117), 0.025, STEEL);
@@ -448,7 +552,12 @@ fn michelson(r: &mut Rig, f: &Frame, p: &[f32]) {
         STEEL,
     );
     r.block(vec3(m, -0.166, 0.), vec3(0.065, 0.141, 0.097), COPPER);
-    r.dial(vec3(m, -0.228, 0.115), 0, p[0] / p[1] * TAU, GOLD);
+    r.dial(
+        vec3(m, -0.228, 0.115),
+        0,
+        p[0] / p[1] * TAU * if focus { 2. } else { 1. },
+        GOLD,
+    );
     r.dial(vec3(0.286, 0.402, 0.035), 2, p[2] * 0.53, BLUE);
     sensor(r, vec3(0., -0.5, 0.166), 1.69, 0.147);
     for &(a, b, c) in &f.lines {
@@ -472,11 +581,21 @@ fn michelson(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
     r.label(vec3(-0.605, 0.593, 0.), 0.596, "往返相位", WHITE);
     r.label(vec3(0.29, 0.593, 0.), 0.58, "微倾镜", BLUE);
-    r.rack(0.23, "拖金色手轮调镜移", GOLD);
+    r.rack(
+        0.23,
+        if focus {
+            "细调 · 每圈半波长"
+        } else {
+            "粗调 · 每圈一波长"
+        },
+        GOLD,
+    );
+    r.rack(-0.046, format!("正交预测 sin φ = {:+.3}", phi.sin()), MINT);
+    r.rack(-0.361, "往返场相位示意 · 光程非等比", WHITE);
     r.rack(0.095, format!("每周期 {:.0} nm", p[1] * 0.5), WHITE);
 }
 
-fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn film(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     let a = p[0] / 625. - 0.8;
     let slit = vec3(a, -0.00024 * p[0], 0.136);
     let l = vec3(-0.8, 0., 0.);
@@ -484,7 +603,16 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
     let d = u - Y * 0.24;
     for side in [-1., 1.] {
         let at = Z * 0.134 * side;
-        r.face([l + at, d + at, u + at], 0x277791);
+        if side < 0. {
+            r.face([l + at, d + at, u + at], 0x277791);
+        } else {
+            r.line(l + at, d + at, BLUE);
+            r.line(l + at, u + at, PINK);
+            for i in 0..=25 {
+                let f = i as f32 / 25.;
+                r.line(l.lerp(d, f) + at, l.lerp(u, f) + at, SLATE);
+            }
+        }
         r.block(at + vec3(0., -0.256, 0.), vec3(1.776, 0.044, 0.054), STEEL);
     }
     r.quad(
@@ -503,13 +631,21 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.dial(vec3(0.704, 0.438, 0.097), 2, p[2] / 300. * TAU, BLUE);
     for &(a, b, c) in &f.lines {
         let (a, b) = (point(a), point(b));
+        if c == GOLD && !focus {
+            continue;
+        }
         if c == GOLD || (c == BLUE && a.z > 0.2) {
             r.line(a, b, c);
         } else if c != WHITE {
-            r.arrow(
-                a + vec3(-0.403, 0.071, 0.021),
-                b + vec3(-0.403, 0.071, 0.021),
-                0.01,
+            let base = vec3(if c == PINK { -0.563 } else { -0.223 }, 0.409, 0.133);
+            r.arrow(base, base + (b - a), 0.009, c);
+            r.line(
+                base - Y * 0.147,
+                vec3(
+                    if c == PINK { -0.563 } else { -0.223 },
+                    if c == PINK { 0. } else { -0.08655 },
+                    0.144,
+                ),
                 c,
             );
         }
@@ -520,7 +656,9 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
     }
     r.line(vec3(a, -0.543, 0.339), vec3(a, -0.301, 0.339), WHITE);
     let selected = vec3((p[2] - 400.) / 187.5 - 0.8, 0.079, -0.29);
-    r.line(selected, selected + Y * 0.25, WHITE);
+    if focus {
+        r.line(selected, selected + Y * 0.25, WHITE);
+    }
     r.label(
         vec3(0., 0.607, 0.143),
         1.52,
@@ -533,7 +671,15 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
         "单色反射率 · 膜厚 0–1000 nm",
         BLUE,
     );
-    r.rack(0.232, "白光反射谱 400–700 nm", GOLD);
+    r.rack(
+        0.232,
+        if focus {
+            "白光反射谱 400–700 nm"
+        } else {
+            "单色 · 上红下蓝相量"
+        },
+        GOLD,
+    );
     r.rack(
         0.098,
         format!("暗纹间距 {:.1} nm", p[2] / (2. * p[1])),
@@ -541,7 +687,7 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn grating(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn grating(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     let hinge = vec3(0., -0.42, 0.);
     let dir = |t: f32| vec3(t.sin(), t.cos(), 0.);
     r.rod(hinge - 0.15 * Y, hinge, 0.068, STEEL);
@@ -553,6 +699,29 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32]) {
             at + Y * 0.027,
             if j as f32 >= p[0] { INK } else { GOLD },
         );
+    }
+    for (x, c) in [(-0.123, PINK), (0.123, BLUE)] {
+        let at = vec3(x, -0.603, 0.124);
+        r.rod(at - Y * 0.036, at + Y * 0.013, 0.041, c);
+        r.rod(at, at + Y * 0.111, 0.009, c);
+    }
+    if focus {
+        for (wavelength, j, c) in [(600., 0, PINK), (400., 1, BLUE)] {
+            let th = (wavelength / p[1] as f64).asin();
+            let peak = model::lab::opt::grating_power(th, wavelength, p[1] as f64, p[0] as f64);
+            r.rack(
+                0.072 - j as f32 * 0.13,
+                format!("{wavelength:.0} nm  {:.2}°  I={peak:.3}", th.to_degrees()),
+                c,
+            );
+            r.arrow(
+                hinge + dir(th as f32) * 0.573,
+                hinge + dir(th as f32) * 0.667,
+                0.007,
+                c,
+            );
+        }
+        r.rack(-0.343, "两色一级 · 精确峰位探针", WHITE);
     }
     let mut previous = hinge + dir(0.) * 0.72;
     for j in 1..=36 {
@@ -571,8 +740,16 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32]) {
         let (a, b) = (point(a), point(b));
         if a.x <= -0.1 {
             r.arrow(
-                a + vec3(-0.038, 0.123, a.z * 0.51),
-                b + vec3(-0.038, 0.123, a.z * 0.51),
+                vec3(
+                    a.x,
+                    a.y * 0.71 + if c == PINK { 0.194 } else { -0.099 },
+                    0.023,
+                ),
+                vec3(
+                    b.x,
+                    b.y * 0.71 + if c == PINK { 0.194 } else { -0.099 },
+                    0.023,
+                ),
                 0.004,
                 c,
             );
@@ -589,8 +766,8 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32]) {
     }
     let q = dir(p[2]);
     r.rod(hinge, hinge + q * 0.692, 0.011, MINT);
-    r.tube(hinge + q * 0.654, hinge + q * 0.754, 0.048, 0.035, MINT);
-    r.handle(hinge + q * 0.72 + Z * 0.105, 2, MINT);
+    r.tube(hinge + q * 0.49, hinge + q * 0.574, 0.048, 0.035, MINT);
+    r.handle(hinge + q * 0.527 + Z * 0.105, 2, MINT);
     r.block(vec3(-0.457, -0.409, 0.), vec3(0.327, 0.071, 0.055), STEEL);
     r.handle(vec3(-0.62 + p[0] * 0.013, -0.409, 0.067), 0, GOLD);
     r.label(
@@ -612,7 +789,7 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn fourier(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
     rail(r, -0.4);
     for x in [-0.64, -0.32, 0., 0.32, 0.64] {
         post(r, x, -0.4, -0.228);
@@ -633,7 +810,7 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32]) {
                 );
             }
         } else {
-            sensor(r, vec3(x, 0., -0.062), 0.56, 0.605);
+            sensor(r, vec3(x, 0., -0.062), 0.413, 0.605);
         }
     }
     for &(a, b, c) in &f.lines {
@@ -643,8 +820,8 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32]) {
         } else {
             let i = (b.y - a.y) / 0.6;
             r.block(
-                vec3(a.x, 0., 0.),
-                vec3(0.0044, 0.573, 0.013),
+                vec3(a.x * 0.69 + 0.31 * a.x.signum() * 0.64, 0., 0.),
+                vec3(0.0031, 0.573, 0.013),
                 intensity(c, i),
             );
         }
@@ -665,7 +842,21 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32]) {
         0,
         GOLD,
     );
-    let probe = 0.64 + (p[2] - 0.5) * 0.56;
+    if focus {
+        let center = vec3(0., 0.455, 0.094);
+        let amp = 0.25 * p[0];
+        let theta = TAU * (time + p[1] * p[2]);
+        r.arrow(
+            center,
+            center + amp * vec3(theta.cos(), theta.sin() * 0.4, 0.),
+            0.009,
+            GOLD,
+        );
+        r.rack(0.19, format!("正边带振幅 {amp:.2}"), GOLD);
+        r.rack(0.05, format!("实部 {:+.3}", amp * theta.cos()), WHITE);
+        r.rack(-0.075, format!("虚部 {:+.3}", amp * theta.sin()), WHITE);
+    }
+    let probe = 0.64 + (p[2] - 0.5) * 0.56 * 0.69;
     r.line(vec3(probe, -0.314, 0.024), vec3(probe, 0.312, 0.024), WHITE);
     r.handle(vec3(probe, -0.228, 0.102), 2, MINT);
     r.dial(vec3(-0.64, 0.45, 0.049), 1, p[1] * TAU / 12., BLUE);
@@ -725,6 +916,20 @@ fn photons(r: &mut Rig, g: &Gallery, f: &Frame, p: &[f32]) {
         r.tube(center - 0.017 * Z, center, 0.064, 0.051, c);
         r.rod(center - axis * 0.058, center + axis * 0.058, 0.008, c);
     }
+    let angle = p[6] * 0.001 / p[4];
+    let zero = 42. * angle / (1. - angle * angle).sqrt();
+    if zero < 0.841 {
+        for side in [-1., 1.] {
+            let a = vec3(zero * side, 0.173, 0.049);
+            r.arrow(a, a - Y * 0.071, 0.006, GOLD);
+        }
+    }
+    r.rack(
+        -0.317,
+        format!("像素 {:.0}  / {:.1} mm", p[2], (p[2] - 199.5) * 0.2),
+        WHITE,
+    );
+    r.rack(-0.443, format!("包络零点 ±{:.2} mm", zero / 0.021), GOLD);
     // Display the latest detector hit, never a path before detection.
     sensor(r, vec3(0., -0.061, -0.059), 1.724, 0.362);
     for &(a, b, c) in &f.lines {
@@ -779,8 +984,13 @@ fn photons(r: &mut Rig, g: &Gallery, f: &Frame, p: &[f32]) {
         let (prefix, n) = if condition(active.params[0]) == Some(j) {
             (Some(f), count)
         } else if let Some(prior) = run {
-            snapshot = prior.frame(prior.tick).ok();
-            (snapshot.as_ref(), prior.tick)
+            let same_tick = if g.cursor.is_some() {
+                prior.tick.min(count)
+            } else {
+                prior.tick
+            };
+            snapshot = prior.frame(same_tick).ok();
+            (snapshot.as_ref(), same_tick)
         } else {
             (None, 0)
         };
