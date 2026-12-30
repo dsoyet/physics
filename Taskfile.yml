@@ -38,3 +38,12 @@ tasks:
       - uv run --no-project python tools/paths.py
   bench: uv run tools/bench.py {{.CLI_ARGS}}
   cosmos: uv run --no-project python tools/cosmos.py {{.CLI_ARGS}}
+  design: cargo run --locked -p model --example design -- {{.CLI_ARGS}}
+  optics:
+    cmds:
+      - cargo run --locked --release -p model --example optics
+      - uv run --no-project python tools/optics.py
+  interference:
+    cmds:
+      - cargo run --locked --release -p model --example interference
+      - uv run --no-project python tools/interference.py
