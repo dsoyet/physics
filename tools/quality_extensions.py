@@ -1,7 +1,7 @@
 """Recompute the offline extension receipts for the q04 candidate.
 
 Run uv run --no-project python -B tools/quality_extensions.py REV.
-This only reads local evidence. It never starts a client or touches a headset.
+By default read local evidence. --record runs the local suites including loopback.
 Run identifiers in the older lesson/audio *inputs* identify recipes only.
 Only the outputs from this round and current candidate assertions are scored.
 """
@@ -19,13 +19,18 @@ from pathlib import Path
 from scope import labs
 
 ROOT = Path("dist/quality/q04")
-EXT = ROOT / "extended"
-# Frozen source receipts for the prior five model-only commands and the new
-# candidate respectively. The enhanced app exercise was rerun on this revision.
-REV = "23ccf109748ca97b6c71e77e359ebafc333b8580"
-MODEL = "d9d0838ee25b3f98ba177ce5dbe265f77e19e9655b7b4cc0455132df0917298e"
-APP = "07cb068040b52ec1fa6f6848ab31948ab35fb366d96aaa27f42d1c52bd2d52e8"
+# Earlier logs predate embedded source receipts. Keep their pinned hashes.
+LEGACY = "23ccf109748ca97b6c71e77e359ebafc333b8580"
+REV = sys.argv[1] if len(sys.argv) > 1 else ""
+if not re.fullmatch(r"[a-f0-9]{40}", REV):
+    raise ValueError("use full candidate SHA")
 BASE = ROOT / REV
+EXT = ROOT / "extended" if REV == LEGACY else BASE / "extended"
+if REV == LEGACY:
+    MODEL = "d9d0838ee25b3f98ba177ce5dbe265f77e19e9655b7b4cc0455132df0917298e"
+    APP = "07cb068040b52ec1fa6f6848ab31948ab35fb366d96aaa27f42d1c52bd2d52e8"
+elif sys.argv[2:] != ["--record"]:
+    MODEL, APP = json.loads((EXT / "sources.json").read_bytes())
 
 
 def require(ok, message):
@@ -734,8 +739,80 @@ def classroom():
         )
 
 
+def record():
+    require(REV != LEGACY and not EXT.exists(), "preserve earlier evidence")
+
+    def check_source():
+        head = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, timeout=10
+        ).strip()
+        require(head == REV, "use the named checkout for recording")
+        subprocess.run(
+            [
+                "git",
+                "diff",
+                "--quiet",
+                REV,
+                "--",
+                "app",
+                "model",
+                "protocol",
+                "view",
+                "Cargo.lock",
+                "Cargo.toml",
+            ],
+            check=True,
+            timeout=10,
+        )
+
+    check_source()
+    EXT.mkdir()
+    with (BASE / "extension-input.log").open("xb") as log:
+        subprocess.run(
+            [
+                "cargo",
+                "test",
+                "--locked",
+                "-p",
+                "app",
+                "--lib",
+                "--",
+                "dual_tests",
+                "readout_tests",
+                "--nocapture",
+            ],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+            timeout=180,
+        )
+    for name, mode in [
+        ("sonify", "check"),
+        ("workshop", "demo"),
+        ("classroom", "check"),
+        ("hom-lesson", "demo"),
+        ("proposals", "check"),
+    ]:
+        with (EXT / f"{name}.log").open("xb") as log:
+            subprocess.run(
+                ["task", name, "--", mode, (EXT / name).as_posix()],
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=True,
+                timeout=180,
+            )
+    check_source()
+    hashes = [sources("model", "protocol"), sources("model", "protocol", "app", "view")]
+    (EXT / "sources.json").write_text(json.dumps(hashes), "utf8")
+    return hashes
+
+
 def main():
-    require(sys.argv[1:] == [REV], "expected the recorded q04 candidate SHA")
+    global MODEL, APP
+    if sys.argv[2:] == ["--record"]:
+        MODEL, APP = record()
+    else:
+        require(sys.argv[1:] == [REV], "expected the recorded q04 candidate SHA")
     require(
         sources("model", "protocol") == MODEL
         and sources("model", "protocol", "app", "view") == APP,

@@ -200,7 +200,13 @@ def run(revision):
     )
 
     def fixture():
-        data = evidence(DIST / "extended/proposals/report.json")
+        report = folder / "extended/proposals/report.json"
+        if (
+            not report.exists()
+            and revision == "23ccf109748ca97b6c71e77e359ebafc333b8580"
+        ):
+            report = DIST / "extended/proposals/report.json"
+        data = evidence(report)
         checked = evidence(folder / "checks/EXT-11.json")
         require(
             checked["revision"] == revision

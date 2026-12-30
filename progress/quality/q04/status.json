@@ -1,9 +1,9 @@
 {
   "run": "q04",
-  "checkpoint": 4,
+  "checkpoint": 5,
   "baseline": "a35ddd845ff4c8615900cd6c2f2755c7cb4f0836",
-  "revision": "f36e9f7b91df9bd23bf1ab50a840265e5c817b99",
-  "report": "24a7aedc5e1a7ed551d0d267859227d6d66bb7f0e9d1699edffa45a49c6f723d",
+  "revision": "23ccf109748ca97b6c71e77e359ebafc333b8580",
+  "report": "7acbe629583bf2dccd313056a19ed592c385bdef649f5d86ae18d87f613e9ec1",
   "groups": {
     "implementation": [
       "MEC-01",
@@ -104,9 +104,19 @@
       "AST-08"
     ],
     "minimum": [
+      "MEC-04",
+      "EM-02",
+      "THM-04",
       "THM-07",
       "THM-08",
-      "QM-04"
+      "FLU-08",
+      "QM-04",
+      "QO-03",
+      "QO-08",
+      "REL-04",
+      "MAT-03",
+      "MAT-04",
+      "HEP-02"
     ],
     "reviewed": [
       "MEC-01",
@@ -207,13 +217,16 @@
       "AST-08"
     ],
     "visual": [
-      "MEC-03"
+      "MEC-01",
+      "MEC-03",
+      "MEC-04",
+      "MEC-06",
+      "QM-08"
     ],
-    "device": [],
-    "full": [],
-    "returned": [
+    "device": [
       "MEC-01",
       "MEC-02",
+      "MEC-03",
       "MEC-04",
       "MEC-05",
       "MEC-06",
@@ -267,6 +280,100 @@
       "QM-06",
       "QM-07",
       "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "full": [],
+    "returned": [
+      "MEC-02",
+      "MEC-05",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
       "QO-01",
       "QO-02",
       "QO-03",
@@ -604,9 +711,19 @@
       "AST-08"
     ],
     "可视化": [
+      "MEC-04",
+      "EM-02",
+      "THM-04",
       "THM-07",
       "THM-08",
-      "QM-04"
+      "FLU-08",
+      "QM-04",
+      "QO-03",
+      "QO-08",
+      "REL-04",
+      "MAT-03",
+      "MAT-04",
+      "HEP-02"
     ],
     "回放": [
       "MEC-01",
@@ -804,10 +921,36 @@
       "AST-07",
       "AST-08"
     ],
-    "requirements": [],
-    "tasks": [],
+    "requirements": [
+      "AIT-02",
+      "AIT-03",
+      "AIT-04",
+      "AIT-06",
+      "AIT-07",
+      "SCI-01",
+      "SCI-02",
+      "SCI-03",
+      "SCI-04",
+      "SCI-05",
+      "SCI-06"
+    ],
+    "tasks": [
+      "EXT-01",
+      "EXT-10",
+      "EXT-11",
+      "EXT-18",
+      "EXT-19",
+      "EXT-30"
+    ],
     "representations": [],
-    "extensions": [],
+    "extensions": [
+      "EXT-01",
+      "EXT-10",
+      "EXT-11",
+      "EXT-18",
+      "EXT-19",
+      "EXT-30"
+    ],
     "milestones": []
   },
   "remaining": {
@@ -816,7 +959,6 @@
       "MEC-01",
       "MEC-02",
       "MEC-03",
-      "MEC-04",
       "MEC-05",
       "MEC-06",
       "MEC-07",
@@ -838,7 +980,6 @@
       "OPT-07",
       "OPT-08",
       "EM-01",
-      "EM-02",
       "EM-03",
       "EM-04",
       "EM-05",
@@ -848,7 +989,6 @@
       "THM-01",
       "THM-02",
       "THM-03",
-      "THM-04",
       "THM-05",
       "THM-06",
       "FLU-01",
@@ -858,7 +998,6 @@
       "FLU-05",
       "FLU-06",
       "FLU-07",
-      "FLU-08",
       "QM-01",
       "QM-02",
       "QM-03",
@@ -868,30 +1007,24 @@
       "QM-08",
       "QO-01",
       "QO-02",
-      "QO-03",
       "QO-04",
       "QO-05",
       "QO-06",
       "QO-07",
-      "QO-08",
       "REL-01",
       "REL-02",
       "REL-03",
-      "REL-04",
       "REL-05",
       "REL-06",
       "REL-07",
       "REL-08",
       "MAT-01",
       "MAT-02",
-      "MAT-03",
-      "MAT-04",
       "MAT-05",
       "MAT-06",
       "MAT-07",
       "MAT-08",
       "HEP-01",
-      "HEP-02",
       "HEP-03",
       "HEP-04",
       "HEP-05",
@@ -909,11 +1042,8 @@
     ],
     "reviewed": [],
     "visual": [
-      "MEC-01",
       "MEC-02",
-      "MEC-04",
       "MEC-05",
-      "MEC-06",
       "MEC-07",
       "MEC-08",
       "WAV-01",
@@ -963,7 +1093,6 @@
       "QM-05",
       "QM-06",
       "QM-07",
-      "QM-08",
       "QO-01",
       "QO-02",
       "QO-03",
@@ -1005,104 +1134,7 @@
       "AST-07",
       "AST-08"
     ],
-    "device": [
-      "MEC-01",
-      "MEC-02",
-      "MEC-03",
-      "MEC-04",
-      "MEC-05",
-      "MEC-06",
-      "MEC-07",
-      "MEC-08",
-      "WAV-01",
-      "WAV-02",
-      "WAV-03",
-      "WAV-04",
-      "WAV-05",
-      "WAV-06",
-      "WAV-07",
-      "WAV-08",
-      "OPT-01",
-      "OPT-02",
-      "OPT-03",
-      "OPT-04",
-      "OPT-05",
-      "OPT-06",
-      "OPT-07",
-      "OPT-08",
-      "EM-01",
-      "EM-02",
-      "EM-03",
-      "EM-04",
-      "EM-05",
-      "EM-06",
-      "EM-07",
-      "EM-08",
-      "THM-01",
-      "THM-02",
-      "THM-03",
-      "THM-04",
-      "THM-05",
-      "THM-06",
-      "THM-07",
-      "THM-08",
-      "FLU-01",
-      "FLU-02",
-      "FLU-03",
-      "FLU-04",
-      "FLU-05",
-      "FLU-06",
-      "FLU-07",
-      "FLU-08",
-      "QM-01",
-      "QM-02",
-      "QM-03",
-      "QM-04",
-      "QM-05",
-      "QM-06",
-      "QM-07",
-      "QM-08",
-      "QO-01",
-      "QO-02",
-      "QO-03",
-      "QO-04",
-      "QO-05",
-      "QO-06",
-      "QO-07",
-      "QO-08",
-      "REL-01",
-      "REL-02",
-      "REL-03",
-      "REL-04",
-      "REL-05",
-      "REL-06",
-      "REL-07",
-      "REL-08",
-      "MAT-01",
-      "MAT-02",
-      "MAT-03",
-      "MAT-04",
-      "MAT-05",
-      "MAT-06",
-      "MAT-07",
-      "MAT-08",
-      "HEP-01",
-      "HEP-02",
-      "HEP-03",
-      "HEP-04",
-      "HEP-05",
-      "HEP-06",
-      "HEP-07",
-      "HEP-08",
-      "AST-01",
-      "AST-02",
-      "AST-03",
-      "AST-04",
-      "AST-05",
-      "AST-06",
-      "AST-07",
-      "AST-08"
-    ],
+    "device": [],
     "full": [
       "MEC-01",
       "MEC-02",
@@ -1208,7 +1240,6 @@
       "MEC-01",
       "MEC-02",
       "MEC-03",
-      "MEC-04",
       "MEC-05",
       "MEC-06",
       "MEC-07",
@@ -1230,7 +1261,6 @@
       "OPT-07",
       "OPT-08",
       "EM-01",
-      "EM-02",
       "EM-03",
       "EM-04",
       "EM-05",
@@ -1240,7 +1270,6 @@
       "THM-01",
       "THM-02",
       "THM-03",
-      "THM-04",
       "THM-05",
       "THM-06",
       "FLU-01",
@@ -1250,7 +1279,6 @@
       "FLU-05",
       "FLU-06",
       "FLU-07",
-      "FLU-08",
       "QM-01",
       "QM-02",
       "QM-03",
@@ -1260,30 +1288,24 @@
       "QM-08",
       "QO-01",
       "QO-02",
-      "QO-03",
       "QO-04",
       "QO-05",
       "QO-06",
       "QO-07",
-      "QO-08",
       "REL-01",
       "REL-02",
       "REL-03",
-      "REL-04",
       "REL-05",
       "REL-06",
       "REL-07",
       "REL-08",
       "MAT-01",
       "MAT-02",
-      "MAT-03",
-      "MAT-04",
       "MAT-05",
       "MAT-06",
       "MAT-07",
       "MAT-08",
       "HEP-01",
-      "HEP-02",
       "HEP-03",
       "HEP-04",
       "HEP-05",
@@ -1312,12 +1334,7 @@
       "AI-04",
       "AI-05",
       "AIT-01",
-      "AIT-02",
-      "AIT-03",
-      "AIT-04",
       "AIT-05",
-      "AIT-06",
-      "AIT-07",
       "AIT-08",
       "ARC-01",
       "ARC-02",
@@ -1353,12 +1370,6 @@
       "REUSE-02",
       "REUSE-03",
       "REUSE-04",
-      "SCI-01",
-      "SCI-02",
-      "SCI-03",
-      "SCI-04",
-      "SCI-05",
-      "SCI-06",
       "SCI-07",
       "SIM-01",
       "SIM-02",
@@ -1492,7 +1503,6 @@
       "T01",
       "T02",
       "T03",
-      "EXT-01",
       "EXT-02",
       "EXT-03",
       "EXT-04",
@@ -1501,16 +1511,12 @@
       "EXT-07",
       "EXT-08",
       "EXT-09",
-      "EXT-10",
-      "EXT-11",
       "EXT-12",
       "EXT-13",
       "EXT-14",
       "EXT-15",
       "EXT-16",
       "EXT-17",
-      "EXT-18",
-      "EXT-19",
       "EXT-20",
       "EXT-21",
       "EXT-22",
@@ -1521,7 +1527,6 @@
       "EXT-27",
       "EXT-28",
       "EXT-29",
-      "EXT-30",
       "EXT-31",
       "EXT-32",
       "EXT-33",
@@ -1549,7 +1554,6 @@
       "谱线与反演"
     ],
     "extensions": [
-      "EXT-01",
       "EXT-02",
       "EXT-03",
       "EXT-04",
@@ -1558,16 +1562,12 @@
       "EXT-07",
       "EXT-08",
       "EXT-09",
-      "EXT-10",
-      "EXT-11",
       "EXT-12",
       "EXT-13",
       "EXT-14",
       "EXT-15",
       "EXT-16",
       "EXT-17",
-      "EXT-18",
-      "EXT-19",
       "EXT-20",
       "EXT-21",
       "EXT-22",
@@ -1578,7 +1578,6 @@
       "EXT-27",
       "EXT-28",
       "EXT-29",
-      "EXT-30",
       "EXT-31",
       "EXT-32",
       "EXT-33",
@@ -1606,35 +1605,35 @@
   },
   "reviews": {
     "MEC-01": {
-      "index": "8a9ce0b8a969b744db9005c8492f9e857e37275560ebc981e59824410b698810",
+      "index": "2613f11fc53c37201ed9c8deef48772a057807db7017a928df0f65b73529cb21",
       "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-01.md",
-        "sha256": "e978aeaadd12da2b39d9923f5396a97f8c8e77c3827d8a749ded7d5f0ef1cb69",
+        "file": "23ccf10-MEC-01.md",
+        "sha256": "bdc889c7c54b6705b51646ea5e14e94511df4ee7eaaf73d42a19d50e685681c3",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "优于",
           "物理过程": "优于",
           "测量与反例": "优于",
           "对照与复演": "相当",
-          "清晰度与可达性": "低于"
+          "清晰度与可达性": "相当"
         },
-        "passed": false
+        "passed": true
       },
       "issues": []
     },
     "MEC-02": {
-      "index": "70c816f79275d4bcd98ce7929d88db3cf67cf121ed74bf16adb48f4fa9ea042c",
-      "images": 19,
+      "index": "0add5bc2c04cb4006642ec7164cf859dfb44aeed58f9e7acb4be5653e49d4552",
+      "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-02.md",
-        "sha256": "c9d1aa178acc96aab19043e0deee036714057cd0522d269a30129f46c625527d",
+        "file": "23ccf10-MEC-02.md",
+        "sha256": "b99c00489bee7b774058abc54857d499b65b79be48f9d0ba6a1fc7d820467a6e",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
+          "直接操作": "相当",
+          "物理过程": "相当",
           "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -1644,12 +1643,12 @@
       "issues": []
     },
     "MEC-03": {
-      "index": "cbe05927e13d79e7751ae6da7024c337d14fb995ac281104c13fc62b4b9d5bc0",
-      "images": 27,
+      "index": "2cbba28c4f3df05c1b80f715fdad6f5cff823564b7114e3bff8ff7f3d9bef13a",
+      "images": 28,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-03.md",
-        "sha256": "0a1021380ab18ffcca0c3ca8756aaf7d3e503f46e8fab517a31f0666e221edfe",
+        "file": "23ccf10-MEC-03.md",
+        "sha256": "7fdbec4fc6de31a1e44862c4207643857cff4a12534506c1a0648c552c58c644",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
@@ -1663,55 +1662,36 @@
       "issues": []
     },
     "MEC-04": {
-      "index": "eadd09d147c371d723f193e37c7391b465d2b746f66094e221ac15f294fed218",
-      "images": 19,
+      "index": "caa86a869df392ea0f934a118906b89cd2fd3deccd08ef199633bfa276780154",
+      "images": 23,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-04.md",
-        "sha256": "36eccb9db5ae74355f2d7b33ff29f7ce0628fd3b596880ab2de9c766144116a9",
+        "file": "23ccf10-MEC-04.md",
+        "sha256": "05a45299dc73873f57e83e35273be63da9ff1a1a5938ab6ab22a1e0f0ab4dee9",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
+          "直接操作": "相当",
+          "物理过程": "相当",
           "测量与反例": "相当",
           "对照与复演": "相当",
-          "清晰度与可达性": "低于"
+          "清晰度与可达性": "相当"
         },
-        "passed": false
+        "passed": true
       },
       "issues": []
     },
     "MEC-05": {
-      "index": "d7d338a2c91aad3519b7871bcd4ac3c84cf062d3287ee6f94b7ba0d2d5e57df4",
-      "images": 19,
+      "index": "a6b673796b24336cccd8d10a1f73c103f1372bdb5996ad39ea5950c699e218e1",
+      "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-05.md",
-        "sha256": "9b67ec05dc072841586fe3413d03374e551f5c9abf1dc19d02080d5f1d56a65f",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "相当",
-          "对照与复演": "相当",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "MEC-06": {
-      "index": "ef7db255ba1b49313125a26f577b45717a1dfd95bca621f2753122e623f704e0",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-06.md",
-        "sha256": "08ae3a01dbf6927994111165b6462b8b3681ab6d9daa511e7eb240bc2195f3d8",
+        "file": "23ccf10-MEC-05.md",
+        "sha256": "0dbb424fa9709fe190f6cc7bce3e1f7683464a5872d0961c214d6df63ba08bf3",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "相当",
           "清晰度与可达性": "相当"
         },
@@ -1719,16 +1699,54 @@
       },
       "issues": []
     },
-    "MEC-07": {
-      "index": "9070ba8e038fe49feb25c37a2d151029cdd791896c5ec8bb9f5c743932382e3d",
-      "images": 19,
+    "MEC-06": {
+      "index": "d99d3701af17a5a547d008cf7e7a12756d664a4af4ad53abb5a6557ae669ed3f",
+      "images": 23,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-07.md",
-        "sha256": "0e584e0575cc68bb11ba9ab7d78329d20eef4d0101f13d26f6918e9af83a8faa",
+        "file": "23ccf10-MEC-06.md",
+        "sha256": "9b9685f88a395a7fcfd0d71f16518497f589e5c463de5e0045c933e2741436a8",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
+          "清晰度与可达性": "相当"
+        },
+        "passed": true
+      },
+      "issues": []
+    },
+    "MEC-07": {
+      "index": "a875dca384b12681c46b46f38c86de8e3b78ef77647f99bfc77e1b3b3a7a593a",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "23ccf10-MEC-07.md",
+        "sha256": "6f4593424c39a541865438860f1162cb51f67e105ad203675b8035babfb490c2",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-08": {
+      "index": "8ada14ec43d69928bfd669877ac97a63a868df4825cdc5bcb0e4605919cc6324",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "23ccf10-MEC-08.md",
+        "sha256": "9a64b366653ec7c4b3ca3f6c437ea99197d3c93911d8af6a00e49f9800e29f07",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
           "物理过程": "低于",
           "测量与反例": "相当",
           "对照与复演": "低于",
@@ -1738,13 +1756,13 @@
       },
       "issues": []
     },
-    "MEC-08": {
-      "index": "03c3999d0fabc283a8f7a380ee15ecedb82bfdfb975d118185a778c05d20f7ac",
-      "images": 19,
+    "WAV-01": {
+      "index": "2f8f547fdc7c55998c5e2e85be763911def2f11f07404cc31d958261a5637849",
+      "images": 27,
       "review": {
-        "reviewer": "/root/review02",
-        "file": "f36e9f7-MEC-08.md",
-        "sha256": "d99db57cc118191fbec849f8059e8523dc795513589d1cf8a6ad543c984fb766",
+        "reviewer": "/root/review03",
+        "file": "23ccf10-WAV-01.md",
+        "sha256": "1f93cbccb7bff7c7e6f910901ade8fd2a3df191803147139e48e072942d4f014",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -1757,38 +1775,19 @@
       },
       "issues": []
     },
-    "WAV-01": {
-      "index": "196ee90fee7d17f875396abbc31cdd2ec3b1b5c5da922e3ed3f1e2ed29f3eb3b",
-      "images": 19,
+    "WAV-02": {
+      "index": "57918a697c02f8653ecb813efa9f528c2492699e6b8465e398df5b8f557fc7bc",
+      "images": 24,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-01.md",
-        "sha256": "5a2e219ee1346692eb176e33c18785b2fac7e15dbab309de4d7a6c1e44e1c0e6",
+        "file": "23ccf10-WAV-02.md",
+        "sha256": "400cfcd6e161b1dbf095c70d732d10b1280f73f0267c86c32def6b0d25335ac7",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "WAV-02": {
-      "index": "8ccf59a668f643d644f1673e22c858e2f26612d533071db4e208cd9fcc46fc7e",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-02.md",
-        "sha256": "bdf54a44347064645f31a015d92aede0cd9a1a1325afbf20dfdad8aeaca61f66",
-        "dimensions": {
-          "装置与空间": "低于",
           "直接操作": "相当",
           "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -1796,18 +1795,18 @@
       "issues": []
     },
     "WAV-03": {
-      "index": "190fc749a75d40e5b43f05b3e71f5f16595da7bb060bc32d6a0f1f4fca0cb779",
-      "images": 19,
+      "index": "31f4181ac2ed888dec3a27175f5a024b489a0c95022990ad50285c635ca6dc58",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-03.md",
-        "sha256": "1afd57d957617b2e9229a994b32ac9d7633df0e24cfe0a423eae189a8e193c21",
+        "file": "23ccf10-WAV-03.md",
+        "sha256": "cf50c503a7960f6f8c49c4e7aaa7bb6c88a8710777b7443058f7deee1c8ee3a1",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "低于",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -1815,18 +1814,18 @@
       "issues": []
     },
     "WAV-04": {
-      "index": "19f73a20008bc92c7c55ca16f6d25d0c180520de8623cf615c3e01badd11332d",
-      "images": 19,
+      "index": "5661ec62d44ffdadf3785db070a6b0610ff3081fa916a386d3f656727e962d0d",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-04.md",
-        "sha256": "a9ec633d4f34b48873f936fdc882989f3f8ba1c5af3e192fd349655ff0d46b2c",
+        "file": "23ccf10-WAV-04.md",
+        "sha256": "bffce49a3e0244b481d320ba13b7af87758c1dd513de4e0cf16788f591dccbc2",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
           "物理过程": "相当",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -1834,18 +1833,18 @@
       "issues": []
     },
     "WAV-05": {
-      "index": "b935d7ca8aced72b6bf952c24ce09c22f9a13d54a50b7101d1fc3bb73bb63a31",
-      "images": 19,
+      "index": "d1d15dd127764be1e01495bac0daca0fbb93904f7bcca67c6d5a67f553a4d93d",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-05.md",
-        "sha256": "32cbe1b3a27c58ff572b65bec6fa1846d1155a157f805f959cea49cd437cf26c",
+        "file": "23ccf10-WAV-05.md",
+        "sha256": "e6d6c698e5c46d97ddf24549005c05207e87213a32339649bedd1ca0c573bd60",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "相当",
+          "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -1853,18 +1852,18 @@
       "issues": []
     },
     "WAV-06": {
-      "index": "f382d4fcc1db1982f662dad2fb91650e4e62b1bdde7cc6c952af313f43b018a1",
-      "images": 19,
+      "index": "c7e10165d6ed49a1d2fa898808ac62b4c460814f22bbbfc333768c1ff3005461",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-06.md",
-        "sha256": "e9fbcb0e2aea7743b3680ddef838d4daad72615de409f3647a28383accffa3fd",
+        "file": "23ccf10-WAV-06.md",
+        "sha256": "ba88d2daff9349a32effea946975257cc6fc5762ed525f9eabe2e89b5758bde5",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "相当",
           "物理过程": "低于",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -1872,12 +1871,12 @@
       "issues": []
     },
     "WAV-07": {
-      "index": "b44532f6c2d1193463938017e5db5fbc96b830823bdb164e6157a1ddc3655c77",
-      "images": 19,
+      "index": "260e966f6af7f4a83ee1b7d9c35367e96514bebefaec7bc0a7e73a6c91cf1a5f",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-07.md",
-        "sha256": "6ad4bf3f472258a2f60ec7e70567f8da61ea30aee2451fae4d33f2b85d0bfe1f",
+        "file": "23ccf10-WAV-07.md",
+        "sha256": "839f7a749d8c7c4f911e276070595c333ed1f63a94003b5553d064cc3f6411ae",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "相当",
@@ -1891,16 +1890,16 @@
       "issues": []
     },
     "WAV-08": {
-      "index": "b982cf6251aac7b3db47b5b7169ef1a21c156f34fca1c5a8a9340e1617ec3989",
-      "images": 19,
+      "index": "2a10c4567e96ae662b820341e5d1066f08c70cb3b4af6d0d6a872fc9a05dfa6d",
+      "images": 23,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-WAV-08.md",
-        "sha256": "b5f798cda6e9509b20296e350be35dd829bac272f24b89e1ee4ce1e8d8912a21",
+        "file": "23ccf10-WAV-08.md",
+        "sha256": "c9c9881fe158cc41681466e0c096902cbbcfd9ca9a6c24749bad4bdeda3e187c",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -1910,17 +1909,17 @@
       "issues": []
     },
     "OPT-01": {
-      "index": "a020540c502d550786a7bb78504ea990ddeceb57fc748bb9ae176f2050e26d43",
-      "images": 19,
+      "index": "2382f4e2327c76ecc816ed1c4a274de3985210e9632b4a76cf798c6a2dd33fb9",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-01.md",
-        "sha256": "7c8d6a6e320cf773c72ed237d040ea21c8166226215f0ba0c89ce386b0063754",
+        "file": "23ccf10-OPT-01.md",
+        "sha256": "9e2da4aef513e3f63838e5f3aaeb6d958f89aa057c7ee8855d3e9d8d9d93032d",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "相当",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -1929,54 +1928,56 @@
       "issues": []
     },
     "OPT-02": {
-      "index": "d51beac3ab4bd2d2dbcd9c056966d11efde9b2d99561c47ad03c1938c54a7277",
-      "images": 19,
+      "index": "bf6b98ef987dbf14d86950ac813632dc28e065a13ae163283534abb714c2d3bb",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-02.md",
-        "sha256": "27c7857e3e3d944215f0f335c6de7922916401f49819cd43a95d678eb07a9763",
+        "file": "23ccf10-OPT-02.md",
+        "sha256": "e51c70adbb2b97ca17e4e9543a7c111538fb3c71a124877f18c46ef34af81993",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "低于",
-          "清晰度与可达性": "低于"
+          "清晰度与可达性": "相当"
         },
         "passed": false
       },
-      "issues": []
+      "issues": [
+        "no aligned physical change"
+      ]
     },
     "OPT-03": {
-      "index": "4c6875c333ba9af4054ea33f6ab4bb1c1379097ae17a687035c759d38e265e54",
-      "images": 19,
+      "index": "79d9cd5a3f74ba207c28b031ded3da1313caed439d8eb69a1ea3b9c4b47b6ba1",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-03.md",
-        "sha256": "f5112dbc951fbff9533f6297ec34df07c91cb7a2176bc5f001413c39ea4bcf18",
+        "file": "23ccf10-OPT-03.md",
+        "sha256": "090929149256cdbef2348402ef2d004c75279d39fd800bc6bd68dad6b51c4bdf",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
-          "清晰度与可达性": "低于"
+          "清晰度与可达性": "相当"
         },
         "passed": false
       },
       "issues": []
     },
     "OPT-04": {
-      "index": "1a335429d20e401d406d1b87028cb5568ae2b5fffba4df00677cda6738e0cc22",
-      "images": 19,
+      "index": "7d8fc8256d2fb8890389acee5f50fba8db96e833df8b4f2c6ee5224fd9088ae6",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-04.md",
-        "sha256": "6be26ccb4bd05e686114b71c8b2ab027f69f69a6e1ba3279061b1644ad5a655b",
+        "file": "23ccf10-OPT-04.md",
+        "sha256": "e828e9fd2572e32b58296ebc39b59416922952cf51b14b6905d7dd92066a3320",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -1986,12 +1987,12 @@
       "issues": []
     },
     "OPT-05": {
-      "index": "851b999c8edf407ef89264dfe500f3a1819075e7bc3246ec6515fb834048c66e",
-      "images": 19,
+      "index": "e61b403c6e076ebeacede1fc4fa0bf11c1445f09898c4c6ad6d4f4708bea5e40",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-05.md",
-        "sha256": "fd7cc406783c0694e7e461a755d769f49b292eb47b14b47e96f8a54a6ef67c1f",
+        "file": "23ccf10-OPT-05.md",
+        "sha256": "d629e78e919d1fd02c06ddafad76457878bbdae553f87ecda664f6ea38d047f3",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2005,17 +2006,17 @@
       "issues": []
     },
     "OPT-06": {
-      "index": "dc503b5b9e54dbd6e7e69df3dd78c40a9f762772abcd34f3f32f21db5f00d7b7",
-      "images": 19,
+      "index": "f84f0dc3c5d2571f5623ade342626ccd7e5c334815af6e7c895cc463adc6bdf8",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-06.md",
-        "sha256": "0f8e2d23c7746dbf6d2c5e30c841e7d77ef5b800e994b8c126165cd3c710ac50",
+        "file": "23ccf10-OPT-06.md",
+        "sha256": "4df52543b5dd90b3af3affc02af44f3ec706ce60f564b135f38c663718a59377",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "相当",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2024,12 +2025,12 @@
       "issues": []
     },
     "OPT-07": {
-      "index": "630ffa71f1eb416027217ab6040c235d8a4d1aade61b71dbe7465af7058af20c",
-      "images": 19,
+      "index": "2e5f1022ad61ca7bd39f8f32332f3919a3459b6386c4640d0c82bf7b410e9e2a",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-07.md",
-        "sha256": "6d79731d0edac111416bfe2be5c0f9682250a0dda5182e71b555d31afc1e63fa",
+        "file": "23ccf10-OPT-07.md",
+        "sha256": "81fe853ff8c8a3ae82e88e4c4b6353fe5bdcd97d36005c88b6fc80ea6e848487",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2043,12 +2044,12 @@
       "issues": []
     },
     "OPT-08": {
-      "index": "68aac1c5ae57dcaf11c1657a8252c661a879a2bc5354bfcd7d67c7de5d4cd200",
-      "images": 19,
+      "index": "a669ff93763d57007198741c4fe9ca38fb2b3b86fc9c648edb952d45ea229fac",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-OPT-08.md",
-        "sha256": "d9d489fc6aa8c0dd17fdf7743e7a5cd5dfd893abe8193629657b209a2222c22a",
+        "file": "23ccf10-OPT-08.md",
+        "sha256": "cef6e7eaf17cb525565f9d6c3dd9bf282a2e09c35108368238663aa89d19d95b",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2062,16 +2063,16 @@
       "issues": []
     },
     "EM-01": {
-      "index": "3087e4b0463aa2b3da8cb688121e1986abc9bfa2740b843f91d8f133cb4041e4",
-      "images": 19,
+      "index": "3f3c9967fe2ced5b1888b232af831bf98d0b2384ce8b1ce0b7293f321455897f",
+      "images": 28,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-01.md",
-        "sha256": "47c30800cce5a609a7b48233fb8e7e1c065c17a2224b6216e88ac008c61f784b",
+        "file": "23ccf10-EM-01.md",
+        "sha256": "d3179585648b8b6ecf6bf0fa235128284d0bc7a4f1615d17c2a8d88b2a9ed869",
         "dimensions": {
-          "装置与空间": "低于",
-          "直接操作": "低于",
-          "物理过程": "低于",
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2081,18 +2082,18 @@
       "issues": []
     },
     "EM-02": {
-      "index": "d793f08a84306837637c26ebe0eb258259bf844b9ae45e34d478035003d2863a",
-      "images": 19,
+      "index": "fda8927653adadadb8ad08160ea1554d3adeea30bc234aff746a0717cd734a97",
+      "images": 23,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-02.md",
-        "sha256": "fd150ff970aca3a4622af26c132078ff99c62e991ba394270960f3c8f8ff0ee5",
+        "file": "23ccf10-EM-02.md",
+        "sha256": "e91ec77b42eae2de24356beeae892a591a8e13e87a6af789f7ec67e1fa0face1",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "相当",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -2100,17 +2101,17 @@
       "issues": []
     },
     "EM-03": {
-      "index": "06a7b3447481f6ae6e5809cdef42cb54f554af48fb427d55e5a6e5a2cccdbe71",
-      "images": 19,
+      "index": "9c7b89816af3ad280b5bdc67e64606b9195aac0907384672318021f1021419c9",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-03.md",
-        "sha256": "b13b22f1167e9502b7a39dd5549e00a30fb8251b09a9954302e411c0c077e320",
+        "file": "23ccf10-EM-03.md",
+        "sha256": "66c96127fc01212cf553809cf24b7efcd7ba652820ab15013b68be6c064b7ccc",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2119,16 +2120,16 @@
       "issues": []
     },
     "EM-04": {
-      "index": "8f169e44377af57cc53d0e6c4fbcd47822e1dbae8d3a33b779ffae8acba06438",
-      "images": 19,
+      "index": "53b8f7f2fcc74acb870df0dd0e00295a0c3ed76ea7c5229024fec961dbca3089",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-04.md",
-        "sha256": "08c9758c6c4402c0a504d1ae41a9c071f3ac033f6702ab865a130b8397ee80e4",
+        "file": "23ccf10-EM-04.md",
+        "sha256": "87a10e49dc4472708c50f32f7d3469144144e5a0e95a5db10a1b3406221188ec",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2138,12 +2139,12 @@
       "issues": []
     },
     "EM-05": {
-      "index": "02d6f5dba8a8f8b17fd28da7a930e7b99cae9891cfcd70c76e18af124a0aa31f",
-      "images": 19,
+      "index": "1767734973e011db9f00755ef5d3f712499a8d2a459df6507c70ed63e22cee99",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-05.md",
-        "sha256": "2be1e38052725ef0e78a6615e43407d63276e5ce70ef6ac7d582ce8c870a9251",
+        "file": "23ccf10-EM-05.md",
+        "sha256": "956d285f679236078e432384ea23875d42c5fe57a99c896c75cce56814d34482",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2157,17 +2158,17 @@
       "issues": []
     },
     "EM-06": {
-      "index": "9bb1ef257dafa3a4b59267b5248cda308c559fb67174b1bf43cf399d367dfb73",
-      "images": 19,
+      "index": "83f3d666c00300104389ca1bf8d344cbaa9f9595411234109c6ad42e50cbef38",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-06.md",
-        "sha256": "fde8df57a8e4727ecf59c145fbbadafc82f916487257a7a4d52ebc476b25c174",
+        "file": "23ccf10-EM-06.md",
+        "sha256": "d6eb7e917aeae0803cb4bb5928f0f25f47a20564934ea400840f59290e6c01d7",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2176,17 +2177,17 @@
       "issues": []
     },
     "EM-07": {
-      "index": "ed6fec3bc41f585ef592eb1c5c570e1b43b6d2d92cae6c01680aab9d813b61a6",
-      "images": 19,
+      "index": "f7cc65bb67a3709b90eb9d6b9ea05ae37edff9f52cd276412c4269d18bbd205a",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-07.md",
-        "sha256": "ddacccbc3768e129f381503d06bccf1e87e45b3f663583ea25102a5cc2a117ad",
+        "file": "23ccf10-EM-07.md",
+        "sha256": "b2227ef6293d42558863a1a72fcc4779d5ecedf507ffa396b0ff5b4c8bac4fd4",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2195,34 +2196,15 @@
       "issues": []
     },
     "EM-08": {
-      "index": "4c5d2376c7726a84e1757deaa77598a3dfea9925bf3fafa6a5a7e86641049f56",
-      "images": 19,
+      "index": "bd6a188b940c4dd0c776f3e2337a89d95e3e0394624ccc12f794ad45504cb933",
+      "images": 24,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-EM-08.md",
-        "sha256": "93673a2f8f3e182e636ca789e428cbf2eb6181780f727a2aafe37c2e0049595e",
+        "file": "23ccf10-EM-08.md",
+        "sha256": "7a7bbb8ff7b12b0c0112e3ab4ecf7bd9486f1a300717ada81e5b2c62bcb1b242",
         "dimensions": {
           "装置与空间": "低于",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "THM-01": {
-      "index": "c855dd9ba4d4b58fcfdd6b05280cddbe09be660f7bbec12ebbc01af3b8e0a907",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-01.md",
-        "sha256": "a48afdcddc47aeeb18f5e3d658dcecb1dee2bf05de7ad255047503d00fee5373",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
+          "直接操作": "相当",
           "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
@@ -2232,13 +2214,32 @@
       },
       "issues": []
     },
-    "THM-02": {
-      "index": "1b798b6a834495a147f01dcb617e8c4e5544f13ce9f3563932c790d49a8e7991",
-      "images": 19,
+    "THM-01": {
+      "index": "955ae2ba5ec2cd97c027c0956d40477f542dd73d8f067d99e709b4cc53273e56",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-02.md",
-        "sha256": "b45ec617cca40143b35c15c32f7509e794a1970954910bad4d979822d2d263bd",
+        "file": "23ccf10-THM-01.md",
+        "sha256": "5d48eeff294f69e02f5a713bd41d8f0fa189fe5099e4fe16d0bbb09055d90f21",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-02": {
+      "index": "ff5925035444dabb4d67f79f1e19ae4a326d1c68158bfdd6bdeaabd1e5fdc903",
+      "images": 21,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "23ccf10-THM-02.md",
+        "sha256": "895448eaa648c67b9593ef415630396dd3098b743fcb066318c85e3f073753b4",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2252,16 +2253,16 @@
       "issues": []
     },
     "THM-03": {
-      "index": "62a4f85bcd7a9afa68c4bac9a981781fb5e54122e39c214bb727117846dd285f",
-      "images": 19,
+      "index": "bb1e7ecd18f057665a5bbb50a3668a0cb50b75046dd56ef0c4246881772de0b9",
+      "images": 25,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-03.md",
-        "sha256": "8c0f97eaa7772e4d85a409919cd355da97f52bb96b45af50894d0f3b592d6719",
+        "file": "23ccf10-THM-03.md",
+        "sha256": "fd7752be1626133e10e5a486fc765824731bf48d5ec03d563542ee747c5b65b3",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2271,12 +2272,12 @@
       "issues": []
     },
     "THM-04": {
-      "index": "91b163503ab61836c129c9f969d6d07350cfe20a6e60009baa3907f9a2b426c0",
-      "images": 19,
+      "index": "876e20b51546b740dd5e41341ef7a67c8deff52ab7c0989f85ae5106ea4ebf13",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-04.md",
-        "sha256": "7dcda41fcbfb9ca9744dc6c9538e1dd48dfd87cf648712936c8395fab801f1fe",
+        "file": "23ccf10-THM-04.md",
+        "sha256": "550ed1ab4fdc5e0f246fe96a6441cea569bcaea22f211759dec0656b805f1a3a",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2290,18 +2291,18 @@
       "issues": []
     },
     "THM-05": {
-      "index": "481535d0324e8aadcfe0725134c789b903212680facf4fa5339d9730e1609945",
-      "images": 19,
+      "index": "fabb5527f420424b59353d92c2aedbb3c48035512de2c9ce2a1b17ec6c8e3061",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-05.md",
-        "sha256": "bab8224a81521254ca4a95eff419c40f2a97897d9b4196c107d787924f7a36e7",
+        "file": "23ccf10-THM-05.md",
+        "sha256": "fd8d6bc223de9f58b5a76915951379c828d4add596d4908335b5d0caaa767fca",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "相当",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -2309,18 +2310,18 @@
       "issues": []
     },
     "THM-06": {
-      "index": "d3d9196a1f15cfa49c221a6f2988758a51496eb947aa30f16baf64c795858748",
-      "images": 19,
+      "index": "2b670eaecba8f65739a36df6ea7d2efaab3891a61f9a6e50c0c28fc50d6f4f4f",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-06.md",
-        "sha256": "e17c8a0d15af97bb287121ae004512213ca9b91505b62d5c05c8a239475722f6",
+        "file": "23ccf10-THM-06.md",
+        "sha256": "476940218b88b85755ab20e20bb1de1de2dcc740e0aaf8fffcb56dc1f4473ac5",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "相当"
         },
         "passed": false
@@ -2328,18 +2329,18 @@
       "issues": []
     },
     "THM-07": {
-      "index": "47e1febefdbc3a86036a8835000efbb14aa88b5ce745104e1586de55fce1dbc7",
-      "images": 19,
+      "index": "53e1480d467ab171241d20250d7a33011182f2ce953fb00c966ffffe1cd792b1",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-07.md",
-        "sha256": "63aad90c17b9a0be69afe07ec95860f133c033e79f48967b96db723db31fe20a",
+        "file": "23ccf10-THM-07.md",
+        "sha256": "59f415054e1b1702373cd5256a5f2e0af047958bd9cab3962179534615db632d",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
           "测量与反例": "相当",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -2347,12 +2348,12 @@
       "issues": []
     },
     "THM-08": {
-      "index": "a8fbf2239be209173fba029691fa85e0b98bd1e953e18392e4004ec106aad936",
-      "images": 19,
+      "index": "15d8fcfe443a031ae8153fdbeda06e06f5b1032abc1b3ca0285e144e2076d9ec",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-THM-08.md",
-        "sha256": "50d7a136418b5d0f8c2d929cb5dbf8b009c34aa0b6ce24685fd34ee9983c129d",
+        "file": "23ccf10-THM-08.md",
+        "sha256": "81a65d811ea8bc154d282856d4821c1e369da100cd0b7bc0ac1d0322f300215d",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2366,17 +2367,17 @@
       "issues": []
     },
     "FLU-01": {
-      "index": "137239d48df7057aee882026b687564cf891b1a04fbb1de8d2add1f2bd53e9d5",
-      "images": 19,
+      "index": "b5994f816f14446d0e88c3bd7816cc2420a5472495826c14687086c1e5293fd6",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-01.md",
-        "sha256": "bf3f7ed4666301ad7677ddc1f4ca11d8a7d38bc14ff74dac17aaa72777a89393",
+        "file": "23ccf10-FLU-01.md",
+        "sha256": "59b1ce8104ff11ef49adb25701a46307dbe4d8c0336c1ce8e1b36510f6a56260",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2385,37 +2386,39 @@
       "issues": []
     },
     "FLU-02": {
-      "index": "c80f06f518fd48de5d0efd02a9de4d9e0e97d20301618d2708ef51071634213e",
-      "images": 19,
+      "index": "120f60e209c9490ee1404887de29ddb539756e4532c044c6c50d1b560d886a76",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-02.md",
-        "sha256": "cf02a462d149a49a39f04ee89b64d189cc01a5939cb0ca832083c575adad16c9",
+        "file": "23ccf10-FLU-02.md",
+        "sha256": "fef1667c7e0d1dfc892ea391ca9b3bd2ada276789f0e7e47fb2e3f9c109bd4f7",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "相当",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "相当"
         },
         "passed": false
       },
-      "issues": []
+      "issues": [
+        "no aligned physical change"
+      ]
     },
     "FLU-03": {
-      "index": "cb5696fa7301a31ce6e737aed25bcaad7b8dca2e16523767cf8660d22a077352",
-      "images": 19,
+      "index": "6f401c5cd556204b1d4ca26fd292e27f2f5c17eec88b2e43ee0c7b4a316291b9",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-03.md",
-        "sha256": "eb771919d76c7ead14f8cfed3f330d6f4072793d8165ad6f36ff5b7114dbbff8",
+        "file": "23ccf10-FLU-03.md",
+        "sha256": "b10a4a6bc4f71c6895f104f1d20fd2021e1e7feda7465424dc72c658e9f86671",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -2423,12 +2426,12 @@
       "issues": []
     },
     "FLU-04": {
-      "index": "ed22f8422fa782ca5cb9486d28cf7503ac8e6b209f78f73afd79baabe36a239b",
-      "images": 19,
+      "index": "d40673fb46acecc2d254f55dd0205700990df1c355a194ce707597781278cbd5",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-04.md",
-        "sha256": "0b913fb544a08b9999736d1e3ae0258160350168b8730ba0b67d76c237840a8e",
+        "file": "23ccf10-FLU-04.md",
+        "sha256": "1770e5b7667919e4d276d9788c3dce3fce59191ceea998610c1856139e40a91a",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2444,12 +2447,52 @@
       ]
     },
     "FLU-05": {
-      "index": "308a4471fd474c0352e3cfb235e49991270735f5b4e96ea8a2e10626bebdea3c",
-      "images": 19,
+      "index": "d3a3562f133a93fec7a8c97bd3619f55a4e0c5742992ae3d63193dd943caa294",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-05.md",
-        "sha256": "045cea5d8d4f1daf54cfd43084c8da3c33cdf095e6b6b0ccc63acebf40a5d3a2",
+        "file": "23ccf10-FLU-05.md",
+        "sha256": "9b8cf535f7965cd361b0ffbf27b58e115f3f1f8cb1a9c7510ab6854baaf3a54a",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": [
+        "no aligned physical change"
+      ]
+    },
+    "FLU-06": {
+      "index": "8f0c35f2f57c9199af856bed5465ff7a446f9355f23728ec2ef7ee50677f24b7",
+      "images": 21,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "23ccf10-FLU-06.md",
+        "sha256": "202bdc6876c92fcd5157baa2cbb16c70152edf83df59e290fc5b843076bfecb9",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "FLU-07": {
+      "index": "8544cc4312647cbe48d628f5fbf3c605df63561d2e459f2df6c553704d9d3cf8",
+      "images": 21,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "23ccf10-FLU-07.md",
+        "sha256": "23a09e0b8bf8a44c7d9d7f635e32c60bf1d43ffacddda0d5e762f0649d76ee93",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2464,53 +2507,15 @@
         "no aligned physical change"
       ]
     },
-    "FLU-06": {
-      "index": "d9b81d9b711659bd2473d4a3e26ef704d2b3d3184f292963b94f013470617209",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-06.md",
-        "sha256": "68395f5351a6641cffce8c9e4519b8192c64c7b63b66e665060c5bd94a7593ac",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "相当",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "FLU-07": {
-      "index": "c9cdbb5f41e302cb386c5ba392d51263a03171ca6987be9044173f13966bffff",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-07.md",
-        "sha256": "250be038aeb436079ada2391372802690611bbba00cb932be350158836c4e317",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "相当",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
     "FLU-08": {
-      "index": "3f0e6838ced70786d49f61d99fe6ff7ee6ee5192b5c2dbf8c6f4519d6f751531",
-      "images": 19,
+      "index": "95847794edee3b585ec8b58085ead205bd625cced75d6f6f47acb68386aaefd4",
+      "images": 23,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-FLU-08.md",
-        "sha256": "433f47bd5557a72b0a85c5baea66ab2ce8a0de2b6347c70e5b048e1225edddb4",
+        "file": "23ccf10-FLU-08.md",
+        "sha256": "f3080489b58ec68ec7372907bd2a89a48069680c1b8c3a3c148b072b8b954b2d",
         "dimensions": {
-          "装置与空间": "低于",
+          "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
           "测量与反例": "相当",
@@ -2522,18 +2527,18 @@
       "issues": []
     },
     "QM-01": {
-      "index": "0be3e56811801f23b2ad0f0d1d93156efa90b1f8cc30552ec1dd861acd3e8d46",
-      "images": 19,
+      "index": "ad479daece9a77e366e38a8eb7f9d1453a0c55e28ab096b4cd756e769e0ac601",
+      "images": 23,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-01.md",
-        "sha256": "92c401688bc2be23de84839068ba2e9c1df132b2131802f50abd2fb5ddeec288",
+        "file": "23ccf10-QM-01.md",
+        "sha256": "8fd393b56d1f0706542fe71b73401b9f6c21896ac4e12773b5167487037ecf2d",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
           "物理过程": "低于",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "相当"
         },
         "passed": false
@@ -2541,12 +2546,12 @@
       "issues": []
     },
     "QM-02": {
-      "index": "acb02b5f788a70436f82750b1888cee7193077693d737f731dadbffeb62f1875",
-      "images": 19,
+      "index": "81dde5e8b57b8a47d509c7e4eb02f225c54dfc4e39241b9eff8230a510396f1a",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-02.md",
-        "sha256": "366aa0dfb02b62ae5c6c47b439ce1b8cc07f11452b6d196ca4bf1bf12fd352d9",
+        "file": "23ccf10-QM-02.md",
+        "sha256": "790d2457d56d1fd559977c4b29805122f86b2baea4d5e886e3733257e2fa7ef8",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
@@ -2560,18 +2565,18 @@
       "issues": []
     },
     "QM-03": {
-      "index": "936c60f91b2b41479d69f02532af32adb6009eff8d148b9accca736828862777",
-      "images": 19,
+      "index": "402e702d920203352a9828be73c844de4fc941f77f63099bbf2b9854db4c5ba4",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-03.md",
-        "sha256": "03013b5271522d601364cdd391c101c4e48fac58c07efd6c011b5940c06d34f7",
+        "file": "23ccf10-QM-03.md",
+        "sha256": "f8222918f3c8b868b1359ae50e528516a8326fad636a62d5b843d97da936814e",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "低于",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "相当"
         },
         "passed": false
@@ -2579,18 +2584,18 @@
       "issues": []
     },
     "QM-04": {
-      "index": "e300b84b9cdd065c603e38f435f8b6e171ae768353a44bd28f0793836d25a4cf",
-      "images": 19,
+      "index": "63c105e26ea05345469d4144ca98ec9b1ff30f41f735d0f6ec61df9d558ff36f",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-04.md",
-        "sha256": "24bbca4464c7b045ccd799ab834afcfe4fd8143c51dfbcf34ee33dce41fb9b5b",
+        "file": "23ccf10-QM-04.md",
+        "sha256": "bd543feade7499a42fe47cfd888cb1d71cb7b3bfd1bca23dd02ad20d696541f6",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
           "测量与反例": "相当",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -2598,18 +2603,18 @@
       "issues": []
     },
     "QM-05": {
-      "index": "0dd4a1824ce7a4ae9bbe09963b920d587a9cedb1dd39a9e4197a5bc618e60bfd",
-      "images": 19,
+      "index": "2487f37b2e4700152173327e45a8abef8396669ab28938c8eed6ba3f1fc1c748",
+      "images": 21,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-05.md",
-        "sha256": "445f50a214768e3cf5e6c8543a1844119d8fd95da4260a662e0ce765d070cd07",
+        "file": "23ccf10-QM-05.md",
+        "sha256": "fd4a81dfd99bbee42882eefa6ee4a4c303a1b6c9cf3ce9402b393ce155a3e03e",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "相当"
         },
         "passed": false
@@ -2617,12 +2622,12 @@
       "issues": []
     },
     "QM-06": {
-      "index": "acc385a5b46aaaf420f2e030b4daf34757d5f50588a0b5d2ab55b2f7505bcc1f",
-      "images": 19,
+      "index": "3f66344350bfad8a0fd9370be5320523861593956800e3b0348962bb4e235233",
+      "images": 23,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-06.md",
-        "sha256": "a656c633061f4156130ab276b71041885fdca9f7ab4e74c5f1280ebe6a78724d",
+        "file": "23ccf10-QM-06.md",
+        "sha256": "cc689c0bd660417bd55ee6c73e5b982f29d5e4f3b1b04dfdd0cf864d2c0bfdce",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2636,18 +2641,18 @@
       "issues": []
     },
     "QM-07": {
-      "index": "9992927b440c55d313851bd8a9ddea7c14620d91ac4b318360601c860db25e8d",
-      "images": 19,
+      "index": "405f0c74ceaab79466e4a0283bbe99d3b2b0391554f76c3f909e99e2d267a5d1",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-07.md",
-        "sha256": "580cc6dd67a7fb7197bfb320d5e73b130832a72426a8b16c741dc865837eef0b",
+        "file": "23ccf10-QM-07.md",
+        "sha256": "71f3e1d7c41efb2a86fbe92aaf17fd535aa4312c57c5c83d179c9ba6d99612b9",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "相当",
           "物理过程": "低于",
           "测量与反例": "相当",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -2655,35 +2660,37 @@
       "issues": []
     },
     "QM-08": {
-      "index": "c0ebc861285ae495149e0d28a5cdec497446ed2f733e422a80fd41bc7b5d2eab",
-      "images": 19,
+      "index": "71da3582c37366beab5a0201d8607a37137654fa2bace0ea2b9a1ec409347649",
+      "images": 22,
       "review": {
         "reviewer": "/root/review03",
-        "file": "f36e9f7-QM-08.md",
-        "sha256": "28adb6aa8439f322b9633a1dd87c099ce4bf5b774aa42dd61abcc786ef1620d8",
+        "file": "23ccf10-QM-08.md",
+        "sha256": "2761587e3b11d040d821db3e744b151611b2aa0ebbec546ebbef9b1939892cd6",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "相当",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "相当"
         },
-        "passed": false
+        "passed": true
       },
-      "issues": []
+      "issues": [
+        "no aligned physical change"
+      ]
     },
     "QO-01": {
-      "index": "638d671c14f62e3fffb9c5af33cb6352a43fc1674f952d9be9e7dbba1dfe615e",
-      "images": 19,
+      "index": "f3d71439f3406bdeaa68c01278c20ca39c6bf13a46fdbe151afad8a6a6fd9eb2",
+      "images": 23,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-01.md",
-        "sha256": "b4f21e9a090d76e10f5db61ff67c5d52fc309e6921649a9a4ec2f7d6940f0c9e",
+        "file": "23ccf10-QO-01.md",
+        "sha256": "69dbb3a1755a6d03276f5d7dc0320e98d3fa02d0881fa8dd9f56b86428fc42b6",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2693,16 +2700,16 @@
       "issues": []
     },
     "QO-02": {
-      "index": "44d601958628ffa22830a0d5d08392d60a04b675d21f17f46c4d2f2b4cffe72b",
-      "images": 19,
+      "index": "b1bd14038a9c83e6b34f854916d044b713767891e38ea0fbbb64bf7a64de6b6e",
+      "images": 24,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-02.md",
-        "sha256": "689762430c6b78a603f56d7633c67c2ad29db7aeda713641f640b0c8c014b0db",
+        "file": "23ccf10-QO-02.md",
+        "sha256": "0a6a4d20e09f1786a1424fff364a00b941cc973b175476462ff54634440b657b",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2712,17 +2719,17 @@
       "issues": []
     },
     "QO-03": {
-      "index": "1a4b9d13a44cb8ca3513ce08c821160e4a914608ba7126d1dfe81dc90d474c01",
-      "images": 19,
+      "index": "964969bc96ea3c40decfca396c0b7fcd25e69252476e6de4073385931c6c55d9",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-03.md",
-        "sha256": "da522d2ec9c6fffdfbe691642dac9ee195b1ac158a2256226adcaefb93b6716d",
+        "file": "23ccf10-QO-03.md",
+        "sha256": "338daed67c4ce1875360f8d940608ca9030646647b72c0876489b3d758fb5895",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2731,12 +2738,12 @@
       "issues": []
     },
     "QO-04": {
-      "index": "cef46c3831df364fb73e86a8299fe0bed75f750af629dc2c3509b2071ca2f1d9",
-      "images": 19,
+      "index": "1317eeb73f8946f5da5d8228f43b25cec6e44ab12c04ab0221e37b43a20f8f93",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-04.md",
-        "sha256": "d6abcbaa3413f5c9a4f2ae98a4fc05f40f6146312c364c9eaa5bdfde8dec06bb",
+        "file": "23ccf10-QO-04.md",
+        "sha256": "a6068e57cad7001f87013cf28bd640f21773a82ad8cf96307e688b627185c829",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2750,12 +2757,12 @@
       "issues": []
     },
     "QO-05": {
-      "index": "4329d68c18a2e6997ba61b59fa9e3f193088371787214b03aa6bca7ac4d04116",
-      "images": 19,
+      "index": "5b4dd228e2cb7912beee54506b1a651a025c702bb9057eb8e013400051c09f55",
+      "images": 24,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-05.md",
-        "sha256": "63a9891423cd17d61aedacd77cea8be217674cb38ded10727f9bb6f5c03c4553",
+        "file": "23ccf10-QO-05.md",
+        "sha256": "a876beaf94298a003f19c56979d580e2665c1f2cdcfb6be011647016d33bc35c",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2769,16 +2776,16 @@
       "issues": []
     },
     "QO-06": {
-      "index": "f1c7e22815f9afaf0a8b7a4874fff4abf37d821aa25442b61c136b5cce4abc0f",
-      "images": 19,
+      "index": "5bc407049a454286c7c2f31bcdf760eff06748b514493778397b12525f721376",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-06.md",
-        "sha256": "edc0a1ccf8b614d371cb45e5f8732da80882cb38931d6753d88fc006b6146eb9",
+        "file": "23ccf10-QO-06.md",
+        "sha256": "2eb6307e084c4ef632e9c40195ef191d2a4653ebd3ff5bf74925ad34366f7cb9",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "相当",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "低于",
           "对照与复演": "低于",
           "清晰度与可达性": "相当"
@@ -2788,35 +2795,16 @@
       "issues": []
     },
     "QO-07": {
-      "index": "106fa53b08bb363d39fe9dab0560c5a72f2fe009faa7d45663741083700148de",
-      "images": 19,
+      "index": "549009fd7b2d6a9ac22287bb25ecb08b7c80ed394355fbc8bc9b9812752bd51c",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-07.md",
-        "sha256": "69d18e2102d3f8f5e745a5bb65f907ed4c813806cce0e1ed4549a092ba9ffae6",
+        "file": "23ccf10-QO-07.md",
+        "sha256": "90b3d7a458a3e810d76637973507edd9dd67aa65e73f8ce6fc5d0ea09fb681ba",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "QO-08": {
-      "index": "bdb638399c57832a8980dbba57a3af9b17fc52a426cba3847af631e6afeea059",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review04",
-        "file": "f36e9f7-QO-08.md",
-        "sha256": "9dd22c0de0f2e86d46ffcb56520b12dea4bd375015bb4f3f764b992d5efef8a5",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2825,15 +2813,34 @@
       },
       "issues": []
     },
-    "REL-01": {
-      "index": "7689983639796315cb7bea585fb82e38f977f2d131bc6e5be111d2bf0590d055",
-      "images": 19,
+    "QO-08": {
+      "index": "be1b5850690710fcd439abe8fa20a1b48a4b24a049680599a3f65a15c22a022a",
+      "images": 26,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-01.md",
-        "sha256": "3bfcf8172bcf6200a392b7514c270b42fdb5f7f2e8cc46403e3dce1e6ae75124",
+        "file": "23ccf10-QO-08.md",
+        "sha256": "2092ff562e2b0a2c3f6120d057592148b1e61aded792ac00300349bd46576ceb",
         "dimensions": {
           "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-01": {
+      "index": "eab7099d6d82ee502e420b81349644708af3f8228528f862b794fe73751fe7b1",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "23ccf10-REL-01.md",
+        "sha256": "6d39a0d6fd966ad2c06f67f525ca2cccb92767c171b5c1c185ca2250ad807f61",
+        "dimensions": {
+          "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
           "测量与反例": "低于",
@@ -2845,12 +2852,12 @@
       "issues": []
     },
     "REL-02": {
-      "index": "811487aae55125f0341f9606051d62a87de4451b162f81064e901d842135a253",
-      "images": 19,
+      "index": "8fea8ba87fe6d9c481d85a969a7afeead327e044d07da62a34eeba79875399bc",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-02.md",
-        "sha256": "b3ee26303076354227f17f388658f56600fa3c7010ba77bb410830e92113cea9",
+        "file": "23ccf10-REL-02.md",
+        "sha256": "8b2b75c3adf5133fa44d99c1eabaa4c1a7d58dd27ec7d060991b0ca18733ad03",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2864,12 +2871,12 @@
       "issues": []
     },
     "REL-03": {
-      "index": "1781d67154fea14178176afc3efce4a6bda0889bbbfb2388a498222b0e1bef95",
-      "images": 19,
+      "index": "d7f022b1e8bc746a6ec61cffb11801403abe5e9c99f2cbe10fc436c2ff7c4a7c",
+      "images": 20,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-03.md",
-        "sha256": "a69cad8eefd15784e9154b8d4ba8280c96edac2a98e78e0d48e1fbc65ba8be69",
+        "file": "23ccf10-REL-03.md",
+        "sha256": "1a2351c2f7dc953f5eef2cc20573327d0315cd92971e145cff563f3accf5354c",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2883,16 +2890,16 @@
       "issues": []
     },
     "REL-04": {
-      "index": "e9a9bacc5a5a217a026ad212995016f0ffed46aec514c7e73c0c3932cc2804f0",
-      "images": 19,
+      "index": "ad592d835521d155d9836f114ea58262bc70113824a58b7d9e4270ea4790056d",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-04.md",
-        "sha256": "6f5d428954f6e6968a3bb9321d4e50299dcd369eba3ad91823f305076bb3fd82",
+        "file": "23ccf10-REL-04.md",
+        "sha256": "e9363696fbdac01563d78d3ae62345e4df7956d85727a649415eb0ac273cc671",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
+          "物理过程": "相当",
           "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
@@ -2902,31 +2909,33 @@
       "issues": []
     },
     "REL-05": {
-      "index": "3963e38a8d1e32b286261d3cc8365b918622031a47b51efe0160e267ac91caec",
-      "images": 19,
+      "index": "54ae064570ee5d06f66dfe2ad1beed45ecb72097f71aacb0012129a772d1333f",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-05.md",
-        "sha256": "71fbf3141acec4ed4e50eac50d2662369fd4c7f94bc1b11dbce2f41a7555faf1",
+        "file": "23ccf10-REL-05.md",
+        "sha256": "0bc57c557c7c9f57ce2ab3e1f90f0f9d7367e3d8b04a9c7f44ed25d5ee9379ad",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
         "passed": false
       },
-      "issues": []
+      "issues": [
+        "no aligned physical change"
+      ]
     },
     "REL-06": {
-      "index": "93ccfefb0fbe827cae303daee1f318b594354884a65c67dc2d0fcc6e413e1227",
-      "images": 19,
+      "index": "826d8749f69949d21659e16e787f664de066c003fde1c811725fe84d3a182953",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-06.md",
-        "sha256": "ef528a18fde549ddf9203ba8bcec99acb18cd87964eecd2722357cbd5b188692",
+        "file": "23ccf10-REL-06.md",
+        "sha256": "3ec00d6bab3b440909a163e3007d0532f413c6277f458b0d6d38b8ca66b652cd",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -2940,17 +2949,17 @@
       "issues": []
     },
     "REL-07": {
-      "index": "1fec6ad6173dd92c259bdbeb1d48d4c61dd5ee539e1b1e59abed88c88cf7985f",
-      "images": 19,
+      "index": "765b1bdb86a4d4e50cea5f5a763d44bf939221cf2114a96872bde789f0690858",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-07.md",
-        "sha256": "0dc48d8810de02baac366582be4da8672d0e3f421f2d7a578db7270db1c3aae9",
+        "file": "23ccf10-REL-07.md",
+        "sha256": "ef790243535259f493571543598755252d98fae1518d98ad607761639763ef9f",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -2959,31 +2968,33 @@
       "issues": []
     },
     "REL-08": {
-      "index": "26041f2bef4905cfa69f4801fab7cbc0bff96611924445ce45c479cd7fd8e9ef",
-      "images": 19,
+      "index": "f9e66b40bd681bea64f9aad0391a6c676babfd42a741191f5ad4fdb4635e2442",
+      "images": 23,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-REL-08.md",
-        "sha256": "a6bd8bab543458abb6406124cad8df876c08cee0535a59beb9b44a136f500411",
+        "file": "23ccf10-REL-08.md",
+        "sha256": "7b003ae327d2c0c923daa2d028bc8a8f9ebe593d6a35c2033de1770bbadbd5b1",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
         "passed": false
       },
-      "issues": []
+      "issues": [
+        "no aligned physical change"
+      ]
     },
     "MAT-01": {
-      "index": "d9c8ec3a385dcf6f7977816edded52e5ffb008f24d54e06bab8ba71eabc7457e",
-      "images": 19,
+      "index": "790c8140b99d46b4b51149133e470b11567ab97e431e0982cfc368b9a509a934",
+      "images": 21,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-01.md",
-        "sha256": "235e8e31527c25504335d0b4bc527880fb8087580fe74623b60f0001f0d824dd",
+        "file": "23ccf10-MAT-01.md",
+        "sha256": "8866ee99192ac806ed4fcc96727f4db6e5f936d1e30e009fe80393f42f95ca6c",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -2997,12 +3008,88 @@
       "issues": []
     },
     "MAT-02": {
-      "index": "e6861f43db388bcb80dcd68c55eb4ad0c3a6134bd0ff4d4e6a0c1b25692a2194",
-      "images": 19,
+      "index": "cedec07669e382e106f6592fee2051ffbff9f34c5365cb143b30127f96dbe474",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-02.md",
-        "sha256": "00433326eb54b9d10ac71f729e3423feeeb83e217d335004ec65784c3aa4219b",
+        "file": "23ccf10-MAT-02.md",
+        "sha256": "01d8f4b40ed44806c199b76961306bcbad1163e776ff0a2803656e09f335e4e7",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-03": {
+      "index": "2bdd032564d4e7425590e7d30840ef07ec3cf23c69639867fc808e24c4eec9ea",
+      "images": 21,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "23ccf10-MAT-03.md",
+        "sha256": "c3d160ba7c0605ff9d0499491e74b7b01801a9d5286fdadd3bf3e2d3830a8fee",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-04": {
+      "index": "3ac56c8bd8d17467a3099ea849da75664c22510fa75369cdeae3a4a8ebfbedd2",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "23ccf10-MAT-04.md",
+        "sha256": "26cd37279101e4d4178b1fb75ec2f04d4ffc62d4c4a5037aaf3dc8145b6b1699",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-05": {
+      "index": "150d725f090ca38a2d6989f7e7caad677f353c90f1af1c95d5109940e45ac767",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "23ccf10-MAT-05.md",
+        "sha256": "502c8fcfd7ca163d736fe5e553721bd423eaf2a323700f399bf1a59c403ee9fc",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-06": {
+      "index": "b8d336c4a68420219c070af49433d970a21fceea82b65e78de094f0b35d3b0dd",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "23ccf10-MAT-06.md",
+        "sha256": "470294cfa7e88b721dc1f1d08155f081d35b998784ec0f4b2082cd8101158fd9",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -3015,89 +3102,13 @@
       },
       "issues": []
     },
-    "MAT-03": {
-      "index": "55aab1ef0be0a53f4feef74962a5859a80510d53b80bc8858892569b6c827d7e",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-03.md",
-        "sha256": "b60b6e5bd11b7d998042ee7a84e2cf7464bace62ff6a5213498209fb91fe632a",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "相当",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "MAT-04": {
-      "index": "57d2ea8e341d07c062e83260a2a2640a1eda1cd60fe8e7b9eced25e8f611dfde",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-04.md",
-        "sha256": "af7fc1801e681d6bb13d57b25f79cab043ff519333904b54a38ee42ae0d9cf60",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "相当",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "MAT-05": {
-      "index": "fd2598f4ee43af7074549e1d7b5073090a0fc2c1206db58ba30aae046bfaf29b",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-05.md",
-        "sha256": "3389b571da21a9ed1d4691f21a263ac9c5236fecc4050d4569ab276f75928a5f",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
-    "MAT-06": {
-      "index": "ca55f337314fe49ffea309706427282261a8437ea96e1552234854726d7f1e3b",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-06.md",
-        "sha256": "66b96f60cb8df51d87d1e47c6b5e261f862f07cf6f34e521e61ba9f6358b13fe",
-        "dimensions": {
-          "装置与空间": "低于",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
     "MAT-07": {
-      "index": "fa9519e065a4b97c00e35b1fb9269887e2aa265fed3335a72c427520a42f45c9",
-      "images": 19,
+      "index": "67394cf464dde50aa72f48f0b3691f0843634d58d9c91a1c26b728442f273161",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-07.md",
-        "sha256": "5d94cf6ebadcf693364b5445cd971eeeb586b5cd44f49643fa51543dcd12c258",
+        "file": "23ccf10-MAT-07.md",
+        "sha256": "73eb828aa6e9a05440a4948ac01c95de9bc6bee82b78762486d73b68f1c8fe85",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
@@ -3113,17 +3124,17 @@
       ]
     },
     "MAT-08": {
-      "index": "ab782562d8abbe523c2bfb9f34eb96c222e7294ee06e848898c0312844359199",
-      "images": 19,
+      "index": "c221dd4f6fa3dd5d7b456bb3ff759570e1a65e37a334d8314130ee840a2df762",
+      "images": 22,
       "review": {
         "reviewer": "/root/review04",
-        "file": "f36e9f7-MAT-08.md",
-        "sha256": "b32c4cb8378d8aac3efeb0ead7cdde70db600265679f702042db827e3df345a2",
+        "file": "23ccf10-MAT-08.md",
+        "sha256": "2cfad800df3c59fbbe37b84493496214631572041148645f6d4cf989d3b124ae",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -3132,17 +3143,17 @@
       "issues": []
     },
     "HEP-01": {
-      "index": "1fd768ead2ad7175c7d033ad2bf128bf6db3e7972bacdd848082665ecc70a024",
-      "images": 19,
+      "index": "0d83537c6bee313a56684ffa53edf0ca9f81d24d183a22705dc50cf2cc2bbb64",
+      "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-01.md",
-        "sha256": "0fee72a573dcf4657ee2103cc43aba759b39624d7a38163721db09b888d1813b",
+        "file": "23ccf10-HEP-01.md",
+        "sha256": "0e305e823d822504ecfe709de63098229fd7866ce6fcbe627c5fac81a3a20f57",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
@@ -3151,17 +3162,36 @@
       "issues": []
     },
     "HEP-02": {
-      "index": "67aa5e556b714aa238f6ae8929dd15164c3acd88f0417200cf42696f2a1f5db6",
-      "images": 19,
+      "index": "f2cd712f9ea58bf806032b3173347f08d4f1fc7f60ee7bcab9506d951cb04283",
+      "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-02.md",
-        "sha256": "8143877e5f8cdf20cf689c960d8a48b710f5708838559c4e0c6592e16836e34c",
+        "file": "23ccf10-HEP-02.md",
+        "sha256": "75e9cc1a4068e9b320ee59d63953bb50ffd950b85d47918e178f9ab0e5ca858f",
         "dimensions": {
-          "装置与空间": "低于",
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-03": {
+      "index": "352c7484aa7aca13e0efbee93eaabffaaa687317df087b82d77484f989a532a5",
+      "images": 21,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "23ccf10-HEP-03.md",
+        "sha256": "44e0daca375f5978ed17d66693705c8ad1f139ca984aec7cb8f4141afbbc3700",
+        "dimensions": {
+          "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
@@ -3169,38 +3199,19 @@
       },
       "issues": []
     },
-    "HEP-03": {
-      "index": "fa087e4a75f2e331aafaaa89832b2e79241229a882e78daf04f6ff7e518f2ebc",
-      "images": 19,
-      "review": {
-        "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-03.md",
-        "sha256": "ea5874a87342afd25013eef642cf1dd1711060dad0db134651401211ad2580fc",
-        "dimensions": {
-          "装置与空间": "相当",
-          "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
-          "清晰度与可达性": "低于"
-        },
-        "passed": false
-      },
-      "issues": []
-    },
     "HEP-04": {
-      "index": "b99d80e50485cc99414be0de5a77cc05ffe9447424255afde6242a4b9fa683a4",
-      "images": 19,
+      "index": "e9394f26b74c4e3d321ae51e62ea847f1056135bd6ebb0ad859fbd71ef10fa85",
+      "images": 23,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-04.md",
-        "sha256": "f54f9075685915d4af8270c4a9098ec8a812babc0b73df35f62d516624e3152a",
+        "file": "23ccf10-HEP-04.md",
+        "sha256": "45ec83bd45d347386de9c826a53652c5ba671f01368071a7b242c089235cf0a1",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "低于",
+          "直接操作": "相当",
           "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -3208,18 +3219,18 @@
       "issues": []
     },
     "HEP-05": {
-      "index": "cea6904268d21fbb27489b77e4dc7f0305899b77713a92efa4fa664f491399f3",
-      "images": 19,
+      "index": "b160d46855d2d110a37bfd662904076eb28e14346a3cb3bc02a706dee0cc108d",
+      "images": 23,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-05.md",
-        "sha256": "49d382e414d28fb84948bb3636358e07a6e0fdbb82ee28661d51bf685993ca85",
+        "file": "23ccf10-HEP-05.md",
+        "sha256": "0334907828250497dd53d3d9459bdb992f9cfafe031573ac9ef22dc1a1b9af13",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
-          "对照与复演": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -3227,17 +3238,17 @@
       "issues": []
     },
     "HEP-06": {
-      "index": "4a66f0f66fb8322ba99b1559d89bc5cde08218554d7eea424e9dfa062ef45a6b",
-      "images": 19,
+      "index": "5b0341273f215925af2cc7abbb5140864785ee10f919b08aaef0edc6a39efb6c",
+      "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-06.md",
-        "sha256": "13e8825e822b13ca94b30588d80f12d38f07f1bd23c16b2a514806af18d98e1d",
+        "file": "23ccf10-HEP-06.md",
+        "sha256": "8cceb95b620a0b0cc3acf42cac5bd82aaaa303f43b59603ed0897c80018eddd6",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
@@ -3246,18 +3257,18 @@
       "issues": []
     },
     "HEP-07": {
-      "index": "b750db3dc4ad314da8c1392389149cadcfcbb8a23d3440e5d33d1c53f6fb8788",
-      "images": 19,
+      "index": "34eef3172aaab4fffdfbdd2ea10e40b55bf789113ef8761177cab9dff1d7cbd0",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-07.md",
-        "sha256": "e41aa8dab5f5ab6d6d01ab018b6d455a276fc1d891672decea8cafa66fb4193b",
+        "file": "23ccf10-HEP-07.md",
+        "sha256": "150018dad796dfba4771222f072385856e85bf72dee82284f16e16909906db0f",
         "dimensions": {
           "装置与空间": "相当",
-          "直接操作": "低于",
+          "直接操作": "相当",
           "物理过程": "低于",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -3265,12 +3276,12 @@
       "issues": []
     },
     "HEP-08": {
-      "index": "826404e7aaa85d2efbacdc0fcce8acfbeb473b262b9f5a32ba627eaca7f80bd2",
-      "images": 19,
+      "index": "b7e5d339399dc4b232c35d480dab604b0f8134c01f767c17a6bea58ba111ead6",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-HEP-08.md",
-        "sha256": "66f4c184de0d9d39172d4e92a06b586e65788cbb7ace34535503caf472900138",
+        "file": "23ccf10-HEP-08.md",
+        "sha256": "66c14a54fe9c719e93d17e6ef085be170afdd208081c7d74305cca61f38f1e6e",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -3284,12 +3295,12 @@
       "issues": []
     },
     "AST-01": {
-      "index": "f46a29369677c7a1b242b606d6eb79fae4882cff482bd203d7e427dbe36e085f",
-      "images": 19,
+      "index": "ddc9d163f3027800ad8589e7e262c2f9569eeeb976f76da2dba668ec452f22ba",
+      "images": 23,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-01.md",
-        "sha256": "228fee25828e64f42d8821f733d5b466906aad1cdf94f384a25b0383806ee0e2",
+        "file": "23ccf10-AST-01.md",
+        "sha256": "a291a8d41f32f1592a11112f0c4be317baf5ca6b82a56c2a86133bdca732ccd3",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -3303,17 +3314,17 @@
       "issues": []
     },
     "AST-02": {
-      "index": "4cf7d01aefd80ba7918605433c0a0c2f29548b5aba1eb24daa7a55512a0f51e1",
-      "images": 19,
+      "index": "c844fb5532872fb263ef960c58e33315f9ec728eac1579dcb87a9aebb20ed995",
+      "images": 23,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-02.md",
-        "sha256": "070ff95537bb3010093b1c6a82f15fe543ac5921ed78fac8b33b2a1ec28a620a",
+        "file": "23ccf10-AST-02.md",
+        "sha256": "2ac00e7ef00d21f673d7e3b1d28e3885561816ffbcfa302e73952532f6a0f521",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "低于",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "低于",
           "清晰度与可达性": "低于"
         },
@@ -3322,33 +3333,33 @@
       "issues": []
     },
     "AST-03": {
-      "index": "74f972fbec81c35582dcd9c98e1aecf35ef04801f9736436264232aad562a39a",
-      "images": 19,
+      "index": "9b27d36d0ee6bd5ea5cc83a944c1cb84c536caa77a8877f599d6c29b61b730a5",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-03.md",
-        "sha256": "c404372e6bf8c233c4a3d7808eba74cc4abdbd54c40f40908df68eaaa717ec7a",
+        "file": "23ccf10-AST-03.md",
+        "sha256": "22bedfa35119812cdbbcdf639c3870b0db2b0a357ef1714e376f7f041c70ae02",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
-          "测量与反例": "低于",
+          "测量与反例": "相当",
           "对照与复演": "相当",
-          "清晰度与可达性": "低于"
+          "清晰度与可达性": "相当"
         },
         "passed": false
       },
       "issues": []
     },
     "AST-04": {
-      "index": "cc25d8f30321c9d901b803c23bb476e64592503cd006ee476aff3bc679918800",
-      "images": 19,
+      "index": "bd4836dd4e3b1550e424427101c330ac1af177a563b2bdb1e66040fe56891ba5",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-04.md",
-        "sha256": "7c703cae8ce88d5a4cc89401e53fa1e4540e9865677dfc3c9acd0c5919929b62",
+        "file": "23ccf10-AST-04.md",
+        "sha256": "fcbea0f84d8d854bbc0b25fc50f44c7a3edd9e63db1ccc8820b7724476f3b2c7",
         "dimensions": {
-          "装置与空间": "低于",
+          "装置与空间": "相当",
           "直接操作": "低于",
           "物理过程": "相当",
           "测量与反例": "低于",
@@ -3360,31 +3371,31 @@
       "issues": []
     },
     "AST-05": {
-      "index": "85126496bc0cfd1b52ed57e370a66265073b1bd69b1884eac07ab9a013ab07e2",
-      "images": 19,
+      "index": "5592a14388d9c86893ed5f0a4451bfedd77dc85eef4d3a6d722a6660b8d5c2bc",
+      "images": 22,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-05.md",
-        "sha256": "10eb9fd09aa5ebc8a86dd4db3d66bacd8c6c9336e5075e050db4cd250ab93b90",
+        "file": "23ccf10-AST-05.md",
+        "sha256": "3b3c7e259f36ccf8b425dc9e33dfbf8549c85df9e19650d667aa663ae3bcd87b",
         "dimensions": {
           "装置与空间": "相当",
           "直接操作": "低于",
-          "物理过程": "低于",
-          "测量与反例": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
           "对照与复演": "相当",
-          "清晰度与可达性": "低于"
+          "清晰度与可达性": "相当"
         },
         "passed": false
       },
       "issues": []
     },
     "AST-06": {
-      "index": "1e664ca1c2af2558f9c41387e89b36e2d46d6224223dac0aad9a2f893318a0ae",
-      "images": 19,
+      "index": "dfd33f78737fbe598f8467c7b62bfd7cbd407354becd232b3f51a383382cc45b",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-06.md",
-        "sha256": "438e3d70081a973c8e9e3cb61cc9633eb9d229dea997a322382e2abe2d351375",
+        "file": "23ccf10-AST-06.md",
+        "sha256": "61cfb789863fbcfeae4fed8e1d264f055912c22b9197f50828b14083d0260687",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -3398,18 +3409,18 @@
       "issues": []
     },
     "AST-07": {
-      "index": "585bbcafe38bc9abab77b5b79e4458e2fbff279b831368a87b38963d5fffecb7",
-      "images": 19,
+      "index": "381809ff3e19db071dc8f277126d59c9ea1f05c2bc217cedd88e296975541901",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-07.md",
-        "sha256": "38a0737d8f660d18831e3163b18c1e8b2a92e1deaec556989325eb900fbeb6b1",
+        "file": "23ccf10-AST-07.md",
+        "sha256": "219f05c043e21878b3bc805c057d229bca249d4d3325145aad6c80ac50f808e0",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
           "物理过程": "相当",
           "测量与反例": "低于",
-          "对照与复演": "低于",
+          "对照与复演": "相当",
           "清晰度与可达性": "低于"
         },
         "passed": false
@@ -3417,12 +3428,12 @@
       "issues": []
     },
     "AST-08": {
-      "index": "bc36ffb222cf53a9fd8caf5ca8fa3c14c43dae79a7f32e08f39c8f9f60fe4d65",
-      "images": 19,
+      "index": "464b9db80dcec744539ed78ea962dfa258a7ac4e613928344cd3323b7ee4c3e7",
+      "images": 21,
       "review": {
         "reviewer": "/root/review02",
-        "file": "f36e9f7-AST-08.md",
-        "sha256": "d75a6b92d0bcd3106c37dcfb3819c038900d15d2bb6e36ff9bbae4f0a0fd2b0a",
+        "file": "23ccf10-AST-08.md",
+        "sha256": "de4fd7679cedec35f0ccaf21ab0b5ff7a7febcddbdc4de790cbfc153c0a8103c",
         "dimensions": {
           "装置与空间": "低于",
           "直接操作": "低于",
@@ -3566,7 +3577,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L9",
         "specs/domains/mechanics.md#L11",
@@ -3600,7 +3611,6 @@
         "LAB-03",
         "LAB-08",
         "AI-02",
-        "SCI-01",
         "XR-03"
       ]
     },
@@ -3627,7 +3637,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L15",
         "specs/domains/mechanics.md#L17",
@@ -3666,7 +3676,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L23",
         "specs/domains/mechanics.md#L25",
@@ -3701,12 +3711,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L31",
         "specs/domains/mechanics.md#L33",
@@ -3744,7 +3754,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L37",
         "specs/domains/mechanics.md#L39",
@@ -3782,7 +3792,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L43",
         "specs/domains/mechanics.md#L45",
@@ -3820,7 +3830,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L49",
         "specs/domains/mechanics.md#L51",
@@ -3858,7 +3868,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/mechanics.md#L55",
         "specs/domains/mechanics.md#L57",
@@ -3897,7 +3907,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L9",
         "specs/domains/waves.md#L11",
@@ -3916,8 +3926,7 @@
         "VIS-01",
         "LAB-03",
         "LAB-08",
-        "AI-02",
-        "SCI-02"
+        "AI-02"
       ]
     },
     "E-WAV-02": {
@@ -3943,7 +3952,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L15",
         "specs/domains/waves.md#L17",
@@ -3981,7 +3990,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L21",
         "specs/domains/waves.md#L23",
@@ -4019,7 +4028,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L27",
         "specs/domains/waves.md#L29",
@@ -4057,7 +4066,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L33",
         "specs/domains/waves.md#L35",
@@ -4095,7 +4104,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L39",
         "specs/domains/waves.md#L41",
@@ -4133,7 +4142,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L45",
         "specs/domains/waves.md#L47",
@@ -4171,7 +4180,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/waves.md#L51",
         "specs/domains/waves.md#L53",
@@ -4210,7 +4219,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L9",
         "specs/domains/optics.md#L11",
@@ -4229,8 +4238,7 @@
         "VIS-01",
         "LAB-03",
         "LAB-08",
-        "AI-02",
-        "SCI-02"
+        "AI-02"
       ]
     },
     "E-OPT-02": {
@@ -4256,7 +4264,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L15",
         "specs/domains/optics.md#L17",
@@ -4294,7 +4302,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L21",
         "specs/domains/optics.md#L23",
@@ -4332,7 +4340,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L27",
         "specs/domains/optics.md#L29",
@@ -4370,7 +4378,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L33",
         "specs/domains/optics.md#L35",
@@ -4409,7 +4417,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L41",
         "specs/domains/optics.md#L43",
@@ -4447,7 +4455,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L47",
         "specs/domains/optics.md#L49",
@@ -4485,7 +4493,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/optics.md#L53",
         "specs/domains/optics.md#L55",
@@ -4527,7 +4535,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L9",
         "specs/domains/electromagnetism.md#L11",
@@ -4555,8 +4563,7 @@
         "VIS-01",
         "LAB-03",
         "LAB-08",
-        "AI-02",
-        "SCI-03"
+        "AI-02"
       ]
     },
     "E-EM-02": {
@@ -4577,12 +4584,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L15",
         "specs/domains/electromagnetism.md#L17",
@@ -4620,7 +4627,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L21",
         "specs/domains/electromagnetism.md#L23",
@@ -4658,7 +4665,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L27",
         "specs/domains/electromagnetism.md#L29",
@@ -4696,7 +4703,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L33",
         "specs/domains/electromagnetism.md#L35",
@@ -4734,7 +4741,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L39",
         "specs/domains/electromagnetism.md#L41",
@@ -4772,7 +4779,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L45",
         "specs/domains/electromagnetism.md#L47",
@@ -4810,7 +4817,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/electromagnetism.md#L51",
         "specs/domains/electromagnetism.md#L53",
@@ -4852,7 +4859,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L9",
         "specs/domains/thermal.md#L11",
@@ -4891,7 +4898,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L15",
         "specs/domains/thermal.md#L17",
@@ -4929,7 +4936,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L21",
         "specs/domains/thermal.md#L23",
@@ -4963,12 +4970,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L27",
         "specs/domains/thermal.md#L29",
@@ -5008,7 +5015,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L33",
         "specs/domains/thermal.md#L35",
@@ -5047,7 +5054,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L39",
         "specs/domains/thermal.md#L41",
@@ -5085,7 +5092,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L45",
         "specs/domains/thermal.md#L47",
@@ -5123,7 +5130,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/thermal.md#L51",
         "specs/domains/thermal.md#L53",
@@ -5162,7 +5169,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L9",
         "specs/domains/fluids.md#L11",
@@ -5200,7 +5207,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L15",
         "specs/domains/fluids.md#L17",
@@ -5238,7 +5245,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L21",
         "specs/domains/fluids.md#L23",
@@ -5276,7 +5283,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L27",
         "specs/domains/fluids.md#L29",
@@ -5314,7 +5321,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L33",
         "specs/domains/fluids.md#L35",
@@ -5352,7 +5359,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L39",
         "specs/domains/fluids.md#L41",
@@ -5390,7 +5397,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L45",
         "specs/domains/fluids.md#L47",
@@ -5423,12 +5430,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/fluids.md#L51",
         "specs/domains/fluids.md#L53",
@@ -5470,7 +5477,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L9",
         "specs/domains/quantum.md#L11",
@@ -5491,8 +5498,7 @@
         "LAB-03",
         "LAB-08",
         "AI-02",
-        "SIM-04",
-        "SCI-02"
+        "SIM-04"
       ]
     },
     "E-QM-02": {
@@ -5518,7 +5524,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L15",
         "specs/domains/quantum.md#L17",
@@ -5556,7 +5562,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L21",
         "specs/domains/quantum.md#L23",
@@ -5594,7 +5600,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L27",
         "specs/domains/quantum.md#L29",
@@ -5632,7 +5638,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L33",
         "specs/domains/quantum.md#L35",
@@ -5670,7 +5676,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L39",
         "specs/domains/quantum.md#L41",
@@ -5709,7 +5715,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L45",
         "specs/domains/quantum.md#L47",
@@ -5749,7 +5755,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum.md#L53",
         "specs/domains/quantum.md#L55",
@@ -5794,7 +5800,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L9",
         "specs/domains/quantum-optics.md#L11",
@@ -5828,7 +5834,6 @@
         "LAB-08",
         "AI-02",
         "SIM-04",
-        "SCI-04",
         "AIT-05"
       ]
     },
@@ -5856,7 +5861,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L17",
         "specs/domains/quantum-optics.md#L19",
@@ -5891,12 +5896,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L23",
         "specs/domains/quantum-optics.md#L25",
@@ -5937,7 +5942,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L31",
         "specs/domains/quantum-optics.md#L33",
@@ -5979,7 +5984,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L39",
         "specs/domains/quantum-optics.md#L41",
@@ -6019,7 +6024,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L45",
         "specs/domains/quantum-optics.md#L47",
@@ -6059,7 +6064,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L51",
         "specs/domains/quantum-optics.md#L53",
@@ -6094,12 +6099,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/quantum-optics.md#L57",
         "specs/domains/quantum-optics.md#L59",
@@ -6144,7 +6149,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L9",
         "specs/domains/relativity.md#L11",
@@ -6171,8 +6176,7 @@
         "VIS-01",
         "LAB-03",
         "LAB-08",
-        "AI-02",
-        "SCI-05"
+        "AI-02"
       ]
     },
     "E-REL-02": {
@@ -6198,7 +6202,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L15",
         "specs/domains/relativity.md#L17",
@@ -6236,7 +6240,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L21",
         "specs/domains/relativity.md#L23",
@@ -6269,12 +6273,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L27",
         "specs/domains/relativity.md#L29",
@@ -6312,7 +6316,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L33",
         "specs/domains/relativity.md#L35",
@@ -6350,7 +6354,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L39",
         "specs/domains/relativity.md#L41",
@@ -6388,7 +6392,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L45",
         "specs/domains/relativity.md#L47",
@@ -6426,7 +6430,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/relativity.md#L51",
         "specs/domains/relativity.md#L53",
@@ -6468,7 +6472,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L9",
         "specs/domains/matter.md#L11",
@@ -6506,7 +6510,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L15",
         "specs/domains/matter.md#L17",
@@ -6539,12 +6543,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L21",
         "specs/domains/matter.md#L23",
@@ -6577,12 +6581,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L27",
         "specs/domains/matter.md#L29",
@@ -6620,7 +6624,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L33",
         "specs/domains/matter.md#L35",
@@ -6658,7 +6662,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L39",
         "specs/domains/matter.md#L41",
@@ -6696,7 +6700,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L45",
         "specs/domains/matter.md#L47",
@@ -6734,7 +6738,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/matter.md#L51",
         "specs/domains/matter.md#L53",
@@ -6778,7 +6782,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L9",
         "specs/domains/particles.md#L11",
@@ -6811,12 +6815,12 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L15",
         "specs/domains/particles.md#L17",
@@ -6855,7 +6859,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L21",
         "specs/domains/particles.md#L23",
@@ -6894,7 +6898,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L27",
         "specs/domains/particles.md#L29",
@@ -6933,7 +6937,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L33",
         "specs/domains/particles.md#L35",
@@ -6972,7 +6976,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L39",
         "specs/domains/particles.md#L41",
@@ -7010,7 +7014,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L45",
         "specs/domains/particles.md#L47",
@@ -7048,7 +7052,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/particles.md#L51",
         "specs/domains/particles.md#L53",
@@ -7092,7 +7096,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L9",
         "specs/domains/astro.md#L11",
@@ -7122,8 +7126,7 @@
         "VIS-01",
         "LAB-03",
         "LAB-08",
-        "AI-02",
-        "SCI-06"
+        "AI-02"
       ]
     },
     "E-AST-02": {
@@ -7149,7 +7152,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L15",
         "specs/domains/astro.md#L17",
@@ -7187,7 +7190,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L21",
         "specs/domains/astro.md#L23",
@@ -7225,7 +7228,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L27",
         "specs/domains/astro.md#L29",
@@ -7263,7 +7266,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L33",
         "specs/domains/astro.md#L35",
@@ -7301,7 +7304,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L39",
         "specs/domains/astro.md#L41",
@@ -7339,7 +7342,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L45",
         "specs/domains/astro.md#L47",
@@ -7377,7 +7380,7 @@
         "教学": true
       },
       "full": false,
-      "device": false,
+      "device": true,
       "remaining": [
         "specs/domains/astro.md#L51",
         "specs/domains/astro.md#L53",
@@ -7530,7 +7533,7 @@
       ]
     },
     "EXT-01": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "F02"
       ],
@@ -7539,9 +7542,7 @@
         "XR-02",
         "LAB-02"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-02": {
       "status": "partial",
@@ -7650,7 +7651,7 @@
       ]
     },
     "EXT-10": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "A01"
       ],
@@ -7660,12 +7661,10 @@
         "AI-02",
         "AI-04"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-11": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "A02"
       ],
@@ -7675,9 +7674,7 @@
         "ACT-03",
         "ACT-04"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-12": {
       "status": "partial",
@@ -7765,7 +7762,7 @@
       ]
     },
     "EXT-18": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "T01"
       ],
@@ -7773,12 +7770,10 @@
         "TEACH-02",
         "LAB-08"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-19": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "T02"
       ],
@@ -7787,9 +7782,7 @@
         "TEACH-04",
         "DATA-04"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-20": {
       "status": "partial",
@@ -7925,16 +7918,14 @@
       ]
     },
     "EXT-30": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "M04b"
       ],
       "acceptance": [
         "SCI-04"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-31": {
       "status": "partial",
