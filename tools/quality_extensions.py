@@ -385,12 +385,13 @@ def tutor():
     lag = p.read(p.inputs("mentor-lag") / "report.json")
     stale = lag["stale"]
     network = p.read(p.inputs("proposals") / "report.json")["AIT-04_06"]
-    # In the candidate the old connection closes before the reply can be
-    # written. The separate proposal fixture sends a real late reply and
-    # requires the client to reject it after changing the selected evidence.
+    # TCP may accept a write before noticing a peer close. In either race the
+    # application checks that every one of the next 24 frames is unchanged.
+    # An independent protocol exercise must both revoke and discard a reply.
     require(
-        stale["late_sent"] is False
-        and stale["closed_or_discarded"]
+        type(stale["late_sent"]) is bool
+        and stale["closed_or_discarded"] is True
+        and "证据不足" in stale["next"]
         and "WAV-01" in stale["next"]
         and "MEC-01" not in stale["next"]
         and stale["frames_checked"] == 24
@@ -463,7 +464,9 @@ def tutor():
         (
             stale["frames_checked"],
             24,
-            "app canceled before stale send, separate protocol test discarded late reply",
+            "stale write accepted, all 24 frames retained the new selection, protocol discarded reply"
+            if stale["late_sent"]
+            else "app canceled before stale send, separate protocol test discarded late reply",
         ),
     )
 

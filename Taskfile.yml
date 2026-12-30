@@ -12,6 +12,8 @@ tasks:
   quality-science: uv run --no-project python -B tools/quality_science.py {{.CLI_ARGS}}
   quality-observations: uv run tools/quality_observations.py {{.CLI_ARGS}}
   quality-checkpoint: uv run --no-project python -B tools/quality_checkpoint.py {{.CLI_ARGS}}
+  quality-rounds: uv run --no-project python -B tools/quality_rounds.py {{.CLI_ARGS}}
+  quality-lessons: uv run --no-project python -B tools/quality_lessons.py {{.CLI_ARGS}}
   quality-extensions: uv run --no-project python -B tools/quality_extensions.py {{.CLI_ARGS}}
   quality-requirements: uv run --with pillow==13.0.0 --no-project python -B tools/quality_requirements.py {{.CLI_ARGS}}
   guide: cargo run --locked -p model --example guide -- {{.CLI_ARGS}}
