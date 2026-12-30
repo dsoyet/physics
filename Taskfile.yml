@@ -57,3 +57,6 @@ tasks:
   feedback: cargo run --locked -p model --example feedback -- {{.CLI_ARGS}}
   handout: cargo run --locked -p model --example handout -- {{.CLI_ARGS}}
   window: uv run tools/window.py {{.CLI_ARGS}}
+  classroom: cargo run --locked -p model --example classroom -- {{.CLI_ARGS}}
+  hom-lesson: cargo run --locked -p model --example hom_lesson -- {{.CLI_ARGS}}
+  diagram: uv run --no-project python -B tools/diagram.py {{.CLI_ARGS}}
