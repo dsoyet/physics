@@ -1,0 +1,227 @@
+# 任务索引。路径相对仓库根。所有任务均为候选，不代表已授权运行。
+# scope 是逻辑写入范围。exclusive 仅在接触设备的验收步骤持有，完成即释放。
+# depends_on 是本示例排期；可选 AI 诊断、语音和课堂能力需按里程碑另选前置。
+# acceptance 仅覆盖当前任务相关部分，完整阶段由集成者复核。
+schema_version = 1
+roadmap = "specs/roadmap.md"
+allowed_status = ["proposed", "ready", "running", "verified", "blocked"]
+
+[[task]]
+id = "P01"
+title = "冻结单摆数据与输入样例"
+spec = "specs/milestones/M01.md"
+status = "proposed"
+depends_on = []
+experiments = ["MEC-01"]
+scope = ["contracts"]
+acceptance = ["DATA-01", "DATA-02", "DATA-03"]
+exclusive = []
+
+[[task]]
+id = "P02"
+title = "单摆求解、仪器、导出与无头复验"
+spec = "specs/milestones/M01.md"
+status = "proposed"
+depends_on = ["P01"]
+experiments = ["MEC-01"]
+scope = ["model.pendulum", "record"]
+acceptance = ["SCI-01", "SCI-07"]
+exclusive = []
+
+[[task]]
+id = "P03"
+title = "XR 会话、双眼与输入适配"
+spec = "specs/milestones/M01.md"
+status = "proposed"
+depends_on = ["P01"]
+experiments = ["MEC-01"]
+scope = ["platform.xr"]
+acceptance = ["XR-02", "XR-04"]
+exclusive = []
+
+[[task]]
+id = "P04"
+title = "摆台、轨迹、曲线与对照"
+spec = "specs/milestones/M01.md"
+status = "proposed"
+depends_on = ["P01"]
+experiments = ["MEC-01"]
+scope = ["view.pendulum"]
+acceptance = ["VIS-01", "VIS-03", "VIS-05"]
+exclusive = []
+
+[[task]]
+id = "P05"
+title = "集成、实机短测与分项报告"
+spec = "specs/milestones/M01.md"
+status = "proposed"
+depends_on = ["P02", "P03", "P04"]
+experiments = ["MEC-01"]
+scope = ["integration"]
+acceptance = ["SCI-01", "SCI-07", "DEV-01", "DEV-02", "DEV-03"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "W01"
+title = "双源水波与稳态振幅"
+spec = "specs/milestones/M02.md"
+status = "proposed"
+depends_on = ["P05"]
+experiments = ["WAV-01"]
+scope = ["lab.waves"]
+acceptance = ["SCI-02"]
+exclusive = []
+
+[[task]]
+id = "W02"
+title = "双缝强度与像素响应"
+spec = "specs/milestones/M02.md"
+status = "proposed"
+depends_on = ["P05"]
+experiments = ["OPT-01"]
+scope = ["lab.optics"]
+acceptance = ["SCI-02"]
+exclusive = []
+
+[[task]]
+id = "W03"
+title = "单粒子事件与统计"
+spec = "specs/milestones/M02.md"
+status = "proposed"
+depends_on = ["W02"]
+experiments = ["QM-01"]
+scope = ["lab.quantum"]
+acceptance = ["SCI-02", "SCI-07"]
+exclusive = []
+
+[[task]]
+id = "W04"
+title = "三站教学与最高负载画面"
+spec = "specs/milestones/M02.md"
+status = "proposed"
+depends_on = ["W01", "W03"]
+experiments = ["WAV-01", "OPT-01", "QM-01"]
+scope = ["integration"]
+acceptance = ["SCI-02", "SCI-07", "DEV-03"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "A01"
+title = "构造最小证据集"
+spec = "specs/milestones/M03.md"
+status = "proposed"
+depends_on = ["P05"]
+experiments = ["MEC-01"]
+scope = ["ai.context"]
+acceptance = ["AIT-01", "AIT-06", "AIT-08"]
+exclusive = []
+
+[[task]]
+id = "A02"
+title = "提案预览与提交"
+spec = "specs/milestones/M03.md"
+status = "proposed"
+depends_on = ["A01"]
+experiments = ["MEC-01"]
+scope = ["ai.proposal"]
+acceptance = ["AIT-02", "AIT-03", "AIT-04"]
+exclusive = []
+
+[[task]]
+id = "A03"
+title = "本地交互、可选后端、慢响应降级"
+spec = "specs/milestones/M03.md"
+status = "proposed"
+depends_on = ["A02"]
+experiments = ["MEC-01"]
+scope = ["ai.adapter"]
+acceptance = ["AIT-01", "AIT-04", "AIT-07", "DEV-03", "DEV-04"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "A04"
+title = "从单摆迁移到干涉"
+spec = "specs/milestones/M03.md"
+status = "proposed"
+depends_on = ["A03", "W04"]
+experiments = ["WAV-01", "QM-01"]
+scope = ["ai.lessons"]
+acceptance = ["AIT-05", "AIT-08"]
+exclusive = []
+
+[[task]]
+id = "M04a"
+title = "磁体与线圈"
+spec = "specs/milestones/M04.md"
+status = "proposed"
+depends_on = ["P05"]
+experiments = ["EM-01"]
+scope = ["lab.induction"]
+acceptance = ["SCI-03", "SCI-07", "DEV-03"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "M04b"
+title = "双光子干涉与延迟校准"
+spec = "specs/milestones/M04.md"
+status = "proposed"
+depends_on = ["W04"]
+experiments = ["QO-01"]
+scope = ["lab.hom"]
+acceptance = ["SCI-04", "SCI-07", "DEV-03"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "M04c"
+title = "光钟与同时性切片"
+spec = "specs/milestones/M04.md"
+status = "proposed"
+depends_on = ["P05"]
+experiments = ["REL-01"]
+scope = ["lab.relativity"]
+acceptance = ["SCI-05", "SCI-07", "DEV-03"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "M04d"
+title = "双星光谱反演"
+spec = "specs/milestones/M04.md"
+status = "proposed"
+depends_on = ["P05"]
+experiments = ["AST-01"]
+scope = ["lab.binary"]
+acceptance = ["SCI-06", "SCI-07", "DEV-03"]
+exclusive = ["quest3"]
+
+[[task]]
+id = "T01"
+title = "编排经典双缝和单粒子两站"
+spec = "specs/milestones/M05.md"
+status = "proposed"
+depends_on = ["W04"]
+experiments = ["OPT-01", "QM-01"]
+scope = ["teaching.author"]
+acceptance = ["TEACH-01", "TEACH-02"]
+exclusive = []
+
+[[task]]
+id = "T02"
+title = "学生复验与离线评分"
+spec = "specs/milestones/M05.md"
+status = "proposed"
+depends_on = ["T01"]
+experiments = ["OPT-01", "QM-01"]
+scope = ["teaching.review"]
+acceptance = ["TEACH-04", "ASSET-05"]
+exclusive = []
+
+[[task]]
+id = "T03"
+title = "可选协作范围评估"
+spec = "specs/milestones/M05.md"
+status = "proposed"
+depends_on = ["T02"]
+experiments = []
+scope = ["planning"]
+acceptance = ["TEACH-05"]
+exclusive = []
