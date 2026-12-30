@@ -86,7 +86,7 @@ def check_worksheet(student):
             and r["initial"]["gravity_m_s2"] == gravity
         ]
         assert not attempt["events"] and attempt["period_s"] is None
-        events = re.findall(r"^\|(\d+)\|●\|([0-9.]+)\|", block, re.M)[:11]
+        events = re.findall(r"^\|(\d+)\|●\|([0-9.]+)\|", block, re.MULTILINE)[:11]
         assert len(events) == 11
         selected = [int(n) for n, _ in events]
         assert selected == list(range(1, 22, 2))
@@ -108,10 +108,10 @@ def main():
     out.mkdir(exist_ok=True)
     for name, obj in (
         ("answers", answers),
-        ("check", dict(frames=frames, ratio=ratio)),
+        ("check", {"frames": frames, "ratio": ratio}),
     ):
         (out / f"{name}.json").write_text(json.dumps(obj, indent=2) + "\n", "utf8")
-    print(json.dumps(dict(frames=frames, ratio=ratio)))
+    print(json.dumps({"frames": frames, "ratio": ratio}))
 
 
 if __name__ == "__main__":

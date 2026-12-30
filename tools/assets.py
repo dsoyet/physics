@@ -2,29 +2,51 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow==13.0.0"]
 # ///
-"""Import or rebuild metrical Physics props. Only the validated static subset
-(one untransformed mesh, triangles, packed float attributes, opaque sRGB PNG)
-crosses into a derived GLB. Never execute or copy unvalidated source metadata.
-All geometry is right-handed and Y up. The pivot is the local origin.
+"""Build a list of Physics prop recipes or import a metrical glTF / GLB.
+
+build [recipes.json] [--only id] writes validated near/far variants and source.
+import file.gltf [--budget-kib n] chooses the best fitting material resolution.
+probe id [--budget-kib n] [--require scale|field] verifies a saved variant.
+All commands run locally. The static material subset is defined in assetio.py.
 """
 
 import json
 import math
 import random
 import re
+import sys
 import tempfile
 import time
 from argparse import ArgumentParser
-from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
-from struct import iter_unpack, pack, unpack_from
+from struct import error as StructError
+from struct import pack
 
-from PIL import Image, __version__
+from PIL import Image
+
+sys.dont_write_bytecode = True
+from assetio import GENERATOR, check, decode, digest, encode, number, source, unique
 
 OUTPUT = Path("dist/assets")
-MAX_BYTES = 16 << 20
-GENERATOR = "physics-props@1"
+FAILURES = (
+    ArithmeticError,
+    KeyError,
+    IndexError,
+    ValueError,
+    TypeError,
+    AttributeError,
+    OSError,
+    StructError,
+    Image.DecompressionBombError,
+)
+FINISHES = {
+    "neutral": ([1, 1, 1, 1], 0, 0.6),
+    "steel": ([0.78, 0.84, 0.88, 1], 0.96, 0.38),
+    "copper": ([0.97, 0.39, 0.14, 1], 0.94, 0.31),
+}
+THEMES = {"lab": (103, 186), "slate": (127, 148), "cream": (236, 218)}
+
 DEFAULTS = [
     {"id": "ruler", "kind": "ruler", "length": 1, "seed": 3},
     {"id": "pendulum", "kind": "pendulum", "radius": 0.04, "seed": 7},
@@ -33,6 +55,7 @@ DEFAULTS = [
         "kind": "coil",
         "radius": 0.04,
         "turns": 100,
+        "finish": "copper",
         "pitch": 0.0004,
         "seed": 11,
     },
@@ -40,44 +63,7 @@ DEFAULTS = [
 ]
 
 
-def check(flag, label):
-    if not flag:
-        raise ValueError(label)
-
-
-def encode(obj):
-    return json.dumps(
-        obj, allow_nan=False, sort_keys=True, separators=(",", ":")
-    ).encode()
-
-
-def source(path):
-    check(path.stat().st_size <= MAX_BYTES, "resource budget")
-    return path.read_bytes()
-
-
-def digest(data):
-    return sha256(data).hexdigest()
-
-
-def png(data):
-    with Image.open(BytesIO(data), formats=["PNG"]) as image:
-        w, h = image.size
-        check(
-            1 <= w <= 2048
-            and 1 <= h <= 2048
-            and image.mode == "RGB"
-            and not image.is_animated
-            and "transparency" not in image.info,
-            "opaque RGB only",
-        )
-        image.load()
-        out = BytesIO()
-        Image.frombytes("RGB", image.size, image.tobytes()).save(out, format="PNG")
-        return out.getvalue(), [w, h]
-
-
-def prop(spec):
+def prop(spec, far=False):
     vertices = []
     anchors = {"pivot": [0, 0, 0]}
     kind = spec["kind"]
@@ -106,14 +92,16 @@ def prop(spec):
     if kind == "pendulum":
         r = spec["radius"]
         check(0 < r < 1, "radius")
-        sphere([0] * 3, r, 32)
+        sphere([0] * 3, r, 16 if far else 32)
         anchors["cord"] = [0, r, 0]
     elif kind == "lattice":
         n, d = spec["count"], spec["pitch"]
         check(2 <= n <= 6 and 0 < d <= 0.5, "lattice limits")
         for i in range(n**3):
             sphere(
-                [((i // (n**j)) % n - (n - 1) / 2) * d for j in range(3)], 0.14 * d, 8
+                [((i // (n**j)) % n - (n - 1) / 2) * d for j in range(3)],
+                0.14 * d,
+                4 if far else 8,
             )
         for i in range(3):
             anchors[f"basis{i}"] = [d if k == i else 0 for k in range(3)]
@@ -130,7 +118,7 @@ def prop(spec):
             normal = (p, c * q + k * p * s, s * q - k * p * c)
             return tuple(x + 0.35 * pitch * y for x, y in zip(pos, normal)), normal
 
-        grid(24 * turns, 6, wire)
+        grid((12 if far else 24) * turns, 6, wire)
         anchors["negative"] = [-pitch * turns / 2, r, 0]
         anchors["positive"] = [pitch * turns / 2, r, 0]
     elif kind == "ruler":
@@ -140,7 +128,9 @@ def prop(spec):
         anchors["end"] = [length, 0, 0]
     else:
         raise ValueError("unknown prop")
-    tex = Image.new("RGB", (1000, 64), (103, 186, rng.randrange(164, 244)))
+    tex = Image.new(
+        "RGB", (1000, 64), (*THEMES[spec.get("theme", "lab")], rng.randrange(164, 244))
+    )
     if kind == "ruler":
         for i in range(100):
             tex.paste((12, 31, 57), (i * 10, 0, i * 10 + 2, 48 if i % 10 == 0 else 24))
@@ -214,199 +204,6 @@ def package(vertices, anchors, texture, provenance):
     return scene, raw
 
 
-def glb(scene, raw):
-    js = encode(scene)
-    js += b" " * ((-len(js)) % 4)
-    binary = bytes(raw) + b"\0" * ((-len(raw)) % 4)
-    return (
-        pack("<4sIII4s", b"glTF", 2, 28 + len(js) + len(binary), len(js), b"JSON")
-        + js
-        + pack("<I4s", len(binary), b"BIN\0")
-        + binary
-    )
-
-
-def decode(path):
-    data = source(path)
-    resources = [digest(data)]
-
-    def local(uri, ext):
-        check(
-            isinstance(uri, str)
-            and re.fullmatch(r"[\w.-]{1,128}", uri)
-            and uri.endswith(ext),
-            "unsupported external reference",
-        )
-        folder = path.parent.resolve()
-        file = (folder / uri).resolve(strict=True)
-        check(file.parent == folder and file.is_file(), "external link")
-        payload = source(file)
-        resources.append(digest(payload))
-        return payload
-
-    if path.suffix == ".glb":
-        magic, version, size, n, kind = unpack_from("<4sIII4s", data)
-        check(
-            (magic, version, size, kind) == (b"glTF", 2, len(data), b"JSON")
-            and n % 4 == 0,
-            "header",
-        )
-        doc = json.loads(data[20 : 20 + n])
-        m, kind = unpack_from("<I4s", data, 20 + n)
-        check(kind == b"BIN\0" and m % 4 == 0 and m + n + 28 == size, "binary")
-        raw = data[28 + n :]
-        check("uri" not in doc["buffers"][0], "ambiguous buffer")
-    else:
-        check(path.suffix == ".gltf", "unknown format")
-        doc = json.loads(data)
-        raw = local(doc["buffers"][0]["uri"], ".bin")
-    check(
-        doc["asset"]["version"] == "2.0"
-        and doc["nodes"] == [{"mesh": 0}]
-        and doc["scene"] == 0
-        and doc["scenes"] == [{"nodes": [0]}]
-        and set(doc)
-        <= {
-            "scene",
-            "scenes",
-            "nodes",
-            "buffers",
-            "bufferViews",
-            "accessors",
-            "images",
-            "textures",
-            "materials",
-            "meshes",
-            "asset",
-            "extras",
-        },
-        "unsupported glTF structure",
-    )
-    check(
-        len(doc["buffers"])
-        == len(doc["images"])
-        == len(doc["meshes"])
-        == len(doc["materials"])
-        == 1,
-        "one mesh/material",
-    )
-    length = doc["buffers"][0]["byteLength"]
-    check(0 <= len(raw) - length <= 3, "buffer length")
-
-    def view(index):
-        check(type(index) == int and index >= 0, "index")
-        d = doc["bufferViews"][index]
-        start = d.get("byteOffset", 0)
-        end = start + d["byteLength"]
-        check(
-            d["buffer"] == 0
-            and 0 <= start < end <= length
-            and start % 4 == 0
-            and "byteStride" not in d,
-            "buffer range",
-        )
-        return raw[start:end]
-
-    material = doc["materials"][0]
-    pbr = material["pbrMetallicRoughness"]
-    check(
-        set(material) <= {"pbrMetallicRoughness", "alphaMode"}
-        and material.get("alphaMode", "OPAQUE") == "OPAQUE"
-        and pbr["baseColorTexture"] == {"index": 0}
-        and doc["textures"] == [{"source": 0}]
-        and set(pbr) <= {"baseColorTexture", "metallicFactor", "roughnessFactor"}
-        and all(0 <= pbr.get(k, 1) <= 1 for k in ["metallicFactor", "roughnessFactor"]),
-        "material",
-    )
-    image = doc["images"][0]
-    if "uri" in image:
-        check("bufferView" not in image, "ambiguous texture")
-        blob = local(image["uri"], ".png")
-    else:
-        check(image["mimeType"] == "image/png", "texture format")
-        blob = view(image["bufferView"])
-    texture, dims = png(blob)
-    (primitive,) = doc["meshes"][0]["primitives"]
-    check(
-        primitive.get("mode", 4) == 4
-        and primitive["material"] == 0
-        and set(primitive) <= {"attributes", "mode", "material"},
-        "triangles",
-    )
-    arrays = []
-    for name, width in [("POSITION", 3), ("NORMAL", 3), ("TEXCOORD_0", 2)]:
-        idx = primitive["attributes"][name]
-        check(type(idx) == int and idx >= 0, "attribute index")
-        a = doc["accessors"][idx]
-        check(
-            a["componentType"] == 5126
-            and a["type"] == f"VEC{width}"
-            and not a.get("byteOffset")
-            and "sparse" not in a
-            and not a.get("normalized"),
-            "float arrays",
-        )
-        b = view(a["bufferView"])
-        check(
-            0 < len(b) == a["count"] * 4 * width <= 150000 * 4 * width
-            and a["count"] % 3 == 0,
-            "triangles",
-        )
-        values = list(iter_unpack("<" + "f" * width, b))
-        check(
-            all(all(math.isfinite(x) and abs(x) <= 10 for x in v) for v in values),
-            "range",
-        )
-        if name == "NORMAL":
-            check(all(abs(math.hypot(*v) - 1) < 1e-5 for v in values), "normals")
-        elif name == "POSITION":
-            for op in [min, max]:
-                check(
-                    math.dist(list(map(op, zip(*values))), a[op.__name__]) < 1e-5,
-                    "declared bounds",
-                )
-        arrays.append(values)
-    extras = doc["extras"]
-    meta = extras["provenance"]
-    check(
-        extras["unit"] == "m"
-        and extras["up"] == "+Y"
-        and extras["colorSpace"] == "sRGB",
-        "units/axes",
-    )
-    check(
-        set(meta) == {"author", "license", "source", "scope"}
-        and all(isinstance(v, str) and 0 < len(v) <= 128 for v in meta.values()),
-        "provenance required",
-    )
-    anchors = extras["anchors"]
-    check(
-        anchors.get("pivot") == [0, 0, 0]
-        and len(anchors) <= 32
-        and all(
-            re.fullmatch(r"[a-zA-Z0-9_-]{1,32}", k)
-            and len(v) == 3
-            and all(abs(x) <= 10 for x in v)
-            for k, v in anchors.items()
-        ),
-        "anchors",
-    )
-    vertices = list(zip(*arrays, strict=True))
-    normalized, raw = package(vertices, anchors, texture, meta)
-    normalized["materials"] = [material]
-    return glb(normalized, raw), {
-        "files": resources,
-        "dims": dims,
-        "vertices": len(vertices),
-        "anchors": anchors,
-        "provenance": meta,
-        "unit": "m",
-        "up": "+Y",
-        "colorSpace": "sRGB",
-        "decodedBytes": dims[0] * dims[1] * 3,
-    }
-
-
 def write(path, data):
     path.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
@@ -418,91 +215,253 @@ def write(path, data):
         tmp.unlink(missing_ok=True)
 
 
-def install(path, target):
+def publish(outputs):
+    # Validate a whole prop before replacing anything. Restore old files on IO errors.
+    backup = {p: p.read_bytes() if p.is_file() else None for p in outputs}
+    done = []
+    try:
+        for p, data in outputs.items():
+            if backup[p] != data:
+                write(p, data)
+                done.append(p)
+    except OSError:
+        for p in reversed(done):
+            if backup[p] is None:
+                p.unlink()
+            else:
+                write(p, backup[p])
+        raise
+
+
+def install(path, target, budget=None):
+    check(path.resolve() != target.resolve(), "keep source and derived files separate")
     start = time.perf_counter()
     data, manifest = decode(path)
-    manifest.update(sha256=digest(data), tool=GENERATOR, pillow=__version__)
-    write(target, data)
-    write(target.with_suffix(".json"), encode(manifest))
-    print(
-        target.name,
-        manifest["sha256"],
-        round((time.perf_counter() - start) * 1000, 2),
-        "ms",
+    if budget is not None and manifest["estimatedGpuBytes"] > budget:
+        data, manifest = decode(path, True)
+        check(
+            manifest["estimatedGpuBytes"] <= budget,
+            "reduced textures still exceed budget",
+        )
+    manifest.update(id=target.stem)
+    publish({target: data, target.with_suffix(".json"): encode(manifest)})
+    return {"loadMs": round((time.perf_counter() - start) * 1000, 3), **manifest}
+
+
+def identifier(value):
+    return (
+        isinstance(value, str)
+        and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value)
+        and not re.fullmatch(
+            r"(?:con|prn|aux|nul|com[0-9]|lpt[0-9]|batch-report|verification|import-report)",
+            value,
+            re.IGNORECASE,
+        )
     )
-    return manifest
 
 
 def generate(job, root):
     name = job["id"]
-    check(re.fullmatch(r"[\w-]{1,64}", name), "id")
-    scene, raw = package(
-        *prop(job),
-        {
-            "author": GENERATOR,
-            "license": "project-original",
-            "source": digest(encode(job)),
-            "scope": "Physics",
-        },
+    kind = job["kind"]
+    fields = {
+        "ruler": ["length"],
+        "pendulum": ["radius"],
+        "coil": ["radius", "turns", "pitch"],
+        "lattice": ["count", "pitch"],
+    }[kind]
+    check(identifier(name) and name.casefold() != "candidate", "unsafe id")
+    check(
+        set(job) <= {"id", "seed", "kind", "finish", "theme", *fields}
+        and type(job["seed"]) is int
+        and 0 <= job["seed"] < 2**64
+        and all(
+            number(job[f], 0, 120)
+            and (f not in {"turns", "count"} or type(job[f]) is int)
+            for f in fields
+        ),
+        "recipe",
     )
-    folder = root / "source"
-    scene["buffers"][0]["uri"] = name + ".bin"
-    write(folder / (name + ".bin"), raw)
-    path = folder / (name + ".gltf")
-    write(path, encode(scene))
-    write(folder / (name + ".recipe.json"), encode(job))
-    return install(path, root / (name + ".glb"))
+    finish = job.get("finish", "neutral")
+    theme = job.get("theme", "lab")
+    base, metal, rough = FINISHES[finish]
+    check(theme in THEMES, "theme")
+    recipe = encode(job)
+    meta = {
+        "author": GENERATOR,
+        "license": "project-original",
+        "source": digest(recipe),
+        "scope": "Physics",
+        "purpose": kind,
+        "attribution": "Physics",
+    }
+    parts = {root / "source" / (name + ".recipe.json"): recipe}
+    reports = {}
+    root.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=root) as stage:
+        for level in ("near", "far"):
+            far = level == "far"
+            scene, raw = package(*prop(job, far), meta)
+            scene["extras"]["scale"] = kind == "ruler"
+            scene["materials"][0]["pbrMetallicRoughness"].update(
+                baseColorFactor=base, metallicFactor=metal, roughnessFactor=rough
+            )
+            scene["buffers"][0]["uri"] = name + ".bin"
+            path = Path(stage) / (name + ".gltf")
+            path.write_bytes(encode(scene))
+            path.with_suffix(".bin").write_bytes(raw)
+            folder = root / "far" if far else root
+            for file in (path, path.with_suffix(".bin")):
+                parts[folder / "source" / file.name] = file.read_bytes()
+            start = time.perf_counter()
+            data, manifest = decode(path, far)
+            load_ms = (time.perf_counter() - start) * 1000
+            manifest.update(
+                id=name,
+                seed=job["seed"],
+                recipe=meta["source"],
+                theme=theme,
+                finish=finish,
+            )
+            if far:
+                near = reports["near"]
+                check(
+                    manifest["anchors"] == near["anchors"]
+                    and all(
+                        math.dist(a, b) < 1e-6
+                        for a, b in zip(manifest["bounds_m"], near["bounds_m"])
+                    ),
+                    "LOD alignment",
+                )
+                manifest["nearSHA"] = near["sha256"]
+            parts[folder / (name + ".glb")] = data
+            parts[folder / (name + ".json")] = encode(manifest)
+            reports[level] = {"loadMs": round(load_ms, 3), **manifest}
+    publish(parts)
+    return reports
 
 
-def test():
-    with tempfile.TemporaryDirectory() as folder:
-        p = Path(folder)
-        ref = generate(DEFAULTS[0], p)
-        out = p / "ruler.glb"
-        original = source(out)
-        check(decode(out)[1]["anchors"]["end"] == [1, 0, 0], "metre")
-        check(generate(DEFAULTS[0], p) == ref, "offline reconstruction")
-        path = p / "source/ruler.gltf"
-        doc = json.loads(source(path))
-        for uri in ["../ruler.bin", "https://invalid/x.bin", "bad.exe"]:
-            doc["buffers"][0]["uri"] = uri
-            write(path, encode(doc))
-            try:
-                install(path, out)
-            except ValueError:
-                check(source(out) == original, "rollback")
-            else:
-                raise AssertionError(uri)
-        print("Ruler, regeneration, containment, URI rejection and rollback passed.")
+def batch(jobs, root, only=None):
+    check(type(jobs) is list and 0 < len(jobs) <= 256, "recipe array")
+    ids = [j.get("id") if isinstance(j, dict) else None for j in jobs]
+    keys = [x.casefold() if identifier(x) else None for x in ids]
+    check(only is None or only in ids, "unknown id")
+    report = {"tool": GENERATOR, "success": {}, "failed": {}}
+    for index, (job, key) in enumerate(zip(jobs, keys)):
+        if only is not None and only != ids[index]:
+            continue
+        name = ids[index] if key and keys.count(key) == 1 else "#" + str(index)
+        try:
+            check(key and keys.count(key) == 1, "missing, unsafe or duplicate id")
+            report["success"][name] = generate(job, root)
+        except FAILURES as e:
+            report["failed"][name] = {"row": index, "issue": str(e)}
+    write(root / "batch-report.json", encode(report))
+    return report
+
+
+def probe(root, name, budget=None, required=None):
+    """Validate and select a saved level without consulting the original source."""
+    check(identifier(name), "unsafe id")
+    errors = []
+    for folder in (root, root / "far"):
+        path = folder / (name + ".glb")
+        try:
+            start = time.perf_counter()
+            manifest = json.loads(
+                source(path.with_suffix(".json")), object_pairs_hook=unique
+            )
+            check(
+                manifest["id"] == name and manifest["sha256"] == digest(source(path)),
+                "manifest mismatch",
+            )
+            _, actual = decode(path)
+            for k in (
+                "anchors",
+                "bounds_m",
+                "estimatedGpuBytes",
+                "drawCalls",
+                "provenance",
+                "sha256",
+            ):
+                check(manifest[k] == actual[k], "asset metadata mismatch")
+            check(budget is None or actual["estimatedGpuBytes"] <= budget, "GPU budget")
+            if required == "scale":
+                check(
+                    actual["scale"]
+                    and "end" in actual["anchors"]
+                    and actual["textureMaps"],
+                    "missing scale",
+                )
+            if required == "field":
+                check(actual["fieldTexture"], "missing numerical data")
+            return {
+                "state": "loaded",
+                "id": name,
+                "sha256": manifest["sha256"],
+                "level": manifest["level"],
+                "estimatedGpuBytes": actual["estimatedGpuBytes"],
+                "drawCalls": actual["drawCalls"],
+                "loadMs": round((time.perf_counter() - start) * 1000, 3),
+                "warnings": errors,
+            }
+        except FAILURES as e:
+            errors.append(str(e))
+    return {
+        "state": "blocked" if required else "neutral",
+        "required": required,
+        "id": name,
+        "warnings": errors,
+    }
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["build", "import", "test"])
-    parser.add_argument("path", nargs="?", type=Path)
+    parser.add_argument("action", choices=["build", "import", "test", "probe"])
+    parser.add_argument("path", nargs="?")
     parser.add_argument("--only")
+    parser.add_argument("--budget-kib", type=int)
+    parser.add_argument("--require", choices=["scale", "field"])
     args = parser.parse_args()
+    budget = args.budget_kib * 1024 if args.budget_kib is not None else None
+    check(
+        budget is None or (budget > 0 and args.action in ("probe", "import")),
+        "invalid budget",
+    )
+    check(args.require is None or args.action == "probe", "probe only")
+    check(args.only is None or args.action == "build", "build only")
     if args.action == "test":
-        test()
+        from asset_checks import verify
+
+        verify(sys.modules[__name__])
+    elif args.action == "probe":
+        report = probe(OUTPUT, args.path, budget, args.require)
+        print(json.dumps(report, indent=2))
+        if report["state"] == "blocked":
+            raise SystemExit(1)
     elif args.action == "import":
-        check(args.path is not None, "input required")
-        install(args.path, OUTPUT / "candidate.glb")
+        check(args.path, "input required")
+        report = install(Path(args.path), OUTPUT / "candidate.glb", budget)
+        write(OUTPUT / "import-report.json", encode(report))
+        print(json.dumps(report, indent=2))
     else:
-        jobs = json.loads(source(args.path)) if args.path else DEFAULTS
-        selected = [job for job in jobs if args.only is None or job["id"] == args.only]
-        check(
-            selected and len(selected) == len({j["id"] for j in selected}),
-            "unknown or duplicate id",
+        jobs = (
+            json.loads(source(Path(args.path)), object_pairs_hook=unique)
+            if args.path
+            else DEFAULTS
         )
-        failed = []
-        for job in selected:
-            try:
-                generate(job, OUTPUT)
-            except (ArithmeticError, KeyError, ValueError, TypeError, OSError) as e:
-                failed.append((job["id"], str(e)))
-        if failed:
-            raise ValueError(failed)
+        report = batch(jobs, OUTPUT, args.only)
+        print(
+            "Built:",
+            ", ".join(report["success"]),
+            "Report:",
+            OUTPUT / "batch-report.json",
+        )
+        if report["failed"]:
+            raise SystemExit(json.dumps(report["failed"]))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except FAILURES as exc:
+        raise SystemExit(f"Asset rejected: {exc}") from exc
