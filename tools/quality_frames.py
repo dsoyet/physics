@@ -166,7 +166,7 @@ def review(path, key, revision, index, names, developers):
     )
     agents = set(re.findall(r"/root(?:/\w+)?", doc))
     require(
-        len(agents)==1 and agents.isdisjoint(developers) and next(iter(agents)) in {"/root/review","/root/review02"},
+        len(agents)==1 and agents.isdisjoint(developers) and next(iter(agents)) in {"/root/review","/root/review02","/root/review03","/root/review04"},
         "unknown or nonindependent reviewer",
     )
     grades = unique(

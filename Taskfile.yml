@@ -8,6 +8,8 @@ tasks:
       - uv run tools/font.py
       - cargo test --release --locked -p app --lib quality_frames -- --ignored --nocapture
   quality: uv run tools/quality.py {{.CLI_ARGS}}
+  quality-science: uv run --no-project python -B tools/quality_science.py {{.CLI_ARGS}}
+  quality-observations: uv run tools/quality_observations.py {{.CLI_ARGS}}
   quality-check: uv run tools/quality_check.py
   prepare: uv run --no-project python tools/build.py prepare
   test:

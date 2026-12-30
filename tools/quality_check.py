@@ -7,6 +7,7 @@
 import tempfile
 import unittest
 import zipfile
+from math import radians
 from pathlib import Path
 from shutil import copyfile
 
@@ -196,6 +197,50 @@ class Contract(unittest.TestCase):
             self.review.read_text("utf8").replace("/root/review", "/root"), "utf8"
         )
         self.assertFalse(self.score()["groups"]["reviewed"])
+
+    def test_explicit_peer_measurement_is_not_full_approval(self):
+        data = read(self.check)
+        for field in ("geometry.before", "geometry.after", "sample"):
+            del data["observations"][field]
+        write(self.check, data)
+        self.assertFalse(self.score()["groups"]["可视化"])
+        manifest = read(self.manifest)
+        old = sha(self.folder / "index.json")
+        for frame in manifest["frames"]:
+            frame["params"] = [1.0, radians(60), 9.81]
+            angle = radians(-60 if frame["stage"] == "after" else 60)
+            frame["readings"] = [["摆角", angle, "rad"], ["角速度", 0, "rad/s"]]
+            frame["tick"] = {"before": 0, "middle": 129, "after": 258}.get(
+                frame["stage"], 5400
+            )
+            if frame["stage"] == "readout":
+                frame["readings"].append(["周期", 2.152875, "s"])
+        write(self.manifest, manifest)
+        (self.folder / "index.json").unlink()
+        digest = seal(self.folder, REV, KEY, {})
+        doc = (
+            self.review.read_text("utf8")
+            .replace(old, digest)
+            .replace("清晰度与可达性 | 相当", "清晰度与可达性 | 低于")
+        )
+        doc = doc.replace(
+            "物理过程 | 相当 | fixture", "物理过程 | 相当 | before +60° / after −60°"
+        )
+        doc = doc.replace(
+            "测量与反例 | 相当 | fixture", "测量与反例 | 相当 | readout 周期 2.1529 s"
+        )
+        self.review.write_text(doc, "utf8")
+        summary = self.score()["groups"]
+        self.assertEqual(summary["可视化"], [KEY])
+        self.assertFalse(summary["visual"])
+        self.assertFalse(summary["full"])
+        for bad in (
+            doc.replace("2.1529", "1.0001"),
+            doc.replace("before +60°", "one"),
+            doc.replace("物理过程 | 相当", "物理过程 | 低于"),
+        ):
+            self.review.write_text(bad, "utf8")
+            self.assertFalse(self.score()["groups"]["可视化"])
 
     def test_failed_checks(self):
         original = self.check.read_bytes()

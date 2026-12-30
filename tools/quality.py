@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 from audit import validate
+from quality_alignment import reconcile
 from quality_frames import (
     finite,
     inspect,
@@ -122,10 +123,13 @@ def proof(root, key, revision, pins, issues):
             data["revision"] == revision and data["id"] == key, "stale or foreign proof"
         )
         require(data["command"] and data["input"], "missing reproduction")
-        for filename,digest in data.get("files",{}).items():
-            path_on_disk=Path(filename)
-            require(path_on_disk.resolve().is_relative_to(Path("dist").resolve())
-                    and sha(path_on_disk)==digest,"raw evidence changed: "+filename)
+        for filename, digest in data.get("files", {}).items():
+            path_on_disk = Path(filename)
+            require(
+                path_on_disk.resolve().is_relative_to(Path("dist").resolve())
+                and sha(path_on_disk) == digest,
+                "raw evidence changed: " + filename,
+            )
         pins[path.relative_to(root).as_posix()] = sha(path)
         out = {}
         for clause, o in data["observations"].items():
@@ -148,10 +152,19 @@ def visibility(route, key):
             sample = route[location][eye]
             if isinstance(sample, dict):
                 x, y, z = sample["ndc"]
-                if not (sample["visible"] is True and finite(sample["w"]) and sample["w"] > 0):
+                if not (
+                    sample["visible"] is True
+                    and finite(sample["w"])
+                    and sample["w"] > 0
+                ):
                     return False
                 # Direct view::visible ray query against the real occluders.
-                if not (all(map(finite, (x, y, z))) and abs(x) < 1 and abs(y) < 1 and 0 < z < 1):
+                if not (
+                    all(map(finite, (x, y, z)))
+                    and abs(x) < 1
+                    and abs(y) < 1
+                    and 0 < z < 1
+                ):
                     return False
                 continue
             x, y, z, nearest = sample
@@ -184,7 +197,7 @@ def device(records, key, apk):
     )
 
 
-def score_lab(key, spec, records, frames, peer, packages, tour):
+def score_lab(key, spec, records, frames, peer, packages, tour, link=None):
     columns = {
         name: all(i in records for i in fields) for name, fields in MINIMUM.items()
     }
@@ -203,6 +216,8 @@ def score_lab(key, spec, records, frames, peer, packages, tour):
             and r["tick"] == f["tick"]
             and [r["channel"], r["actual"], r["unit"]] in f["readings"]
         )
+    elif link:
+        columns["可视化"] = bool(link)
     functional = bool(device(records, key, packages.get("test")))
     minimum = all(columns.values())
     missing = [
@@ -216,6 +231,7 @@ def score_lab(key, spec, records, frames, peer, packages, tour):
         "minimum": minimum,
         "device": functional,
         "review": peer,
+        "alignment": link,
         "reviewed": bool(peer),
         "visual": passed,
         "missing": missing,
@@ -289,9 +305,15 @@ def report(root, revision, fingerprint, reviews=REVIEWS):
                 )
             except INVALID as exc:
                 problems.append(str(exc))
+        link = None
+        if peer and "sample" not in records:
+            try:
+                link = reconcile(root, revision, key, frames, peer, reviews, pins)
+            except INVALID as exc:
+                problems.append(str(exc))
         try:
             result = score_lab(
-                key, scope["labs"][key], records, frames, peer, packages, tour
+                key, scope["labs"][key], records, frames, peer, packages, tour, link
             )
         except INVALID as exc:
             problems.append(str(exc))
