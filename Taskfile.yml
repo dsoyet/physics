@@ -16,6 +16,7 @@ tasks:
   tour:
     cmds:
       - uv run --no-project python tools/audit.py
+  ledger: uv run tools/ledger.py {{.CLI_ARGS}}
   scope: uv run --no-project python tools/scope.py {{.CLI_ARGS}}
   enhanced: uv run --no-project python tools/build.py enhanced
   scripted: uv run --no-project python tools/build.py scripted
