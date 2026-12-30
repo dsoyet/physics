@@ -39,8 +39,9 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def compile_models(examples=EXAMPLES):
+def compile_models(examples=EXAMPLES, release=False):
     command = ["cargo", "build", "--locked", "-p", "model", "--message-format=json"]
+    if release: command.append("--release")
     for example in examples:
         command.extend(["--example", example])
     build = subprocess.run(command, capture_output=True, check=True)
@@ -346,6 +347,7 @@ def host_and_render(root, revision, code, bench_exe):
         len(samples) == 2 and raw["readout"] == samples[0][1]["readings"],
         "missing host sample",
     )
+    invalid=[]
     manifest = root / code / "manifest.json"
     if manifest.exists():
         desc = read(manifest)
@@ -360,7 +362,14 @@ def host_and_render(root, revision, code, bench_exe):
                 require(
                     frame["id"] == code and frame["run"] > 0, "foreign manifest sample"
                 )
-                samples.append((frame["params"], frame))
+                if code=="HEP-04" and frame["params"][0]<3:
+                    require(frame["readings"]==[],"forbidden subthreshold event")
+                    req={"experiment":code,"ticks":[frame["tick"]],"params":frame["params"]}
+                    rejected=subprocess.run([bench_exe],cwd=root,input=json.dumps([req]).encode(),capture_output=True,timeout=10)
+                    require(rejected.returncode!=0 and b"missing sample" in rejected.stderr,"subthreshold sample was not rejected")
+                    invalid.append(frame["file"])
+                else:
+                    samples.append((frame["params"], frame))
         files.append(manifest)
     needed = defaultdict(set)
     for p, s in samples:
@@ -374,7 +383,17 @@ def host_and_render(root, revision, code, bench_exe):
         }
         for p, ticks in needed.items()
     ]
-    responses = json.loads(execute(bench_exe, root, requests))
+    # Match the release render and debug host separately; no tolerance
+    # adjustment for optimizations affecting intermediate floating point values.
+    if code=="MEC-05" and manifest.exists():
+        render_exe=compile_models(("bench",),release=True)["bench"]
+        responses=json.loads(execute(render_exe,root,requests))
+        debug=json.loads(execute(bench_exe,root,requests))
+        for p,row in samples[:2]:
+            require(any(s["tick"]==row["tick"] and s["readings"]==row["readings"] for item in debug for r in item["recipes"] if r["params"]==p for s in r["samples"]),"debug host mismatch")
+        samples=samples[2:]
+    else:
+        responses = json.loads(execute(bench_exe, root, requests))
     states = {}
     for request, response in zip(requests, responses, strict=True):
         for run in response["recipes"]:
@@ -403,17 +422,25 @@ def host_and_render(root, revision, code, bench_exe):
                 "input": requests,
                 "measured": responses,
                 "compared": len(samples),
+                "rejected":invalid,
             }
         },
     )
 
 
-def run(root, revision, out):
-    out.mkdir()
+def run(root,revision,out,retry=False):
+    out.mkdir(exist_ok=retry)
     folder = out / "raw"
-    exe = measure(folder)
-    errors = {}
-    for code in labs:
+    if retry:
+        first=read(out/"results.json")
+        require(first["revision"]==revision,"stale regression")
+        exe=compile_models(("bench",))["bench"]
+        ids=first["failed"]
+    else:
+        exe=measure(folder)
+        ids=labs
+    errors={}
+    for code in ids:
         try:
             raw, files, proof = host_and_render(root, revision, code, exe)
             if code == PENDULUM:
@@ -464,7 +491,7 @@ def run(root, revision, out):
             errors[code] = repr(err)
             print(code, repr(err), flush=True)
     save(
-        out / "results.json",
+        out / ("retry.json" if retry else "results.json"),
         {
             "revision": revision,
             "failed": errors,
@@ -593,6 +620,7 @@ def render(root, revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("revision")
+    parser.add_argument("--retry", action="store_true")
     parser.add_argument(
         "--render-only", action="store_true", help="Only re-evaluate new manifests"
     )
@@ -616,7 +644,7 @@ def main():
             "Cargo.lock",
             "Cargo.toml",
             "patches",
-            *[f"tools/{name}.py" for name in EXAMPLES],
+            *[f"model/examples/{name}.rs" for name in EXAMPLES],
         ],
         check=True,
     )
@@ -624,7 +652,7 @@ def main():
     require((root / "observations").is_dir(), "run quality-observations first")
     if args.render_only:
         return render(root, revision)
-    return run(root, revision, root / "science")
+    return run(root, revision, root / "science", args.retry)
 
 
 if __name__ == "__main__":

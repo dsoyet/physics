@@ -39,6 +39,16 @@ def check(x, expected, label, limit=EPS):
     return diff
 
 
+def expected_origin(code,r,sample,k):
+    if code=="WAV-05" and k.startswith(("左","右")):
+        v,f=r["params"]
+        second=0 if k.endswith("首达") else 1/f
+        t=second+(28-(v if k.startswith("右") else -v)*second)/340
+        if sample["tick"]*r["clock"][0]/r["clock"][1]<t:
+            return "prediction"
+    return "simulation"
+
+
 def receipt(item, code, ticks, selected_seq=1):
     r = item["recipe"]
     rid = r["run_id"]
@@ -77,7 +87,7 @@ def receipt(item, code, ticks, selected_seq=1):
                 and math.isfinite(v)
                 and u
                 and line["unit"] == u
-                and line["origin"] == "simulation",
+                and line["origin"] == expected_origin(code,r,sample,k),
                 (rid, i, j),
             )
             values[k] = v

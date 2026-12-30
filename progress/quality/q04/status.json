@@ -1,253 +1,7835 @@
 {
   "run": "q04",
-  "checkpoint": 2,
-  "revision": "99e7e240e159ffa94324e69ff43e094bea591db3",
-  "base": "a35ddd845ff4c8615900cd6c2f2755c7cb4f0836",
-  "tasks": {
-    "F00": "partial",
-    "F01": "partial",
-    "F02": "partial",
-    "F03": "partial",
-    "F04": "partial",
-    "R01": "partial",
-    "E-MEC-02": "pending",
-    "E-MEC-03": "partial",
-    "E-MEC-04": "pending",
-    "E-MEC-05": "pending",
-    "E-MEC-06": "pending",
-    "E-MEC-07": "pending",
-    "E-MEC-08": "pending",
-    "W01": "pending",
-    "E-WAV-02": "pending",
-    "E-WAV-03": "pending",
-    "E-WAV-04": "pending",
-    "E-WAV-05": "pending",
-    "E-WAV-06": "pending",
-    "E-WAV-07": "pending",
-    "E-WAV-08": "pending",
-    "W02": "pending",
-    "E-OPT-02": "pending",
-    "E-OPT-03": "pending",
-    "E-OPT-04": "pending",
-    "E-OPT-05": "pending",
-    "E-OPT-06": "pending",
-    "E-OPT-07": "pending",
-    "E-OPT-08": "pending",
-    "M04a": "pending",
-    "E-EM-02": "pending",
-    "E-EM-03": "pending",
-    "E-EM-04": "pending",
-    "E-EM-05": "pending",
-    "E-EM-06": "pending",
-    "E-EM-07": "pending",
-    "E-EM-08": "pending",
-    "E-THM-01": "pending",
-    "E-THM-02": "pending",
-    "E-THM-03": "pending",
-    "E-THM-04": "pending",
-    "E-THM-05": "pending",
-    "E-THM-06": "pending",
-    "E-THM-07": "pending",
-    "E-THM-08": "pending",
-    "E-FLU-01": "pending",
-    "E-FLU-02": "pending",
-    "E-FLU-03": "pending",
-    "E-FLU-04": "pending",
-    "E-FLU-05": "pending",
-    "E-FLU-06": "pending",
-    "E-FLU-07": "pending",
-    "E-FLU-08": "pending",
-    "W03": "pending",
-    "E-QM-02": "pending",
-    "E-QM-03": "pending",
-    "E-QM-04": "pending",
-    "E-QM-05": "pending",
-    "E-QM-06": "pending",
-    "E-QM-07": "pending",
-    "E-QM-08": "pending",
-    "M04b": "pending",
-    "E-QO-02": "pending",
-    "E-QO-03": "pending",
-    "E-QO-04": "pending",
-    "E-QO-05": "pending",
-    "E-QO-06": "pending",
-    "E-QO-07": "pending",
-    "E-QO-08": "pending",
-    "M04c": "pending",
-    "E-REL-02": "pending",
-    "E-REL-03": "pending",
-    "E-REL-04": "pending",
-    "E-REL-05": "pending",
-    "E-REL-06": "pending",
-    "E-REL-07": "pending",
-    "E-REL-08": "pending",
-    "E-MAT-01": "pending",
-    "E-MAT-02": "pending",
-    "E-MAT-03": "pending",
-    "E-MAT-04": "pending",
-    "E-MAT-05": "pending",
-    "E-MAT-06": "pending",
-    "E-MAT-07": "pending",
-    "E-MAT-08": "pending",
-    "E-HEP-01": "pending",
-    "E-HEP-02": "pending",
-    "E-HEP-03": "pending",
-    "E-HEP-04": "pending",
-    "E-HEP-05": "pending",
-    "E-HEP-06": "pending",
-    "E-HEP-07": "pending",
-    "E-HEP-08": "pending",
-    "M04d": "pending",
-    "E-AST-02": "pending",
-    "E-AST-03": "pending",
-    "E-AST-04": "pending",
-    "E-AST-05": "pending",
-    "E-AST-06": "pending",
-    "E-AST-07": "pending",
-    "E-AST-08": "pending",
-    "W04": "pending",
-    "A01": "pending",
-    "A02": "pending",
-    "A03": "pending",
-    "A04": "pending",
-    "T01": "pending",
-    "T02": "pending",
-    "T03": "pending",
-    "EXT-01": "pending",
-    "EXT-02": "pending",
-    "EXT-03": "pending",
-    "EXT-04": "pending",
-    "EXT-05": "pending",
-    "EXT-06": "pending",
-    "EXT-07": "pending",
-    "EXT-08": "pending",
-    "EXT-09": "pending",
-    "EXT-10": "pending",
-    "EXT-11": "pending",
-    "EXT-12": "pending",
-    "EXT-13": "pending",
-    "EXT-14": "pending",
-    "EXT-15": "pending",
-    "EXT-16": "pending",
-    "EXT-17": "pending",
-    "EXT-18": "pending",
-    "EXT-19": "pending",
-    "EXT-20": "pending",
-    "EXT-21": "pending",
-    "EXT-22": "pending",
-    "EXT-23": "pending",
-    "EXT-24": "pending",
-    "EXT-25": "pending",
-    "EXT-26": "pending",
-    "EXT-27": "pending",
-    "EXT-28": "pending",
-    "EXT-29": "pending",
-    "EXT-30": "pending",
-    "EXT-31": "pending",
-    "EXT-32": "pending",
-    "EXT-33": "pending",
-    "EXT-34": "pending",
-    "EXT-35": "pending",
-    "EXT-36": "pending",
-    "Q01": "pending",
-    "Q02": "pending"
+  "checkpoint": 3,
+  "baseline": "a35ddd845ff4c8615900cd6c2f2755c7cb4f0836",
+  "revision": "f36e9f7b91df9bd23bf1ab50a840265e5c817b99",
+  "report": "7d13786772a260236ff7f24919f58bc528aba7552382a1995ec1b4d9056ba380",
+  "groups": {
+    "implementation": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "minimum": [
+      "THM-07",
+      "THM-08"
+    ],
+    "reviewed": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "visual": [
+      "MEC-03"
+    ],
+    "device": [],
+    "full": [],
+    "returned": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "unreviewed": [
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08"
+    ],
+    "入口": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "交互": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "科学": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "可视化": [
+      "THM-07",
+      "THM-08"
+    ],
+    "回放": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "教学": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "requirements": [],
+    "tasks": [],
+    "representations": [],
+    "extensions": [],
+    "milestones": []
+  },
+  "remaining": {
+    "implementation": [],
+    "minimum": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "reviewed": [
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08"
+    ],
+    "visual": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "device": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "full": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "THM-07",
+      "THM-08",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "入口": [],
+    "交互": [],
+    "科学": [],
+    "可视化": [
+      "MEC-01",
+      "MEC-02",
+      "MEC-03",
+      "MEC-04",
+      "MEC-05",
+      "MEC-06",
+      "MEC-07",
+      "MEC-08",
+      "WAV-01",
+      "WAV-02",
+      "WAV-03",
+      "WAV-04",
+      "WAV-05",
+      "WAV-06",
+      "WAV-07",
+      "WAV-08",
+      "OPT-01",
+      "OPT-02",
+      "OPT-03",
+      "OPT-04",
+      "OPT-05",
+      "OPT-06",
+      "OPT-07",
+      "OPT-08",
+      "EM-01",
+      "EM-02",
+      "EM-03",
+      "EM-04",
+      "EM-05",
+      "EM-06",
+      "EM-07",
+      "EM-08",
+      "THM-01",
+      "THM-02",
+      "THM-03",
+      "THM-04",
+      "THM-05",
+      "THM-06",
+      "FLU-01",
+      "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
+      "QO-01",
+      "QO-02",
+      "QO-03",
+      "QO-04",
+      "QO-05",
+      "QO-06",
+      "QO-07",
+      "QO-08",
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-08",
+      "MAT-01",
+      "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
+      "HEP-01",
+      "HEP-02",
+      "HEP-03",
+      "HEP-04",
+      "HEP-05",
+      "HEP-06",
+      "HEP-07",
+      "HEP-08",
+      "AST-01",
+      "AST-02",
+      "AST-03",
+      "AST-04",
+      "AST-05",
+      "AST-06",
+      "AST-07",
+      "AST-08"
+    ],
+    "回放": [],
+    "教学": [],
+    "requirements": [
+      "ACT-01",
+      "ACT-02",
+      "ACT-03",
+      "ACT-04",
+      "AI-01",
+      "AI-02",
+      "AI-03",
+      "AI-04",
+      "AI-05",
+      "AIT-01",
+      "AIT-02",
+      "AIT-03",
+      "AIT-04",
+      "AIT-05",
+      "AIT-06",
+      "AIT-07",
+      "AIT-08",
+      "ARC-01",
+      "ARC-02",
+      "ARC-03",
+      "ARC-04",
+      "ARC-05",
+      "ASSET-01",
+      "ASSET-02",
+      "ASSET-03",
+      "ASSET-04",
+      "ASSET-05",
+      "DATA-01",
+      "DATA-02",
+      "DATA-03",
+      "DATA-04",
+      "DEV-01",
+      "DEV-02",
+      "DEV-03",
+      "DEV-04",
+      "DEV-05",
+      "DEV-06",
+      "LAB-01",
+      "LAB-02",
+      "LAB-03",
+      "LAB-04",
+      "LAB-05",
+      "LAB-06",
+      "LAB-07",
+      "LAB-08",
+      "LAB-09",
+      "LAB-10",
+      "REUSE-01",
+      "REUSE-02",
+      "REUSE-03",
+      "REUSE-04",
+      "SCI-01",
+      "SCI-02",
+      "SCI-03",
+      "SCI-04",
+      "SCI-05",
+      "SCI-06",
+      "SCI-07",
+      "SIM-01",
+      "SIM-02",
+      "SIM-03",
+      "SIM-04",
+      "SIM-05",
+      "SIM-06",
+      "TEACH-01",
+      "TEACH-02",
+      "TEACH-03",
+      "TEACH-04",
+      "TEACH-05",
+      "VIS-01",
+      "VIS-02",
+      "VIS-03",
+      "VIS-04",
+      "VIS-05",
+      "XR-01",
+      "XR-02",
+      "XR-03",
+      "XR-04",
+      "XR-05"
+    ],
+    "tasks": [
+      "F00",
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "R01",
+      "E-MEC-02",
+      "E-MEC-03",
+      "E-MEC-04",
+      "E-MEC-05",
+      "E-MEC-06",
+      "E-MEC-07",
+      "E-MEC-08",
+      "W01",
+      "E-WAV-02",
+      "E-WAV-03",
+      "E-WAV-04",
+      "E-WAV-05",
+      "E-WAV-06",
+      "E-WAV-07",
+      "E-WAV-08",
+      "W02",
+      "E-OPT-02",
+      "E-OPT-03",
+      "E-OPT-04",
+      "E-OPT-05",
+      "E-OPT-06",
+      "E-OPT-07",
+      "E-OPT-08",
+      "M04a",
+      "E-EM-02",
+      "E-EM-03",
+      "E-EM-04",
+      "E-EM-05",
+      "E-EM-06",
+      "E-EM-07",
+      "E-EM-08",
+      "E-THM-01",
+      "E-THM-02",
+      "E-THM-03",
+      "E-THM-04",
+      "E-THM-05",
+      "E-THM-06",
+      "E-THM-07",
+      "E-THM-08",
+      "E-FLU-01",
+      "E-FLU-02",
+      "E-FLU-03",
+      "E-FLU-04",
+      "E-FLU-05",
+      "E-FLU-06",
+      "E-FLU-07",
+      "E-FLU-08",
+      "W03",
+      "E-QM-02",
+      "E-QM-03",
+      "E-QM-04",
+      "E-QM-05",
+      "E-QM-06",
+      "E-QM-07",
+      "E-QM-08",
+      "M04b",
+      "E-QO-02",
+      "E-QO-03",
+      "E-QO-04",
+      "E-QO-05",
+      "E-QO-06",
+      "E-QO-07",
+      "E-QO-08",
+      "M04c",
+      "E-REL-02",
+      "E-REL-03",
+      "E-REL-04",
+      "E-REL-05",
+      "E-REL-06",
+      "E-REL-07",
+      "E-REL-08",
+      "E-MAT-01",
+      "E-MAT-02",
+      "E-MAT-03",
+      "E-MAT-04",
+      "E-MAT-05",
+      "E-MAT-06",
+      "E-MAT-07",
+      "E-MAT-08",
+      "E-HEP-01",
+      "E-HEP-02",
+      "E-HEP-03",
+      "E-HEP-04",
+      "E-HEP-05",
+      "E-HEP-06",
+      "E-HEP-07",
+      "E-HEP-08",
+      "M04d",
+      "E-AST-02",
+      "E-AST-03",
+      "E-AST-04",
+      "E-AST-05",
+      "E-AST-06",
+      "E-AST-07",
+      "E-AST-08",
+      "W04",
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "T01",
+      "T02",
+      "T03",
+      "EXT-01",
+      "EXT-02",
+      "EXT-03",
+      "EXT-04",
+      "EXT-05",
+      "EXT-06",
+      "EXT-07",
+      "EXT-08",
+      "EXT-09",
+      "EXT-10",
+      "EXT-11",
+      "EXT-12",
+      "EXT-13",
+      "EXT-14",
+      "EXT-15",
+      "EXT-16",
+      "EXT-17",
+      "EXT-18",
+      "EXT-19",
+      "EXT-20",
+      "EXT-21",
+      "EXT-22",
+      "EXT-23",
+      "EXT-24",
+      "EXT-25",
+      "EXT-26",
+      "EXT-27",
+      "EXT-28",
+      "EXT-29",
+      "EXT-30",
+      "EXT-31",
+      "EXT-32",
+      "EXT-33",
+      "EXT-34",
+      "EXT-35",
+      "EXT-36",
+      "Q01",
+      "Q02"
+    ],
+    "representations": [
+      "轨迹、频闪与速度",
+      "力、功、能量",
+      "相图与吸引子",
+      "矢量场与通量",
+      "波面与相量",
+      "流体与涡量",
+      "标量体与等值面",
+      "复振幅与相位",
+      "探测与统计",
+      "Bloch 球与量子态",
+      "傅里叶与倒空间",
+      "能带与拓扑",
+      "世界线与光锥",
+      "宏观与微观",
+      "谱线与反演"
+    ],
+    "extensions": [
+      "EXT-01",
+      "EXT-02",
+      "EXT-03",
+      "EXT-04",
+      "EXT-05",
+      "EXT-06",
+      "EXT-07",
+      "EXT-08",
+      "EXT-09",
+      "EXT-10",
+      "EXT-11",
+      "EXT-12",
+      "EXT-13",
+      "EXT-14",
+      "EXT-15",
+      "EXT-16",
+      "EXT-17",
+      "EXT-18",
+      "EXT-19",
+      "EXT-20",
+      "EXT-21",
+      "EXT-22",
+      "EXT-23",
+      "EXT-24",
+      "EXT-25",
+      "EXT-26",
+      "EXT-27",
+      "EXT-28",
+      "EXT-29",
+      "EXT-30",
+      "EXT-31",
+      "EXT-32",
+      "EXT-33",
+      "EXT-34",
+      "EXT-35",
+      "EXT-36"
+    ],
+    "milestones": [
+      "W01",
+      "W02",
+      "M04a",
+      "W03",
+      "M04b",
+      "M04c",
+      "M04d",
+      "W04",
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "T01",
+      "T02",
+      "T03"
+    ]
   },
   "reviews": {
-    "MEC-01": "退回 review/99e7e24-MEC-01.md",
-    "MEC-02": "未审",
-    "MEC-03": "退回 review/99e7e24-MEC-03.md",
-    "MEC-04": "未审",
-    "MEC-05": "未审",
-    "MEC-06": "未审",
-    "MEC-07": "未审",
-    "MEC-08": "未审",
-    "WAV-01": "未审",
-    "WAV-02": "未审",
-    "WAV-03": "未审",
-    "WAV-04": "未审",
-    "WAV-05": "未审",
-    "WAV-06": "未审",
-    "WAV-07": "未审",
-    "WAV-08": "未审",
-    "OPT-01": "未审",
-    "OPT-02": "未审",
-    "OPT-03": "未审",
-    "OPT-04": "未审",
-    "OPT-05": "未审",
-    "OPT-06": "未审",
-    "OPT-07": "未审",
-    "OPT-08": "未审",
-    "EM-01": "未审",
-    "EM-02": "未审",
-    "EM-03": "未审",
-    "EM-04": "未审",
-    "EM-05": "未审",
-    "EM-06": "未审",
-    "EM-07": "未审",
-    "EM-08": "未审",
-    "THM-01": "未审",
-    "THM-02": "未审",
-    "THM-03": "未审",
-    "THM-04": "未审",
-    "THM-05": "未审",
-    "THM-06": "未审",
-    "THM-07": "未审",
-    "THM-08": "未审",
-    "FLU-01": "未审",
-    "FLU-02": "未审",
-    "FLU-03": "未审",
-    "FLU-04": "未审",
-    "FLU-05": "未审",
-    "FLU-06": "未审",
-    "FLU-07": "未审",
-    "FLU-08": "未审",
-    "QM-01": "未审",
-    "QM-02": "未审",
-    "QM-03": "未审",
-    "QM-04": "未审",
-    "QM-05": "未审",
-    "QM-06": "未审",
-    "QM-07": "未审",
-    "QM-08": "未审",
-    "QO-01": "未审",
-    "QO-02": "未审",
-    "QO-03": "未审",
-    "QO-04": "未审",
-    "QO-05": "未审",
-    "QO-06": "未审",
-    "QO-07": "未审",
-    "QO-08": "未审",
-    "REL-01": "未审",
-    "REL-02": "未审",
-    "REL-03": "未审",
-    "REL-04": "未审",
-    "REL-05": "未审",
-    "REL-06": "未审",
-    "REL-07": "未审",
-    "REL-08": "未审",
-    "MAT-01": "未审",
-    "MAT-02": "未审",
-    "MAT-03": "未审",
-    "MAT-04": "未审",
-    "MAT-05": "未审",
-    "MAT-06": "未审",
-    "MAT-07": "未审",
-    "MAT-08": "未审",
-    "HEP-01": "未审",
-    "HEP-02": "未审",
-    "HEP-03": "未审",
-    "HEP-04": "未审",
-    "HEP-05": "未审",
-    "HEP-06": "未审",
-    "HEP-07": "未审",
-    "HEP-08": "未审",
-    "AST-01": "未审",
-    "AST-02": "未审",
-    "AST-03": "未审",
-    "AST-04": "未审",
-    "AST-05": "未审",
-    "AST-06": "未审",
-    "AST-07": "未审",
-    "AST-08": "未审"
+    "MEC-01": {
+      "index": "8a9ce0b8a969b744db9005c8492f9e857e37275560ebc981e59824410b698810",
+      "images": 22,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-01.md",
+        "sha256": "e978aeaadd12da2b39d9923f5396a97f8c8e77c3827d8a749ded7d5f0ef1cb69",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "优于",
+          "物理过程": "优于",
+          "测量与反例": "优于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-02": {
+      "index": "70c816f79275d4bcd98ce7929d88db3cf67cf121ed74bf16adb48f4fa9ea042c",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-02.md",
+        "sha256": "c9d1aa178acc96aab19043e0deee036714057cd0522d269a30129f46c625527d",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-03": {
+      "index": "cbe05927e13d79e7751ae6da7024c337d14fb995ac281104c13fc62b4b9d5bc0",
+      "images": 27,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-03.md",
+        "sha256": "0a1021380ab18ffcca0c3ca8756aaf7d3e503f46e8fab517a31f0666e221edfe",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "优于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
+          "清晰度与可达性": "相当"
+        },
+        "passed": true
+      },
+      "issues": []
+    },
+    "MEC-04": {
+      "index": "eadd09d147c371d723f193e37c7391b465d2b746f66094e221ac15f294fed218",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-04.md",
+        "sha256": "36eccb9db5ae74355f2d7b33ff29f7ce0628fd3b596880ab2de9c766144116a9",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-05": {
+      "index": "d7d338a2c91aad3519b7871bcd4ac3c84cf062d3287ee6f94b7ba0d2d5e57df4",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-05.md",
+        "sha256": "9b67ec05dc072841586fe3413d03374e551f5c9abf1dc19d02080d5f1d56a65f",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-06": {
+      "index": "ef7db255ba1b49313125a26f577b45717a1dfd95bca621f2753122e623f704e0",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-06.md",
+        "sha256": "08ae3a01dbf6927994111165b6462b8b3681ab6d9daa511e7eb240bc2195f3d8",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-07": {
+      "index": "9070ba8e038fe49feb25c37a2d151029cdd791896c5ec8bb9f5c743932382e3d",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-07.md",
+        "sha256": "0e584e0575cc68bb11ba9ab7d78329d20eef4d0101f13d26f6918e9af83a8faa",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MEC-08": {
+      "index": "03c3999d0fabc283a8f7a380ee15ecedb82bfdfb975d118185a778c05d20f7ac",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-MEC-08.md",
+        "sha256": "d99db57cc118191fbec849f8059e8523dc795513589d1cf8a6ad543c984fb766",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-01": {
+      "index": "196ee90fee7d17f875396abbc31cdd2ec3b1b5c5da922e3ed3f1e2ed29f3eb3b",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-01.md",
+        "sha256": "5a2e219ee1346692eb176e33c18785b2fac7e15dbab309de4d7a6c1e44e1c0e6",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-02": {
+      "index": "8ccf59a668f643d644f1673e22c858e2f26612d533071db4e208cd9fcc46fc7e",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-02.md",
+        "sha256": "bdf54a44347064645f31a015d92aede0cd9a1a1325afbf20dfdad8aeaca61f66",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-03": {
+      "index": "190fc749a75d40e5b43f05b3e71f5f16595da7bb060bc32d6a0f1f4fca0cb779",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-03.md",
+        "sha256": "1afd57d957617b2e9229a994b32ac9d7633df0e24cfe0a423eae189a8e193c21",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-04": {
+      "index": "19f73a20008bc92c7c55ca16f6d25d0c180520de8623cf615c3e01badd11332d",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-04.md",
+        "sha256": "a9ec633d4f34b48873f936fdc882989f3f8ba1c5af3e192fd349655ff0d46b2c",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-05": {
+      "index": "b935d7ca8aced72b6bf952c24ce09c22f9a13d54a50b7101d1fc3bb73bb63a31",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-05.md",
+        "sha256": "32cbe1b3a27c58ff572b65bec6fa1846d1155a157f805f959cea49cd437cf26c",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-06": {
+      "index": "f382d4fcc1db1982f662dad2fb91650e4e62b1bdde7cc6c952af313f43b018a1",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-06.md",
+        "sha256": "e9fbcb0e2aea7743b3680ddef838d4daad72615de409f3647a28383accffa3fd",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-07": {
+      "index": "b44532f6c2d1193463938017e5db5fbc96b830823bdb164e6157a1ddc3655c77",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-07.md",
+        "sha256": "6ad4bf3f472258a2f60ec7e70567f8da61ea30aee2451fae4d33f2b85d0bfe1f",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "WAV-08": {
+      "index": "b982cf6251aac7b3db47b5b7169ef1a21c156f34fca1c5a8a9340e1617ec3989",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-WAV-08.md",
+        "sha256": "b5f798cda6e9509b20296e350be35dd829bac272f24b89e1ee4ce1e8d8912a21",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-01": {
+      "index": "a020540c502d550786a7bb78504ea990ddeceb57fc748bb9ae176f2050e26d43",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-01.md",
+        "sha256": "7c8d6a6e320cf773c72ed237d040ea21c8166226215f0ba0c89ce386b0063754",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-02": {
+      "index": "d51beac3ab4bd2d2dbcd9c056966d11efde9b2d99561c47ad03c1938c54a7277",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-02.md",
+        "sha256": "27c7857e3e3d944215f0f335c6de7922916401f49819cd43a95d678eb07a9763",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-03": {
+      "index": "4c6875c333ba9af4054ea33f6ab4bb1c1379097ae17a687035c759d38e265e54",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-03.md",
+        "sha256": "f5112dbc951fbff9533f6297ec34df07c91cb7a2176bc5f001413c39ea4bcf18",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-04": {
+      "index": "1a335429d20e401d406d1b87028cb5568ae2b5fffba4df00677cda6738e0cc22",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-04.md",
+        "sha256": "6be26ccb4bd05e686114b71c8b2ab027f69f69a6e1ba3279061b1644ad5a655b",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-05": {
+      "index": "851b999c8edf407ef89264dfe500f3a1819075e7bc3246ec6515fb834048c66e",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-05.md",
+        "sha256": "fd7cc406783c0694e7e461a755d769f49b292eb47b14b47e96f8a54a6ef67c1f",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-06": {
+      "index": "dc503b5b9e54dbd6e7e69df3dd78c40a9f762772abcd34f3f32f21db5f00d7b7",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-06.md",
+        "sha256": "0f8e2d23c7746dbf6d2c5e30c841e7d77ef5b800e994b8c126165cd3c710ac50",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-07": {
+      "index": "630ffa71f1eb416027217ab6040c235d8a4d1aade61b71dbe7465af7058af20c",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-07.md",
+        "sha256": "6d79731d0edac111416bfe2be5c0f9682250a0dda5182e71b555d31afc1e63fa",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "OPT-08": {
+      "index": "68aac1c5ae57dcaf11c1657a8252c661a879a2bc5354bfcd7d67c7de5d4cd200",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-OPT-08.md",
+        "sha256": "d9d489fc6aa8c0dd17fdf7743e7a5cd5dfd893abe8193629657b209a2222c22a",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-01": {
+      "index": "3087e4b0463aa2b3da8cb688121e1986abc9bfa2740b843f91d8f133cb4041e4",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-01.md",
+        "sha256": "47c30800cce5a609a7b48233fb8e7e1c065c17a2224b6216e88ac008c61f784b",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-02": {
+      "index": "d793f08a84306837637c26ebe0eb258259bf844b9ae45e34d478035003d2863a",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-02.md",
+        "sha256": "fd150ff970aca3a4622af26c132078ff99c62e991ba394270960f3c8f8ff0ee5",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-03": {
+      "index": "06a7b3447481f6ae6e5809cdef42cb54f554af48fb427d55e5a6e5a2cccdbe71",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-03.md",
+        "sha256": "b13b22f1167e9502b7a39dd5549e00a30fb8251b09a9954302e411c0c077e320",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-04": {
+      "index": "8f169e44377af57cc53d0e6c4fbcd47822e1dbae8d3a33b779ffae8acba06438",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-04.md",
+        "sha256": "08c9758c6c4402c0a504d1ae41a9c071f3ac033f6702ab865a130b8397ee80e4",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-05": {
+      "index": "02d6f5dba8a8f8b17fd28da7a930e7b99cae9891cfcd70c76e18af124a0aa31f",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-05.md",
+        "sha256": "2be1e38052725ef0e78a6615e43407d63276e5ce70ef6ac7d582ce8c870a9251",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-06": {
+      "index": "9bb1ef257dafa3a4b59267b5248cda308c559fb67174b1bf43cf399d367dfb73",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-06.md",
+        "sha256": "fde8df57a8e4727ecf59c145fbbadafc82f916487257a7a4d52ebc476b25c174",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-07": {
+      "index": "ed6fec3bc41f585ef592eb1c5c570e1b43b6d2d92cae6c01680aab9d813b61a6",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-07.md",
+        "sha256": "ddacccbc3768e129f381503d06bccf1e87e45b3f663583ea25102a5cc2a117ad",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "EM-08": {
+      "index": "4c5d2376c7726a84e1757deaa77598a3dfea9925bf3fafa6a5a7e86641049f56",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-EM-08.md",
+        "sha256": "93673a2f8f3e182e636ca789e428cbf2eb6181780f727a2aafe37c2e0049595e",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-01": {
+      "index": "c855dd9ba4d4b58fcfdd6b05280cddbe09be660f7bbec12ebbc01af3b8e0a907",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-01.md",
+        "sha256": "a48afdcddc47aeeb18f5e3d658dcecb1dee2bf05de7ad255047503d00fee5373",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-02": {
+      "index": "1b798b6a834495a147f01dcb617e8c4e5544f13ce9f3563932c790d49a8e7991",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-02.md",
+        "sha256": "b45ec617cca40143b35c15c32f7509e794a1970954910bad4d979822d2d263bd",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-03": {
+      "index": "62a4f85bcd7a9afa68c4bac9a981781fb5e54122e39c214bb727117846dd285f",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-03.md",
+        "sha256": "8c0f97eaa7772e4d85a409919cd355da97f52bb96b45af50894d0f3b592d6719",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-04": {
+      "index": "91b163503ab61836c129c9f969d6d07350cfe20a6e60009baa3907f9a2b426c0",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-04.md",
+        "sha256": "7dcda41fcbfb9ca9744dc6c9538e1dd48dfd87cf648712936c8395fab801f1fe",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-05": {
+      "index": "481535d0324e8aadcfe0725134c789b903212680facf4fa5339d9730e1609945",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-05.md",
+        "sha256": "bab8224a81521254ca4a95eff419c40f2a97897d9b4196c107d787924f7a36e7",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-06": {
+      "index": "d3d9196a1f15cfa49c221a6f2988758a51496eb947aa30f16baf64c795858748",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-06.md",
+        "sha256": "e17c8a0d15af97bb287121ae004512213ca9b91505b62d5c05c8a239475722f6",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-07": {
+      "index": "47e1febefdbc3a86036a8835000efbb14aa88b5ce745104e1586de55fce1dbc7",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-07.md",
+        "sha256": "63aad90c17b9a0be69afe07ec95860f133c033e79f48967b96db723db31fe20a",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "THM-08": {
+      "index": "a8fbf2239be209173fba029691fa85e0b98bd1e953e18392e4004ec106aad936",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-THM-08.md",
+        "sha256": "50d7a136418b5d0f8c2d929cb5dbf8b009c34aa0b6ce24685fd34ee9983c129d",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "FLU-01": {
+      "index": "137239d48df7057aee882026b687564cf891b1a04fbb1de8d2add1f2bd53e9d5",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-01.md",
+        "sha256": "bf3f7ed4666301ad7677ddc1f4ca11d8a7d38bc14ff74dac17aaa72777a89393",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "FLU-02": {
+      "index": "c80f06f518fd48de5d0efd02a9de4d9e0e97d20301618d2708ef51071634213e",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-02.md",
+        "sha256": "cf02a462d149a49a39f04ee89b64d189cc01a5939cb0ca832083c575adad16c9",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "FLU-03": {
+      "index": "cb5696fa7301a31ce6e737aed25bcaad7b8dca2e16523767cf8660d22a077352",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-03.md'"
+      ]
+    },
+    "FLU-04": {
+      "index": "ed22f8422fa782ca5cb9486d28cf7503ac8e6b209f78f73afd79baabe36a239b",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-04.md'"
+      ]
+    },
+    "FLU-05": {
+      "index": "308a4471fd474c0352e3cfb235e49991270735f5b4e96ea8a2e10626bebdea3c",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-05.md'"
+      ]
+    },
+    "FLU-06": {
+      "index": "d9b81d9b711659bd2473d4a3e26ef704d2b3d3184f292963b94f013470617209",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-06.md'"
+      ]
+    },
+    "FLU-07": {
+      "index": "c9cdbb5f41e302cb386c5ba392d51263a03171ca6987be9044173f13966bffff",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-07.md'"
+      ]
+    },
+    "FLU-08": {
+      "index": "3f0e6838ced70786d49f61d99fe6ff7ee6ee5192b5c2dbf8c6f4519d6f751531",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-08.md'"
+      ]
+    },
+    "QM-01": {
+      "index": "0be3e56811801f23b2ad0f0d1d93156efa90b1f8cc30552ec1dd861acd3e8d46",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-01.md'"
+      ]
+    },
+    "QM-02": {
+      "index": "acb02b5f788a70436f82750b1888cee7193077693d737f731dadbffeb62f1875",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-02.md'"
+      ]
+    },
+    "QM-03": {
+      "index": "936c60f91b2b41479d69f02532af32adb6009eff8d148b9accca736828862777",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-03.md'"
+      ]
+    },
+    "QM-04": {
+      "index": "e300b84b9cdd065c603e38f435f8b6e171ae768353a44bd28f0793836d25a4cf",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-04.md'"
+      ]
+    },
+    "QM-05": {
+      "index": "0dd4a1824ce7a4ae9bbe09963b920d587a9cedb1dd39a9e4197a5bc618e60bfd",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-05.md'"
+      ]
+    },
+    "QM-06": {
+      "index": "acc385a5b46aaaf420f2e030b4daf34757d5f50588a0b5d2ab55b2f7505bcc1f",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-06.md'"
+      ]
+    },
+    "QM-07": {
+      "index": "9992927b440c55d313851bd8a9ddea7c14620d91ac4b318360601c860db25e8d",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-07.md'"
+      ]
+    },
+    "QM-08": {
+      "index": "c0ebc861285ae495149e0d28a5cdec497446ed2f733e422a80fd41bc7b5d2eab",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-08.md'"
+      ]
+    },
+    "QO-01": {
+      "index": "638d671c14f62e3fffb9c5af33cb6352a43fc1674f952d9be9e7dbba1dfe615e",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-01.md",
+        "sha256": "b4f21e9a090d76e10f5db61ff67c5d52fc309e6921649a9a4ec2f7d6940f0c9e",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-02": {
+      "index": "44d601958628ffa22830a0d5d08392d60a04b675d21f17f46c4d2f2b4cffe72b",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-02.md",
+        "sha256": "689762430c6b78a603f56d7633c67c2ad29db7aeda713641f640b0c8c014b0db",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-03": {
+      "index": "1a4b9d13a44cb8ca3513ce08c821160e4a914608ba7126d1dfe81dc90d474c01",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-03.md",
+        "sha256": "da522d2ec9c6fffdfbe691642dac9ee195b1ac158a2256226adcaefb93b6716d",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-04": {
+      "index": "cef46c3831df364fb73e86a8299fe0bed75f750af629dc2c3509b2071ca2f1d9",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-04.md",
+        "sha256": "d6abcbaa3413f5c9a4f2ae98a4fc05f40f6146312c364c9eaa5bdfde8dec06bb",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-05": {
+      "index": "4329d68c18a2e6997ba61b59fa9e3f193088371787214b03aa6bca7ac4d04116",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-05.md",
+        "sha256": "63a9891423cd17d61aedacd77cea8be217674cb38ded10727f9bb6f5c03c4553",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-06": {
+      "index": "f1c7e22815f9afaf0a8b7a4874fff4abf37d821aa25442b61c136b5cce4abc0f",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-06.md",
+        "sha256": "edc0a1ccf8b614d371cb45e5f8732da80882cb38931d6753d88fc006b6146eb9",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-07": {
+      "index": "106fa53b08bb363d39fe9dab0560c5a72f2fe009faa7d45663741083700148de",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-07.md",
+        "sha256": "69d18e2102d3f8f5e745a5bb65f907ed4c813806cce0e1ed4549a092ba9ffae6",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "QO-08": {
+      "index": "bdb638399c57832a8980dbba57a3af9b17fc52a426cba3847af631e6afeea059",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-QO-08.md",
+        "sha256": "9dd22c0de0f2e86d46ffcb56520b12dea4bd375015bb4f3f764b992d5efef8a5",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-01": {
+      "index": "7689983639796315cb7bea585fb82e38f977f2d131bc6e5be111d2bf0590d055",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-01.md",
+        "sha256": "3bfcf8172bcf6200a392b7514c270b42fdb5f7f2e8cc46403e3dce1e6ae75124",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-02": {
+      "index": "811487aae55125f0341f9606051d62a87de4451b162f81064e901d842135a253",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-02.md",
+        "sha256": "b3ee26303076354227f17f388658f56600fa3c7010ba77bb410830e92113cea9",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-03": {
+      "index": "1781d67154fea14178176afc3efce4a6bda0889bbbfb2388a498222b0e1bef95",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-03.md",
+        "sha256": "a69cad8eefd15784e9154b8d4ba8280c96edac2a98e78e0d48e1fbc65ba8be69",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-04": {
+      "index": "e9a9bacc5a5a217a026ad212995016f0ffed46aec514c7e73c0c3932cc2804f0",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-04.md",
+        "sha256": "6f5d428954f6e6968a3bb9321d4e50299dcd369eba3ad91823f305076bb3fd82",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-05": {
+      "index": "3963e38a8d1e32b286261d3cc8365b918622031a47b51efe0160e267ac91caec",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-05.md",
+        "sha256": "71fbf3141acec4ed4e50eac50d2662369fd4c7f94bc1b11dbce2f41a7555faf1",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-06": {
+      "index": "93ccfefb0fbe827cae303daee1f318b594354884a65c67dc2d0fcc6e413e1227",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-06.md",
+        "sha256": "ef528a18fde549ddf9203ba8bcec99acb18cd87964eecd2722357cbd5b188692",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-07": {
+      "index": "1fec6ad6173dd92c259bdbeb1d48d4c61dd5ee539e1b1e59abed88c88cf7985f",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-07.md",
+        "sha256": "0dc48d8810de02baac366582be4da8672d0e3f421f2d7a578db7270db1c3aae9",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "REL-08": {
+      "index": "26041f2bef4905cfa69f4801fab7cbc0bff96611924445ce45c479cd7fd8e9ef",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-REL-08.md",
+        "sha256": "a6bd8bab543458abb6406124cad8df876c08cee0535a59beb9b44a136f500411",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-01": {
+      "index": "d9c8ec3a385dcf6f7977816edded52e5ffb008f24d54e06bab8ba71eabc7457e",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-01.md",
+        "sha256": "235e8e31527c25504335d0b4bc527880fb8087580fe74623b60f0001f0d824dd",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-02": {
+      "index": "e6861f43db388bcb80dcd68c55eb4ad0c3a6134bd0ff4d4e6a0c1b25692a2194",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-02.md",
+        "sha256": "00433326eb54b9d10ac71f729e3423feeeb83e217d335004ec65784c3aa4219b",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "MAT-03": {
+      "index": "55aab1ef0be0a53f4feef74962a5859a80510d53b80bc8858892569b6c827d7e",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-03.md'"
+      ]
+    },
+    "MAT-04": {
+      "index": "57d2ea8e341d07c062e83260a2a2640a1eda1cd60fe8e7b9eced25e8f611dfde",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-04.md'"
+      ]
+    },
+    "MAT-05": {
+      "index": "fd2598f4ee43af7074549e1d7b5073090a0fc2c1206db58ba30aae046bfaf29b",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-05.md'"
+      ]
+    },
+    "MAT-06": {
+      "index": "ca55f337314fe49ffea309706427282261a8437ea96e1552234854726d7f1e3b",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-06.md'"
+      ]
+    },
+    "MAT-07": {
+      "index": "fa9519e065a4b97c00e35b1fb9269887e2aa265fed3335a72c427520a42f45c9",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-07.md'"
+      ]
+    },
+    "MAT-08": {
+      "index": "ab782562d8abbe523c2bfb9f34eb96c222e7294ee06e848898c0312844359199",
+      "images": 19,
+      "review": {},
+      "issues": [
+        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-08.md'"
+      ]
+    },
+    "HEP-01": {
+      "index": "1fd768ead2ad7175c7d033ad2bf128bf6db3e7972bacdd848082665ecc70a024",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-01.md",
+        "sha256": "0fee72a573dcf4657ee2103cc43aba759b39624d7a38163721db09b888d1813b",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-02": {
+      "index": "67aa5e556b714aa238f6ae8929dd15164c3acd88f0417200cf42696f2a1f5db6",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-02.md",
+        "sha256": "8143877e5f8cdf20cf689c960d8a48b710f5708838559c4e0c6592e16836e34c",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-03": {
+      "index": "fa087e4a75f2e331aafaaa89832b2e79241229a882e78daf04f6ff7e518f2ebc",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-03.md",
+        "sha256": "ea5874a87342afd25013eef642cf1dd1711060dad0db134651401211ad2580fc",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-04": {
+      "index": "b99d80e50485cc99414be0de5a77cc05ffe9447424255afde6242a4b9fa683a4",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-04.md",
+        "sha256": "f54f9075685915d4af8270c4a9098ec8a812babc0b73df35f62d516624e3152a",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-05": {
+      "index": "cea6904268d21fbb27489b77e4dc7f0305899b77713a92efa4fa664f491399f3",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-05.md",
+        "sha256": "49d382e414d28fb84948bb3636358e07a6e0fdbb82ee28661d51bf685993ca85",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-06": {
+      "index": "4a66f0f66fb8322ba99b1559d89bc5cde08218554d7eea424e9dfa062ef45a6b",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-06.md",
+        "sha256": "13e8825e822b13ca94b30588d80f12d38f07f1bd23c16b2a514806af18d98e1d",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-07": {
+      "index": "b750db3dc4ad314da8c1392389149cadcfcbb8a23d3440e5d33d1c53f6fb8788",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-07.md",
+        "sha256": "e41aa8dab5f5ab6d6d01ab018b6d455a276fc1d891672decea8cafa66fb4193b",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "HEP-08": {
+      "index": "826404e7aaa85d2efbacdc0fcce8acfbeb473b262b9f5a32ba627eaca7f80bd2",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-HEP-08.md",
+        "sha256": "66f4c184de0d9d39172d4e92a06b586e65788cbb7ace34535503caf472900138",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-01": {
+      "index": "f46a29369677c7a1b242b606d6eb79fae4882cff482bd203d7e427dbe36e085f",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-01.md",
+        "sha256": "228fee25828e64f42d8821f733d5b466906aad1cdf94f384a25b0383806ee0e2",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-02": {
+      "index": "4cf7d01aefd80ba7918605433c0a0c2f29548b5aba1eb24daa7a55512a0f51e1",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-02.md",
+        "sha256": "070ff95537bb3010093b1c6a82f15fe543ac5921ed78fac8b33b2a1ec28a620a",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-03": {
+      "index": "74f972fbec81c35582dcd9c98e1aecf35ef04801f9736436264232aad562a39a",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-03.md",
+        "sha256": "c404372e6bf8c233c4a3d7808eba74cc4abdbd54c40f40908df68eaaa717ec7a",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-04": {
+      "index": "cc25d8f30321c9d901b803c23bb476e64592503cd006ee476aff3bc679918800",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-04.md",
+        "sha256": "7c703cae8ce88d5a4cc89401e53fa1e4540e9865677dfc3c9acd0c5919929b62",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-05": {
+      "index": "85126496bc0cfd1b52ed57e370a66265073b1bd69b1884eac07ab9a013ab07e2",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-05.md",
+        "sha256": "10eb9fd09aa5ebc8a86dd4db3d66bacd8c6c9336e5075e050db4cd250ab93b90",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-06": {
+      "index": "1e664ca1c2af2558f9c41387e89b36e2d46d6224223dac0aad9a2f893318a0ae",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-06.md",
+        "sha256": "438e3d70081a973c8e9e3cb61cc9633eb9d229dea997a322382e2abe2d351375",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "相当",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-07": {
+      "index": "585bbcafe38bc9abab77b5b79e4458e2fbff279b831368a87b38963d5fffecb7",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-07.md",
+        "sha256": "38a0737d8f660d18831e3163b18c1e8b2a92e1deaec556989325eb900fbeb6b1",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    },
+    "AST-08": {
+      "index": "bc36ffb222cf53a9fd8caf5ca8fa3c14c43dae79a7f32e08f39c8f9f60fe4d65",
+      "images": 19,
+      "review": {
+        "reviewer": "/root/review02",
+        "file": "f36e9f7-AST-08.md",
+        "sha256": "d75a6b92d0bcd3106c37dcfb3819c038900d15d2bb6e36ff9bbae4f0a0fd2b0a",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
+    }
+  },
+  "tasks": {
+    "F00": {
+      "status": "partial",
+      "depends": [],
+      "acceptance": [
+        "ARC-05",
+        "LAB-01"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "F01": {
+      "status": "partial",
+      "depends": [
+        "F00"
+      ],
+      "acceptance": [
+        "ARC-01",
+        "ARC-02",
+        "ARC-04",
+        "DATA-01",
+        "DATA-02",
+        "DATA-03",
+        "DATA-04",
+        "SIM-01",
+        "SIM-02",
+        "SIM-03",
+        "SIM-04",
+        "SIM-05",
+        "SIM-06",
+        "LAB-04",
+        "LAB-05",
+        "LAB-06",
+        "LAB-08",
+        "SCI-07"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "F02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "ARC-03",
+        "LAB-01",
+        "LAB-02",
+        "LAB-03",
+        "LAB-10",
+        "XR-01",
+        "XR-02",
+        "XR-04",
+        "VIS-01",
+        "VIS-02",
+        "VIS-03",
+        "VIS-04",
+        "VIS-05",
+        "ASSET-01",
+        "ASSET-02",
+        "REUSE-01",
+        "REUSE-02",
+        "REUSE-03",
+        "REUSE-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "F03": {
+      "status": "partial",
+      "depends": [
+        "F00"
+      ],
+      "acceptance": [
+        "ARC-05",
+        "SCI-07",
+        "SIM-06",
+        "LAB-08",
+        "ASSET-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "F04": {
+      "status": "partial",
+      "depends": [
+        "F00"
+      ],
+      "acceptance": [
+        "REUSE-01",
+        "REUSE-04",
+        "DEV-01",
+        "DEV-03",
+        "DEV-04",
+        "DEV-05",
+        "DEV-06"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "R01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-01",
+        "XR-03"
+      ],
+      "id": "MEC-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L9",
+        "specs/domains/mechanics.md#L11",
+        "specs/experiments/pendulum.md#L5",
+        "specs/experiments/pendulum.md#L7",
+        "specs/experiments/pendulum.md#L13",
+        "specs/experiments/pendulum.md#L14",
+        "specs/experiments/pendulum.md#L15",
+        "specs/experiments/pendulum.md#L16",
+        "specs/experiments/pendulum.md#L17",
+        "specs/experiments/pendulum.md#L19",
+        "specs/experiments/pendulum.md#L23",
+        "specs/experiments/pendulum.md#L25",
+        "specs/experiments/pendulum.md#L29",
+        "specs/experiments/pendulum.md#L30",
+        "specs/experiments/pendulum.md#L31",
+        "specs/experiments/pendulum.md#L35",
+        "specs/experiments/pendulum.md#L36",
+        "specs/experiments/pendulum.md#L37",
+        "specs/experiments/pendulum.md#L41",
+        "specs/experiments/pendulum.md#L43",
+        "specs/experiments/pendulum.md#L47",
+        "specs/experiments/pendulum.md#L48",
+        "specs/experiments/pendulum.md#L49",
+        "specs/planning/visual-cases.md#L13",
+        "specs/planning/coverage.md#L28",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-01",
+        "XR-03"
+      ]
+    },
+    "E-MEC-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L15",
+        "specs/domains/mechanics.md#L17",
+        "specs/domains/mechanics.md#L19",
+        "specs/planning/visual-cases.md#L14",
+        "specs/planning/coverage.md#L29",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MEC-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L23",
+        "specs/domains/mechanics.md#L25",
+        "specs/domains/mechanics.md#L27",
+        "specs/planning/visual-cases.md#L15",
+        "specs/planning/coverage.md#L30",
+        "specs/acceptance/science.md#L39",
+        "specs/acceptance/science.md#L41",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MEC-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L31",
+        "specs/domains/mechanics.md#L33",
+        "specs/planning/visual-cases.md#L16",
+        "specs/planning/coverage.md#L31",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MEC-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L37",
+        "specs/domains/mechanics.md#L39",
+        "specs/planning/visual-cases.md#L17",
+        "specs/planning/coverage.md#L32",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MEC-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L43",
+        "specs/domains/mechanics.md#L45",
+        "specs/planning/visual-cases.md#L18",
+        "specs/planning/coverage.md#L33",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MEC-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L49",
+        "specs/domains/mechanics.md#L51",
+        "specs/planning/visual-cases.md#L19",
+        "specs/planning/coverage.md#L34",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MEC-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MEC-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/mechanics.md#L55",
+        "specs/domains/mechanics.md#L57",
+        "specs/planning/visual-cases.md#L20",
+        "specs/planning/coverage.md#L35",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "W01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-02"
+      ],
+      "id": "WAV-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L9",
+        "specs/domains/waves.md#L11",
+        "specs/experiments/interference.md#L5",
+        "specs/experiments/interference.md#L11",
+        "specs/experiments/interference.md#L12",
+        "specs/experiments/interference.md#L18",
+        "specs/experiments/interference.md#L22",
+        "specs/experiments/interference.md#L28",
+        "specs/experiments/interference.md#L35",
+        "specs/planning/visual-cases.md#L26",
+        "specs/planning/coverage.md#L41",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-02"
+      ]
+    },
+    "E-WAV-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L15",
+        "specs/domains/waves.md#L17",
+        "specs/planning/visual-cases.md#L27",
+        "specs/planning/coverage.md#L42",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-WAV-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L21",
+        "specs/domains/waves.md#L23",
+        "specs/planning/visual-cases.md#L28",
+        "specs/planning/coverage.md#L43",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-WAV-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L27",
+        "specs/domains/waves.md#L29",
+        "specs/planning/visual-cases.md#L29",
+        "specs/planning/coverage.md#L44",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-WAV-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L33",
+        "specs/domains/waves.md#L35",
+        "specs/planning/visual-cases.md#L30",
+        "specs/planning/coverage.md#L45",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-WAV-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L39",
+        "specs/domains/waves.md#L41",
+        "specs/planning/visual-cases.md#L31",
+        "specs/planning/coverage.md#L46",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-WAV-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L45",
+        "specs/domains/waves.md#L47",
+        "specs/planning/visual-cases.md#L32",
+        "specs/planning/coverage.md#L47",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-WAV-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "WAV-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/waves.md#L51",
+        "specs/domains/waves.md#L53",
+        "specs/planning/visual-cases.md#L33",
+        "specs/planning/coverage.md#L48",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "W02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-02"
+      ],
+      "id": "OPT-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L9",
+        "specs/domains/optics.md#L11",
+        "specs/experiments/interference.md#L5",
+        "specs/experiments/interference.md#L13",
+        "specs/experiments/interference.md#L14",
+        "specs/experiments/interference.md#L18",
+        "specs/experiments/interference.md#L23",
+        "specs/experiments/interference.md#L29",
+        "specs/experiments/interference.md#L37",
+        "specs/planning/visual-cases.md#L39",
+        "specs/planning/coverage.md#L54",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-02"
+      ]
+    },
+    "E-OPT-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L15",
+        "specs/domains/optics.md#L17",
+        "specs/planning/visual-cases.md#L40",
+        "specs/planning/coverage.md#L55",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-OPT-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L21",
+        "specs/domains/optics.md#L23",
+        "specs/planning/visual-cases.md#L41",
+        "specs/planning/coverage.md#L56",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-OPT-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L27",
+        "specs/domains/optics.md#L29",
+        "specs/planning/visual-cases.md#L42",
+        "specs/planning/coverage.md#L57",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-OPT-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L33",
+        "specs/domains/optics.md#L35",
+        "specs/domains/optics.md#L37",
+        "specs/planning/visual-cases.md#L43",
+        "specs/planning/coverage.md#L58",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-OPT-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L41",
+        "specs/domains/optics.md#L43",
+        "specs/planning/visual-cases.md#L44",
+        "specs/planning/coverage.md#L59",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-OPT-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L47",
+        "specs/domains/optics.md#L49",
+        "specs/planning/visual-cases.md#L45",
+        "specs/planning/coverage.md#L60",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-OPT-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "OPT-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/optics.md#L53",
+        "specs/domains/optics.md#L55",
+        "specs/domains/optics.md#L59",
+        "specs/domains/optics.md#L60",
+        "specs/domains/optics.md#L61",
+        "specs/planning/visual-cases.md#L46",
+        "specs/planning/coverage.md#L61",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "M04a": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-03"
+      ],
+      "id": "EM-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L9",
+        "specs/domains/electromagnetism.md#L11",
+        "specs/experiments/induction.md#L5",
+        "specs/experiments/induction.md#L11",
+        "specs/experiments/induction.md#L12",
+        "specs/experiments/induction.md#L13",
+        "specs/experiments/induction.md#L14",
+        "specs/experiments/induction.md#L15",
+        "specs/experiments/induction.md#L19",
+        "specs/experiments/induction.md#L21",
+        "specs/experiments/induction.md#L22",
+        "specs/experiments/induction.md#L23",
+        "specs/experiments/induction.md#L27",
+        "specs/experiments/induction.md#L29",
+        "specs/experiments/induction.md#L30",
+        "specs/experiments/induction.md#L31",
+        "specs/experiments/induction.md#L33",
+        "specs/experiments/induction.md#L37",
+        "specs/planning/visual-cases.md#L52",
+        "specs/planning/coverage.md#L67",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-03"
+      ]
+    },
+    "E-EM-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L15",
+        "specs/domains/electromagnetism.md#L17",
+        "specs/planning/visual-cases.md#L53",
+        "specs/planning/coverage.md#L68",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-EM-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L21",
+        "specs/domains/electromagnetism.md#L23",
+        "specs/planning/visual-cases.md#L54",
+        "specs/planning/coverage.md#L69",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-EM-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L27",
+        "specs/domains/electromagnetism.md#L29",
+        "specs/planning/visual-cases.md#L55",
+        "specs/planning/coverage.md#L70",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-EM-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L33",
+        "specs/domains/electromagnetism.md#L35",
+        "specs/planning/visual-cases.md#L56",
+        "specs/planning/coverage.md#L71",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-EM-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L39",
+        "specs/domains/electromagnetism.md#L41",
+        "specs/planning/visual-cases.md#L57",
+        "specs/planning/coverage.md#L72",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-EM-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L45",
+        "specs/domains/electromagnetism.md#L47",
+        "specs/planning/visual-cases.md#L58",
+        "specs/planning/coverage.md#L73",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-EM-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "EM-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/electromagnetism.md#L51",
+        "specs/domains/electromagnetism.md#L53",
+        "specs/domains/electromagnetism.md#L57",
+        "specs/domains/electromagnetism.md#L58",
+        "specs/domains/electromagnetism.md#L59",
+        "specs/planning/visual-cases.md#L59",
+        "specs/planning/coverage.md#L74",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-THM-01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "THM-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L9",
+        "specs/domains/thermal.md#L11",
+        "specs/planning/visual-cases.md#L65",
+        "specs/planning/coverage.md#L80",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-THM-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "THM-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L15",
+        "specs/domains/thermal.md#L17",
+        "specs/planning/visual-cases.md#L66",
+        "specs/planning/coverage.md#L81",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-THM-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "THM-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L21",
+        "specs/domains/thermal.md#L23",
+        "specs/planning/visual-cases.md#L67",
+        "specs/planning/coverage.md#L82",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-THM-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "THM-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L27",
+        "specs/domains/thermal.md#L29",
+        "specs/planning/visual-cases.md#L68",
+        "specs/planning/coverage.md#L83",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-THM-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "THM-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L33",
+        "specs/domains/thermal.md#L35",
+        "specs/planning/visual-cases.md#L69",
+        "specs/planning/coverage.md#L84",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-THM-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "THM-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L39",
+        "specs/domains/thermal.md#L41",
+        "specs/planning/visual-cases.md#L70",
+        "specs/planning/coverage.md#L85",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-THM-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "THM-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": true,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L45",
+        "specs/domains/thermal.md#L47",
+        "specs/planning/visual-cases.md#L71",
+        "specs/planning/coverage.md#L86",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-THM-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "THM-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": true,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/thermal.md#L51",
+        "specs/domains/thermal.md#L53",
+        "specs/planning/visual-cases.md#L72",
+        "specs/planning/coverage.md#L87",
+        "specs/acceptance/science.md#L39",
+        "specs/acceptance/science.md#L45",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L9",
+        "specs/domains/fluids.md#L11",
+        "specs/planning/visual-cases.md#L78",
+        "specs/planning/coverage.md#L93",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L15",
+        "specs/domains/fluids.md#L17",
+        "specs/planning/visual-cases.md#L79",
+        "specs/planning/coverage.md#L94",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L21",
+        "specs/domains/fluids.md#L23",
+        "specs/planning/visual-cases.md#L80",
+        "specs/planning/coverage.md#L95",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L27",
+        "specs/domains/fluids.md#L29",
+        "specs/planning/visual-cases.md#L81",
+        "specs/planning/coverage.md#L96",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L33",
+        "specs/domains/fluids.md#L35",
+        "specs/planning/visual-cases.md#L82",
+        "specs/planning/coverage.md#L97",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L39",
+        "specs/domains/fluids.md#L41",
+        "specs/planning/visual-cases.md#L83",
+        "specs/planning/coverage.md#L98",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L45",
+        "specs/domains/fluids.md#L47",
+        "specs/planning/visual-cases.md#L84",
+        "specs/planning/coverage.md#L99",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-FLU-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "FLU-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/fluids.md#L51",
+        "specs/domains/fluids.md#L53",
+        "specs/planning/visual-cases.md#L85",
+        "specs/planning/coverage.md#L100",
+        "specs/acceptance/science.md#L39",
+        "specs/acceptance/science.md#L47",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "W03": {
+      "status": "partial",
+      "depends": [
+        "F01",
+        "W02"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04",
+        "SCI-02"
+      ],
+      "id": "QM-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L9",
+        "specs/domains/quantum.md#L11",
+        "specs/experiments/interference.md#L5",
+        "specs/experiments/interference.md#L15",
+        "specs/experiments/interference.md#L16",
+        "specs/experiments/interference.md#L18",
+        "specs/experiments/interference.md#L23",
+        "specs/experiments/interference.md#L24",
+        "specs/experiments/interference.md#L30",
+        "specs/experiments/interference.md#L31",
+        "specs/planning/visual-cases.md#L91",
+        "specs/planning/coverage.md#L106",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04",
+        "SCI-02"
+      ]
+    },
+    "E-QM-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "QM-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L15",
+        "specs/domains/quantum.md#L17",
+        "specs/planning/visual-cases.md#L92",
+        "specs/planning/coverage.md#L107",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-QM-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "QM-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L21",
+        "specs/domains/quantum.md#L23",
+        "specs/planning/visual-cases.md#L93",
+        "specs/planning/coverage.md#L108",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-QM-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "QM-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L27",
+        "specs/domains/quantum.md#L29",
+        "specs/planning/visual-cases.md#L94",
+        "specs/planning/coverage.md#L109",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-QM-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "QM-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L33",
+        "specs/domains/quantum.md#L35",
+        "specs/planning/visual-cases.md#L95",
+        "specs/planning/coverage.md#L110",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-QM-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "QM-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L39",
+        "specs/domains/quantum.md#L41",
+        "specs/planning/visual-cases.md#L96",
+        "specs/planning/coverage.md#L111",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-QM-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QM-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L45",
+        "specs/domains/quantum.md#L47",
+        "specs/domains/quantum.md#L49",
+        "specs/planning/visual-cases.md#L97",
+        "specs/planning/coverage.md#L112",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QM-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "QM-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum.md#L53",
+        "specs/domains/quantum.md#L55",
+        "specs/domains/quantum.md#L59",
+        "specs/domains/quantum.md#L60",
+        "specs/domains/quantum.md#L61",
+        "specs/planning/visual-cases.md#L98",
+        "specs/planning/coverage.md#L113",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "M04b": {
+      "status": "partial",
+      "depends": [
+        "F01",
+        "W04"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04",
+        "SCI-04",
+        "AIT-05"
+      ],
+      "id": "QO-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L9",
+        "specs/domains/quantum-optics.md#L11",
+        "specs/domains/quantum-optics.md#L13",
+        "specs/experiments/hom.md#L5",
+        "specs/experiments/hom.md#L9",
+        "specs/experiments/hom.md#L10",
+        "specs/experiments/hom.md#L11",
+        "specs/experiments/hom.md#L12",
+        "specs/experiments/hom.md#L13",
+        "specs/experiments/hom.md#L15",
+        "specs/experiments/hom.md#L19",
+        "specs/experiments/hom.md#L21",
+        "specs/experiments/hom.md#L22",
+        "specs/experiments/hom.md#L23",
+        "specs/experiments/hom.md#L24",
+        "specs/experiments/hom.md#L28",
+        "specs/experiments/hom.md#L32",
+        "specs/experiments/hom.md#L33",
+        "specs/experiments/hom.md#L34",
+        "specs/experiments/hom.md#L36",
+        "specs/experiments/hom.md#L40",
+        "specs/experiments/hom.md#L41",
+        "specs/planning/visual-cases.md#L104",
+        "specs/planning/coverage.md#L119",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04",
+        "SCI-04",
+        "AIT-05"
+      ]
+    },
+    "E-QO-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L17",
+        "specs/domains/quantum-optics.md#L19",
+        "specs/planning/visual-cases.md#L105",
+        "specs/planning/coverage.md#L120",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QO-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L23",
+        "specs/domains/quantum-optics.md#L25",
+        "specs/domains/quantum-optics.md#L27",
+        "specs/planning/visual-cases.md#L106",
+        "specs/planning/coverage.md#L121",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QO-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L31",
+        "specs/domains/quantum-optics.md#L33",
+        "specs/domains/quantum-optics.md#L35",
+        "specs/planning/visual-cases.md#L107",
+        "specs/planning/coverage.md#L122",
+        "specs/acceptance/science.md#L39",
+        "specs/acceptance/science.md#L46",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QO-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L39",
+        "specs/domains/quantum-optics.md#L41",
+        "specs/planning/visual-cases.md#L108",
+        "specs/planning/coverage.md#L123",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QO-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L45",
+        "specs/domains/quantum-optics.md#L47",
+        "specs/planning/visual-cases.md#L109",
+        "specs/planning/coverage.md#L124",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QO-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L51",
+        "specs/domains/quantum-optics.md#L53",
+        "specs/planning/visual-cases.md#L110",
+        "specs/planning/coverage.md#L125",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-QO-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "QO-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/quantum-optics.md#L57",
+        "specs/domains/quantum-optics.md#L59",
+        "specs/domains/quantum-optics.md#L63",
+        "specs/domains/quantum-optics.md#L64",
+        "specs/domains/quantum-optics.md#L65",
+        "specs/domains/quantum-optics.md#L66",
+        "specs/domains/quantum-optics.md#L67",
+        "specs/planning/visual-cases.md#L111",
+        "specs/planning/coverage.md#L126",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "M04c": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-05"
+      ],
+      "id": "REL-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L9",
+        "specs/domains/relativity.md#L11",
+        "specs/experiments/relativity.md#L5",
+        "specs/experiments/relativity.md#L9",
+        "specs/experiments/relativity.md#L10",
+        "specs/experiments/relativity.md#L11",
+        "specs/experiments/relativity.md#L12",
+        "specs/experiments/relativity.md#L16",
+        "specs/experiments/relativity.md#L18",
+        "specs/experiments/relativity.md#L19",
+        "specs/experiments/relativity.md#L20",
+        "specs/experiments/relativity.md#L24",
+        "specs/experiments/relativity.md#L25",
+        "specs/experiments/relativity.md#L26",
+        "specs/experiments/relativity.md#L30",
+        "specs/experiments/relativity.md#L32",
+        "specs/experiments/relativity.md#L36",
+        "specs/planning/visual-cases.md#L117",
+        "specs/planning/coverage.md#L132",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-05"
+      ]
+    },
+    "E-REL-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L15",
+        "specs/domains/relativity.md#L17",
+        "specs/planning/visual-cases.md#L118",
+        "specs/planning/coverage.md#L133",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-REL-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L21",
+        "specs/domains/relativity.md#L23",
+        "specs/planning/visual-cases.md#L119",
+        "specs/planning/coverage.md#L134",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-REL-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L27",
+        "specs/domains/relativity.md#L29",
+        "specs/planning/visual-cases.md#L120",
+        "specs/planning/coverage.md#L135",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-REL-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L33",
+        "specs/domains/relativity.md#L35",
+        "specs/planning/visual-cases.md#L121",
+        "specs/planning/coverage.md#L136",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-REL-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L39",
+        "specs/domains/relativity.md#L41",
+        "specs/planning/visual-cases.md#L122",
+        "specs/planning/coverage.md#L137",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-REL-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L45",
+        "specs/domains/relativity.md#L47",
+        "specs/planning/visual-cases.md#L123",
+        "specs/planning/coverage.md#L138",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-REL-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "REL-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/relativity.md#L51",
+        "specs/domains/relativity.md#L53",
+        "specs/domains/relativity.md#L57",
+        "specs/domains/relativity.md#L58",
+        "specs/domains/relativity.md#L59",
+        "specs/domains/relativity.md#L60",
+        "specs/planning/visual-cases.md#L124",
+        "specs/planning/coverage.md#L139",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L9",
+        "specs/domains/matter.md#L11",
+        "specs/planning/visual-cases.md#L130",
+        "specs/planning/coverage.md#L145",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L15",
+        "specs/domains/matter.md#L17",
+        "specs/planning/visual-cases.md#L131",
+        "specs/planning/coverage.md#L146",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L21",
+        "specs/domains/matter.md#L23",
+        "specs/planning/visual-cases.md#L132",
+        "specs/planning/coverage.md#L147",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L27",
+        "specs/domains/matter.md#L29",
+        "specs/planning/visual-cases.md#L133",
+        "specs/planning/coverage.md#L148",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L33",
+        "specs/domains/matter.md#L35",
+        "specs/planning/visual-cases.md#L134",
+        "specs/planning/coverage.md#L149",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L39",
+        "specs/domains/matter.md#L41",
+        "specs/planning/visual-cases.md#L135",
+        "specs/planning/coverage.md#L150",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L45",
+        "specs/domains/matter.md#L47",
+        "specs/planning/visual-cases.md#L136",
+        "specs/planning/coverage.md#L151",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-MAT-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "MAT-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/matter.md#L51",
+        "specs/domains/matter.md#L53",
+        "specs/domains/matter.md#L57",
+        "specs/domains/matter.md#L58",
+        "specs/domains/matter.md#L59",
+        "specs/domains/matter.md#L60",
+        "specs/domains/matter.md#L61",
+        "specs/planning/visual-cases.md#L137",
+        "specs/planning/coverage.md#L152",
+        "specs/acceptance/science.md#L39",
+        "specs/acceptance/science.md#L48",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-HEP-01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "HEP-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L9",
+        "specs/domains/particles.md#L11",
+        "specs/planning/visual-cases.md#L143",
+        "specs/planning/coverage.md#L158",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-HEP-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "HEP-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L15",
+        "specs/domains/particles.md#L17",
+        "specs/planning/visual-cases.md#L144",
+        "specs/planning/coverage.md#L159",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-HEP-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "HEP-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L21",
+        "specs/domains/particles.md#L23",
+        "specs/planning/visual-cases.md#L145",
+        "specs/planning/coverage.md#L160",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-HEP-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "HEP-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L27",
+        "specs/domains/particles.md#L29",
+        "specs/planning/visual-cases.md#L146",
+        "specs/planning/coverage.md#L161",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-HEP-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ],
+      "id": "HEP-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L33",
+        "specs/domains/particles.md#L35",
+        "specs/planning/visual-cases.md#L147",
+        "specs/planning/coverage.md#L162",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SIM-04"
+      ]
+    },
+    "E-HEP-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "HEP-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L39",
+        "specs/domains/particles.md#L41",
+        "specs/planning/visual-cases.md#L148",
+        "specs/planning/coverage.md#L163",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-HEP-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "HEP-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L45",
+        "specs/domains/particles.md#L47",
+        "specs/planning/visual-cases.md#L149",
+        "specs/planning/coverage.md#L164",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-HEP-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "HEP-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/particles.md#L51",
+        "specs/domains/particles.md#L53",
+        "specs/domains/particles.md#L57",
+        "specs/domains/particles.md#L58",
+        "specs/domains/particles.md#L59",
+        "specs/domains/particles.md#L60",
+        "specs/domains/particles.md#L61",
+        "specs/planning/visual-cases.md#L150",
+        "specs/planning/coverage.md#L165",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "M04d": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-06"
+      ],
+      "id": "AST-01",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L9",
+        "specs/domains/astro.md#L11",
+        "specs/experiments/binary.md#L5",
+        "specs/experiments/binary.md#L9",
+        "specs/experiments/binary.md#L10",
+        "specs/experiments/binary.md#L11",
+        "specs/experiments/binary.md#L12",
+        "specs/experiments/binary.md#L16",
+        "specs/experiments/binary.md#L18",
+        "specs/experiments/binary.md#L19",
+        "specs/experiments/binary.md#L20",
+        "specs/experiments/binary.md#L24",
+        "specs/experiments/binary.md#L25",
+        "specs/experiments/binary.md#L26",
+        "specs/experiments/binary.md#L27",
+        "specs/experiments/binary.md#L29",
+        "specs/experiments/binary.md#L31",
+        "specs/experiments/binary.md#L35",
+        "specs/experiments/binary.md#L37",
+        "specs/experiments/binary.md#L41",
+        "specs/planning/visual-cases.md#L156",
+        "specs/planning/coverage.md#L171",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02",
+        "SCI-06"
+      ]
+    },
+    "E-AST-02": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-02",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L15",
+        "specs/domains/astro.md#L17",
+        "specs/planning/visual-cases.md#L157",
+        "specs/planning/coverage.md#L172",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-AST-03": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-03",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L21",
+        "specs/domains/astro.md#L23",
+        "specs/planning/visual-cases.md#L158",
+        "specs/planning/coverage.md#L173",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-AST-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-04",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L27",
+        "specs/domains/astro.md#L29",
+        "specs/planning/visual-cases.md#L159",
+        "specs/planning/coverage.md#L174",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-AST-05": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-05",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L33",
+        "specs/domains/astro.md#L35",
+        "specs/planning/visual-cases.md#L160",
+        "specs/planning/coverage.md#L175",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-AST-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-06",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L39",
+        "specs/domains/astro.md#L41",
+        "specs/planning/visual-cases.md#L161",
+        "specs/planning/coverage.md#L176",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-AST-07": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-07",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L45",
+        "specs/domains/astro.md#L47",
+        "specs/planning/visual-cases.md#L162",
+        "specs/planning/coverage.md#L177",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "E-AST-08": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ],
+      "id": "AST-08",
+      "columns": {
+        "入口": true,
+        "交互": true,
+        "科学": true,
+        "可视化": false,
+        "回放": true,
+        "教学": true
+      },
+      "full": false,
+      "device": false,
+      "remaining": [
+        "specs/domains/astro.md#L51",
+        "specs/domains/astro.md#L53",
+        "specs/domains/astro.md#L57",
+        "specs/domains/astro.md#L58",
+        "specs/domains/astro.md#L59",
+        "specs/domains/astro.md#L60",
+        "specs/domains/astro.md#L61",
+        "specs/domains/astro.md#L62",
+        "specs/planning/visual-cases.md#L163",
+        "specs/planning/coverage.md#L178",
+        "specs/acceptance/science.md#L39",
+        "SCI-07",
+        "SIM-03",
+        "VIS-01",
+        "LAB-03",
+        "LAB-08",
+        "AI-02"
+      ]
+    },
+    "W04": {
+      "status": "partial",
+      "depends": [
+        "W01",
+        "W02",
+        "W03",
+        "F02"
+      ],
+      "acceptance": [
+        "SCI-02",
+        "SCI-07",
+        "LAB-09",
+        "DEV-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "A01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "AI-01",
+        "AI-02",
+        "ACT-01",
+        "AIT-01",
+        "AIT-06",
+        "AIT-08"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "A02": {
+      "status": "partial",
+      "depends": [
+        "A01"
+      ],
+      "acceptance": [
+        "AI-03",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "AIT-02",
+        "AIT-03",
+        "AIT-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "A03": {
+      "status": "partial",
+      "depends": [
+        "A02"
+      ],
+      "acceptance": [
+        "AI-04",
+        "AIT-01",
+        "AIT-04",
+        "AIT-06",
+        "AIT-07",
+        "AIT-08",
+        "DEV-03",
+        "DEV-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "A04": {
+      "status": "partial",
+      "depends": [
+        "A03",
+        "W04"
+      ],
+      "acceptance": [
+        "AIT-05",
+        "AIT-08",
+        "LAB-07"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "T01": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "TEACH-01",
+        "TEACH-02",
+        "LAB-09"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "T02": {
+      "status": "partial",
+      "depends": [
+        "T01"
+      ],
+      "acceptance": [
+        "TEACH-03",
+        "TEACH-04",
+        "LAB-08",
+        "ASSET-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "T03": {
+      "status": "partial",
+      "depends": [
+        "T02"
+      ],
+      "acceptance": [
+        "TEACH-05",
+        "XR-05",
+        "AI-05",
+        "ASSET-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-01": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "XR-01",
+        "XR-02",
+        "LAB-02"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-02": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "XR-02",
+        "XR-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-03": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "XR-01",
+        "XR-05",
+        "DEV-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-04": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "VIS-01",
+        "SIM-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-05": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "XR-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-06": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "ASSET-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-07": {
+      "status": "partial",
+      "depends": [
+        "A01"
+      ],
+      "acceptance": [
+        "AI-04",
+        "XR-05",
+        "DEV-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-08": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "LAB-10",
+        "VIS-04",
+        "VIS-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-09": {
+      "status": "partial",
+      "depends": [
+        "A01"
+      ],
+      "acceptance": [
+        "AI-01",
+        "ACT-01",
+        "AIT-07"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-10": {
+      "status": "partial",
+      "depends": [
+        "A01"
+      ],
+      "acceptance": [
+        "LAB-07",
+        "AI-01",
+        "AI-02",
+        "AI-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-11": {
+      "status": "partial",
+      "depends": [
+        "A02"
+      ],
+      "acceptance": [
+        "AI-03",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-12": {
+      "status": "partial",
+      "depends": [
+        "A02"
+      ],
+      "acceptance": [
+        "AI-03",
+        "AI-05",
+        "SIM-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-13": {
+      "status": "partial",
+      "depends": [
+        "A02"
+      ],
+      "acceptance": [
+        "AI-05",
+        "AIT-05",
+        "AIT-08"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-14": {
+      "status": "partial",
+      "depends": [
+        "A02"
+      ],
+      "acceptance": [
+        "AI-05",
+        "ASSET-02",
+        "DATA-02"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-15": {
+      "status": "partial",
+      "depends": [
+        "T01",
+        "A02"
+      ],
+      "acceptance": [
+        "AI-05",
+        "TEACH-05",
+        "ASSET-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-16": {
+      "status": "partial",
+      "depends": [
+        "T02",
+        "A01"
+      ],
+      "acceptance": [
+        "AI-05",
+        "TEACH-04",
+        "AIT-06"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-17": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "LAB-09",
+        "TEACH-01"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-18": {
+      "status": "partial",
+      "depends": [
+        "T01"
+      ],
+      "acceptance": [
+        "TEACH-02",
+        "LAB-08"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-19": {
+      "status": "partial",
+      "depends": [
+        "T02"
+      ],
+      "acceptance": [
+        "TEACH-01",
+        "TEACH-04",
+        "DATA-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-20": {
+      "status": "partial",
+      "depends": [
+        "T02"
+      ],
+      "acceptance": [
+        "TEACH-03",
+        "TEACH-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-21": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "TEACH-02",
+        "VIS-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-22": {
+      "status": "partial",
+      "depends": [
+        "T01"
+      ],
+      "acceptance": [
+        "TEACH-02",
+        "DEV-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-23": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "TEACH-05",
+        "DATA-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-24": {
+      "status": "partial",
+      "depends": [
+        "EXT-23"
+      ],
+      "acceptance": [
+        "TEACH-05",
+        "DATA-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-25": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "ASSET-03",
+        "ASSET-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-26": {
+      "status": "partial",
+      "depends": [
+        "EXT-25"
+      ],
+      "acceptance": [
+        "ASSET-01",
+        "ASSET-02",
+        "ASSET-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-27": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "ASSET-03",
+        "VIS-04",
+        "VIS-05"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-28": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "ARC-04",
+        "SIM-01",
+        "ASSET-02"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-29": {
+      "status": "partial",
+      "depends": [
+        "R01"
+      ],
+      "acceptance": [
+        "SCI-01",
+        "SIM-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-30": {
+      "status": "partial",
+      "depends": [
+        "M04b"
+      ],
+      "acceptance": [
+        "SCI-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-31": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "SIM-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-32": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "DATA-01"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-33": {
+      "status": "partial",
+      "depends": [
+        "F01"
+      ],
+      "acceptance": [
+        "ARC-01",
+        "LAB-08"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-34": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "ARC-03",
+        "REUSE-02"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-35": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "ARC-03",
+        "DEV-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "EXT-36": {
+      "status": "partial",
+      "depends": [
+        "F02"
+      ],
+      "acceptance": [
+        "ARC-02",
+        "ARC-03",
+        "DEV-03"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "Q01": {
+      "status": "partial",
+      "depends": [
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "acceptance": [
+        "DEV-01",
+        "DEV-02",
+        "DEV-03",
+        "DEV-04",
+        "DEV-05",
+        "DEV-06",
+        "REUSE-04"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    },
+    "Q02": {
+      "status": "partial",
+      "depends": [
+        "F00"
+      ],
+      "acceptance": [
+        "ARC-05",
+        "LAB-01",
+        "LAB-02",
+        "LAB-03",
+        "LAB-04",
+        "LAB-05",
+        "LAB-06",
+        "LAB-07",
+        "LAB-08",
+        "LAB-09",
+        "LAB-10"
+      ],
+      "remaining": [
+        "按任务原文补齐正向、边界与降级证据"
+      ]
+    }
   }
 }
