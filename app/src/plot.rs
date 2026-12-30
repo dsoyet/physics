@@ -84,7 +84,7 @@ impl Gallery {
         };
         let (key, y, u) = &row.readings[view.channel];
         if r.forecast(row.tick, key) {
-            b.tiles.last_mut().unwrap().text = "WAV-05  /  到达不足 · 模型预测".into();
+            b.tiles.last_mut().unwrap().text = format!("{}  /  到达不足 · 模型预测", r.experiment);
         }
         let unit = r.display_unit();
         let a = self.comparisons.get(&self.index);
@@ -100,7 +100,11 @@ impl Gallery {
         // Preserve the actual sample and difference while keeping tiny roundoff
         // inside a readable plotting range.
         if fmt(low) == fmt(high) {
-            let span = low.abs().max(high.abs()) * 0.05;
+            let span = if low == 0. && high == 0. {
+                1.
+            } else {
+                low.abs().max(high.abs()) * 0.05
+            };
             low -= span;
             high += span;
         }
@@ -147,8 +151,13 @@ impl Gallery {
             0.77,
             2.99,
             format!(
-                "{key}  ({u})    0 – {} {unit}    仅显示采样点",
-                fmt(s.time(max_t))
+                "{key}  ({u})    0 – {} {unit}    {}",
+                fmt(s.time(max_t)),
+                if r.forecast(row.tick, key) {
+                    "金线为预测 · 缺实测"
+                } else {
+                    "仅显示采样点"
+                }
             ),
             None,
             WHITE,

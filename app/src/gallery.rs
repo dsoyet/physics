@@ -484,7 +484,11 @@ impl Gallery {
             _ => false,
         };
         debug_assert!(drawn, "missing apparatus {id}");
+        let blind = i == 59 && self.probe == 1;
         for (j, d) in s.params.iter().take(8).enumerate() {
+            if blind && matches!(j, 2 | 3) {
+                continue;
+            }
             tile(
                 b,
                 1.08,
@@ -511,23 +515,27 @@ impl Gallery {
                 if j == self.selected { GOLD } else { BLUE },
             );
         }
-        let readings = if i == 59 && self.probe == 1 {
-            &[][..]
-        } else {
-            &f.readings[..]
-        };
+        let readings = if blind { &[][..] } else { &f.readings[..] };
         let compare = a
             .filter(|old| old.tick >= tick)
             .and_then(|old| old.frame(tick).ok());
         if let Some(at) = self.cursor {
             // Complete prefixes, including stochastic experiments. The ruler
             // refers to the same tick used by the instrument snapshot above.
-            let mark = |n: u64| vec3(-1.22 + 1.62 * n as f32 / r.tick.max(1) as f32, -1.132, 0.19);
+            // Stay inside the space between the caption and the course button
+            // (x >= 0.26 at z=0.24), including marker widths and stereo parallax.
+            let mark = |n: u64| {
+                vec3(
+                    -1.165 + 1.285 * n as f32 / r.tick.max(1) as f32,
+                    -1.137,
+                    0.21,
+                )
+            };
             b.lines.push((mark(0), mark(r.tick.max(1)), BLUE));
             for s in &r.samples {
                 let p = mark(s.tick);
                 b.lines
-                    .push((p - Vec3::Y * 0.022, p + Vec3::Y * 0.022, GOLD));
+                    .push((p - Vec3::Y * 0.033, p + Vec3::Y * 0.033, GOLD));
             }
             b.beads.push((mark(at) + Vec3::Z * 0.009, 0.018, MINT));
             tile(b, -1.45, -1.132, 0.29, "回看轴", None, WHITE);
@@ -589,6 +597,13 @@ impl Gallery {
                 meter.at = eye + (meter.at - eye) * ratio;
                 meter.height *= ratio;
                 meter.width *= ratio;
+                // Keep the text clear of bright bench surfaces in either eye.
+                let at = meter.at - Vec3::Z * 0.004;
+                let x = Vec3::X * (meter.width * 0.5);
+                let y = Vec3::Y * (meter.height * 0.46);
+                let [a, b0, c, d] = [at - x - y, at + x - y, at + x + y, at - x + y];
+                b.faces.push(([a, b0, c], 0x10243b));
+                b.faces.push(([a, c, d], 0x10243b));
             }
         }
         if self.help {
@@ -619,6 +634,9 @@ impl Gallery {
         // even when comparison or help text is also present.
         if !f.note.is_empty() && (a.is_some() || self.help) {
             info = format!("{}  /  {info}", f.note);
+        }
+        if blind {
+            info = "只看甲端的单侧频率 · 先猜乙端选择，再揭示双端配对".into();
         }
         tile(b, 0., -0.705, 3.18, info, None, BLUE);
         let buttons = [
@@ -901,6 +919,10 @@ impl Lab {
             g.plot(&mut b);
         }
         self.course_tiles(&mut b);
+        if !g.menu && g.index == 59 && g.probe == 1 {
+            b.tiles
+                .retain(|t| !matches!(t.action, Some(Chart(_) | Help | More | Change(_))));
+        }
         if !g.menu {
             tile(
                 &mut b,
@@ -1218,7 +1240,11 @@ impl Lab {
                                 *r = next;
                                 g.playing = false;
                                 g.cursor = None;
-                                g.probe = 0;
+                                // The map, micrometer pitch and white-light analyzer are
+                                // instrument settings, independent of slider detents.
+                                if !matches!(i, 8 | 20 | 21) {
+                                    g.probe = 0;
+                                }
                                 g.accumulator = 0;
                             }
                             Err(_) => {

@@ -48,6 +48,28 @@ pub fn bisector(p: &[f64], t: f64) -> Vec<(f64, f64, f64)> {
         .collect()
 }
 
+/// Amplitudes registered by the 20 mm sensor grid below the tank. Each
+/// element takes the same 256 samples as the movable probe. Factor the common
+/// clock out of the spatial phases to avoid a trig call per pixel per tick.
+pub fn level_map(p: &[f64], t: f64) -> [[f64;31];21] {
+    let phases:[_;256]=std::array::from_fn(|i| (TAU*3.6*(t-i as f64/(128.*3.6))).sin_cos());
+    std::array::from_fn(|j| std::array::from_fn(|i| {
+        // The entire grid lies at z >= 10 cm, beyond both source masks.
+        let w=sources((i as f64-15.)*0.02,(j+5) as f64*0.02,p).unwrap();
+        let [(a,u),(b,v)]=w;
+        let x=a*u.cos()+b*v.cos();
+        let y=a*u.sin()+b*v.sin();
+        let mut hi=f64::NEG_INFINITY;
+        let mut lo=f64::INFINITY;
+        for &(s,c) in &phases {
+            let h=x*c+y*s;
+            hi=hi.max(h);
+            lo=lo.min(h);
+        }
+        (hi-lo)*0.5
+    }))
+}
+
 fn beam(theta: f64, p: &[f64]) -> f64 {
     let phase = TAU * p[1] * theta.sin() - p[0];
     let mut r = 0.;
@@ -91,6 +113,15 @@ mod tests {
         assert!(a.iter().all(|v| (v.2 - 2.).abs() < 0.01));
         p[0] = PI;
         assert!(bisector(&p, 0.12).iter().all(|v| v.2 < 0.01));
+        for phase in [0.,PI,0.73] {
+            p[0]=phase;
+            let grid=level_map(&p,0.123);
+            for (j,i) in [(0,0),(10,15),(20,30)] {
+                let w=sources((i as f64-15.)*0.02,(j+5) as f64*0.02,&p).unwrap();
+                let (lo,hi)=amplitude(&w,0.123)[2];
+                assert!((grid[j][i]-(hi-lo)/2.).abs()<1e-12);
+            }
+        }
     }
     #[test]
     fn reflection() {

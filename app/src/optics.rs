@@ -948,10 +948,31 @@ fn photons(r: &mut Rig, g: &Gallery, f: &Frame, p: &[f32]) {
                 vec3(x, -0.22 + (b[1] - a[1]) as f32 * 0.32, 0.063),
                 GOLD,
             );
-        } else if c == GOLD {
-            let scan = |u: Vec3| vec3(u.x * 0.55, 0.416 + (u.y - 0.4) * 0.7, 0.025);
-            r.line(scan(point(a)), scan(point(b)), c);
         }
+    }
+    if p[3] > 0.5 {
+        for (angle, color) in [
+            (0., MINT),
+            (std::f64::consts::PI / 3., GOLD),
+            (std::f64::consts::FRAC_PI_2, PINK),
+        ] {
+            let at = |u: f64| {
+                let level =
+                    model::lab::qm::phase_signal(&active.params, angle, std::f64::consts::TAU * u)
+                        as f32;
+                vec3(-0.49 + 0.98 * u as f32, 0.368 + level * 0.187, 0.181)
+            };
+            for i in 0..96 {
+                r.line(at(i as f64 / 96.), at((i + 1) as f64 / 96.), color);
+            }
+            r.ball(
+                at(active.params[1] / std::f64::consts::TAU) + Z * 0.008,
+                0.012,
+                color,
+            );
+        }
+        let x = -0.49 + p[1] * 0.98 / TAU;
+        r.line(vec3(x, 0.348, 0.173), vec3(x, 0.564, 0.173), WHITE);
     }
     if let Some(last) = sample(f, "末次像素") {
         r.ball(
@@ -966,7 +987,7 @@ fn photons(r: &mut Rig, g: &Gallery, f: &Frame, p: &[f32]) {
         vec3(0., 0.615, 0.227),
         1.65,
         if p[3] > 0. {
-            "金色为模型概率与中心相位扫描"
+            "像素模型 0–2π · 青0° 金60° 粉90°"
         } else {
             "逐次制备 · 单次不能判定通过哪条缝"
         },
@@ -976,12 +997,11 @@ fn photons(r: &mut Rig, g: &Gallery, f: &Frame, p: &[f32]) {
         let at = vec3((j as f32 - 1.) * 0.600, -0.498, 0.052);
         sensor(r, at, 0.521, 0.164);
         let snapshot;
-        let run = g.histograms[j].as_ref().filter(|h| {
-            h.params[1] == active.params[1]
-                && h.params[4..] == active.params[4..]
-                && h.seed == active.seed
-        });
-        let (prefix, n) = if condition(active.params[0]) == Some(j) {
+        let run = g.histograms[j]
+            .as_ref()
+            .filter(|h| h.params[4..] == active.params[4..] && h.seed == active.seed);
+        let live = condition(active.params[0]) == Some(j) && (count > 0 || g.cursor.is_some());
+        let (prefix, n) = if live {
             (Some(f), count)
         } else if let Some(prior) = run {
             let same_tick = if g.cursor.is_some() {
@@ -997,7 +1017,12 @@ fn photons(r: &mut Rig, g: &Gallery, f: &Frame, p: &[f32]) {
         let caption = if n == 0 {
             format!("{angle} 待制备")
         } else {
-            format!("{angle}  {n} 次")
+            let phase = if live {
+                active.params[1]
+            } else {
+                run.unwrap().params[1]
+            };
+            format!("{angle}  {n} 次  φ{:.0}°", phase.to_degrees())
         };
         r.label(
             at + Y * 0.156 + Z * 0.067,

@@ -291,6 +291,10 @@ impl Lab {
                 let x = self.gallery.runs[&active].params[a.field];
                 let pitch = if active == 20 && a.field == 0 && self.gallery.probe == 1 {
                     0.10
+                } else if active == 16 && a.field == 3 {
+                    // One 0.2 mm detector cell in the same rig coordinates as
+                    // the screen. A full hand sweep reaches the central maximum.
+                    0.88 * 0.021 * def.step as f32
                 } else if active == 8 && (1..=2).contains(&a.field) {
                     0.88 * 2.2 * def.step as f32
                 } else {

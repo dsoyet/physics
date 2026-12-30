@@ -296,10 +296,19 @@ fn rod(f: &mut Frame, p: &[f64], ct: f64) {
     f.line(pos(b * ct - len / 2., 5.), pos(b * ct + len / 2., 5.), MINT);
     f.read("角宽", width, "rad");
 }
+fn reception(beta:f64, pulse:f64)->f64{(2.4+pulse)/(1.-beta)}
+pub(super) fn forecast(beta:f64,ns:f64,key:&str)->bool{
+    let pulse=match key {
+        "接收间隔"|"频率比"=>1.,
+        "首达位置"|"首达时刻"=>0.,
+        _=>return false,
+    };
+    ns<reception(beta,pulse)
+}
 fn doppler(f: &mut Frame, b: f64, t: f64) {
     let g = 1. / (1. - b * b).sqrt();
     let t = if b < 0. { t.min(-2.4 / b) } else { t };
-    let arrival = |i: f64| (2.4 + i) / (1. - b);
+    let arrival = |i: f64| reception(b,i);
     let delta = (arrival(1.) - arrival(0.)) / g;
     f.read("接收间隔", delta, "ns");
     f.read("频率比", 1. / delta, "1");

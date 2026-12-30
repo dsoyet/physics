@@ -159,6 +159,11 @@ def validate(entries,expected,revision):
     # The first q04 candidate stopped at a quarter-window even for WAV-05.
     # Retain exactly that measurement point for its historical regression.
     early = revision == "f36e9f7b91df9bd23bf1ab50a840265e5c817b99"
+    early_rel=early or revision in {
+        "23ccf109748ca97b6c71e77e359ebafc333b8580",
+        "6dd416ef08c883e6d69e5c986ebf900b3755c797",
+        "877afb75b3732f95952b6252f75a6f8c976cc1ce",
+    }
     for d in entries:
         i=d["id"]
         require(i not in seen and i in expected and d["revision"]==revision and d["returned"],i)
@@ -169,7 +174,7 @@ def validate(entries,expected,revision):
         r=d["recipe"]
         require(i==r["experiment"] and a["params"][0]!=b["params"][0] and
                 a["params"][1:]==b["params"][1:] and b["params"]==r["params"] and
-                b["tick"]==r["tick"]==max(1,r["clock"][1]//4)*(3 if i=="WAV-05" and not early else 1) and b["readings"]==r["samples"][0]["readings"] and
+                b["tick"]==r["tick"]==max(1,r["clock"][1]//4)*(3 if (i=="WAV-05" and not early) or (i=="REL-03" and not early_rel) else 1) and b["readings"]==r["samples"][0]["readings"] and
                 all(math.isfinite(v) and u for _,v,u in b["readings"]), i)
     require(seen==set(expected),"coverage")
 

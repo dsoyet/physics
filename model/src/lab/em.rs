@@ -97,7 +97,7 @@ pub fn spec(n: u8) -> Spec {
         _ => unreachable!(),
     }
 }
-fn emf(x: f64, v: f64, s: f64) -> (f64, f64) {
+pub fn emf(x: f64, v: f64, s: f64) -> (f64, f64) {
     let k = x * x + 0.0025;
     let phi = s * 0.0001 * (0.0025 / k).powf(1.5);
     (300. * v * x * phi / k, phi)

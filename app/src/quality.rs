@@ -238,7 +238,7 @@ fn contrasts(i: usize) -> &'static [Shot] {
         "MEC-05" => &[("half-inertia", &[(0, -1)], 2)],
         "MEC-06" => &[("coarse", &[(1, -2)], 4)],
         "MEC-07" => &[("fine", &[(0, 1), (2, 1)], 4), ("quiet", &[(1, -19)], 4)],
-        "MEC-08" => &[("stable", &[(2, 2)], 1)],
+        "MEC-08" => &[("refined-wings", &[(0, 55), (1, 1)], 4)],
         "WAV-03" => &[("node-one", &[(2, -10)], 1), ("node-two", &[(2, 20)], 1)],
         "WAV-04" => &[("probe", &[(1, 30)], 1), ("extend", &[(2, 5)], 1)],
         "WAV-06" => &[("unison", &[(0, -2)], 1), ("cancel", &[(1, 12)], 1)],
@@ -258,7 +258,7 @@ fn contrasts(i: usize) -> &'static [Shot] {
         "OPT-08" => &[("restore", &[(0, 1)], 1)],
         "EM-01" => &[
             ("reverse-meter", &[(2, -1)], 1),
-            ("double-speed", &[(2, 1), (0, 2)], 1),
+            ("double-speed", &[(2, 1), (1, 1), (0, 2)], 1),
         ],
         "EM-02" => &[("outside", &[(0, -5)], 2)],
         "EM-03" => &[("equipotential", &[(0, 1)], 4)],
@@ -408,6 +408,27 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         7 => {
             adjust(l, 2, 1);
             snap(l, "normal", "turn oriented section");
+            adjust(l, 2, -1);
+            // Locate a negative-going passage from the actual default orbit.
+            let run = &l.gallery.runs[&i];
+            let after = (1..120)
+                .find(|&n| run.frame(n).unwrap().balls[0].0[0] < 0.)
+                .unwrap();
+            press(l, P::Slow);
+            press(l, P::Run);
+            let ns = |tick: u64| (tick * 40_000_000_000u64).div_ceil(end);
+            assert!(l.gallery.advance(ns(after - 1)));
+            l.rebuild();
+            snap(l, "reverse-in", "quarter speed before negative crossing");
+            let previous = l.gallery.frame.balls.len();
+            assert!(l.gallery.frame.balls[0].0[0] > 0.);
+            assert!(l.gallery.advance(ns(after) - ns(after - 1)));
+            l.rebuild();
+            assert!(l.gallery.frame.balls[0].0[0] < 0.);
+            assert_eq!(l.gallery.frame.balls.len(), previous);
+            snap(l, "reverse-out", "quarter speed after negative crossing");
+            press(l, P::Reset);
+            press(l, P::Slow);
         }
         8 => {
             adjust(l, 1, -1);
@@ -416,8 +437,11 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             adjust(l, 5, 1);
             snap(l, "separate", "separate two source layers");
             adjust(l, 5, 1);
-            snap(l, "envelope", "amplitude map");
+            snap(l, "envelope", "amplitude model");
             adjust(l, 5, -2);
+            press(l, P::Probe(1));
+            snap(l, "measured-map", "two measured periods, in phase");
+            press(l, P::Probe(0));
         }
         80 => {
             adjust(l, 1, -1);
@@ -867,6 +891,12 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     drag(l, target, at + Vec3::X * 0.13, |l| {
         snap(l, "scrub", "scrub an existing prefix")
     });
+    if matches!(i, 1..=15) {
+        drag(l, target, at + Vec3::X * 1.15, |l| {
+            assert_eq!(l.gallery.cursor, Some(frozen.tick));
+            snap(l, "last-sample", "drag against last recorded sample");
+        });
+    }
     assert_eq!(l.gallery.runs[&i], frozen);
     press(l, P::Chart(0));
     press(l, P::Chart(2));
@@ -875,6 +905,21 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     {
         press(l, P::Probe(1));
         assert_eq!(l.gallery.probe, 1);
+        if i == 59 {
+            for tile in &l.board.tiles {
+                assert!(!matches!(
+                    tile.action,
+                    Some(P::Parameter(2 | 3) | P::Handle(2 | 3) | P::Chart(_))
+                ));
+                for text in ["第4组", "乙一", "乙二", "联合量", "0.392699"] {
+                    assert!(
+                        !tile.text.contains(text),
+                        "leaked remote context: {}",
+                        tile.text
+                    );
+                }
+            }
+        }
         snap(
             l,
             "instrument-view",
@@ -898,6 +943,24 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             adjust(l, 2, 1);
             snap(l, "off-axis", "move right source");
         }
+        14 => {
+            adjust(l, 1, -5);
+            snap(
+                l,
+                "narrow-band",
+                "reduce spectral width without changing wavelength",
+            );
+            press(l, P::Probe(1));
+            for _ in 0..4 {
+                press(l, P::Skip)
+            }
+            snap(l, "arrivals", "both markers past the three metre gate");
+            for (j, label) in [(0, "envelope-gate"), (1, "crest-gate")] {
+                let speed = l.gallery.frame.readings[j + 2].1 as f32;
+                press(l, P::Locate((3. / speed * 200.).ceil() as u64));
+                snap(l, label, "seek first recorded tick at or beyond gate");
+            }
+        }
         9 => {
             adjust(l, 1, -4);
             snap(l, "sensor", "probe offset");
@@ -909,6 +972,27 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             adjust(l, 3, 2);
             snap(l, "stretch", "extend active string");
             adjust(l, 3, -2);
+        }
+        16 => {
+            let h = PanelAction(P::Handle(3));
+            let x = view::center(&l.scene(), h);
+            // At 50 µm the third order is suppressed. Aim nearer the central maximum.
+            drag(l, h, x - Vec3::X * (24. * 0.88 * 0.021), |l| {
+                snap(l, "slide", "drag probe off missing order")
+            });
+            assert_eq!(l.gallery.runs[&i].params[3], 0.);
+            press(l, P::Probe(1));
+            press(l, P::Slow);
+            press(l, P::Run);
+            for name in ["light-a", "light-b", "light-c"] {
+                l.gallery.advance(1_666_666_667);
+                l.rebuild();
+                snap(l, name, "quarter-speed fields, stationary mean intensity");
+            }
+            press(l, P::Run);
+            adjust(l, 1, 2);
+            snap(l, "spacing", "change spacing only");
+            adjust(l, 1, -2);
         }
         24 => {
             adjust(l, 0, 2);
@@ -1048,6 +1132,118 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             press(l, P::Skip);
         }
         snap(l, name, "contrast via parameter and time controls");
+        if name == "prefix" {
+            let h = PanelAction(P::Handle(1));
+            let x = view::center(&l.scene(), h);
+            drag(l, h, x + Vec3::X * 0.30, |l| {
+                snap(
+                    l,
+                    "quarter-phase",
+                    "phase wheel on pixel 200 at three path angles",
+                )
+            });
+            adjust(l, 1, 6);
+            snap(l, "half-phase", "three fixed pixel predictions at pi");
+            adjust(l, 1, 12);
+            snap(
+                l,
+                "full-phase",
+                "one complete phase turn without new particles",
+            );
+        }
+        if name == "alias" {
+            // Fixed spacing d = λ and gradient -π/2. Maxima at sin θ =
+            // -1/4 and +3/4; measure at the nearest 5° detents.
+            for (step, stage) in [(-3, "negative-lobe"), (13, "positive-lobe")] {
+                adjust(l, 3, step);
+                snap(l, stage, "sample the grating lobe on the bearing arm");
+            }
+        }
+        if name == "evanescent" {
+            press(l, P::Probe(1));
+            press(l, P::Run);
+            for stage in ["surface-a", "surface-b", "surface-c"] {
+                l.gallery.advance(416_666_667);
+                l.rebuild();
+                snap(l, stage, "supercritical phase advance at 50 degrees");
+            }
+            press(l, P::Run);
+            let h = PanelAction(P::Handle(2));
+            drag(l, h, view::center(&l.scene(), h) + Vec3::X * 0.25, |l| {
+                snap(l, "section", "raise the air-side depth gauge")
+            });
+            adjust(l, 2, -5);
+        }
+        if name == "removed" {
+            let h = PanelAction(P::Handle(1));
+            drag(l, h, view::center(&l.scene(), h) + Vec3::X * 0.055, |l| {
+                snap(l, "insert", "insert the middle filter")
+            });
+            for (shift, stage) in [(-18, "aligned"), (9, "bisect"), (9, "cross")] {
+                adjust(l, 0, shift);
+                press(l, P::Probe(1));
+                press(l, P::Sample);
+                snap(
+                    l,
+                    stage,
+                    "sample all three channels on the same angle scale",
+                );
+            }
+        }
+        if name == "minimum" {
+            press(l, P::Probe(1));
+            for (n, label) in [(-10, "white-peak"), (10, "white-dip")] {
+                let h = PanelAction(P::Handle(0));
+                drag(
+                    l,
+                    h,
+                    view::center(&l.scene(), h) + Vec3::X * 0.05 * n as f32,
+                    |l| snap(l, label, "white-light wedge analyzer at thickness marker"),
+                );
+            }
+        }
+        if name == "tilted" {
+            adjust(l, 2, -2);
+            adjust(l, 0, -6);
+            for mode in [0, 1] {
+                if l.gallery.probe != mode {
+                    press(l, P::Probe(mode));
+                }
+                for j in 1..=4 {
+                    let h = PanelAction(P::Handle(0));
+                    let pitch = if mode == 0 { 0.05 } else { 0.10 };
+                    drag(
+                        l,
+                        h,
+                        view::center(&l.scene(), h) + Vec3::X * 3. * pitch,
+                        |l| {
+                            snap(
+                                l,
+                                &format!("mirror-{mode}-{j}"),
+                                "mirror travel in 75 nm increments",
+                            )
+                        },
+                    );
+                    assert_eq!(l.gallery.runs[&i].params[0], 75. * j as f64);
+                }
+                if mode == 0 {
+                    adjust(l, 0, -12);
+                }
+            }
+        }
+        if name == "double-speed" {
+            press(l, P::Probe(1));
+            snap(
+                l,
+                "entry-area",
+                "entering voltage integral against the same pole A",
+            );
+            press(l, P::Skip);
+            press(l, P::Probe(2));
+            snap(l, "exit-area", "leaving half at the end stop");
+            press(l, P::Advance);
+            snap(l, "stopped", "end stop after contact, zero velocity");
+        }
         if i == 10 {
             press(l, P::Reset);
             snap(l, &format!("{name}-start"), "start node exposure");
@@ -1166,7 +1362,7 @@ fn quality_frames() {
                     eyes(stage == "near").map(|(vp, _)| vp * shift * l.placement.matrix());
                 for eye in 0..if matches!(
                     stage,
-                    "default" | "middle" | "replay" | "return" | "card" | "home"
+                    "default" | "middle" | "replay" | "last-sample" | "return" | "card" | "home"
                 ) {
                     2
                 } else {

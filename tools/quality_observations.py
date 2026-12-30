@@ -66,7 +66,13 @@ def archive(data, folder, r):
             value,
             unit,
             "prediction"
-            if key == "WAV-05"
+            if (
+                key == "REL-03"
+                and channel in {"首达位置", "首达时刻", "接收间隔", "频率比"}
+                and next(v for k, v, _ in sample["readings"] if k == "已接收")
+                < (1 if channel.startswith("首达") else 2)
+            )
+            or key == "WAV-05"
             and channel.startswith(("左", "右"))
             and sample["tick"] * r["clock"][0] / r["clock"][1]
             < next(

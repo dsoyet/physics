@@ -346,7 +346,7 @@ impl Tour {
         }
         sequence.push(P::Menu);
         // The slow side must receive two crests before frequency becomes a sample.
-        if i == 12 && self.step == 5 && matches!(g.runs[&i].tick, 300 | 600) {
+        if matches!(i, 12 | 66) && self.step == 5 && matches!(g.runs[&i].tick, 300 | 600) {
             let t = PanelAction(P::Skip);
             input.hands[0] = aimed(lab, view::center(&lab.scene(), t), 0, true);
             self.pressed = true;
@@ -371,7 +371,10 @@ impl Tour {
                         && r.parent == Some((old.run_id, 0))
                 })
             }),
-            5 => g.runs[&i].tick == (g.runs[&i].clock.1 / 4).max(1) * if i == 12 { 3 } else { 1 },
+            5 => {
+                g.runs[&i].tick
+                    == (g.runs[&i].clock.1 / 4).max(1) * if matches!(i, 12 | 66) { 3 } else { 1 }
+            }
             6 => g.runs[&i].samples.len() == 1,
             7 => {
                 !lab.board.beads.is_empty()

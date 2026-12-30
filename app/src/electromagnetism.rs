@@ -223,39 +223,104 @@ fn induction(g: &Gallery, r: &mut Rig) {
     r.block(probe + Z * 0.42, vec3(0.07, 0.045, 0.019), GOLD);
     r.handle(probe + Z * 0.44, 4, GOLD);
     for &(a, b, c) in &f.lines {
-        if a[1] <= -0.14 && b[1] <= -0.14 {
-            r.line(point(a), point(b), c);
-        } else if a[0] == 0. && a[1] == b[1] && a[2] == b[2] && (c == MINT || c == PINK) {
+        if a[0] == 0. && a[1] == b[1] && a[2] == b[2] && (c == MINT || c == PINK) {
             r.line(point(a), point(b), c);
         }
     }
-    if let Some(old) = g
-        .comparisons
-        .get(&24)
-        .and_then(|a| a.frame(g.cursor.unwrap_or(run.tick)).ok())
-    {
-        for &(u, v, c) in old.lines.iter().step_by(3) {
-            if u[1] <= -0.14 && v[1] <= -0.14 && (c == MINT || c == GOLD) {
-                r.line(
-                    point(u) - Z * 0.012,
-                    point(v) - Z * 0.012,
-                    if c == MINT { PINK } else { WHITE },
-                )
+    let t = g.moment() as f64 / 300.;
+    // Same coil and sign conventions as the meter. Position alignment is a
+    // change of abscissa, never a second time integral. Shade measured B only.
+    let half = g.probe;
+    for (j, center) in [-0.454, 0.454].into_iter().enumerate() {
+        let map = |u: f64, y: f64, offset: f32| {
+            vec3(
+                center + 0.805 * (u as f32 - 0.5),
+                -0.36 + y as f32,
+                0.083 + offset,
+            )
+        };
+        r.line(map(0., 0., 0.), map(1., 0., 0.), STEEL);
+        r.label(
+            vec3(center, -0.56, 0.08),
+            0.84,
+            if j == 0 {
+                "时间 0–4 s"
+            } else {
+                "位置 −0.2–0.2 m"
+            },
+            WHITE,
+        );
+        for (reference, params) in [
+            (true, g.comparisons.get(&24).map(|a| &a.params)),
+            (false, Some(p)),
+        ] {
+            let Some(q) = params else { continue };
+            let mut last: Option<[Vec3; 2]> = None;
+            for k in 0..=160 {
+                let u = k as f64 / 160.;
+                let raw_x = if j == 0 {
+                    q[3] + u * 4. * q[0]
+                } else {
+                    0.4 * u - 0.2
+                };
+                if raw_x < q[3] || j == 1 && q[0] == 0. {
+                    continue;
+                }
+                let (e, phi) = em::emf(raw_x.min(0.2), if raw_x > 0.2 { 0. } else { q[0] }, q[1]);
+                let z = if reference { 0.004 } else { 0.012 };
+                let dots = [map(u, 4. * e * q[2], z), map(u, 1360. * phi, z)];
+                if let Some([a, b]) = last {
+                    if !reference || k % 3 == 1 {
+                        r.line(a, dots[0], if reference { PINK } else { MINT });
+                        r.line(b, dots[1], if reference { WHITE } else { GOLD });
+                    }
+                    if j == 0
+                        && !reference
+                        && u * 4. <= t
+                        && raw_x <= 0.2
+                        && ((half == 1 && raw_x <= 0.) || (half == 2 && raw_x > 0.))
+                    {
+                        let mut v = a;
+                        v.y = -0.36;
+                        let mut w = dots[0];
+                        w.y = -0.36;
+                        r.quad([a, v, w, dots[0]].map(|pt| pt - Z * 0.015), 0x357272);
+                    }
+                }
+                last = Some(dots);
             }
         }
+        let u = if j == 0 {
+            t / 4.
+        } else {
+            (x as f64 / 4. + 0.2) / 0.4
+        };
+        r.line(map(u, -0.145, 0.02), map(u, 0.145, 0.02), WHITE);
     }
     r.label(
-        vec3(0.38, -0.587, 0.12),
-        0.85,
-        "0–4 s  青电压 / 金磁通",
-        WHITE,
+        vec3(0.438, -0.66, 0.08),
+        0.94,
+        "A 虚线 · 青电压 金磁通",
+        BLUE,
     );
-    r.label(vec3(-0.50, -0.192, 0.03), 0.84, "A 虚线 · B 实线", BLUE);
     r.arrow(Y * 0.54, Y * 0.54 + X * 0.24, 0.006, WHITE);
     r.label(vec3(-0.175, 0.54, 0.), 0.31, "+ 法向", WHITE);
-    let t = g.moment() as f64 / 300.;
     let [entry, exit] = em::coil_areas(p, t);
-    r.rack(-0.025, "拖磁体 · 每格 0.025 m", WHITE);
+    super::tile(
+        r.b,
+        1.08,
+        -0.025,
+        1.08,
+        ["分段积分 · 选进入", "显示进入 · 选离开", "显示离开 · 收起"][half.min(2) as usize],
+        Some(Probe((half + 1) % 3)),
+        BLUE,
+    );
+    r.label(
+        vec3(-0.45, 0.316, 0.018),
+        0.75,
+        "拖磁体 · 每格 0.025 m",
+        WHITE,
+    );
     // Sample a radial strip clipped to the actual aperture. This local estimate
     // uses the probe reading, not the analytic whole-coil flux.
     let inner = (p[4] - 0.0005).max(0.);
@@ -270,7 +335,7 @@ fn induction(g: &Gallery, r: &mut Rig) {
         GOLD,
     );
     r.label(
-        vec3(-0.442, -0.587, 0.12),
+        vec3(-0.442, -0.66, 0.12),
         0.97,
         format!("探环估计 {:+.3} μWb", area * f.readings[3].1 * 1e6),
         GOLD,
@@ -403,6 +468,13 @@ fn potential(g: &Gallery, r: &mut Rig) {
         let q = at(q);
         r.ball(q, rad as f32, c);
         r.label(q + Z * 0.055, 0.09, if c == PINK { "+" } else { "−" }, INK);
+    }
+    if let Some(a) = g.reference_at_cursor() {
+        let before = at(a.balls[0].0);
+        if before.distance(probe) > 0.045 {
+            r.tube(before - Z * 0.012, before + Z * 0.012, 0.043, 0.03, MINT);
+            r.line(before, probe, STEEL);
+        }
     }
     r.ball(probe, 0.03, GOLD);
     r.rod(probe, probe + Z * 0.37, 0.009, STEEL);

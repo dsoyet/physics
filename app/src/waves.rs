@@ -22,16 +22,16 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let first = (r.b.lines.len(), r.b.tiles.len());
     match g.index {
         8 => {
-            water(&mut r, f, &p);
+            water(&mut r, f, &p, g.probe == 1);
             super::tile(
                 r.b,
                 1.08,
                 -0.149,
                 1.08,
                 if g.probe == 1 {
-                    "收起测线"
+                    "收起测量图"
                 } else {
-                    "实测中垂线"
+                    "两周期实测地图"
                 },
                 Some(Panel::Probe(u16::from(g.probe != 1))),
                 GOLD,
@@ -53,7 +53,34 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     ));
                 }
                 r.rack(-0.283, format!("节点 {nodes}/21 · 峰值 {max:.3} mm"), MINT);
-                r.rack(-0.404, "沿线间距 2 cm · 两周期", WHITE);
+                let map = model::lab::wav::level_map(&recipe.params, t);
+                let pixel =
+                    |x: f32, z: f32| vec3(-0.529 + 0.79 * x, -0.397 - (z - 0.30) * 0.455, 0.548);
+                for (j, row) in map.iter().enumerate() {
+                    for (i, &height) in row.iter().enumerate() {
+                        let c = pixel((i as f32 - 15.) * 0.02, (j + 5) as f32 * 0.02);
+                        let a = Vec3::X * 0.00796;
+                        let v = Vec3::Y * 0.00460;
+                        let scale = (height / 4.).clamp(0., 1.);
+                        let rgb = u32::from_be_bytes([
+                            0,
+                            (10. + 245. * scale) as u8,
+                            (25. + 197. * scale.sqrt()) as u8,
+                            (55. + 104. * (1. - scale)) as u8,
+                        ]);
+                        for tri in [
+                            [c - a - v, c + a - v, c + a + v],
+                            [c - a - v, c + a + v, c - a + v],
+                        ] {
+                            r.b.faces.push((tri.map(|a| r.map(a)), rgb));
+                        }
+                    }
+                }
+                let here = pixel(p[3], p[4]) + Vec3::Z * 0.009;
+                for u in [Vec3::X, Vec3::Y] {
+                    r.line(here - u * 0.026, here + u * 0.026, WHITE);
+                }
+                r.rack(-0.404, "格距 2 cm · 暗至亮 0–4 mm", WHITE);
             }
         }
         9 => pulse(&mut r, f, &p, t as f32),
@@ -110,18 +137,31 @@ fn dial(r: &mut Rig, at: Vec3, angle: f32, size: f32, color: u32, j: usize) {
     r.handle(o + Vec3::Z * 0.026, j, color);
 }
 
-fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
+fn water(r: &mut Rig, f: &Frame, p: &[f32], map: bool) {
     // Keep the 0.51 rad water-plane rotation shared with field.wgsl.
     let q = Quat::from_rotation_x(0.51);
     let at = |x, y, z| q * vec3(x, y, z);
     for &(a, b, c) in &f.lines {
         let (a, b) = (v(a), v(b));
         if a.z > 0.5 {
-            let graph = |u: Vec3| vec3(u.x, -0.402 + (u.y + 0.44) * 0.54, 0.535);
+            let graph = |u: Vec3| {
+                vec3(
+                    if map { u.x * 0.65 + 0.27 } else { u.x },
+                    -0.402 + (u.y + 0.44) * 0.54,
+                    0.535,
+                )
+            };
             r.line(graph(a), graph(b), c);
         } else if a.z < -0.42 && a.y > 0.29 && b.y > 0.29 {
             if c != WHITE {
-                r.arrow(at(a.x, a.y, a.z), at(b.x, b.y, b.z), 0.008, c);
+                let phasor = |v: Vec3| {
+                    vec3(
+                        0.342 + (v.x - p[2] * 2.2) * 1.45,
+                        0.516 + (v.y - 0.36) * 1.45,
+                        0.361,
+                    )
+                };
+                r.arrow(phasor(a), phasor(b), 0.008, c);
             }
         } else {
             r.line(q * a, q * b, c);
@@ -195,10 +235,26 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.block(vec3(0., -0.395, 0.50), vec3(1.64, 0.238, 0.04), 0x122431);
     ticks(r, vec3(-0.75, -0.501, 0.528), vec3(0.75, -0.501, 0.528), 20);
     r.line(vec3(-0.75, -0.402, 0.528), vec3(0.75, -0.402, 0.528), STEEL);
+    // The projected surface can reach local z=0.56 in separated mode.
+    r.block(
+        vec3(-0.021, -0.245, 0.577),
+        vec3(1.46, 0.094, 0.008),
+        0x122431,
+    );
     r.label(
-        vec3(0., -0.247, 0.535),
+        vec3(-0.021, -0.245, 0.587),
         1.42,
-        "两周期水位 ±4 mm   左源 · 右源 · 合成",
+        if map {
+            "实测振幅  /  左右与合成水位 ±4 mm"
+        } else {
+            "两周期水位 ±4 mm   左源 · 右源 · 合成"
+        },
+        WHITE,
+    );
+    r.line(vec3(0.75, -0.492, 0.545), vec3(0.75, -0.312, 0.545), GOLD);
+    r.ball(
+        vec3(0.75, -0.402 + f.readings[3].1 as f32 * 0.042 * 0.54, 0.553),
+        0.012,
         WHITE,
     );
 }
@@ -644,7 +700,7 @@ fn beats(r: &mut Rig, f: &Frame, p: &[f32]) {
         );
         r.ball(cable, 0.024, c);
         r.label(
-            at - Vec3::Y * 0.174,
+            at - Vec3::Y * 0.148 + Vec3::Z * 0.089,
             0.65,
             format!("{:.1} Hz", p[2] + if j == 0 { p[0] } else { 0. }),
             c,

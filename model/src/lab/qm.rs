@@ -208,6 +208,11 @@ pub fn spec(n: u8) -> Spec {
 fn light(p: &[f64], x: f64, phase: f64) -> f64 {
     opt::slit(p[4], p[5], p[6], x, phase, p[0].cos())[0]
 }
+/// Response of the selected finite-width pixel. This scan is a prediction,
+/// independent of the stored random detection counts and point visibility.
+pub fn phase_signal(p:&[f64],angle:f64,phase:f64)->f64{
+    opt::pixel((p[2]-199.5)*0.2,|x|opt::slit(p[4],p[5],p[6],x,phase,angle.cos())[0])
+}
 fn cdf(p: &[f64]) -> [f64; 400] {
     let mut v = 0.;
     let mut a = std::array::from_fn(|j| {

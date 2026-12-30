@@ -340,11 +340,12 @@ impl Recipe {
         }
     }
     pub fn forecast(&self, tick: u64, key: &str) -> bool {
-        if self.experiment != "WAV-05" {
-            return false;
-        }
         let time = self.clock.0 * tick as f64 / self.clock.1 as f64;
-        wav::forecast(&self.params, time, key)
+        match self.experiment.as_str() {
+            "WAV-05" => wav::forecast(&self.params, time, key),
+            "REL-03" => rel::forecast(self.params[0], time * 1e9, key),
+            _ => false,
+        }
     }
     pub fn csv(&self) -> String {
         let mut out = String::from("experiment,run_id,sample_id,tick,channel,value,unit,origin\n");
@@ -382,6 +383,20 @@ fn no_future_event_disclosure() {
     assert!(wave.csv().contains("prediction"));
     let e = crate::mentor::Evidence::selected(&wave, 1, 1, false).unwrap();
     assert!(e.samples.iter().all(|v| !v.name.ends_with("探头")));
+    let mut observer = Recipe::new(66, 3, protocol::Source::Headless).unwrap();
+    observer.params[0] = -0.6;
+    observer.tick = 180;
+    observer.measure().unwrap();
+    assert!(observer.forecast(180, "接收间隔"));
+    assert!(!observer.forecast(180, "首达时刻"));
+    assert!(!observer.forecast(255, "频率比"));
+    assert!(observer.csv().contains("prediction"));
+    let e = crate::mentor::Evidence::selected(&observer, 1, 1, false).unwrap();
+    assert!(
+        e.samples
+            .iter()
+            .all(|v| !matches!(v.name.as_str(), "接收间隔" | "频率比"))
+    );
     let mut decay = Recipe::new(82, 2, protocol::Source::Headless).unwrap();
     decay.measure().unwrap();
     assert!(!decay.csv().contains("首个寿命"));

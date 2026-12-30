@@ -486,7 +486,29 @@ fn chsh(g: &Gallery, r: &mut Rig) {
         r.label(q - Y * 0.158, 0.35, format!("{name}{latch}"), WHITE);
     }
     let cells = &f.readings[f.readings.len() - 16..];
-    for j in 0..4 {
+    if blind {
+        for j in 0..2 {
+            let pair = &cells[8 * j..8 * j + 8];
+            let n = pair.iter().map(|q| q.1).sum::<f64>();
+            let votes = pair
+                .iter()
+                .enumerate()
+                .filter(|(k, _)| k % 4 < 2)
+                .map(|(_, q)| q.1)
+                .sum::<f64>();
+            r.label(
+                vec3(-0.45 + j as f32 * 0.9, -0.175, 0.07),
+                0.84,
+                if n > 0. {
+                    format!("甲{} · 正 {votes:.0} / {n:.0}   {:.3}", j + 1, votes / n)
+                } else {
+                    format!("甲{} · 暂无计数", j + 1)
+                },
+                MINT,
+            );
+        }
+    }
+    for j in 0..if blind { 0 } else { 4 } {
         let x = -0.67 + 0.45 * j as f32;
         let counts = &cells[j * 4..j * 4 + 4];
         let n = counts.iter().map(|q| q.1).sum::<f64>();
@@ -503,8 +525,9 @@ fn chsh(g: &Gallery, r: &mut Rig) {
             format!("甲+ {}", freq(1)),
             MINT,
         );
-        if blind {
-            continue;
+        if n > 0. {
+            let e = (counts[0].1 + counts[3].1 - counts[1].1 - counts[2].1) / n;
+            r.label(vec3(x, -0.554, 0.064), 0.425, format!("关联 {e:+.3}"), GOLD);
         }
         r.label(
             vec3(x, -0.449, 0.064),
@@ -566,11 +589,15 @@ fn chsh(g: &Gallery, r: &mut Rig) {
         };
         r.rack(
             -0.18,
-            format!(
-                "#{count}  第{}组  甲{:+}  乙{result}",
-                group + 1,
-                1 - 2 * l as i32
-            ),
+            if blind {
+                format!("#{count}  甲{:+}", 1 - 2 * l as i32)
+            } else {
+                format!(
+                    "#{count}  第{}组  甲{:+}  乙{result}",
+                    group + 1,
+                    1 - 2 * l as i32
+                )
+            },
             MINT,
         );
     }

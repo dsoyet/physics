@@ -49,7 +49,7 @@ def tour(root):
                     {"params": [0.0]},
                     {
                         "params": [1.0],
-                        "tick": 900 if k == "WAV-05" else 300,
+                        "tick": 900 if k in {"WAV-05", "REL-03"} else 300,
                         "readings": readings,
                     },
                 ],
@@ -57,7 +57,7 @@ def tour(root):
                     "experiment": k,
                     "params": [1.0],
                     "clock": [4.0, 1200, "s"],
-                    "tick": 900 if k == "WAV-05" else 300,
+                    "tick": 900 if k in {"WAV-05", "REL-03"} else 300,
                     "samples": [{"readings": readings}],
                 },
             }

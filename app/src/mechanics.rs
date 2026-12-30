@@ -715,7 +715,12 @@ fn double(g: &Gallery, r: &mut Rig) {
         let (a, b) = (point(a), point(b));
         let z = -0.072;
         if c == WHITE {
-            r.line(a, b, WHITE);
+            // Fit the 10⁻⁶ m lower limit above the independent time labels.
+            let plot = |mut p: Vec3| {
+                p.y = -0.42 + (p.y + 0.43) * 0.56;
+                p
+            };
+            r.line(plot(a), plot(b), WHITE);
         } else if (b.distance(a) - 0.225).abs() > 1e-5 {
             r.line(
                 a + Z * z,
@@ -738,7 +743,7 @@ fn double(g: &Gallery, r: &mut Rig) {
     }
     r.dial(vec3(-0.72, 0.25, 0.), 1, g.runs[&6].params[1] as f32, GOLD);
     r.label(vec3(-0.72, 0.42, 0.), 0.41, "初角", GOLD);
-    let threshold = -0.43 + 0.015 * 0.1_f32.ln();
+    let threshold = -0.42 + 0.015 * 0.56 * 0.1_f32.ln();
     for j in 0..24 {
         let x = -0.70 + j as f32 * 1.4 / 24.;
         r.line(vec3(x, threshold, 0.), vec3(x + 0.025, threshold, 0.), GOLD);
@@ -845,7 +850,10 @@ fn attractor(g: &Gallery, r: &mut Rig) {
         BLUE,
     );
     r.rack(0.18, "无量纲状态空间 · 非粒子路径", WHITE);
-    r.rack(0.04, "拖截面转法向，正穿亮点", GOLD);
+    let q = f.balls[0].0;
+    let (sin, cos) = p[2].sin_cos();
+    let side = cos * q[0] / 0.023 + sin * q[1] / 0.017;
+    r.rack(0.04, format!("法向投影 {side:+.3} · 正穿亮点"), GOLD);
     r.rack(-0.10, format!("已正穿  {} 次", f.balls.len() - 2), MINT);
     if let Some(dt) = sample(f, "正穿间隔") {
         r.rack(-0.23, format!("正穿间隔  {dt:.4}"), GOLD);

@@ -563,7 +563,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
                 if i + 64 >= count {
                     f.ball(
                         [
-                            (i % 64) as f64 * 0.024 - 0.75,
+                            (i - count.saturating_sub(64)) as f64 * 0.024 - 0.75,
                             if left { 0.5 } else { -0.5 },
                             0.32,
                         ],

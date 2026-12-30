@@ -313,10 +313,10 @@ fn pulses(g: &Gallery, r: &mut Rig) {
     for j in 0..=time.floor() as usize {
         let x = -0.58 + 0.12 * (time as f32 - j as f32);
         r.label(
-            vec3(x, 0.077 + 0.067 * (j % 2) as f32, 0.081),
+            vec3(x, 0.336 + 0.086 * (j % 2) as f32, 0.276),
             0.116,
             format!("{}", j + 1),
-            BLUE,
+            WHITE,
         );
     }
     r.label(
