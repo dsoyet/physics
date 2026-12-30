@@ -168,32 +168,43 @@ impl Station {
     fn record(&mut self, r: &Recipe) -> Result<()> {
         self.tap(P(Run))?;
         self.wait(((r.tick * 10_000_000_000).div_ceil(r.clock.1)) as i64);
-        self.tap(P(Run))?;
+        if r.tick < r.clock.1 {
+            self.tap(P(Run))?;
+        }
         self.tap(P(Sample))?;
         let s = self.rest().scene;
         ensure!(s.message.contains("已记录 #1"), "sampling {}", s.message);
         Ok(())
     }
-    fn compare(&mut self, i: usize, id: &str, path: &Path) -> Result<Value> {
+    fn compare(
+        &mut self,
+        i: usize,
+        id: &str,
+        path: &Path,
+        variant: Option<(usize, i32)>,
+    ) -> Result<Value> {
         self.tap(P(Menu))?;
         self.tap(P(Domain(i / 8)))?;
         self.tap(P(Open(i)))?;
         let file: Value = serde_json::from_slice(&fs::read(format!("dist/paths/{id}.json"))?)?;
-        let a: Recipe = serde_json::from_value(file["a"].clone())?;
+        let mut a: Recipe = serde_json::from_value(file["a"].clone())?;
+        if variant.is_some() && matches!(id, "QM-01" | "QO-01" | "AST-01") {
+            a.tick = a.clock.1;
+        }
         let b: Recipe = serde_json::from_value(file["b"].clone())?;
         let (s, _) = lookup(i).unwrap();
-        let j = usize::from(id == "HEP-06");
+        let j = variant.map_or(usize::from(id == "HEP-06"), |v| v.0);
         let p = &s.params[j];
         let n = (b.params[0] - a.params[0]) / s.params[0].step;
         ensure!((n.abs() - 1.).abs() < 1e-7 && a.params[1..] == b.params[1..]);
-        let delta = if j == 1 { 0.05 } else { n as f32 * 0.05 };
+        let delta = variant.map_or(if j == 1 { 1. } else { n as f32 }, |v| v.1 as f32) * 0.05;
         let preview = self.drag(id, j, delta, true)?;
         ensure!(preview.contains(p.name), "overlap {preview}");
         self.record(&a)?;
         self.tap(P(Compare))?;
         let changed = self.drag(id, j, delta, false)?;
         ensure!(changed.contains(p.name), "occluded {changed}");
-        self.record(&b)?;
+        self.record(if variant.is_some() { &a } else { &b })?;
         self.tap(P(Save))?;
         let start = Instant::now();
         while self.rest().scene.message != "已保存配方与模拟读数" {
@@ -217,6 +228,23 @@ impl Station {
             actual.len() == 2 && actual[1].parent == Some((actual[0].run_id, a.tick)),
             "branch"
         );
+        if let Some((field, steps)) = variant {
+            let mut params = a.params.clone();
+            params[field] += p.step * steps as f64;
+            for (r, expected) in actual.iter().zip([&a.params, &params]) {
+                ensure!(
+                    &r.params == expected
+                        && r.seed == a.seed
+                        && r.tick == a.tick
+                        && r.samples.len() == 1
+                        && r.samples[0].tick == a.tick,
+                    "unexpected change"
+                );
+            }
+            return Ok(
+                json!({"id":id,"field":field,"control":p.name,"steps":steps,"preview":preview,"a":actual[0],"b":actual[1]}),
+            );
+        }
         for (idx, (r, exp)) in actual.iter().zip([&a, &b]).enumerate() {
             if id == "HEP-06" && idx == 1 {
                 // The spatial dial selects the mode, not the mass button.
@@ -246,6 +274,39 @@ fn main() -> Result<()> {
     let root = PathBuf::from("dist/controls");
     fs::create_dir_all(&root)?;
     let args = std::env::args().skip(1).collect::<Vec<_>>();
+    if args.first().is_some_and(|arg| arg == "contrast") {
+        // Frozen scenarios from experiments/ and coverage.md. Distinct directories preserve raw evidence.
+        for (label, field, steps) in [
+            ("WAV-01", 0, 12),
+            ("OPT-01", 0, 2),
+            ("EM-01", 1, -1),
+            ("QM-01", 0, 6),
+            ("QO-01", 0, 10),
+            ("QO-01-polar", 1, 6),
+            ("REL-01", 0, -12),
+            ("AST-01", 0, -2),
+        ] {
+            if args.len() > 1 && !args[1..].iter().any(|k| k == label) {
+                continue;
+            }
+            let id = label.trim_end_matches("-polar");
+            let path = root.join("contrast").join(label);
+            fs::create_dir_all(&path)?;
+            ensure!(!path.join("report.json").exists(), "existing {label}");
+            let mut rig = Station {
+                lab: Lab::new(path.clone(), false),
+                now: 1_000_000,
+            };
+            rig.rest();
+            let i = CATALOG.iter().position(|c| c.0 == id).unwrap();
+            let data = rig
+                .compare(i, id, &path, Some((field, steps)))
+                .with_context(|| label)?;
+            fs::write(path.join("report.json"), serde_json::to_vec_pretty(&data)?)?;
+            println!("{label} {}", data["b"]["tick"]);
+        }
+        return Ok(());
+    }
     let mut failed = vec![];
     for (i, &(id, _)) in CATALOG.iter().enumerate() {
         if !args.is_empty() && !args.iter().any(|s| s == id) {
@@ -262,7 +323,7 @@ fn main() -> Result<()> {
         let res = if i == 0 {
             rig.gates()
         } else {
-            rig.compare(i, id, &path)
+            rig.compare(i, id, &path, None)
         };
         match res {
             Ok(value) => fs::write(path.join("report.json"), serde_json::to_vec_pretty(&value)?)?,

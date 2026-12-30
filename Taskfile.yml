@@ -52,6 +52,7 @@ tasks:
       - cargo run --locked --release -p model --example interference
       - uv run --no-project python tools/interference.py
   coincidence: cargo run --locked -p model --example coincidence -- {{.CLI_ARGS}}
+  contrast: uv run --no-project python tools/contrast.py
   controls: cargo run --locked -p app --example controls -- {{.CLI_ARGS}}
   feedback: cargo run --locked -p model --example feedback -- {{.CLI_ARGS}}
   handout: cargo run --locked -p model --example handout -- {{.CLI_ARGS}}
