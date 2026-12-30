@@ -5,7 +5,7 @@
   "roots": 1,
   "interventions": 0,
   "tokens": null,
-  "sequence": 1,
+  "sequence": 2,
   "requirements": {
     "ACT-01": {
       "result": "未测",
@@ -1210,7 +1210,7 @@
       "next": "specs/acceptance/full.md"
     },
     "F01": {
-      "status": "running",
+      "status": "partial",
       "depends": [
         "F00"
       ],
@@ -1219,7 +1219,7 @@
       "next": "specs/contracts/runtime.md"
     },
     "F02": {
-      "status": "pending",
+      "status": "running",
       "depends": [
         "F01"
       ],
@@ -1342,7 +1342,7 @@
       "next": "specs/domains/mechanics.md"
     },
     "W01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1354,7 +1354,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1366,7 +1366,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1378,7 +1378,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1390,7 +1390,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1402,7 +1402,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1414,7 +1414,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1426,7 +1426,7 @@
       "next": "specs/domains/waves.md"
     },
     "E-WAV-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2112,7 +2112,7 @@
       "next": "specs/domains/relativity.md"
     },
     "E-MAT-01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2124,7 +2124,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2136,7 +2136,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2148,7 +2148,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2160,7 +2160,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2172,7 +2172,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2184,7 +2184,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2196,7 +2196,7 @@
       "next": "specs/domains/matter.md"
     },
     "E-MAT-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -3701,6 +3701,6 @@
       "设备": "未测"
     }
   },
-  "code": "ddced5a7e1678c157b8fd49bbea3ab6c4d27de12",
-  "time": "2026-12-31T03:21:52+08:00"
+  "code": "0dfe86fef684cc96ec1dd8a8a71c5a632355c77a",
+  "time": "2026-12-31T03:25:37+08:00"
 }
