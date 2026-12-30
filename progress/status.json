@@ -5,7 +5,7 @@
   "roots": 1,
   "interventions": 0,
   "tokens": null,
-  "sequence": 4,
+  "sequence": 5,
   "requirements": {
     "ACT-01": {
       "result": "未测",
@@ -2969,7 +2969,7 @@
       "next": "specs/milestones/M05.md"
     },
     "EXT-01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -2987,7 +2987,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -3005,7 +3005,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -3023,7 +3023,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A01"
       ],
@@ -3032,7 +3032,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -3041,7 +3041,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-09": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A01"
       ],
@@ -3050,7 +3050,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-10": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A01"
       ],
@@ -3059,7 +3059,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-11": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A02"
       ],
@@ -3068,7 +3068,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-12": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A02"
       ],
@@ -3077,7 +3077,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-13": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A02"
       ],
@@ -3086,7 +3086,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-14": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "A02"
       ],
@@ -3095,7 +3095,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-15": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "T01",
         "A02"
@@ -3105,7 +3105,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-16": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "T02",
         "A01"
@@ -3115,7 +3115,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-17": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -3124,7 +3124,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-18": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "T01"
       ],
@@ -3133,7 +3133,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-19": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "T02"
       ],
@@ -3142,7 +3142,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-20": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "T02"
       ],
@@ -3151,7 +3151,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-21": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -3160,7 +3160,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-22": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "T01"
       ],
@@ -3169,7 +3169,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-23": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -3178,7 +3178,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-24": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "EXT-23"
       ],
@@ -3277,7 +3277,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-35": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -3286,7 +3286,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-36": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F02"
       ],
@@ -3295,7 +3295,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "Q01": {
-      "status": "running",
+      "status": "partial",
       "depends": [
         "F02",
         "F03",
@@ -4181,6 +4181,6 @@
       "设备": "未测"
     }
   },
-  "code": "664f998dbde2f4cbe73266515210268a34435dcc",
-  "time": "2026-12-31T03:42:49+08:00"
+  "code": "268b42daad50611626c1f65390acfe9fc5439e84",
+  "time": "2026-12-31T03:46:51+08:00"
 }
