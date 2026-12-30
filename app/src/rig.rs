@@ -265,8 +265,8 @@ mod tests {
     #[test]
     fn projectile_and_orbit_follow_the_same_clock_as_their_samples() {
         let (g, b) = frame(1, 300);
-        let release = Quat::from_rotation_x(0.23) * Quat::from_rotation_y(0.16);
-        let position = release.inverse() * local(b.solids[0].0);
+        let release = Quat::from_rotation_x(0.32) * Quat::from_rotation_y(-0.49);
+        let position = release.inverse() * local(b.solids[b.solids.len() - 2].0);
         assert!(((position.x + 0.72) / 0.48 - 0.25).abs() < 1e-6);
         assert!(((position.y + 0.48) / 0.5 - (1. - 4.905 * 0.25_f32.powi(2))).abs() < 1e-6);
         assert_eq!(g.runs[&1].samples[0].readings[1].1, 0.25);

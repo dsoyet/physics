@@ -91,6 +91,16 @@ fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
         ellipsoid(r, center, Vec3::splat(radius), WHITE);
         let sigma = (1.380649e-23 * p[1] / (6.64e-27 * if j == 0 { 1. } else { p[0] })).sqrt();
         let bin = (radius / 0.00011 / sigma * 4.).floor().min(19.) as usize;
+        r.rack(
+            -0.02 - j as f32 * 0.15,
+            format!(
+                "{}箱  {:.0}–{:.0} m/s",
+                if j == 0 { "甲" } else { "乙" },
+                bin as f32 * sigma * 0.25,
+                (bin + 1) as f32 * sigma * 0.25
+            ),
+            col,
+        );
         let mut k = 0;
         for &(a, b, c) in &f.lines {
             if c != col {
@@ -127,7 +137,7 @@ fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             col,
         );
         r.label(
-            center + vec3(0., 0.446, 0.12),
+            center + vec3(0., 0.446, 0.36),
             0.84,
             if j == 0 {
                 "甲 · 等温设定"
@@ -205,7 +215,7 @@ fn compression(r: &mut Rig, f: &Frame, p: &[f32]) {
             GOLD,
         );
         r.label(
-            vec3(x, 0.597, 0.087),
+            vec3(x + 0.07, 0.621, 0.30),
             0.847,
             if j == 0 { "恒温热浴" } else { "绝热层" },
             col,
@@ -214,15 +224,24 @@ fn compression(r: &mut Rig, f: &Frame, p: &[f32]) {
     particles(r, f, Vec3::ZERO, 1.);
     for &(a, b, c) in &f.lines {
         if a[2] < 0. {
-            r.line(point(a), point(b), c);
+            let map = |v| {
+                let v = point(v);
+                vec3(
+                    (v.x - 0.5 * v.x.signum()) * 1.72 + 1.75,
+                    -0.5 + 0.40 * (v.y + 0.44),
+                    0.17,
+                )
+            };
+            r.line(map(a), map(b), c);
         }
     }
     r.label(
         vec3(0., -0.58, 0.174),
         1.74,
-        "准静态 · 金线为目标体积 · 背侧阴影为功",
+        "准静态 · 金线为目标体积 · 右侧为功",
         GOLD,
     );
+    r.rack(-0.05, "压比 / 体积比   青等温 · 粉绝热", WHITE);
     r.rack(0.28, format!("等温放热 {:.0} J", f.readings[3].1), MINT);
     r.rack(0.123, format!("绝热输入 {:.0} J", f.readings[4].1), PINK);
 }

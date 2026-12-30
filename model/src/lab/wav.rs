@@ -242,6 +242,13 @@ pub(super) fn path(f: &mut Frame, n: usize, color: u32, at: impl Fn(f64) -> Poin
     }
 }
 
+fn arrival(p:&[f64],j:f64,side:f64)->f64{
+    j/p[1]+(28.-side*p[0]*j/p[1])/340.
+}
+pub(super) fn forecast(p:&[f64],time:f64,key:&str)->bool{
+    let side=if key.starts_with('右'){1.}else if key.starts_with('左'){-1.}else{return false};
+    time<arrival(p,if key.ends_with("首达"){0.}else{1.},side)
+}
 pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
     let mut f = Frame::default();
     let k = p[0];
@@ -434,7 +441,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
         }
 
         5 => {
-            let arrival = |j: f64, side: f64| j / x + (28. - side * k * j / x) / 340.;
+            let arrival = |j: f64, side: f64| arrival(p,j,side);
             for s in [1., -1.] {
                 f.read(
                     if s > 0. { "右探头" } else { "左探头" },

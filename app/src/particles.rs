@@ -41,7 +41,12 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 let grip = point(a) + X * (if j == 0 { -0.19 } else { 0.19 }) + Z * 0.085;
                 r.block(grip, vec3(0.124, 0.046, 0.06), COPPER);
                 r.handle(grip + Z * 0.04, j, GOLD);
-                r.label(grip + Y * 0.068, 0.24, format!("n={}", p[j]), WHITE)
+                r.label(
+                    grip + Y * 0.106 + Z * 0.06,
+                    0.24,
+                    format!("n={}", p[j]),
+                    WHITE,
+                )
             }
             for j in 0..=20 {
                 let a = at(0.10 + 0.0385 * j as f32, -0.27);
@@ -53,6 +58,15 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 format!("发射窗  {:.1} nm", sample(f, "真空波长").unwrap()),
                 GOLD,
             );
+            let wavelength = |n: f64| 1240. / (13.6 * (1. / p[1].powi(2) - 1. / n.powi(2)));
+            for n in [12., 3.] {
+                r.label(
+                    at(if n == 12. { 0.16 } else { 0.82 }, 0.345),
+                    0.38,
+                    format!("{:.1} nm", wavelength(n)),
+                    WHITE,
+                );
+            }
             r.rack(0.25, "横轴 · 真空波长向右增大", BLUE);
             r.rack(
                 0.11,
@@ -83,7 +97,9 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             let axis = (lens - o - Z * 0.11).normalize();
             r.tube(lens - axis * 0.1, lens + axis * 0.04, 0.059, 0.036, COPPER);
             r.handle(lens + Z * 0.07, 1, MINT);
-            r.dial(o - Z * 0.01 + Z * 0.1, 0, p[0] as f32 * 10., GOLD);
+            r.dial(vec3(-0.84, -0.43, 0.12), 0, p[0] as f32 * 10., GOLD);
+            r.label(vec3(-0.45, -0.46, 0.12), 0.48, "磁场 / 转镜筒", GOLD);
+            r.rack(0.13, "中央 π · 两侧 σ 分量", WHITE);
             r.block(vec3(0.47, -0.16, -0.05), vec3(0.94, 0.54, 0.045), INK);
             trace(&mut r);
             for k in -1..=1 {
@@ -109,6 +125,14 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.dial(vec3(-0.84, -0.53, 0.1), 0, p[0] as f32, GOLD);
             r.handle(vec3(0.09, 0.5, 0.07), 1, MINT);
             r.label(at(-0.53, 0.51), 0.9, "阵列示例 256 / 4096", WHITE);
+            if let Some(t) = sample(f, "首个寿命") {
+                r.rack(-0.20, format!("阵列 1 号 {:.3} μs", t * 1e6), GOLD);
+            } else {
+                r.rack(-0.20, "阵列 1 号尚未衰变", WHITE);
+            }
+            if let Some(v) = sample(f, "半对数斜率") {
+                r.rack(-0.36, format!("斜率 {:.3e} /s", v), MINT);
+            }
             r.rack(0.24, "存活率  /  时间 0–6 μs", MINT);
             r.rack(0.10, "蓝线 95% 近似区间", BLUE);
             r.rack(-0.04, "金线为指数模型", GOLD);
@@ -125,9 +149,25 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 let u = point(a);
                 let v = point(b);
                 if u == o {
-                    r.arrow(u, v, 0.011, c)
+                    r.arrow(u, v, 0.011, c);
+                    if hist {
+                        r.label(
+                            v + Y * 0.055,
+                            0.13,
+                            if c == GOLD { "μ+" } else { "μ−" },
+                            WHITE,
+                        )
+                    }
                 } else if hist && v.y > u.y {
-                    r.block((u + v) * 0.5, vec3(0.70 / p[1] as f32, v.y - u.y, 0.11), c)
+                    let count = ((v.y - u.y) * sample(f, "总数").unwrap() as f32).round();
+                    let h = count * 0.033;
+                    r.block(u + Y * (h / 2.), vec3(0.70 / p[1] as f32, h, 0.11), c);
+                    r.label(
+                        u + Y * (h + 0.06) + Z * 0.061,
+                        0.12,
+                        format!("{count}"),
+                        WHITE,
+                    );
                 }
             }
             if hist {
@@ -136,7 +176,49 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.dial(vec3(-0.86, 0.44, 0.13), 0, p[0] as f32 * 3., MINT);
                 r.dial(vec3(-0.15, 0.44, 0.13), 3, p[3] as f32 * 0.2, GOLD);
                 r.label(at(0.49, 0.56), 0.87, "合成事例 70–110 GeV", WHITE);
+                for k in 0..=4 {
+                    r.label(
+                        at(0.09 + k as f32 * 0.2, 0.36),
+                        0.178,
+                        format!("{}", 70 + 10 * k),
+                        WHITE,
+                    );
+                }
+                if let Some(m) = sample(f, "重建质量") {
+                    r.rack(0.10, format!("事例 {:.0}   质量 {m:.2} GeV", p[3]), WHITE);
+                    for (j, who) in ["一", "二"].iter().enumerate() {
+                        let a = ["能量", "横向", "竖向", "纵向"]
+                            .map(|k| sample(f, &format!("{k}{who}")).unwrap());
+                        r.rack(
+                            -0.04 - 0.134 * j as f32,
+                            format!(
+                                "{}  {:.1}  {:.1}  {:.1}  {:.1}",
+                                if j == 0 { "μ+" } else { "μ−" },
+                                a[0],
+                                a[1],
+                                a[2],
+                                a[3]
+                            ),
+                            if j == 0 { GOLD } else { MINT },
+                        );
+                    }
+                    r.rack(-0.33, "E  /  px  /  py  /  pz   GeV", WHITE);
+                }
             } else {
+                r.label(at(-0.79, 0.18), 0.32, "母质量", GOLD);
+                r.label(at(0.79, 0.18), 0.32, "换系", BLUE);
+                if let Some(m) = sample(f, "重建质量") {
+                    r.rack(0.15, format!("重建质量 {m:.3} GeV"), WHITE);
+                    let e = sample(f, "能量一").unwrap() + sample(f, "能量二").unwrap();
+                    r.rack(0., format!("总能量 {e:.3} GeV"), MINT);
+                    let mut y = -0.14;
+                    for k in ["横向", "竖向", "纵向"] {
+                        let total = sample(f, &format!("{k}一")).unwrap()
+                            + sample(f, &format!("{k}二")).unwrap();
+                        r.rack(y, format!("{k}和 {total:+.3} GeV"), GOLD);
+                        y -= 0.124;
+                    }
+                }
                 r.dial(at(-0.79, 0.), 0, p[0] as f32, GOLD);
                 r.dial(at(0.79, 0.), 1, p[1] as f32 * 3., BLUE);
                 if f.handles.len() > 1 {
@@ -195,9 +277,12 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.rack(0.01, "下方金箭头 · 边界流量", GOLD);
         }
         87 => {
-            let tilt = Quat::from_rotation_x(0.42);
+            let tilt = Quat::from_rotation_x(1.02);
             let map = |a| tilt * point(a);
             for (j, &(a, b, c)) in f.lines.iter().enumerate() {
+                if a[2] > 0.14 && a[0].abs() < 0.31 {
+                    continue;
+                }
                 let [u, v] = if j < 44 {
                     let z = vec3(0., a[1] as f32, 0.);
                     [tilt * z, tilt * z]

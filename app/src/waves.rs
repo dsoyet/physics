@@ -83,7 +83,7 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
     for &(a, b, c) in &f.lines {
         let (a, b) = (v(a), v(b));
         if a.z > 0.5 {
-            let graph = |u: Vec3| vec3(u.x, -0.493 + (u.y + 0.44) * 0.63, 0.275);
+            let graph = |u: Vec3| vec3(u.x, -0.493 + (u.y + 0.44) * 0.63, 0.584);
             r.line(graph(a), graph(b), c);
         } else if a.z < -0.42 && a.y > 0.29 && b.y > 0.29 {
             if c != WHITE {
@@ -118,7 +118,8 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
         r.rod(foot, at(x, 0.18, -0.43), 0.023, WHITE);
         r.rod(at(x, 0.09, -0.43), at(x, 0.175, -0.43), 0.071, col);
         r.tube(foot, foot + Vec3::Z * 0.061, 0.063, 0.039, BRASS);
-        r.handle(foot + Vec3::Z * 0.093, j, col);
+        r.rod(foot, foot + Vec3::Z * 0.163, 0.012, BRASS);
+        r.handle(foot + Vec3::Z * 0.196, j, col);
     }
     let mid = 1.1 * (p[1] + p[2]);
     for j in 0..14 {
@@ -128,8 +129,8 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
     let pin = q * v(f.handles[2].0);
     let cross = vec3(pin.x, 0.426, 0.22);
     r.rod(
-        vec3(-0.7, 0.426, 0.22),
-        vec3(0.7, 0.426, 0.22),
+        vec3(-0.52, 0.426, 0.22),
+        vec3(0.52, 0.426, 0.22),
         0.013,
         STEEL,
     );
@@ -145,8 +146,8 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
     r.block(lever, vec3(0.095, 0.075, 0.09), MINT);
     r.handle(lever + 0.06 * Vec3::Z, 5, MINT);
     r.label(vec3(0.84, -0.232, 0.502), 0.24, "分层", MINT);
-    dial(r, vec3(0.805, 0.44, 0.065), p[0], 0.116, PINK, 0);
-    r.label(vec3(0.79, 0.615, 0.16), 0.3, "相位", PINK);
+    dial(r, vec3(0.68, 0.40, 0.40), p[0], 0.116, PINK, 0);
+    r.label(vec3(0.68, 0.58, 0.40), 0.3, "相位", PINK);
     r.label(
         vec3(-0.33, 0.58, 0.215),
         1.09,
@@ -157,13 +158,13 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
         },
         GOLD,
     );
-    r.block(vec3(0., -0.494, 0.24), vec3(1.64, 0.255, 0.04), 0x122431);
-    ticks(r, vec3(-0.75, -0.588, 0.269), vec3(0.75, -0.588, 0.269), 20);
-    r.line(vec3(-0.75, -0.493, 0.269), vec3(0.75, -0.493, 0.269), STEEL);
+    r.block(vec3(0., -0.494, 0.55), vec3(1.64, 0.255, 0.04), 0x122431);
+    ticks(r, vec3(-0.75, -0.588, 0.578), vec3(0.75, -0.588, 0.578), 20);
+    r.line(vec3(-0.75, -0.493, 0.578), vec3(0.75, -0.493, 0.578), STEEL);
     r.label(
-        vec3(0., -0.343, 0.275),
+        vec3(0., -0.343, 0.584),
         1.42,
-        "两周期水位 / mm   左源 · 右源 · 合成",
+        "两周期水位 ±4 mm   左源 · 右源 · 合成",
         WHITE,
     );
 }
@@ -178,7 +179,7 @@ fn pulse(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             match c {
                 MINT => vec3(u.x, u.y, 0.19),
                 BLUE => vec3(u.x, 0.38 + u.y * 0.65, -0.15),
-                _ => vec3(u.x, -0.324 + u.y * 0.6, -0.15),
+                _ => vec3(u.x, -0.36 + u.y * 0.45, 0.34),
             }
         };
         if c == MINT {
@@ -187,9 +188,19 @@ fn pulse(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
             r.line(map(a), map(b), c);
         }
     }
-    for (y, s, c) in [(0.38, "入射  →", BLUE), (-0.324, "反射  ←", PINK)] {
+    for (y, s, c) in [(0.38, "入射  →", BLUE), (-0.36, "反射  ←", PINK)] {
         r.line(vec3(-0.8, y, -0.16), vec3(0.8, y, -0.16), STEEL);
-        r.label(vec3(-0.62, y + 0.095, -0.10), 0.41, s, c);
+        r.label(
+            vec3(-0.60, if y < 0. { -0.497 } else { y + 0.095 }, 0.342),
+            0.41,
+            s,
+            c,
+        );
+    }
+    if let Some((a, _, _)) = f.lines.iter().find(|line| line.2 == MINT) {
+        let pin = vec3(-0.8, a[1] as f32, 0.19);
+        r.rod(vec3(-0.8, -0.17, 0.19), pin, 0.021, BRASS);
+        r.ball(pin, 0.026, GOLD);
     }
     let post = vec3(0.8, -0.215, 0.19);
     r.block(vec3(0., -0.227, 0.13), vec3(1.8, 0.054, 0.22), DARK);
@@ -386,7 +397,9 @@ fn doppler(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
     }
     // Every spherical section retains its own emission centre, including on seek.
     for &(a, b, c) in &f.lines {
-        r.line(v(a), v(b), c);
+        if a[1].min(b[1]) >= -0.18 {
+            r.line(v(a), v(b), c);
+        }
     }
     r.block(source - Vec3::Y * 0.187, vec3(0.195, 0.064, 0.243), GOLD);
     r.block(source - Vec3::Y * 0.09, vec3(0.155, 0.143, 0.155), DARK);

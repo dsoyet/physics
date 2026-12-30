@@ -31,6 +31,18 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         )
     }
     let mut balls = true;
+    // The same affine scale applies to both sectors including their common focus.
+    let sector = |p| vec3(0.49, -0.08, 0.) + (point(p) - X * 0.13) * 0.49;
+    // Convert the solver's peak-relative samples to a fixed physical axis.
+    let spectrum = |p| {
+        let mut u = point(p);
+        if matches!(g.index, 92 | 95) && u.x > 0. {
+            let lambda = (0.15 + 4. * (u.x - 0.06) / 0.84) * sample(f, "峰波长").unwrap() as f32;
+            u.x = 0.06 + 0.84 * lambda / if g.index == 92 { 4.1e-6 } else { 0.025 };
+            u.y = -0.4 + 0.82 * ((u.y + 0.4).max(0.) / 0.82).sqrt();
+        }
+        u
+    };
     match g.index {
         88 => {
             let pivot = at(-0.51, 0.);
@@ -38,8 +50,22 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.block(vec3(-0.5, 0.5, -0.02), vec3(0.84, 0.14, 0.02), INK);
             r.tube(pivot - Z * 0.04, pivot, 0.40, 0.385, COPPER);
             r.rod(pivot - X * 0.415, pivot + X * 0.415, 0.009, STEEL);
-            r.dial(vec3(-0.83, -0.41, 0.17), 0, p[0] as f32, GOLD);
-            r.dial(vec3(-0.17, -0.41, 0.17), 1, (p[1] / 6000.) as f32, BLUE);
+            r.dial(
+                vec3(-0.83, -0.41, 0.17),
+                0,
+                if p[2] > 0.5 { p[0] as f32 } else { 0. },
+                GOLD,
+            );
+            r.dial(
+                vec3(-0.17, -0.41, 0.17),
+                1,
+                if p[2] > 0.5 {
+                    (p[1] / 6000.) as f32
+                } else {
+                    0.
+                },
+                BLUE,
+            );
             r.handle(pivot + Z * 0.08, 2, WHITE);
             r.label(
                 at(-0.5, -0.52),
@@ -71,7 +97,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     r.line(u, v, c)
                 }
             }
-            if let Some(a) = prev.filter(|_| p[2] > 0.5) {
+            if let Some(a) = prev.as_ref().filter(|_| p[2] > 0.5) {
                 for &(u, v, c) in &a.lines {
                     if u[0] < 0. && v[0] < 0. && u[1] < 0.41 && v[1] < 0.41 {
                         r.line(point(u), point(v), if c == MINT { PINK } else { STEEL })
@@ -114,6 +140,19 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.rack(0.25, "远星固定 · 角偏移放大", BLUE);
             let day = g.cursor.unwrap_or(run.tick) as f64 / run.clock.1 as f64;
             r.rack(0.10, format!("轨道相位 {:.2} 月", day * 12.), GOLD);
+            for (j, m) in [day * 12., (day * 12. + 6.) % 12.].into_iter().enumerate() {
+                r.label(
+                    point(f.balls[j + 3].0) + Y * (0.14 - 0.28 * j as f32) + Z * 0.08,
+                    0.28,
+                    format!("{m:.1}月"),
+                    WHITE,
+                );
+            }
+            r.rack(
+                -0.06,
+                format!("半年对径 {:.3} arcsec", 2. * sample(f, "年视差").unwrap()),
+                MINT,
+            );
         }
         91 => {
             let focus = point(f.balls[0].0);
@@ -129,8 +168,13 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             for &(u, v, c) in &f.lines {
                 if matches!(c, GOLD | MINT) {
                     let shift = if c == MINT { Z * 0.015 } else { Vec3::ZERO };
+                    r.line(sector(u) + shift, sector(v) + shift, c);
                     r.face(
-                        [at(0.13, 0.) + shift, point(u) + shift, point(v) + shift],
+                        [
+                            sector([0.13, 0., 0.]) + shift,
+                            sector(u) + shift,
+                            sector(v) + shift,
+                        ],
                         if c == MINT { 0x186c71 } else { 0x946027 },
                     );
                 }
@@ -147,6 +191,17 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.handle(point(f.handles[1].0) + Z * 0.05, 0, MINT);
             r.rod(at(-0.9, -0.54), at(-0.9, -0.1), 0.008, STEEL);
             r.rack(0.13, "赫罗图 · 向右降温", MINT);
+            r.rack(
+                -0.30,
+                format!("光度 {:.3e} W", sample(f, "光度").unwrap()),
+                GOLD,
+            );
+            r.label(
+                vec3(-0.46, -0.61, 0.),
+                0.86,
+                "12000 K     →     3000 K",
+                WHITE,
+            );
             r.rack(-0.02, "星色示意 · 峰值见金标", WHITE);
             r.rack(
                 -0.17,
@@ -166,7 +221,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.ball(o, 0.041, COPPER);
             r.handle(point(f.handles[1].0) + Z * 0.07, 0, GOLD);
             r.handle(o - X * radius + Z * 0.035, 1, WHITE);
-            if let Some(a) = prev {
+            if let Some(a) = prev.as_ref() {
                 for &(u, v, c) in &a.lines {
                     if c == BLUE {
                         r.line(point(u) - Z * 0.006, point(v) - Z * 0.006, PINK)
@@ -185,7 +240,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             }
             r.handle(point(f.handles[0].0) + Z * 0.055, 0, GOLD);
             r.dial(vec3(0.79, -0.37, 0.09), 1, p[1] as f32 * pi, BLUE);
-            if let Some(a) = prev {
+            if let Some(a) = prev.as_ref() {
                 for &(v, d, _) in &a.balls {
                     if v[0] > 0. {
                         r.ball(point(v), d as f32, PINK)
@@ -217,14 +272,35 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         }
         _ => unreachable!(),
     }
+    if matches!(g.index, 92 | 95) {
+        let scale = if g.index == 92 {
+            "0–4100 nm"
+        } else {
+            "0–25 mm"
+        };
+        r.label(
+            vec3(0.48, 0.51, 0.04),
+            0.92,
+            format!("波长 {scale} · 根号强度"),
+            WHITE,
+        );
+        if let Some(old) = prev.as_ref() {
+            let peak = sample(old, "峰波长").unwrap();
+            let x = 0.06 + 0.84 * (peak as f32) / if g.index == 92 { 4.1e-6 } else { 0.025 };
+            r.line(at(x, -0.40), at(x, 0.41), PINK);
+        }
+    }
     if g.index != 88 {
         for &(a, b, c) in &f.lines {
-            r.line(point(a), point(b), c)
+            if g.index == 91 && matches!(c, GOLD | MINT) {
+                continue;
+            }
+            r.line(spectrum(a), spectrum(b), c)
         }
     }
     if balls {
         for &(a, d, c) in &f.balls {
-            r.ball(point(a), d as f32, c)
+            r.ball(spectrum(a), d as f32, c)
         }
     }
     true

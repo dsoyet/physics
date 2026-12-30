@@ -327,7 +327,7 @@ fn projectile(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let run = &g.runs[&1];
     let [speed, h, drag, target] = std::array::from_fn(|j| run.params[j] as f32);
-    let pose = Quat::from_rotation_x(0.23) * Quat::from_rotation_y(0.16);
+    let pose = Quat::from_rotation_x(0.32) * Quat::from_rotation_y(-0.49);
     let loc = |q| pose * point(q);
     let (x, y, z) = (pose * X, pose * Y, pose * Z);
     let start = loc(f.handles[1].0);
@@ -349,21 +349,26 @@ fn projectile(g: &Gallery, r: &mut Rig) {
     r.rod(mast - y * 0.04, mast + y * 1.04, 0.021, STEEL);
     let lock = mast + y * h * 0.5;
     r.oriented(lock, x * 0.053, y * 0.049, z * 0.05, GOLD);
-    r.handle(lock + z * 0.076, 1, GOLD);
+    r.rod(lock, lock + Z * 0.19, 0.011, GOLD);
+    r.handle(lock + Z * 0.22, 1, GOLD);
     r.rod(lock, start, 0.012, STEEL);
+    let rail = Y * 0.161 - Z * 0.12;
+    r.rod(lock, lock + rail, 0.012, STEEL);
+    r.rod(lock + rail, start + rail, 0.012, STEEL);
     r.oriented(
-        (start + slider) * 0.5 - y * 0.053,
+        (start + slider) * 0.5 + rail,
         x * start.distance(slider) * 0.5,
         y * 0.013,
         z * 0.042,
         BLUE,
     );
-    r.oriented(slider - y * 0.067, x * 0.027, y * 0.027, z * 0.06, GOLD);
-    r.handle(slider - y * 0.067 + z * 0.079, 0, GOLD);
+    r.oriented(slider + rail, x * 0.027, y * 0.027, z * 0.06, GOLD);
+    r.handle(slider + rail + Z * 0.082, 0, GOLD);
     r.tube(basket - y * 0.038, basket - y * 0.014, 0.082, 0.057, GOLD);
     r.rod(basket - y * 0.037, basket - y * 0.011, 0.056, INK);
     r.rod(basket - y * 0.03, basket + z * 0.18 - y * 0.03, 0.01, GOLD);
     r.handle(basket + z * 0.18, 3, GOLD);
+    r.rack(-0.45, "金 · 水平投影    蓝 · 竖直投影", WHITE);
     let n = f.balls.len() - 2;
     let mut previous = None;
     // Orthogonal projections share sample times on the depth axis.
@@ -373,9 +378,12 @@ fn projectile(g: &Gallery, r: &mut Rig) {
             r.tube(q - Z * 0.003, q + Z * 0.003, 0.016, 0.010, c);
         }
         let q = point(pair[0].0);
-        let t = -0.025 * j as f32;
+        let t = -0.035 * j as f32;
         let floor = pose * vec3(q.x, -0.511, t);
         let wall = pose * vec3(-0.72, q.y, t);
+        r.ball(floor, 0.009, GOLD);
+        r.ball(wall, 0.009, BLUE);
+
         r.line(loc(pair[0].0), floor, SLATE);
         r.line(loc(pair[0].0), wall, SLATE);
         if let Some((a, b)) = previous {
@@ -437,9 +445,9 @@ fn collision(g: &Gallery, r: &mut Rig) {
         r.line(o - v * 0.38, o + v * 0.38, STEEL);
     }
     let cm = face * point(f.handles[2].0);
-    r.rod(cm, cm + n * 0.18, 0.009, WHITE);
-    r.ball(cm + n * 0.18, 0.029, WHITE);
-    r.handle(cm + n * 0.18 + Z * 0.04, 3, WHITE);
+    r.rod(cm, cm + n * 0.33, 0.009, WHITE);
+    r.ball(cm + n * 0.33, 0.029, WHITE);
+    r.handle(cm + n * 0.33 + Z * 0.04, 3, WHITE);
     let mut chain = vec3(-0.26, 0.545, 0.);
     for (j, &(p0, radius, c)) in f.balls.iter().take(2).enumerate() {
         let q = face * point(p0);
@@ -452,6 +460,12 @@ fn collision(g: &Gallery, r: &mut Rig) {
             WHITE,
         );
         r.handle(q + n * 0.06, j, c);
+        r.label(
+            q - v * 0.127 + Z * 0.065,
+            0.11,
+            if j == 0 { "甲" } else { "乙" },
+            WHITE,
+        );
         let momentum = face
             * (point(f.lines[j].1) - point(f.lines[j].0))
             * if j == 0 { 1. } else { p[1] as f32 };
@@ -527,7 +541,7 @@ fn rotor(g: &Gallery, r: &mut Rig) {
     r.dial(vec3(0.73, 0.35, 0.), 1, speed[1] as f32, GOLD);
     r.label(vec3(0.71, 0.52, 0.), 0.47, "初角速度", GOLD);
     r.label(
-        vec3(-0.03, -0.52, 0.),
+        vec3(-0.03, -0.47, 0.53),
         1.71,
         "左拖配重收回  /  地面角标每 0.1 s",
         BLUE,
@@ -616,7 +630,20 @@ fn satellite(g: &Gallery, r: &mut Rig) {
                 }
             }
         }
-        rack.rack(-0.402, "等时叠合 · 青近心 / 金远心", GOLD);
+        let area = |sector: usize| {
+            f.lines
+                .iter()
+                .filter(|l| l.2 == MINT)
+                .skip(sector * segments)
+                .take(segments)
+                .map(|&(a, b, _)| (point(a) - center).cross(point(b) - center).length() as f64 * 2.)
+                .sum::<f64>()
+        };
+        rack.rack(
+            -0.402,
+            format!("近 {:.5} / 远 {:.5} m²", area(0), area(11)),
+            GOLD,
+        );
     } else {
         r.rack(
             -0.22,
@@ -639,7 +666,7 @@ fn double(g: &Gallery, r: &mut Rig) {
     r.rod(pivot + Z * 0.095, pivot + Z * 0.115, 0.014, INK);
     for &(a, b, c) in &f.lines {
         let (a, b) = (point(a), point(b));
-        let z = if c == PINK { 0.037 } else { -0.037 };
+        let z = -0.072;
         if c == WHITE {
             r.line(a, b, WHITE);
         } else if (b.distance(a) - 0.225).abs() > 1e-5 {
@@ -651,7 +678,7 @@ fn double(g: &Gallery, r: &mut Rig) {
         }
     }
     for (j, color) in [MINT, PINK].into_iter().enumerate() {
-        let offset = Z * if j == 0 { -0.035 } else { 0.035 };
+        let offset = Vec3::ZERO;
         let elbow = point(f.balls[j * 2 + 1].0) + offset;
         let tip = point(f.balls[j * 2].0) + offset;
         r.rod(pivot + offset, elbow, 0.009, color);
@@ -670,6 +697,18 @@ fn double(g: &Gallery, r: &mut Rig) {
         r.line(vec3(x, threshold, 0.), vec3(x + 0.025, threshold, 0.), GOLD);
     }
     r.rack(0.2, "拖粉色摆端微调初角差", PINK);
+    let run = &g.runs[&6];
+    let time = g.cursor.unwrap_or(run.tick) as f32 * 20. / run.clock.1 as f32;
+    let u = -0.7 + time * 0.07;
+    r.line(vec3(u, -0.56, 0.07), vec3(u, -0.37, 0.07), MINT);
+    for j in 0..5 {
+        r.label(
+            vec3(-0.7 + 0.35 * j as f32, -0.584, 0.068),
+            0.17,
+            format!("{}", 5 * j),
+            WHITE,
+        );
+    }
     r.rack(0.06, "对数端距 0–20 s", WHITE);
     r.rack(-0.07, "虚线阈值 0.1 m", GOLD);
     if let Some(t) = sample(f, "首次分离") {
@@ -723,7 +762,9 @@ fn attractor(g: &Gallery, r: &mut Rig) {
     r.rack(0.18, "无量纲状态空间 · 非粒子路径", WHITE);
     r.rack(0.04, "拖截面转法向，正穿亮点", GOLD);
     r.rack(-0.10, format!("已正穿  {} 次", f.balls.len() - 2), MINT);
-    if sample(f, "正穿间隔").is_none() {
+    if let Some(dt) = sample(f, "正穿间隔") {
+        r.rack(-0.23, format!("正穿间隔  {dt:.4}"), GOLD);
+    } else {
         r.rack(-0.23, "不足两次 · 暂无间隔", BLUE);
     }
 }

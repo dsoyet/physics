@@ -83,7 +83,10 @@ impl Gallery {
             return;
         };
         let (key, y, u) = &row.readings[view.channel];
-        let unit = if s.trials { "次" } else { "s" };
+        if r.forecast(row.tick, key) {
+            b.tiles.last_mut().unwrap().text = "WAV-05  /  到达不足 · 模型预测".into();
+        }
+        let unit = r.display_unit();
         let a = self.comparisons.get(&self.index);
         let mut max_t = r.tick;
         let (mut low, mut high) = (*y, *y);
@@ -93,6 +96,13 @@ impl Gallery {
                 high = high.max(v);
                 max_t = max_t.max(sample.tick);
             }
+        }
+        // Preserve the actual sample and difference while keeping tiny roundoff
+        // inside a readable plotting range.
+        if fmt(low) == fmt(high) {
+            let span = low.abs().max(high.abs()) * 0.05;
+            low -= span;
+            high += span;
         }
         let pt = |t: u64, v: f64| {
             let x = t as f64 / (max_t.max(1) as f64);
@@ -111,7 +121,9 @@ impl Gallery {
         ]);
         for (run, c) in a.into_iter().map(|q| (q, GOLD)).chain([(r, MINT)]) {
             for q in &run.samples {
-                if let Some(v) = value(q, key, u) {
+                if !run.forecast(q.tick, key)
+                    && let Some(v) = value(q, key, u)
+                {
                     let mut p = pt(q.tick, v);
                     if c == MINT {
                         p.z += 0.024;
@@ -120,7 +132,12 @@ impl Gallery {
                 }
             }
         }
-        b.beads.push((pos + Vec3::Z * 0.04, 0.021, WHITE));
+        if r.forecast(row.tick, key) {
+            b.lines
+                .push((pos - Vec3::X * 0.025, pos + Vec3::X * 0.025, GOLD));
+        } else {
+            b.beads.push((pos + Vec3::Z * 0.04, 0.021, WHITE));
+        }
         for (v, h) in [(high, 0.55), (low, -0.18)] {
             tile(b, -1.37, h, 0.4, fmt(v), None, WHITE);
         }
@@ -156,7 +173,9 @@ impl Gallery {
             x.samples
                 .iter()
                 .rev()
-                .filter(|q| q.tick == row.tick)
+                .filter(|q| {
+                    q.tick == row.tick && !x.forecast(q.tick, key) && !r.forecast(row.tick, key)
+                })
                 .find_map(|q| value(q, key, u).map(|v| (q.seq, v)))
         });
         let line = match (a, cmp) {

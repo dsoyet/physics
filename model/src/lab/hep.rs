@@ -28,6 +28,7 @@ mod tests {
     // Fixed N and seed. Four standard deviations for a binomial survival fraction.
     #[test]
     fn hep_03() {
+        assert!(solve(3,&[2.,0.],0.,4101).readings.iter().all(|v|v.0!="首个寿命"));
         let a = solve(3, &[2., 0.], 1e-6, 4101);
         let b = solve(3, &[2., 1.], 2e-6, 4101);
         eq(r(&a, "存活数"), r(&b, "存活数"));
@@ -272,7 +273,7 @@ fn decay(f: &mut Frame, p: &[f64], t: f64, seed: u64) {
             }
             if i == 0 {
                 f.handle(a, 0);
-                f.read("首个寿命", lifetime, "s");
+                if lifetime<=t { f.read("首个寿命", lifetime, "s"); }
             }
         }
     }

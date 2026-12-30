@@ -3,7 +3,15 @@ use super::{rig::*, *};
 use std::f32::consts::TAU;
 
 pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
-    let mut rig = Rig::new(b, g.spin + if g.index == 30 { 0.87 } else { 0. });
+    let mut rig = Rig::new(
+        b,
+        g.spin
+            + match g.index {
+                30 => 1.01,
+                31 => -0.36,
+                _ => 0.,
+            },
+    );
     match g.index {
         24 => induction(g, &mut rig),
         25 => gauss(g, &mut rig),
@@ -141,9 +149,26 @@ fn induction(g: &Gallery, r: &mut Rig) {
         );
         r.label(q + Z * 0.05, 0.095, if north { "N" } else { "S" }, INK);
     }
-    r.rod(magnet, magnet + Z * 0.323, 0.007, STEEL);
-    r.rod(magnet + Z * 0.30, magnet + Z * 0.35, 0.024, WHITE);
-    r.handle(magnet + Z * 0.363, 3, WHITE);
+    r.rod(axis - X * 0.91, axis + X * 0.91, 0.009, STEEL);
+    for sign in [-1., 1.] {
+        let stem = axis + X * 0.91 * sign;
+        r.rod(stem, stem - Y * 0.28 - Z * 0.10, 0.016, STEEL);
+        let post = axis + X * sign * 0.065 - Y * 0.22 + Z * 0.21;
+        r.rod(
+            post,
+            post + Z * 0.06,
+            0.018,
+            if sign > 0. { PINK } else { BLUE },
+        );
+    }
+    r.rod(magnet, magnet + Z * 0.323 - Y * 0.098, 0.007, STEEL);
+    r.rod(
+        magnet + Z * 0.30 - Y * 0.098,
+        magnet + Z * 0.35 - Y * 0.098,
+        0.024,
+        WHITE,
+    );
+    r.handle(magnet + Z * 0.363 - Y * 0.098, 3, WHITE);
     r.dial(vec3(0.72, 0.47, 0.), 0, p[0] as f32 * 20., GOLD);
     r.label(vec3(0.47, 0.47, 0.), 0.24, "速度", GOLD);
     r.dial(vec3(-0.74, 0.47, 0.), 1, p[1] as f32 * TAU / 4., PINK);
@@ -159,6 +184,28 @@ fn induction(g: &Gallery, r: &mut Rig) {
             r.line(point(a), point(b), c);
         }
     }
+    if let Some(old) = g
+        .comparisons
+        .get(&24)
+        .and_then(|a| a.frame(g.cursor.unwrap_or(run.tick)).ok())
+    {
+        for &(u, v, c) in old.lines.iter().step_by(3) {
+            if u[1] <= -0.14 && v[1] <= -0.14 && (c == MINT || c == GOLD) {
+                r.line(
+                    point(u) - Z * 0.012,
+                    point(v) - Z * 0.012,
+                    if c == MINT { PINK } else { WHITE },
+                )
+            }
+        }
+    }
+    r.label(
+        vec3(0.38, -0.587, 0.12),
+        0.85,
+        "0–4 s  青电压 / 金磁通",
+        WHITE,
+    );
+    r.label(vec3(-0.50, -0.19, 0.16), 0.84, "右端看逆时针为正", BLUE);
     r.arrow(Y * 0.54, Y * 0.54 + X * 0.24, 0.006, WHITE);
     r.label(vec3(-0.175, 0.54, 0.), 0.31, "+ 法向", WHITE);
     r.rack(-0.025, "拖磁体设起点 · 每格 0.025 m", WHITE);
@@ -400,14 +447,14 @@ fn generator(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let p = &g.runs[&30].params;
     for sign in [-1., 1.] {
-        let pole = vec3(0., 0., sign * 0.498);
+        let pole = vec3(0., 0., sign * 0.64);
         r.block(
             pole,
-            vec3(0.54, 0.524, 0.066),
+            vec3(0.17, 0.52, 0.052),
             if sign > 0. { BLUE } else { PINK },
         );
         r.label(
-            pole + Z * 0.039,
+            pole + Z * 0.048,
             0.16,
             if sign > 0. { "S" } else { "N" },
             WHITE,
@@ -438,6 +485,11 @@ fn generator(g: &Gallery, r: &mut Rig) {
     r.rack(0.19, "拖曲柄调转频，右拖开关断路", WHITE);
     r.rack(0.045, format!("机械输入  {:.3} W", f.readings[3].1), GOLD);
     r.rack(-0.1, format!("焦耳热  {:.3} W", f.readings[4].1), MINT);
+    // For the configured constant-speed ideal loop, integrate sin² over one turn.
+    let cycle = (1. - p[2]) * std::f64::consts::TAU.powi(2) * p[0] / (2. * p[1]);
+    r.rack(-0.39, format!("模型整周 功=热 {cycle:.3} J"), BLUE);
+    r.rod(hinge, vec3(0.0, -0.36, 0.13), 0.008, COPPER);
+    r.block(vec3(0.4, -0.33, 0.13), vec3(0.21, 0.053, 0.055), GOLD);
     r.rack(
         -0.25,
         if p[2] == 1. {
@@ -481,6 +533,17 @@ fn poynting(g: &Gallery, r: &mut Rig) {
     r.label(vec3(-0.42, 0.42, 0.), 0.22, "偏振", GOLD);
     r.dial(vec3(-0.68, -0.33, 0.), 0, p[0] as f32, BLUE);
     r.label(vec3(-0.418, -0.33, 0.), 0.24, "振幅", BLUE);
+    for j in -8..=8 {
+        let q = vec3(j as f32 * 0.10, -0.51, 0.);
+        r.line(q, q + Y * if j % 2 == 0 { 0.044 } else { 0.022 }, WHITE);
+    }
+    r.line(vec3(-0.80, -0.51, 0.), vec3(0.80, -0.51, 0.), STEEL);
+    r.label(
+        vec3(0., -0.60, 0.),
+        1.48,
+        "大格 0.25 m  /  电场每格 2.5 V/m",
+        WHITE,
+    );
     r.rack(0.085, "拖右探头改间距", WHITE);
     r.rack(-0.027, "蓝电场 / 金磁场 / 青能流", WHITE);
     r.rack(

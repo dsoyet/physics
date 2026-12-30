@@ -499,7 +499,7 @@ def verify(t):
                 4 * sqrt(q * (1 - q) / 4096),
             )
             check(
-                "first decay time ratio", point(1)["首个寿命"] / point(0)["首个寿命"], 2
+                "first decay time ratio", data(1)[-1]["首个寿命"] / data(0)[-1]["首个寿命"], 2
             )
         case "HEP-04":
             for beta in [0, 0.6, -0.8]:

@@ -437,7 +437,7 @@ impl Gallery {
             b.demo_tick = Some((i, self.cycles * s.ticks() + tick))
         }
         let time = fmt(s.time(tick));
-        let unit = if s.trials { "次" } else { "s" };
+        let unit = r.display_unit();
         let status = if self.cursor.is_some() {
             "回看"
         } else if self.playing {
@@ -487,7 +487,9 @@ impl Gallery {
                 1.08,
                 0.665 - j as f32 * 0.133,
                 1.1,
-                if i == 2 && j == 1 {
+                if i == 88 && j < 2 && r.params[2] == 0. {
+                    format!("{} · 揭开后读数", d.name)
+                } else if i == 2 && j == 1 {
                     if r.params[j] == 0. {
                         "原芯 · 甲球 丙环"
                     } else {
@@ -543,7 +545,12 @@ impl Gallery {
                 -1.06 + j as f32 * 1.06,
                 -0.59,
                 1.02,
-                format!("{k}  {other}{} {u}", fmt(v)),
+                format!(
+                    "{}{k}  {other}{} {}",
+                    if r.forecast(tick, k) { "预测" } else { "" },
+                    fmt(v),
+                    if u == "1" { "" } else { u }
+                ),
                 None,
                 MINT,
             );
@@ -759,13 +766,14 @@ impl Lab {
                 if let Some((time, kinetic)) = model::turning_event(t) {
                     tile(
                         &mut b,
-                        0.98,
-                        0.965,
-                        1.3,
+                        -0.665,
+                        -1.119,
+                        1.34,
                         format!("折返插值 {time:.5} s · 动能 {kinetic:.6} J"),
                         None,
                         GOLD,
                     );
+                    b.tiles.last_mut().unwrap().at.z = 0.24;
                 }
                 for (j, v) in [ke, pe].iter().enumerate() {
                     let p = vec3(-1.28 + j as f32 * 0.06, -0.5, 0.05);
@@ -1063,6 +1071,10 @@ impl Lab {
                     Parameter(j) | Handle(j) => {
                         g.selected = j;
                         let d = &s.params[j];
+                        if i == 88 && j < 2 && r.params[2] == 0. {
+                            self.say("当前仅看合成观测，拖中心揭开参数");
+                            return;
+                        }
                         self.say(format!(
                             "{}  [{} , {}] {} · 步长 {}",
                             d.name,

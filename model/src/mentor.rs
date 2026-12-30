@@ -66,6 +66,7 @@ impl Evidence {
             ensure!(c.tick <= r.tick, "样本超出运行");
             for (j, (k, v, u)) in c.readings.iter().enumerate() {
                 if locked
+                    || r.forecast(c.tick, k)
                     || k.contains("理论")
                     || k.contains("隐藏")
                     || k.contains("模型")

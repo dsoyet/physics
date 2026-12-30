@@ -250,17 +250,24 @@ impl Lab {
                     commits.push((a.field, a.steps, side));
                 } else {
                     let y = (x + def.step * a.steps as f64).clamp(def.min, def.max);
-                    hint = Some(if active == 2 && a.field == 1 {
-                        format!(
-                            "预览 · 甲与丙  /  {}  /  松开采用",
-                            if y == 0. { "原内芯" } else { "交换内芯" }
-                        )
-                    } else {
-                        format!(
-                            "{}  {:.5e} {}   左右拖动  /  松开采用",
-                            def.name, y, def.unit
-                        )
-                    });
+                    hint = Some(
+                        if active == 88 && a.field < 2 && self.gallery.runs[&active].params[2] == 0.
+                        {
+                            format!("{} · 隐藏参数 / 松开采用", def.name)
+                        } else if active == 2 && a.field == 1 {
+                            format!(
+                                "预览 · 甲与丙  /  {}  /  松开采用",
+                                if y == 0. { "原内芯" } else { "交换内芯" }
+                            )
+                        } else {
+                            format!(
+                                "{}  {:.5e} {}   左右拖动  /  松开采用",
+                                def.name,
+                                y,
+                                if def.unit == "1" { "" } else { def.unit }
+                            )
+                        },
+                    );
                     c.adjustments[side] = Some(a);
                 }
             }

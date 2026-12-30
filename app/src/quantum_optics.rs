@@ -39,7 +39,7 @@ fn tomography(g: &Gallery, r: &mut Rig) {
         let c = if j == basis { GOLD } else { WHITE };
         let axis = pose * [X, Y, Z][j];
         r.arrow(center - axis * 0.34, center + axis * 0.46, 0.004, c);
-        r.label(center + axis * 0.545, 0.18, name, c);
+        r.label(center + axis * 0.588 + Z * 0.068, 0.16, name, c);
         if let Some(raw) = sample(f, ["对角差", "圆偏振差", "水平差"][j]) {
             r.rod(
                 center + axis * (0.30 * raw as f32),
@@ -51,6 +51,17 @@ fn tomography(g: &Gallery, r: &mut Rig) {
     }
     if let Some((q, _, _)) = f.balls.first() {
         r.ball(at(*q), 0.022, MINT);
+    }
+    if let Some(old) = g
+        .comparisons
+        .get(&63)
+        .filter(|a| a.tick >= g.cursor.unwrap_or(run.tick))
+        .and_then(|a| a.frame(g.cursor.unwrap_or(run.tick)).ok())
+        && let Some(&(q, _, _)) = old.balls.first()
+    {
+        let pos = at(q);
+        r.tube(pos - Z * 0.006, pos + Z * 0.006, 0.047, 0.041, WHITE);
+        r.rack(-0.365, "白环为 A 同批次重建", WHITE);
     }
     // Place the physical weight selector at the state origin, and the basis
     // selector at its own analyzer. No hidden target along the third axis.

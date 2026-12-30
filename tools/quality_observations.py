@@ -65,7 +65,7 @@ def archive(data, folder, r):
             channel,
             value,
             unit,
-            "simulation",
+            "prediction" if key=="WAV-05" and channel.startswith(("左","右")) and sample["tick"]*r["clock"][0]/r["clock"][1] < next(v for k,v,_ in sample["readings"] if k==channel[0]+("首达" if channel.endswith("首达") else "次达")) else "simulation",
         )
         for sample in r["samples"]
         for j, (channel, value, unit) in enumerate(sample["readings"])

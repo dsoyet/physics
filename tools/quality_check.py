@@ -47,13 +47,13 @@ def tour(root):
                 "returned": True,
                 "states": [
                     {"params": [0.0]},
-                    {"params": [1.0], "tick": 300, "readings": readings},
+                    {"params": [1.0], "tick": 900 if k=="WAV-05" else 300, "readings": readings},
                 ],
                 "recipe": {
                     "experiment": k,
                     "params": [1.0],
                     "clock": [4.0, 1200, "s"],
-                    "tick": 300,
+                    "tick": 900 if k=="WAV-05" else 300,
                     "samples": [{"readings": readings}],
                 },
             }

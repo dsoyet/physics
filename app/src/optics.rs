@@ -15,7 +15,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let recipe = &g.runs[&g.index];
     let p = recipe.params.iter().map(|&x| x as f32).collect::<Vec<_>>();
     let f = &g.frame;
-    let mut r = Rig::new(b, g.spin);
+    let mut r = Rig::new(b, g.spin + if g.index == 17 { 0.39 } else { 0. });
     let start = r.b.lines.len();
     match g.index {
         16 => slits(&mut r, f, &p),
@@ -156,7 +156,7 @@ fn slits(r: &mut Rig, f: &Frame, p: &[f32]) {
         }
     }
     let needle = vec3(x, 0.15, 0.198);
-    r.rod(needle - Y * 0.14, needle + Y * 0.354, 0.007, WHITE);
+    r.rod(needle - Y * 0.14, needle + Y * 0.101, 0.007, WHITE);
     r.handle(needle - Y * 0.14 + Z * 0.041, 3, WHITE);
     r.handle(plate - X * offset + Z * 0.115, 0, GOLD);
     r.handle(plate + X * offset + Z * 0.115, 1, BLUE);
@@ -270,7 +270,7 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32]) {
     let d = vec3(-p[0].sin(), -p[0].cos(), 0.);
     let beam = d * 0.58;
     r.block(vec3(0., -0.306, -0.225), vec3(1.806, 0.60, 0.065), 0x1b546e);
-    r.block(Vec3::ZERO, vec3(1.823, 0.019, 0.36), STEEL);
+    r.block(-Z * 0.13, vec3(1.823, 0.012, 0.05), STEEL);
     r.rod(d * 0.67 + Z * 0.03, d * 0.51 + Z * 0.03, 0.059, COPPER);
     r.rod(d * 0.512 + Z * 0.03, d * 0.485 + Z * 0.03, 0.047, GOLD);
     r.handle(beam + Z * 0.142, 0, GOLD);
@@ -287,7 +287,7 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32]) {
         r.line(point(a), point(b), c);
     }
     for j in 0..8 {
-        let a = Y * (j as f32 * 0.073) + Z * 0.25;
+        let a = Y * (j as f32 * 0.073) + Z * 0.002;
         r.line(a, a + Y * 0.035, WHITE);
     }
     let q = p[1] * p[0].sin();
@@ -310,7 +310,10 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32]) {
         format!("临界角 {:.1}°", f.readings[3].1.to_degrees()),
         WHITE,
     );
-    r.rack(0.23, "玻璃侧旋转准直器", GOLD);
+    r.rack(0.23, format!("玻璃侧入射 {:.1}°", p[0].to_degrees()), GOLD);
+    if let Some(depth) = sample(f, "衰减深度波长比") {
+        r.rack(-0.06, format!("1/e 深度  {depth:.3} λ"), WHITE);
+    }
     r.rack(
         0.095,
         if q >= 1. {
@@ -376,8 +379,16 @@ fn polarizers(r: &mut Rig, f: &Frame, p: &[f32]) {
     }
     r.dial(vec3(0., 0.246, 0.338), 0, p[0], GOLD);
     r.handle(vec3(0., -0.316, 0.3), 1, WHITE);
+    r.rack(0.21, format!("转角 {:.1}°", p[0].to_degrees()), GOLD);
+    for j in 0..=4 {
+        r.line(
+            vec3(0.08 + 0.20 * j as f32, -0.515, 0.37),
+            vec3(0.08 + 0.20 * j as f32, -0.48, 0.37),
+            WHITE,
+        );
+    }
     r.label(
-        vec3(0.589, -0.576, 0.26),
+        vec3(0.589, -0.57, 0.41),
         0.58,
         if mid {
             "末强 / 转角"
@@ -503,6 +514,10 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32]) {
             );
         }
     }
+    for j in 0..=10 {
+        let q = vec3(-0.8 + j as f32 * 0.16, -0.55, 0.34);
+        r.line(q, q + Y * 0.027, WHITE);
+    }
     r.line(vec3(a, -0.543, 0.339), vec3(a, -0.301, 0.339), WHITE);
     let selected = vec3((p[2] - 400.) / 187.5 - 0.8, 0.079, -0.29);
     r.line(selected, selected + Y * 0.25, WHITE);
@@ -585,7 +600,7 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32]) {
         GOLD,
     );
     r.label(
-        vec3(0., 0.604, 0.07),
+        vec3(-0.16, 0.620, 0.23),
         1.66,
         "红 600 nm 二级   /   蓝 400 nm 三级",
         WHITE,

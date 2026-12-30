@@ -156,6 +156,9 @@ def performance(out, log):
 
 def validate(entries,expected,revision):
     seen=set()
+    # The first q04 candidate stopped at a quarter-window even for WAV-05.
+    # Retain exactly that measurement point for its historical regression.
+    early = revision == "f36e9f7b91df9bd23bf1ab50a840265e5c817b99"
     for d in entries:
         i=d["id"]
         require(i not in seen and i in expected and d["revision"]==revision and d["returned"],i)
@@ -166,7 +169,7 @@ def validate(entries,expected,revision):
         r=d["recipe"]
         require(i==r["experiment"] and a["params"][0]!=b["params"][0] and
                 a["params"][1:]==b["params"][1:] and b["params"]==r["params"] and
-                b["tick"]==r["tick"]==max(1,r["clock"][1]//4) and b["readings"]==r["samples"][0]["readings"] and
+                b["tick"]==r["tick"]==max(1,r["clock"][1]//4)*(3 if i=="WAV-05" and not early else 1) and b["readings"]==r["samples"][0]["readings"] and
                 all(math.isfinite(v) and u for _,v,u in b["readings"]), i)
     require(seen==set(expected),"coverage")
 

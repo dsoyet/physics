@@ -286,6 +286,21 @@ impl Recipe {
                     .is_none_or(|(id, t)| id != r.run_id && t <= r.clock.1)
         );
         r.frame(r.tick)?;
+        // Validate legacy HEP-03's premature lifetime against the exact
+        // seeded event before removing the future disclosure in memory.
+        if r.experiment == "HEP-03" {
+            let lifetime =
+                -uniform(r.seed, 0).ln() * 1e-6 * if r.params[1] > 0.5 { r.params[0] } else { 1. };
+            for c in &mut r.samples {
+                if c.tick as f64 * r.clock.0 / (r.clock.1 as f64) < lifetime
+                    && c.readings
+                        .first()
+                        .is_some_and(|(k, v, u)| k == "首个寿命" && *v == lifetime && u == "s")
+                {
+                    c.readings.remove(0);
+                }
+            }
+        }
         let mut prev = 0;
         for (j, c) in r.samples.iter().enumerate() {
             ensure!(c.tick >= prev && c.tick <= r.tick, "sample mismatch");
@@ -298,12 +313,32 @@ impl Recipe {
         }
         Ok(r)
     }
+    /// Old files contain the full model schedule, including future arrivals.
+    pub fn display_unit(&self) -> &'static str {
+        if self.clock.2 == "trial" {
+            "次"
+        } else if matches!(
+            self.experiment.as_str(),
+            "MEC-08" | "QM-02" | "QM-03" | "QM-04" | "QM-05" | "HEP-06" | "HEP-07" | "HEP-08"
+        ) {
+            "自然单位"
+        } else {
+            "s"
+        }
+    }
+    pub fn forecast(&self, tick: u64, key: &str) -> bool {
+        if self.experiment != "WAV-05" {
+            return false;
+        }
+        let time = self.clock.0 * tick as f64 / self.clock.1 as f64;
+        wav::forecast(&self.params, time, key)
+    }
     pub fn csv(&self) -> String {
         let mut out = String::from("experiment,run_id,sample_id,tick,channel,value,unit,origin\n");
         for s in &self.samples {
             for (j, (k, v, u)) in s.readings.iter().enumerate() {
                 out += &format!(
-                    "{},{},{}.{}.{},{},\"{}\",{},\"{}\",simulation\n",
+                    "{},{},{}.{}.{},{},\"{}\",{},\"{}\",{}\n",
                     self.experiment,
                     self.run_id,
                     self.run_id,
@@ -312,12 +347,46 @@ impl Recipe {
                     s.tick,
                     k.replace('"', "\"\""),
                     v,
-                    u.replace('"', "\"\"")
+                    u.replace('"', "\"\""),
+                    if self.forecast(s.tick, k) {
+                        "prediction"
+                    } else {
+                        "simulation"
+                    }
                 );
             }
         }
         out
     }
+}
+#[test]
+fn no_future_event_disclosure() {
+    let mut wave = Recipe::new(12, 1, protocol::Source::Headless).unwrap();
+    wave.tick = 600;
+    wave.measure().unwrap();
+    assert!(wave.forecast(600, "右探头") && wave.forecast(600, "左探头"));
+    assert!(!wave.forecast(900, "左探头"));
+    assert!(wave.csv().contains("prediction"));
+    let e = crate::mentor::Evidence::selected(&wave, 1, 1, false).unwrap();
+    assert!(e.samples.iter().all(|v| !v.name.ends_with("探头")));
+    let mut decay = Recipe::new(82, 2, protocol::Source::Headless).unwrap();
+    decay.measure().unwrap();
+    assert!(!decay.csv().contains("首个寿命"));
+    let mut old = decay.clone();
+    old.samples[0].readings.insert(
+        0,
+        (
+            "首个寿命".into(),
+            -uniform(old.seed, 0).ln() * 1e-6,
+            "s".into(),
+        ),
+    );
+    assert_eq!(
+        Recipe::restore(&serde_json::to_string(&old).unwrap()).unwrap(),
+        decay
+    );
+    old.samples[0].readings[0].1 *= 2.;
+    assert!(Recipe::restore(&serde_json::to_string(&old).unwrap()).is_err());
 }
 #[test]
 fn clock_contract() {

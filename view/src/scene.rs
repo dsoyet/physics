@@ -224,11 +224,13 @@ impl Mesh {
                 );
             }
             if i == 60 || i == -60 {
+                let label = p + dir * 0.101 + vec3(0., 0.105, 0.12);
+                self.plate(label, 0.145, 0.067, 0.011, INK);
                 self.text(
-                    p + dir * 0.101 + Vec3::Y * 0.105,
+                    label + Vec3::Z * 0.003,
                     0.046,
                     0.13,
-                    MUTED,
+                    WHITE,
                     &format!("{i}°"),
                 );
             }

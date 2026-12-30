@@ -57,10 +57,13 @@ def sources(revision):
         timeout=20,
     )
     require(files, "unknown revision")
+    resources = Path("dist/quality/q04") / revision / "resources"
+    if not resources.is_dir():
+        resources = Path("dist")
     return {
         "sources": hashlib.sha256(files).hexdigest(),
         "resources": {
-            name: sha(Path("dist") / name) for name in ("font.bin", "font.r8")
+            name: sha(resources / name) for name in ("font.bin", "font.r8")
         },
     }
 

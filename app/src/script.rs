@@ -289,6 +289,13 @@ impl Tour {
             ]);
         }
         sequence.push(P::Menu);
+        // The slow side must receive two crests before frequency becomes a sample.
+        if i == 12 && self.step == 5 && matches!(g.runs[&i].tick, 300 | 600) {
+            let t = PanelAction(P::Skip);
+            input.hands[0] = aimed(lab, view::center(&lab.scene(), t), 0, true);
+            self.pressed = true;
+            return input;
+        }
         let action = if i >= 96 {
             P::Exit
         } else {
@@ -308,7 +315,7 @@ impl Tour {
                         && r.parent == Some((old.run_id, 0))
                 })
             }),
-            5 => g.runs[&i].tick == (g.runs[&i].clock.1 / 4).max(1),
+            5 => g.runs[&i].tick == (g.runs[&i].clock.1 / 4).max(1) * if i == 12 { 3 } else { 1 },
             6 => g.runs[&i].samples.len() == 1,
             7 => {
                 !lab.board.beads.is_empty()
@@ -386,7 +393,7 @@ fn tour_evidence() {
             };
             let mut states = vec![];
             let mut events = vec![];
-            for _ in 0..28 {
+            for _ in 0..32 {
                 ns += 13_888_889;
                 let mut input = Input {
                     focused: true,
