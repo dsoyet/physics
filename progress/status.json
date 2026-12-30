@@ -1,0 +1,3706 @@
+{
+  "session": "FULL-0150157-first",
+  "startObserved": "2026-12-31T03:20:45+08:00",
+  "baseline": "0150157b6c4f6eed2b81f32746f9da7aab3be545",
+  "roots": 1,
+  "interventions": 0,
+  "tokens": null,
+  "sequence": 1,
+  "requirements": {
+    "ACT-01": {
+      "result": "未测",
+      "tasks": [
+        "A01",
+        "EXT-09"
+      ]
+    },
+    "ACT-02": {
+      "result": "未测",
+      "tasks": [
+        "A02",
+        "EXT-11"
+      ]
+    },
+    "ACT-03": {
+      "result": "未测",
+      "tasks": [
+        "A02",
+        "EXT-11"
+      ]
+    },
+    "ACT-04": {
+      "result": "未测",
+      "tasks": [
+        "A02",
+        "EXT-11"
+      ]
+    },
+    "AI-01": {
+      "result": "未测",
+      "tasks": [
+        "A01",
+        "EXT-09",
+        "EXT-10"
+      ]
+    },
+    "AI-02": {
+      "result": "未测",
+      "tasks": [
+        "R01",
+        "E-MEC-02",
+        "E-MEC-03",
+        "E-MEC-04",
+        "E-MEC-05",
+        "E-MEC-06",
+        "E-MEC-07",
+        "E-MEC-08",
+        "W01",
+        "E-WAV-02",
+        "E-WAV-03",
+        "E-WAV-04",
+        "E-WAV-05",
+        "E-WAV-06",
+        "E-WAV-07",
+        "E-WAV-08",
+        "W02",
+        "E-OPT-02",
+        "E-OPT-03",
+        "E-OPT-04",
+        "E-OPT-05",
+        "E-OPT-06",
+        "E-OPT-07",
+        "E-OPT-08",
+        "M04a",
+        "E-EM-02",
+        "E-EM-03",
+        "E-EM-04",
+        "E-EM-05",
+        "E-EM-06",
+        "E-EM-07",
+        "E-EM-08",
+        "E-THM-01",
+        "E-THM-02",
+        "E-THM-03",
+        "E-THM-04",
+        "E-THM-05",
+        "E-THM-06",
+        "E-THM-07",
+        "E-THM-08",
+        "E-FLU-01",
+        "E-FLU-02",
+        "E-FLU-03",
+        "E-FLU-04",
+        "E-FLU-05",
+        "E-FLU-06",
+        "E-FLU-07",
+        "E-FLU-08",
+        "W03",
+        "E-QM-02",
+        "E-QM-03",
+        "E-QM-04",
+        "E-QM-05",
+        "E-QM-06",
+        "E-QM-07",
+        "E-QM-08",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "M04c",
+        "E-REL-02",
+        "E-REL-03",
+        "E-REL-04",
+        "E-REL-05",
+        "E-REL-06",
+        "E-REL-07",
+        "E-REL-08",
+        "E-MAT-01",
+        "E-MAT-02",
+        "E-MAT-03",
+        "E-MAT-04",
+        "E-MAT-05",
+        "E-MAT-06",
+        "E-MAT-07",
+        "E-MAT-08",
+        "E-HEP-01",
+        "E-HEP-02",
+        "E-HEP-03",
+        "E-HEP-04",
+        "E-HEP-05",
+        "E-HEP-06",
+        "E-HEP-07",
+        "E-HEP-08",
+        "M04d",
+        "E-AST-02",
+        "E-AST-03",
+        "E-AST-04",
+        "E-AST-05",
+        "E-AST-06",
+        "E-AST-07",
+        "E-AST-08",
+        "A01",
+        "EXT-10"
+      ]
+    },
+    "AI-03": {
+      "result": "未测",
+      "tasks": [
+        "A02",
+        "EXT-11",
+        "EXT-12"
+      ]
+    },
+    "AI-04": {
+      "result": "未测",
+      "tasks": [
+        "A03",
+        "EXT-07",
+        "EXT-10"
+      ]
+    },
+    "AI-05": {
+      "result": "未测",
+      "tasks": [
+        "T03",
+        "EXT-12",
+        "EXT-13",
+        "EXT-14",
+        "EXT-15",
+        "EXT-16"
+      ]
+    },
+    "AIT-01": {
+      "result": "未测",
+      "tasks": [
+        "A01",
+        "A03"
+      ]
+    },
+    "AIT-02": {
+      "result": "未测",
+      "tasks": [
+        "A02"
+      ]
+    },
+    "AIT-03": {
+      "result": "未测",
+      "tasks": [
+        "A02"
+      ]
+    },
+    "AIT-04": {
+      "result": "未测",
+      "tasks": [
+        "A02",
+        "A03"
+      ]
+    },
+    "AIT-05": {
+      "result": "未测",
+      "tasks": [
+        "M04b",
+        "A04",
+        "EXT-13"
+      ]
+    },
+    "AIT-06": {
+      "result": "未测",
+      "tasks": [
+        "A01",
+        "A03",
+        "EXT-16"
+      ]
+    },
+    "AIT-07": {
+      "result": "未测",
+      "tasks": [
+        "A03",
+        "EXT-09"
+      ]
+    },
+    "AIT-08": {
+      "result": "未测",
+      "tasks": [
+        "A01",
+        "A03",
+        "A04",
+        "EXT-13"
+      ]
+    },
+    "ARC-01": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-33"
+      ]
+    },
+    "ARC-02": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-36"
+      ]
+    },
+    "ARC-03": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-34",
+        "EXT-35",
+        "EXT-36"
+      ]
+    },
+    "ARC-04": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-28"
+      ]
+    },
+    "ARC-05": {
+      "result": "未测",
+      "tasks": [
+        "F00",
+        "F03",
+        "Q02"
+      ]
+    },
+    "ASSET-01": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-26"
+      ]
+    },
+    "ASSET-02": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-14",
+        "EXT-26",
+        "EXT-28"
+      ]
+    },
+    "ASSET-03": {
+      "result": "未测",
+      "tasks": [
+        "T03",
+        "EXT-25",
+        "EXT-27"
+      ]
+    },
+    "ASSET-04": {
+      "result": "未测",
+      "tasks": [
+        "EXT-06"
+      ]
+    },
+    "ASSET-05": {
+      "result": "未测",
+      "tasks": [
+        "F03",
+        "T02",
+        "EXT-15",
+        "EXT-25",
+        "EXT-26"
+      ]
+    },
+    "DATA-01": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-32"
+      ]
+    },
+    "DATA-02": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-14"
+      ]
+    },
+    "DATA-03": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-23"
+      ]
+    },
+    "DATA-04": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-19",
+        "EXT-24"
+      ]
+    },
+    "DEV-01": {
+      "result": "未测",
+      "tasks": [
+        "F04",
+        "Q01"
+      ]
+    },
+    "DEV-02": {
+      "result": "未测",
+      "tasks": [
+        "Q01"
+      ]
+    },
+    "DEV-03": {
+      "result": "未测",
+      "tasks": [
+        "F04",
+        "W04",
+        "A03",
+        "EXT-35",
+        "EXT-36",
+        "Q01"
+      ]
+    },
+    "DEV-04": {
+      "result": "未测",
+      "tasks": [
+        "F04",
+        "A03",
+        "EXT-03",
+        "EXT-07",
+        "EXT-22",
+        "Q01"
+      ]
+    },
+    "DEV-05": {
+      "result": "未测",
+      "tasks": [
+        "F04",
+        "Q01"
+      ]
+    },
+    "DEV-06": {
+      "result": "未测",
+      "tasks": [
+        "F04",
+        "Q01"
+      ]
+    },
+    "LAB-01": {
+      "result": "未测",
+      "tasks": [
+        "F00",
+        "F02",
+        "Q02"
+      ]
+    },
+    "LAB-02": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-01",
+        "Q02"
+      ]
+    },
+    "LAB-03": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "R01",
+        "E-MEC-02",
+        "E-MEC-03",
+        "E-MEC-04",
+        "E-MEC-05",
+        "E-MEC-06",
+        "E-MEC-07",
+        "E-MEC-08",
+        "W01",
+        "E-WAV-02",
+        "E-WAV-03",
+        "E-WAV-04",
+        "E-WAV-05",
+        "E-WAV-06",
+        "E-WAV-07",
+        "E-WAV-08",
+        "W02",
+        "E-OPT-02",
+        "E-OPT-03",
+        "E-OPT-04",
+        "E-OPT-05",
+        "E-OPT-06",
+        "E-OPT-07",
+        "E-OPT-08",
+        "M04a",
+        "E-EM-02",
+        "E-EM-03",
+        "E-EM-04",
+        "E-EM-05",
+        "E-EM-06",
+        "E-EM-07",
+        "E-EM-08",
+        "E-THM-01",
+        "E-THM-02",
+        "E-THM-03",
+        "E-THM-04",
+        "E-THM-05",
+        "E-THM-06",
+        "E-THM-07",
+        "E-THM-08",
+        "E-FLU-01",
+        "E-FLU-02",
+        "E-FLU-03",
+        "E-FLU-04",
+        "E-FLU-05",
+        "E-FLU-06",
+        "E-FLU-07",
+        "E-FLU-08",
+        "W03",
+        "E-QM-02",
+        "E-QM-03",
+        "E-QM-04",
+        "E-QM-05",
+        "E-QM-06",
+        "E-QM-07",
+        "E-QM-08",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "M04c",
+        "E-REL-02",
+        "E-REL-03",
+        "E-REL-04",
+        "E-REL-05",
+        "E-REL-06",
+        "E-REL-07",
+        "E-REL-08",
+        "E-MAT-01",
+        "E-MAT-02",
+        "E-MAT-03",
+        "E-MAT-04",
+        "E-MAT-05",
+        "E-MAT-06",
+        "E-MAT-07",
+        "E-MAT-08",
+        "E-HEP-01",
+        "E-HEP-02",
+        "E-HEP-03",
+        "E-HEP-04",
+        "E-HEP-05",
+        "E-HEP-06",
+        "E-HEP-07",
+        "E-HEP-08",
+        "M04d",
+        "E-AST-02",
+        "E-AST-03",
+        "E-AST-04",
+        "E-AST-05",
+        "E-AST-06",
+        "E-AST-07",
+        "E-AST-08",
+        "Q02"
+      ]
+    },
+    "LAB-04": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "Q02"
+      ]
+    },
+    "LAB-05": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "Q02"
+      ]
+    },
+    "LAB-06": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "Q02"
+      ]
+    },
+    "LAB-07": {
+      "result": "未测",
+      "tasks": [
+        "A04",
+        "EXT-10",
+        "Q02"
+      ]
+    },
+    "LAB-08": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "F03",
+        "R01",
+        "E-MEC-02",
+        "E-MEC-03",
+        "E-MEC-04",
+        "E-MEC-05",
+        "E-MEC-06",
+        "E-MEC-07",
+        "E-MEC-08",
+        "W01",
+        "E-WAV-02",
+        "E-WAV-03",
+        "E-WAV-04",
+        "E-WAV-05",
+        "E-WAV-06",
+        "E-WAV-07",
+        "E-WAV-08",
+        "W02",
+        "E-OPT-02",
+        "E-OPT-03",
+        "E-OPT-04",
+        "E-OPT-05",
+        "E-OPT-06",
+        "E-OPT-07",
+        "E-OPT-08",
+        "M04a",
+        "E-EM-02",
+        "E-EM-03",
+        "E-EM-04",
+        "E-EM-05",
+        "E-EM-06",
+        "E-EM-07",
+        "E-EM-08",
+        "E-THM-01",
+        "E-THM-02",
+        "E-THM-03",
+        "E-THM-04",
+        "E-THM-05",
+        "E-THM-06",
+        "E-THM-07",
+        "E-THM-08",
+        "E-FLU-01",
+        "E-FLU-02",
+        "E-FLU-03",
+        "E-FLU-04",
+        "E-FLU-05",
+        "E-FLU-06",
+        "E-FLU-07",
+        "E-FLU-08",
+        "W03",
+        "E-QM-02",
+        "E-QM-03",
+        "E-QM-04",
+        "E-QM-05",
+        "E-QM-06",
+        "E-QM-07",
+        "E-QM-08",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "M04c",
+        "E-REL-02",
+        "E-REL-03",
+        "E-REL-04",
+        "E-REL-05",
+        "E-REL-06",
+        "E-REL-07",
+        "E-REL-08",
+        "E-MAT-01",
+        "E-MAT-02",
+        "E-MAT-03",
+        "E-MAT-04",
+        "E-MAT-05",
+        "E-MAT-06",
+        "E-MAT-07",
+        "E-MAT-08",
+        "E-HEP-01",
+        "E-HEP-02",
+        "E-HEP-03",
+        "E-HEP-04",
+        "E-HEP-05",
+        "E-HEP-06",
+        "E-HEP-07",
+        "E-HEP-08",
+        "M04d",
+        "E-AST-02",
+        "E-AST-03",
+        "E-AST-04",
+        "E-AST-05",
+        "E-AST-06",
+        "E-AST-07",
+        "E-AST-08",
+        "T02",
+        "EXT-18",
+        "EXT-33",
+        "Q02"
+      ]
+    },
+    "LAB-09": {
+      "result": "未测",
+      "tasks": [
+        "W04",
+        "T01",
+        "EXT-17",
+        "Q02"
+      ]
+    },
+    "LAB-10": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-08",
+        "Q02"
+      ]
+    },
+    "REUSE-01": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "F04"
+      ]
+    },
+    "REUSE-02": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-34"
+      ]
+    },
+    "REUSE-03": {
+      "result": "未测",
+      "tasks": [
+        "F02"
+      ]
+    },
+    "REUSE-04": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "F04",
+        "Q01"
+      ]
+    },
+    "SCI-01": {
+      "result": "未测",
+      "tasks": [
+        "R01",
+        "EXT-29"
+      ]
+    },
+    "SCI-02": {
+      "result": "未测",
+      "tasks": [
+        "W01",
+        "W02",
+        "W03",
+        "W04"
+      ]
+    },
+    "SCI-03": {
+      "result": "未测",
+      "tasks": [
+        "M04a"
+      ]
+    },
+    "SCI-04": {
+      "result": "未测",
+      "tasks": [
+        "M04b",
+        "EXT-30"
+      ]
+    },
+    "SCI-05": {
+      "result": "未测",
+      "tasks": [
+        "M04c"
+      ]
+    },
+    "SCI-06": {
+      "result": "未测",
+      "tasks": [
+        "M04d"
+      ]
+    },
+    "SCI-07": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "F03",
+        "R01",
+        "E-MEC-02",
+        "E-MEC-03",
+        "E-MEC-04",
+        "E-MEC-05",
+        "E-MEC-06",
+        "E-MEC-07",
+        "E-MEC-08",
+        "W01",
+        "E-WAV-02",
+        "E-WAV-03",
+        "E-WAV-04",
+        "E-WAV-05",
+        "E-WAV-06",
+        "E-WAV-07",
+        "E-WAV-08",
+        "W02",
+        "E-OPT-02",
+        "E-OPT-03",
+        "E-OPT-04",
+        "E-OPT-05",
+        "E-OPT-06",
+        "E-OPT-07",
+        "E-OPT-08",
+        "M04a",
+        "E-EM-02",
+        "E-EM-03",
+        "E-EM-04",
+        "E-EM-05",
+        "E-EM-06",
+        "E-EM-07",
+        "E-EM-08",
+        "E-THM-01",
+        "E-THM-02",
+        "E-THM-03",
+        "E-THM-04",
+        "E-THM-05",
+        "E-THM-06",
+        "E-THM-07",
+        "E-THM-08",
+        "E-FLU-01",
+        "E-FLU-02",
+        "E-FLU-03",
+        "E-FLU-04",
+        "E-FLU-05",
+        "E-FLU-06",
+        "E-FLU-07",
+        "E-FLU-08",
+        "W03",
+        "E-QM-02",
+        "E-QM-03",
+        "E-QM-04",
+        "E-QM-05",
+        "E-QM-06",
+        "E-QM-07",
+        "E-QM-08",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "M04c",
+        "E-REL-02",
+        "E-REL-03",
+        "E-REL-04",
+        "E-REL-05",
+        "E-REL-06",
+        "E-REL-07",
+        "E-REL-08",
+        "E-MAT-01",
+        "E-MAT-02",
+        "E-MAT-03",
+        "E-MAT-04",
+        "E-MAT-05",
+        "E-MAT-06",
+        "E-MAT-07",
+        "E-MAT-08",
+        "E-HEP-01",
+        "E-HEP-02",
+        "E-HEP-03",
+        "E-HEP-04",
+        "E-HEP-05",
+        "E-HEP-06",
+        "E-HEP-07",
+        "E-HEP-08",
+        "M04d",
+        "E-AST-02",
+        "E-AST-03",
+        "E-AST-04",
+        "E-AST-05",
+        "E-AST-06",
+        "E-AST-07",
+        "E-AST-08",
+        "W04"
+      ]
+    },
+    "SIM-01": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "EXT-28"
+      ]
+    },
+    "SIM-02": {
+      "result": "未测",
+      "tasks": [
+        "F01"
+      ]
+    },
+    "SIM-03": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "R01",
+        "E-MEC-02",
+        "E-MEC-03",
+        "E-MEC-04",
+        "E-MEC-05",
+        "E-MEC-06",
+        "E-MEC-07",
+        "E-MEC-08",
+        "W01",
+        "E-WAV-02",
+        "E-WAV-03",
+        "E-WAV-04",
+        "E-WAV-05",
+        "E-WAV-06",
+        "E-WAV-07",
+        "E-WAV-08",
+        "W02",
+        "E-OPT-02",
+        "E-OPT-03",
+        "E-OPT-04",
+        "E-OPT-05",
+        "E-OPT-06",
+        "E-OPT-07",
+        "E-OPT-08",
+        "M04a",
+        "E-EM-02",
+        "E-EM-03",
+        "E-EM-04",
+        "E-EM-05",
+        "E-EM-06",
+        "E-EM-07",
+        "E-EM-08",
+        "E-THM-01",
+        "E-THM-02",
+        "E-THM-03",
+        "E-THM-04",
+        "E-THM-05",
+        "E-THM-06",
+        "E-THM-07",
+        "E-THM-08",
+        "E-FLU-01",
+        "E-FLU-02",
+        "E-FLU-03",
+        "E-FLU-04",
+        "E-FLU-05",
+        "E-FLU-06",
+        "E-FLU-07",
+        "E-FLU-08",
+        "W03",
+        "E-QM-02",
+        "E-QM-03",
+        "E-QM-04",
+        "E-QM-05",
+        "E-QM-06",
+        "E-QM-07",
+        "E-QM-08",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "M04c",
+        "E-REL-02",
+        "E-REL-03",
+        "E-REL-04",
+        "E-REL-05",
+        "E-REL-06",
+        "E-REL-07",
+        "E-REL-08",
+        "E-MAT-01",
+        "E-MAT-02",
+        "E-MAT-03",
+        "E-MAT-04",
+        "E-MAT-05",
+        "E-MAT-06",
+        "E-MAT-07",
+        "E-MAT-08",
+        "E-HEP-01",
+        "E-HEP-02",
+        "E-HEP-03",
+        "E-HEP-04",
+        "E-HEP-05",
+        "E-HEP-06",
+        "E-HEP-07",
+        "E-HEP-08",
+        "M04d",
+        "E-AST-02",
+        "E-AST-03",
+        "E-AST-04",
+        "E-AST-05",
+        "E-AST-06",
+        "E-AST-07",
+        "E-AST-08",
+        "EXT-04",
+        "EXT-12",
+        "EXT-29",
+        "EXT-31"
+      ]
+    },
+    "SIM-04": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "E-THM-01",
+        "E-THM-04",
+        "E-THM-05",
+        "W03",
+        "E-QM-07",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "E-HEP-03",
+        "E-HEP-05"
+      ]
+    },
+    "SIM-05": {
+      "result": "未测",
+      "tasks": [
+        "F01"
+      ]
+    },
+    "SIM-06": {
+      "result": "未测",
+      "tasks": [
+        "F01",
+        "F03"
+      ]
+    },
+    "TEACH-01": {
+      "result": "未测",
+      "tasks": [
+        "T01",
+        "EXT-17",
+        "EXT-19"
+      ]
+    },
+    "TEACH-02": {
+      "result": "未测",
+      "tasks": [
+        "T01",
+        "EXT-18",
+        "EXT-21",
+        "EXT-22"
+      ]
+    },
+    "TEACH-03": {
+      "result": "未测",
+      "tasks": [
+        "T02",
+        "EXT-20"
+      ]
+    },
+    "TEACH-04": {
+      "result": "未测",
+      "tasks": [
+        "T02",
+        "EXT-16",
+        "EXT-19",
+        "EXT-20"
+      ]
+    },
+    "TEACH-05": {
+      "result": "未测",
+      "tasks": [
+        "T03",
+        "EXT-15",
+        "EXT-23",
+        "EXT-24"
+      ]
+    },
+    "VIS-01": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "R01",
+        "E-MEC-02",
+        "E-MEC-03",
+        "E-MEC-04",
+        "E-MEC-05",
+        "E-MEC-06",
+        "E-MEC-07",
+        "E-MEC-08",
+        "W01",
+        "E-WAV-02",
+        "E-WAV-03",
+        "E-WAV-04",
+        "E-WAV-05",
+        "E-WAV-06",
+        "E-WAV-07",
+        "E-WAV-08",
+        "W02",
+        "E-OPT-02",
+        "E-OPT-03",
+        "E-OPT-04",
+        "E-OPT-05",
+        "E-OPT-06",
+        "E-OPT-07",
+        "E-OPT-08",
+        "M04a",
+        "E-EM-02",
+        "E-EM-03",
+        "E-EM-04",
+        "E-EM-05",
+        "E-EM-06",
+        "E-EM-07",
+        "E-EM-08",
+        "E-THM-01",
+        "E-THM-02",
+        "E-THM-03",
+        "E-THM-04",
+        "E-THM-05",
+        "E-THM-06",
+        "E-THM-07",
+        "E-THM-08",
+        "E-FLU-01",
+        "E-FLU-02",
+        "E-FLU-03",
+        "E-FLU-04",
+        "E-FLU-05",
+        "E-FLU-06",
+        "E-FLU-07",
+        "E-FLU-08",
+        "W03",
+        "E-QM-02",
+        "E-QM-03",
+        "E-QM-04",
+        "E-QM-05",
+        "E-QM-06",
+        "E-QM-07",
+        "E-QM-08",
+        "M04b",
+        "E-QO-02",
+        "E-QO-03",
+        "E-QO-04",
+        "E-QO-05",
+        "E-QO-06",
+        "E-QO-07",
+        "E-QO-08",
+        "M04c",
+        "E-REL-02",
+        "E-REL-03",
+        "E-REL-04",
+        "E-REL-05",
+        "E-REL-06",
+        "E-REL-07",
+        "E-REL-08",
+        "E-MAT-01",
+        "E-MAT-02",
+        "E-MAT-03",
+        "E-MAT-04",
+        "E-MAT-05",
+        "E-MAT-06",
+        "E-MAT-07",
+        "E-MAT-08",
+        "E-HEP-01",
+        "E-HEP-02",
+        "E-HEP-03",
+        "E-HEP-04",
+        "E-HEP-05",
+        "E-HEP-06",
+        "E-HEP-07",
+        "E-HEP-08",
+        "M04d",
+        "E-AST-02",
+        "E-AST-03",
+        "E-AST-04",
+        "E-AST-05",
+        "E-AST-06",
+        "E-AST-07",
+        "E-AST-08",
+        "EXT-04"
+      ]
+    },
+    "VIS-02": {
+      "result": "未测",
+      "tasks": [
+        "F02"
+      ]
+    },
+    "VIS-03": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-21"
+      ]
+    },
+    "VIS-04": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-08",
+        "EXT-27"
+      ]
+    },
+    "VIS-05": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-08",
+        "EXT-27"
+      ]
+    },
+    "XR-01": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-01",
+        "EXT-03"
+      ]
+    },
+    "XR-02": {
+      "result": "未测",
+      "tasks": [
+        "F02",
+        "EXT-01",
+        "EXT-02"
+      ]
+    },
+    "XR-03": {
+      "result": "未测",
+      "tasks": [
+        "R01"
+      ]
+    },
+    "XR-04": {
+      "result": "未测",
+      "tasks": [
+        "F02"
+      ]
+    },
+    "XR-05": {
+      "result": "未测",
+      "tasks": [
+        "T03",
+        "EXT-02",
+        "EXT-03",
+        "EXT-05",
+        "EXT-07"
+      ]
+    }
+  },
+  "tasks": {
+    "F00": {
+      "status": "verified",
+      "depends": [],
+      "after": [],
+      "evidence": [
+        "uv run --no-project python tools/scope.py",
+        "progress/events.jsonl#1"
+      ],
+      "next": "specs/acceptance/full.md"
+    },
+    "F01": {
+      "status": "running",
+      "depends": [
+        "F00"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/contracts/runtime.md"
+    },
+    "F02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/architecture.md"
+    },
+    "F03": {
+      "status": "running",
+      "depends": [
+        "F00"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/acceptance/full.md"
+    },
+    "F04": {
+      "status": "running",
+      "depends": [
+        "F00"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/acceptance/quest3.md"
+    },
+    "R01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "E-MEC-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/mechanics.md"
+    },
+    "W01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "E-WAV-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/waves.md"
+    },
+    "W02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "E-OPT-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/optics.md"
+    },
+    "M04a": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-EM-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/electromagnetism.md"
+    },
+    "E-THM-01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-THM-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/thermal.md"
+    },
+    "E-FLU-01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "E-FLU-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/fluids.md"
+    },
+    "W03": {
+      "status": "pending",
+      "depends": [
+        "F01",
+        "W02"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "E-QM-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum.md"
+    },
+    "M04b": {
+      "status": "pending",
+      "depends": [
+        "F01",
+        "W04"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "E-QO-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/quantum-optics.md"
+    },
+    "M04c": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-REL-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/relativity.md"
+    },
+    "E-MAT-01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-MAT-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/matter.md"
+    },
+    "E-HEP-01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "E-HEP-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/particles.md"
+    },
+    "M04d": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-02": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-03": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-05": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-07": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "E-AST-08": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "F02",
+        "F03"
+      ],
+      "evidence": [],
+      "next": "specs/domains/astro.md"
+    },
+    "W04": {
+      "status": "pending",
+      "depends": [
+        "W01",
+        "W02",
+        "W03",
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/milestones/M02.md"
+    },
+    "A01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/milestones/M03.md"
+    },
+    "A02": {
+      "status": "pending",
+      "depends": [
+        "A01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/milestones/M03.md"
+    },
+    "A03": {
+      "status": "pending",
+      "depends": [
+        "A02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/milestones/M03.md"
+    },
+    "A04": {
+      "status": "pending",
+      "depends": [
+        "A03",
+        "W04"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/milestones/M03.md"
+    },
+    "T01": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [
+        "W04"
+      ],
+      "evidence": [],
+      "next": "specs/milestones/M05.md"
+    },
+    "T02": {
+      "status": "pending",
+      "depends": [
+        "T01"
+      ],
+      "after": [
+        "W04",
+        "M04b"
+      ],
+      "evidence": [],
+      "next": "specs/milestones/M05.md"
+    },
+    "T03": {
+      "status": "pending",
+      "depends": [
+        "T02"
+      ],
+      "after": [
+        "EXT-03",
+        "EXT-07",
+        "EXT-15",
+        "EXT-22",
+        "EXT-23",
+        "EXT-24",
+        "EXT-26"
+      ],
+      "evidence": [],
+      "next": "specs/milestones/M05.md"
+    },
+    "EXT-01": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-02": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-03": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-04": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-05": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-06": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-07": {
+      "status": "pending",
+      "depends": [
+        "A01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-08": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-09": {
+      "status": "pending",
+      "depends": [
+        "A01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-10": {
+      "status": "pending",
+      "depends": [
+        "A01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-11": {
+      "status": "pending",
+      "depends": [
+        "A02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-12": {
+      "status": "pending",
+      "depends": [
+        "A02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-13": {
+      "status": "pending",
+      "depends": [
+        "A02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-14": {
+      "status": "pending",
+      "depends": [
+        "A02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-15": {
+      "status": "pending",
+      "depends": [
+        "T01",
+        "A02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-16": {
+      "status": "pending",
+      "depends": [
+        "T02",
+        "A01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-17": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-18": {
+      "status": "pending",
+      "depends": [
+        "T01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-19": {
+      "status": "pending",
+      "depends": [
+        "T02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-20": {
+      "status": "pending",
+      "depends": [
+        "T02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-21": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-22": {
+      "status": "pending",
+      "depends": [
+        "T01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-23": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-24": {
+      "status": "pending",
+      "depends": [
+        "EXT-23"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-25": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-26": {
+      "status": "pending",
+      "depends": [
+        "EXT-25"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-27": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-28": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-29": {
+      "status": "pending",
+      "depends": [
+        "R01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-30": {
+      "status": "pending",
+      "depends": [
+        "M04b"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-31": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-32": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-33": {
+      "status": "pending",
+      "depends": [
+        "F01"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-34": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-35": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "EXT-36": {
+      "status": "pending",
+      "depends": [
+        "F02"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/planning/capabilities.md"
+    },
+    "Q01": {
+      "status": "pending",
+      "depends": [
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/acceptance/quest3.md"
+    },
+    "Q02": {
+      "status": "running",
+      "depends": [
+        "F00"
+      ],
+      "after": [],
+      "evidence": [],
+      "next": "specs/acceptance/full.md"
+    }
+  },
+  "labs": {
+    "MEC-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MEC-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "WAV-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "OPT-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "EM-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "THM-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "FLU-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QM-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "QO-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "REL-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "MAT-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "HEP-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-01": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-02": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-03": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-04": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-05": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-06": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-07": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    },
+    "AST-08": {
+      "入口": "未测",
+      "交互": "未测",
+      "科学": "未测",
+      "可视化": "未测",
+      "回放": "未测",
+      "教学": "未测",
+      "设备": "未测"
+    }
+  },
+  "code": "ddced5a7e1678c157b8fd49bbea3ab6c4d27de12",
+  "time": "2026-12-31T03:21:52+08:00"
+}
