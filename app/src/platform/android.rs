@@ -10,6 +10,7 @@ use xr_runtime::{AndroidApp, Application, Frame, Gpu, TrackedController, openxr 
 // android_main and Application::new run on the same NativeActivity thread.
 // Each activity gets its own launch options, including after a normal exit.
 thread_local! {
+    static PROFILE: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
     static START: RefCell<Option<(PathBuf, Option<usize>)>> = const { RefCell::new(None) };
 }
 
@@ -48,6 +49,18 @@ fn example(app: &AndroidApp) -> jni::errors::Result<Option<usize>> {
                 &[JValue::Object(&name), JValue::Int(0)],
             )?
             .i()? as usize;
+        let key = env.new_string("quality")?;
+        let profile = env
+            .call_method(
+                &intent,
+                jni_str!("getIntExtra"),
+                jni_sig!("(Ljava/lang/String;I)I"),
+                &[JValue::Object(&key), JValue::Int(0)],
+            )?
+            .i()?;
+        if id < 96 && (0..=4).contains(&profile) {
+            PROFILE.set(profile);
+        }
         Ok((id < 96).then_some(id))
     })
 }
@@ -55,6 +68,40 @@ fn example(app: &AndroidApp) -> jni::errors::Result<Option<usize>> {
 #[cfg(feature = "scripted")]
 thread_local! {
     static BACKGROUND: RefCell<Option<AndroidApp>> = const { RefCell::new(None) };
+}
+
+#[cfg(feature = "scripted")]
+fn selected(app: &AndroidApp) -> jni::errors::Result<Vec<usize>> {
+    // The activity and VM outlive this call. Only borrow the JNI reference.
+    let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) };
+    let raw = app.activity_as_ptr().cast();
+    vm.attach_current_thread(|env| {
+        let activity = unsafe { env.as_cast_raw::<JObject>(&raw)? };
+        let intent = env
+            .call_method(
+                activity,
+                jni_str!("getIntent"),
+                jni_sig!("()Landroid/content/Intent;"),
+                &[],
+            )?
+            .l()?;
+        let mut ids = Vec::new();
+        for (i, (id, _)) in model::lab::CATALOG.iter().enumerate() {
+            let name = env.new_string(*id)?;
+            if env
+                .call_method(
+                    &intent,
+                    jni_str!("getBooleanExtra"),
+                    jni_sig!("(Ljava/lang/String;Z)Z"),
+                    &[JValue::Object(&name), JValue::Bool(jni::sys::JNI_FALSE)],
+                )?
+                .z()?
+            {
+                ids.push(i);
+            }
+        }
+        Ok(ids)
+    })
 }
 
 #[cfg(feature = "scripted")]
@@ -91,6 +138,7 @@ fn android_main(app: AndroidApp) {
         error!("App storage unavailable");
         return;
     };
+    PROFILE.set(0);
     let demo = if cfg!(feature = "scripted") {
         None
     } else {
@@ -143,6 +191,7 @@ struct LabView {
     bare: [bool; 2],
     first: bool,
     pending: Option<usize>,
+    workload: Option<usize>,
     measure: Option<Measurement>,
     exit: bool,
     #[cfg(feature = "scripted")]
@@ -186,13 +235,35 @@ impl Application for LabView {
         });
         Self {
             measure: demo.map(|_| Measurement::new(dir.join("frames.csv"))),
-            lab: Lab::new(dir, demo == Some(0)),
+            lab: {
+                let mut lab = Lab::new(dir, demo == Some(0));
+                if demo.is_some() {
+                    match PROFILE.get() {
+                        1 | 2 => lab.focus = PROFILE.get() as u8,
+                        3 => lab.stereo = true,
+                        4 => lab.gallery.basic_grid = true,
+                        _ => (),
+                    }
+                }
+                #[cfg(feature = "scripted")]
+                let lab = {
+                    let mut lab = lab;
+                    BACKGROUND.with_borrow(|app| {
+                        if let Some(app) = app {
+                            lab.select_tests(selected(app).expect("test IDs"));
+                        }
+                    });
+                    lab
+                };
+                lab
+            },
             stereo: None,
             fovea: Default::default(),
             renderer: view::Renderer::new(gpu.device, gpu.format),
             depth,
             bare: [false; 2],
             first: true,
+            workload: demo,
             pending: demo.filter(|&i| i > 0),
             exit: false,
             #[cfg(feature = "scripted")]
@@ -288,6 +359,26 @@ impl Application for LabView {
             self.stereo = view::Stereo::new(device, format, extent);
         } else if !output.stereo {
             self.stereo = None;
+        }
+        if let Some(id) = self.workload
+            && frame.focused
+            && (id == 0 && output.scene.example
+                || output
+                    .scene
+                    .board
+                    .is_some_and(|b| b.demo_tick.is_some_and(|d| d.0 == id)))
+        {
+            let b = output.scene.board.unwrap();
+            info!(
+                "DEV03 load station={id} quality={} stereo={} focus={} field={} lines={} beads={}",
+                PROFILE.get(),
+                self.stereo.is_some(),
+                output.focus,
+                self.renderer.has_field(),
+                b.lines.len(),
+                b.beads.len()
+            );
+            self.workload = None;
         }
         if let Some(pair) = self.stereo.as_mut() {
             pair.encode(frame.compute(), queue, &self.renderer, matrices, clear);

@@ -57,7 +57,7 @@ def compare_first(row, state):
                 absolute_limit=limit, matched=ok)
 
 
-def projections(log, out):
+def projections(log, out, ids=labs):
     rows = re.findall(
         r"TOUR projection id=(\S+) run=(\d+) step=(\d+) tick=(\d+) value=(\S+) samples=(\d+) reading=Some\((.+?)\) geometry=(\d+)", log
     )
@@ -65,13 +65,14 @@ def projections(log, out):
     report = dict(rows=rows, returns=returns)
     target = out / "tour.json"
     target.write_text(json.dumps(report), "utf8")
-    require(returns == labs, "missing, duplicate or out-of-order return")
-    require([row[0] for row in rows] == [x for x in labs[1:] for _ in range(2)], "unexpected load")
+    require(returns == ids, "missing, duplicate or out-of-order return")
+    require([row[0] for row in rows] == [x for x in ids if x != 'MEC-01' for _ in range(2)], "unexpected load")
     require("TOUR failure" not in log and "DEV01_SCRIPT failure" not in log, "input failure")
     for a,b in zip(rows[::2],rows[1::2]):
         require(a[2:4]==("2","0") and b[2:4]==("6","1") and a[1]!=b[1] and a[4]!=b[4]
                 and (a[5],b[5])==("0","1") and min(int(a[7]),int(b[7]))>0, a[0])
-    require("DEV01_SCRIPT paused" in log and "period id=" in log, "pendulum")
+    if "MEC-01" in ids:
+        require("DEV01_SCRIPT paused" in log and "period id=" in log, "pendulum")
     states, metadata = host_evidence(out)
     comparisons = [
         compare_first(row, states[row[0]][pos % 2]) for pos, row in enumerate(rows)

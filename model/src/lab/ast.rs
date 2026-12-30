@@ -86,7 +86,7 @@ mod tests {
     fn ast_05() {
         let star = |t, a| solve(5, &[t, a, 1.], 1., 0);
         let a = star(4000., SOLAR_R);
-        assert!((r(&a,"峰波长")*4000.-2.897771955e-3).abs()<1e-9);
+        assert!((r(&a, "峰波长") * 4000. - 2.897771955e-3).abs() < 1e-9);
         let b = star(8000., SOLAR_R / 4.);
         near(r(&a, "光度"), r(&b, "光度"));
         near(r(&a, "峰波长") / r(&b, "峰波长"), 2.);
@@ -450,18 +450,19 @@ fn orbit(f: &mut Frame, p: &[f64], t: f64) {
 // Maximize Planck's B_lambda without a preloaded peak or Wien constant.
 fn blackbody(f: &mut Frame, temp: f64, t: f64, exposure: f64) {
     let intensity = |x: f64| 1. / (x.powi(5) * (0.01438776877 / (x * temp)).exp_m1());
-    let mut lo = 1e-4 / temp;
-    let mut hi = 1e-2 / temp;
-    for _ in 0..100 {
-        let a = (2. * lo + hi) / 3.;
-        let b = (lo + 2. * hi) / 3.;
-        if intensity(a) < intensity(b) {
-            lo = a
+    // At the stationary point, x = hc/(lambda*kT) satisfies
+    // 5*(1-exp(-x)) = x. Bracket the nonzero root on the decreasing
+    // branch. Comparing adjacent intensities loses sqrt(epsilon) at a peak.
+    let (mut lo, mut hi) = (4.0_f64, 6.0_f64);
+    for _ in 0..55 {
+        let x = (lo + hi) * 0.5;
+        if -5. * (-x).exp_m1() > x {
+            lo = x;
         } else {
-            hi = b
+            hi = x;
         }
     }
-    let peak = (lo + hi) / 2.;
+    let peak = 0.01438776877 / (0.5 * (lo + hi) * temp);
     let pt = |u: f64| {
         [
             0.06 + u * 0.84,

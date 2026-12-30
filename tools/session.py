@@ -101,10 +101,19 @@ def owned(q, pkg, apk):
                     raise RuntimeError("test package remains")
 
 
-def window(q, mode):
+class MetricError(ValueError):
+    pass
+
+
+def window(q, mode, scene=None, profile=0):
     from scope import labs
-    station=labs.index(os.getenv("PHYSICS_SCENE","MEC-01")) if mode=="perf" else 0
+    station=labs.index(scene or os.getenv("PHYSICS_SCENE","MEC-01")) if mode=="perf" else 0
     scripted = mode == "script"
+    subset = os.getenv("PHYSICS_IDS", "") if scripted else ""
+    requested = subset.split(",") if subset else labs
+    ids = [i for i in labs if i in requested]
+    if not ids or len(ids) != len(requested):
+        raise ValueError("unknown or duplicate test ID")
     pkg = TEST if scripted else PKG
     apk = DIST / ("physics-test.apk" if scripted else "physics.apk")
     available(q, scripted)
@@ -123,12 +132,20 @@ def window(q, mode):
         + "\n",
         encoding="utf8",
     )
+    if mode=="perf":
+        (out/"scenario.txt").write_text(f"{labs[station]} {profile}\n")
+        print("DEV03", labs[station], "quality", profile, flush=True)
+        # Keep the previous diagnostics of an existing installation locally.
+        old_csv=f"/sdcard/Android/data/{pkg}/files/frames.csv"
+        if q.shell("test","-f",old_csv,"&&","echo","present","||","true")=="present":
+            q.adb("pull",old_csv,str(out/"previous-frames.csv"))
     with owned(q, pkg, apk):
         install(q, pkg, apk)
         stamp = q.shell("date", "+%m-%d_%H:%M:%S.%3N").replace("_", " ")
         launch = ("am", "start", "-W", "-n", pkg + "/android.app.NativeActivity")
+        flags = [part for i in ids for part in ("--ez",i,"true")] if subset else []
         print(
-            q.shell(*launch, *(() if scripted else ("--ez", "example", "true","--ei","station",str(station)))),
+            q.shell(*launch, *(flags if scripted else ("--ez", "example", "true","--ei","station",str(station),"--ei","quality",str(profile)))),
             flush=True,
         )
         deadline = time.monotonic() + (125 if scripted else 95)
@@ -214,9 +231,13 @@ def window(q, mode):
             # the original log, input journal and per-station comparisons.
             errors = []
             try:
-                projections(log, out)
+                projections(log, out, ids)
             except Exception as exc:
                 errors.append(exc)
+            if "MEC-01" not in ids:
+                if errors:
+                    raise errors[0]
+                return
             q.adb(
                 "pull",
                 f"/sdcard/Android/data/{pkg}/files/runs",
@@ -238,4 +259,15 @@ def window(q, mode):
                 str(out / "frames.csv"),
             )
             from audit import performance
-            performance(out,log)
+            if f"DEV03 load station={station} quality={profile} " not in log:
+                raise ValueError("unconfirmed scene or profile")
+            if profile==3 and "stereo=true" not in log:
+                raise MetricError("unsupported multiview")
+            if profile in (1,2) and not all(f"Fixed center eye={i} requested={profile} actual={profile}" in log for i in range(2)):
+                raise MetricError("unsupported fixed center")
+            if station==8 and f"field={str(profile!=4).lower()}" not in log:
+                raise ValueError("unexpected grid mode")
+            try:
+                performance(out,log)
+            except ValueError as exc:
+                raise MetricError(str(exc)) from exc

@@ -207,6 +207,7 @@ pub(crate) struct Tour {
     pressed: bool,
     pub failed: bool,
     before: Option<model::lab::Recipe>,
+    include: Vec<usize>,
 }
 impl Tour {
     pub fn input(&mut self, lab: &Lab, mut input: Input) -> Input {
@@ -218,6 +219,13 @@ impl Tour {
         if self.pressed {
             self.pressed = false;
             return input;
+        }
+        while self.step == 0
+            && self.index < 96
+            && !self.include.is_empty()
+            && !self.include.contains(&self.index)
+        {
+            self.index += 1;
         }
         let i = self.index;
         let g = &lab.gallery;
@@ -378,6 +386,12 @@ fn tour_evidence() {
 }
 #[cfg(feature = "scripted")]
 impl Lab {
+    pub(crate) fn select_tests(&mut self, ids: Vec<usize>) {
+        if !ids.is_empty() && !ids.contains(&0) {
+            self.script.stage = 10;
+        }
+        self.script.tour.include = ids;
+    }
     pub(crate) fn tour_submission(&self) {
         let tour = &self.script.tour;
         if self.script.stage != 10 || !tour.pressed {

@@ -221,8 +221,32 @@ elif __name__ == "__quest__":
     mode = sys.argv[1]
     q = Quest(os.environ["PHYSICS_ADB_TARGET"], ledger=DIST / "first-connection-attempts")
     q.probe()
-    from session import window
+    from session import window, MetricError
 
+    if mode == "perf" and os.getenv("PHYSICS_SCENES"):
+        from scope import labs
+        plan = []
+        for word in os.environ["PHYSICS_SCENES"].split(","):
+            name, _, profile = word.partition("/")
+            item = name, int(profile or "0")
+            if name not in labs or item in plan or item[1] not in range(5):
+                raise ValueError("invalid or duplicate scene")
+            plan.append(item)
+        failures = []
+        for j, (scene, profile) in enumerate(plan):
+            if j:
+                time.sleep(2)
+                q.probe()
+            try:
+                window(q, mode, scene, profile)
+            except MetricError as error:
+                # Keep separate metric verdicts. Never ignore a transport,
+                # installation, process, ownership or identity failure.
+                failures.append(error)
+                print("DEV03", scene, profile, error, flush=True)
+        if failures:
+            raise ExceptionGroup("DEV03 metric gates", failures)
+        raise SystemExit(0)
     for name in ["script", "perf"] if mode == "verify" else [mode]:
         if name not in ("script", "perf", "install"):
             raise ValueError(name)

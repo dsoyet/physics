@@ -28,6 +28,7 @@ pub(crate) struct Gallery {
     query: String,
     pub playing: bool,
     pub repeat: bool,
+    pub basic_grid: bool,
     cycles: u64,
     slow: bool,
     reduced: bool,
@@ -320,7 +321,7 @@ impl Gallery {
         let r = &self.runs[&i];
         let tick = self.cursor.unwrap_or(r.tick);
         let a = self.comparisons.get(&i);
-        if i == 8 {
+        if i == 8 && !self.basic_grid {
             b.wave = Some((
                 r.run_id,
                 tick,
