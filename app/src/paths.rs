@@ -155,6 +155,10 @@ impl Driver {
         assert_ne!(a.params[0], b.params[0]);
         assert_eq!(self.app.gallery.comparisons[&i], saved);
         self.text("按同一时刻");
+        self.press(Chart(0));
+        self.text("模拟仪器");
+        self.text("B #1");
+        self.press(Chart(1));
         self.press(Palette);
         self.press(Rotate);
         self.press(Slow);
@@ -174,6 +178,14 @@ impl Driver {
             direct.measure().unwrap();
         }
         assert_eq!(direct, resumed);
+        self.press(Chart(0));
+        self.text("B #2");
+        self.press(Chart(2));
+        self.text("B #1");
+        self.press(Chart(4));
+        self.press(Chart(5));
+        assert_eq!(self.app.gallery.cursor, Some(saved.tick));
+        assert_eq!(self.app.gallery.runs[&i], resumed);
         self.press(Menu);
         assert!(self.app.gallery.menu);
         let data = json!({"id":id,"question":s.question,"missing":missing,"hint":hint,"cursor":cursor,"keys":self.keys,"explanation":explanation,"a":saved,"b":b,"resume":resumed,"source":"host synthetic right trigger"});

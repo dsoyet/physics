@@ -242,7 +242,14 @@ impl Tour {
                     1
                 }
             });
-            sequence.extend([P::Parameter(0), P::Change(sign), P::Advance, P::Sample]);
+            sequence.extend([
+                P::Parameter(0),
+                P::Change(sign),
+                P::Advance,
+                P::Sample,
+                P::Chart(0),
+                P::Chart(5),
+            ]);
         }
         sequence.push(P::Menu);
         let action = if i >= 96 {
@@ -266,6 +273,11 @@ impl Tour {
             }),
             5 => g.runs[&i].tick == 1,
             6 => g.runs[&i].samples.len() == 1,
+            7 => {
+                !lab.board.beads.is_empty()
+                    && lab.board.tiles.iter().any(|t| t.text.contains("B #1"))
+            }
+            8 => g.cursor == Some(1) && g.runs[&i].samples.len() == 1,
             _ => false,
         };
         let point = lab
@@ -404,6 +416,14 @@ impl Lab {
         let g = &self.gallery;
         if g.menu && tour.step == 0 && tour.index > 0 {
             log::info!("TOUR returned {}", model::lab::CATALOG[tour.index - 1].0);
+        } else if !g.menu && tour.step == 7 && g.index > 0 {
+            log::info!(
+                "TOUR chart id={} run={} tick={} marks={}",
+                g.runs[&g.index].experiment,
+                g.runs[&g.index].run_id,
+                g.runs[&g.index].tick,
+                self.board.beads.len()
+            );
         } else if !g.menu && (tour.step == 2 || tour.step == 6) && g.index > 0 {
             let r = &g.runs[&g.index];
             log::info!(

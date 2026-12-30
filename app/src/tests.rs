@@ -1,6 +1,9 @@
 //! Host-side controller and storage tests. All hand samples are synthetic.
 #![cfg(not(feature = "scripted"))]
 
+#[path = "dual_tests.rs"]
+mod dual_tests;
+
 use super::*;
 use protocol::{Hand, Target::*};
 use std::{

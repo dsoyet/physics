@@ -139,6 +139,7 @@ impl Lab {
             run.apply(Action::Gate)?;
             let p = run.track(None).params;
             self.exp.a = self.exp.b.take();
+            self.gallery.reset_watch();
             self.exp.b = Some(run);
             self.exp.params = p;
             self.exp.reset_cursor();

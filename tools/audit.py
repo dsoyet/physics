@@ -62,11 +62,14 @@ def projections(log, out, ids=labs):
         r"TOUR projection id=(\S+) run=(\d+) step=(\d+) tick=(\d+) value=(\S+) samples=(\d+) reading=Some\((.+?)\) geometry=(\d+)", log
     )
     returns = re.findall(r"TOUR returned (\S+)", log)
-    report = dict(rows=rows, returns=returns)
+    charts = re.findall(r"TOUR chart id=(\S+) run=(\d+) tick=(\d+) marks=(\d+)", log)
+    report = dict(rows=rows, returns=returns, charts=charts)
     target = out / "tour.json"
     target.write_text(json.dumps(report), "utf8")
     require(returns == ids, "missing, duplicate or out-of-order return")
     require([row[0] for row in rows] == [x for x in ids if x != 'MEC-01' for _ in range(2)], "unexpected load")
+    expected_charts = [(key,run,tick) for key,run,step,tick,*_ in rows if step=="6"]
+    require([(k,r,t) for k,r,t,n in charts if int(n)>0] == expected_charts,"chart sample linkage")
     require("TOUR failure" not in log and "DEV01_SCRIPT failure" not in log, "input failure")
     for a,b in zip(rows[::2],rows[1::2]):
         require(a[2:4]==("2","0") and b[2:4]==("6","1") and a[1]!=b[1] and a[4]!=b[4]

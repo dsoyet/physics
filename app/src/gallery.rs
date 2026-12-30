@@ -1,3 +1,5 @@
+#[path = "plot.rs"]
+mod plot;
 use super::{Lab, Source, Target, Work};
 use glam::{Vec3, vec3};
 use model::lab::{BLUE, CATALOG, Frame, GOLD, MINT, PINK, Recipe, WHITE, lookup};
@@ -29,8 +31,10 @@ pub(crate) struct Gallery {
     pub playing: bool,
     pub repeat: bool,
     pub basic_grid: bool,
+    graph: Option<plot::Plot>,
     cycles: u64,
     slow: bool,
+    station_speed: BTreeMap<usize, bool>,
     reduced: bool,
     palette: bool,
     dark: bool,
@@ -80,6 +84,7 @@ fn tile(
 impl Gallery {
     pub fn reset_watch(&mut self) {
         self.watch = None;
+        self.stopwatch = 0.;
     }
     fn matches(&self) -> Vec<usize> {
         CATALOG
@@ -266,6 +271,15 @@ impl Gallery {
         }
         true
     }
+    pub fn restore_pair(&mut self, r: Recipe, a: Option<Box<Recipe>>) {
+        if let Ok(i) = r.index() {
+            self.comparisons.remove(&i);
+            if let Some(a) = a {
+                self.comparisons.insert(i, *a);
+            }
+        }
+        self.loaded(r);
+    }
     pub fn loaded(&mut self, r: Recipe) {
         if let Ok(i) = r.index() {
             self.runs.insert(i, r);
@@ -298,6 +312,9 @@ impl Gallery {
             }
             self.runs.insert(i, r);
         }
+        self.station_speed.insert(self.index, self.slow);
+        self.slow = self.station_speed.get(&i).copied().unwrap_or(self.reduced);
+        self.graph = None;
         self.repeat = false;
         self.cycles = 0;
         self.domain = i / 8;
@@ -425,7 +442,7 @@ impl Gallery {
                 .params
                 .iter()
                 .enumerate()
-                .filter(|(j, _)| old.params[*j] != r.params[*j])
+                .filter(|(j, _)| old.params[*j] != r.params[*j] && !(i == 48 && *j == 3))
                 .map(|(_, d)| d.name)
                 .collect();
             info = format!(
@@ -567,7 +584,15 @@ impl Lab {
             let t = self.exp.track();
             tile(&mut b, -1.45, -0.70, 0.38, "实验目录", Some(Menu), GOLD);
             let watch = if let Some(start) = g.watch {
-                format!("停表 {:.2}", t.now.tick.saturating_sub(start) as f64 / 240.)
+                format!(
+                    "停表 {:.2}",
+                    self.exp
+                        .b
+                        .as_ref()
+                        .map_or(0, |r| r.track(None).now.tick)
+                        .saturating_sub(start) as f64
+                        / protocol::HZ as f64
+                )
             } else {
                 format!("秒表 {:.2}", g.stopwatch)
             };
@@ -684,8 +709,14 @@ impl Lab {
                 GOLD,
             );
         }
+        if !g.menu && g.index > 0 {
+            tile(&mut b, 0., 1.12, 1.12, "测量图与对照", Some(Chart(0)), GOLD);
+        }
         self.theme_tiles(&mut b);
         self.mentor_tiles(&mut b);
+        if g.graph.is_some() && !g.menu {
+            g.plot(&mut b);
+        }
         self.course_tiles(&mut b);
         self.board = b;
     }
@@ -713,11 +744,13 @@ impl Lab {
                 self.course_action(code)
             }
             Mentor(code) => self.mentor_action(code),
+            Chart(code) if i > 0 => g.chart_action(code),
             Hands => self.hands_enabled = !self.hands_enabled,
             Background => self.background = !self.background,
             Haptics => self.haptics = !self.haptics,
             Theme => g.dark = !g.dark,
             Menu => {
+                g.graph = None;
                 g.repeat = false;
                 self.mentor = Default::default();
                 g.playing = false;
@@ -768,9 +801,15 @@ impl Lab {
             Exit => self.operate(Target::Exit),
             Watch => {
                 if let Some(start) = g.watch.take() {
-                    g.stopwatch = self.exp.track().now.tick.saturating_sub(start) as f64 / 240.;
-                } else if self.exp.b.is_some() {
-                    g.watch = Some(self.exp.track().now.tick)
+                    g.stopwatch = self
+                        .exp
+                        .b
+                        .as_ref()
+                        .map_or(0, |r| r.track(None).now.tick)
+                        .saturating_sub(start) as f64
+                        / protocol::HZ as f64;
+                } else if let Some(r) = &self.exp.b {
+                    g.watch = Some(r.track(None).now.tick)
                 } else {
                     self.say("请先释放摆球")
                 }
@@ -837,8 +876,23 @@ impl Lab {
                             self.say("已达限位，未更改");
                             return;
                         }
+                        // Theoretical bars are an overlay on a fixed event list.
+                        // Unlike a new preparation this never consumes an event.
+                        if r.experiment == "QM-01" && j == 3 {
+                            r.params[j] = value;
+                            if !g.refresh() {
+                                g.playing = false;
+                                self.say("理论叠加失败");
+                            }
+                            return;
+                        }
                         match r.branch(id, tick, j, value) {
-                            Ok(next) => {
+                            Ok(mut next) => {
+                                // Detector resolution is a view of the same event prefix.
+                                // Never copy measured values under the new readout mode.
+                                if r.experiment == "QO-01" && j == 2 {
+                                    next.tick = tick;
+                                }
                                 g.comparisons.entry(i).or_insert_with(|| r.clone());
                                 *r = next;
                                 g.playing = false;
@@ -904,7 +958,13 @@ impl Lab {
                         }
                     }
                     Save => {
-                        if !self.archive.submit(Work::Capture(Box::new(r.clone()))) {
+                        let a = g
+                            .comparisons
+                            .get(&i)
+                            .filter(|a| *a != r)
+                            .cloned()
+                            .map(Box::new);
+                        if !self.archive.submit(Work::Capture(Box::new(r.clone()), a)) {
                             self.say("队列已满，未保存")
                         }
                         return;
@@ -945,6 +1005,15 @@ impl Lab {
     }
 }
 
+#[cfg(test)]
+#[path = "gravity_tests.rs"]
+mod gravity_tests;
+#[cfg(test)]
+#[path = "lesson_tests.rs"]
+mod lesson_tests;
 #[cfg(all(test, not(feature = "scripted")))]
 #[path = "paths.rs"]
 mod paths;
+#[cfg(test)]
+#[path = "readout_tests.rs"]
+mod readout_tests;

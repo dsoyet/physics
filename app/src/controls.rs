@@ -26,6 +26,7 @@ struct Adjust {
 #[derive(Default)]
 pub(super) struct Controls {
     adjustments: [Option<Adjust>; 2],
+    interrupted: [bool; 2],
     scale_start: Option<(f32, f32)>,
     neutral: [[bool; 2]; 2],
     stick: [bool; 2],
@@ -47,6 +48,7 @@ impl Lab {
             self.placement.scale = original;
         }
         self.controls.adjustments = [None; 2];
+        self.controls.interrupted = [false; 2];
         if let Some(d) = self.controls.drag.take() {
             self.exp.params = d.before;
             self.exp.cursor = d.cursor;
@@ -127,6 +129,7 @@ impl Lab {
                     self.placement.scale = (scale * d / before).clamp(0.38, 1.);
                 }
                 c.adjustments = [None; 2];
+                c.interrupted = [false; 2];
                 return;
             }
             if let Some((_, original)) = c.scale_start.take() {
@@ -174,6 +177,7 @@ impl Lab {
                 {
                     handled = true;
                     if !c.adjustments.iter().flatten().any(|a| a.field == field) {
+                        c.interrupted[side] = false;
                         c.adjustments[side] = Some(Adjust {
                             field,
                             start,
@@ -195,7 +199,7 @@ impl Lab {
                     })
                 };
                 let Some(p) = pos.filter(|_| !h.secondary) else {
-                    hint = Some("追踪中断或取消，未提交".to_string());
+                    c.interrupted[side] = true;
                     continue;
                 };
                 if let Some((o, _)) = h.aim {
@@ -222,6 +226,15 @@ impl Lab {
                 }
             }
             if handled {
+                let cancelled = match c.interrupted {
+                    [true, true] => "双手",
+                    [true, false] => "左手",
+                    [false, true] => "右手",
+                    _ => "",
+                };
+                if c.adjustments.iter().all(Option::is_none) {
+                    c.interrupted = [false; 2];
+                }
                 for (j, steps, side) in commits {
                     self.panel(protocol::Panel::Handle(j));
                     if steps != 0 {
@@ -231,7 +244,12 @@ impl Lab {
                         self.pulse = Some(side)
                     }
                 }
-                if let Some(s) = hint {
+                if !cancelled.is_empty() {
+                    self.say(format!(
+                        "{cancelled}追踪中断或取消，未提交  {}",
+                        hint.unwrap_or_default()
+                    ))
+                } else if let Some(s) = hint {
                     self.say(s)
                 }
                 return;

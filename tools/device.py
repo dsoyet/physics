@@ -223,7 +223,7 @@ elif __name__ == "__quest__":
     q.probe()
     from session import window, MetricError
 
-    if mode == "perf" and os.getenv("PHYSICS_SCENES"):
+    if mode in ("verify","perf") and os.getenv("PHYSICS_SCENES"):
         from scope import labs
         plan = []
         for word in os.environ["PHYSICS_SCENES"].split(","):
@@ -232,13 +232,15 @@ elif __name__ == "__quest__":
             if name not in labs or item in plan or item[1] not in range(5):
                 raise ValueError("invalid or duplicate scene")
             plan.append(item)
+        if mode == "verify":
+            window(q,"script")
         failures = []
         for j, (scene, profile) in enumerate(plan):
-            if j:
+            if j or mode == "verify":
                 time.sleep(2)
                 q.probe()
             try:
-                window(q, mode, scene, profile)
+                window(q, "perf", scene, profile)
             except MetricError as error:
                 # Keep separate metric verdicts. Never ignore a transport,
                 # installation, process, ownership or identity failure.

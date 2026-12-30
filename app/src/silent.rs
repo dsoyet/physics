@@ -191,6 +191,27 @@ fn render_evidence() {
             assert!(lab.gallery.advance(elapsed));
             lab.rebuild();
             capture(&lab, &format!("{id}-changed"));
+            if id == "MEC-02" {
+                lab.panel(Panel::Reset);
+                lab.panel(Panel::Compare);
+                for pass in 0..2 {
+                    if pass == 1 {
+                        lab.panel(Panel::Compare);
+                        lab.panel(Panel::Parameter(0));
+                        lab.panel(Panel::Change(-1));
+                    }
+                    lab.gallery.playing = true;
+                    for _ in 0..16 {
+                        assert!(lab.gallery.advance(350_000_000));
+                        lab.panel(Panel::Sample);
+                    }
+                }
+                lab.panel(Panel::Chart(0));
+                lab.panel(Panel::Chart(4));
+                lab.rebuild();
+                assert!(lab.board.beads.len() >= 32);
+                capture(&lab, "MEC-02-plot");
+            }
         }
         lab.panel(Panel::Menu);
     }

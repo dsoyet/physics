@@ -241,9 +241,9 @@ impl Lab {
                         self.say("已保存配方和过门表")
                     }
                 }
-                Ok(Reply::Recipe(r)) => {
+                Ok(Reply::Recipe(r, a)) => {
                     self.restoring = false;
-                    self.gallery.loaded(*r);
+                    self.gallery.restore_pair(*r, a);
                     self.say("配方与样本核对完成")
                 }
                 Ok(Reply::Captured) => self.say("已保存配方与模拟读数"),
@@ -251,6 +251,7 @@ impl Lab {
                 Ok(Reply::Loaded(a, b)) => {
                     self.restoring = false;
                     self.controls = Default::default();
+                    self.gallery.reset_watch();
                     self.exp = Experiment {
                         params: b.track(None).params,
                         a,
@@ -270,6 +271,7 @@ impl Lab {
     }
 
     fn example(&mut self) {
+        self.gallery.reset_watch();
         self.fraction = 0;
         if let Some(manual) = self.manual.take() {
             self.exp = manual;
@@ -316,6 +318,7 @@ impl Lab {
         };
         if let Ok(run) = run {
             self.fraction = 0;
+            self.gallery.reset_watch();
             self.exp.b = Some(run);
             self.say(if p.angle_rad == 0. {
                 "振幅为零，无法测周期"
@@ -374,6 +377,7 @@ impl Lab {
                     self.say("再点一次删除当前记录");
                 } else if self.archive.submit(Work::Delete(id)) {
                     self.delete_until = 0;
+                    self.gallery.reset_watch();
                     self.exp.b = None;
                     if self
                         .exp

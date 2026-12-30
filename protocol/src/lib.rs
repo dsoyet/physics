@@ -202,6 +202,7 @@ pub enum Panel {
     Focus,
     Quality(u8),
     Mentor(u8),
+    Chart(u8),
     Course(u8),
     Menu,
     OpenLesson,
