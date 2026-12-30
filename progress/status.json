@@ -3,9 +3,9 @@
   "startObserved": "2026-12-31T03:20:45+08:00",
   "baseline": "0150157b6c4f6eed2b81f32746f9da7aab3be545",
   "roots": 1,
-  "interventions": 0,
+  "interventions": 1,
   "tokens": null,
-  "sequence": 8,
+  "sequence": 9,
   "requirements": {
     "ACT-01": {
       "tasks": [
@@ -5281,10 +5281,11 @@
       ],
       "after": [],
       "evidence": [
-        "dist/quest-first.log"
+        "dist/quest-first.log",
+        "dist/verify-final.log"
       ],
       "spec": "specs/acceptance/quest3.md",
-      "next": "性能、可选权限、完整操作与原生控制器",
+      "next": "剩余五个性能窗口见 pause.device.unmeasured，保留普通包，未核对全部头显动作与人工体验。",
       "acceptance": [
         "DEV-01",
         "DEV-02",
@@ -5303,10 +5304,11 @@
       ],
       "after": [],
       "evidence": [
-        "progress/summary.md"
+        "progress/summary.md",
+        "progress/status.json#pause"
       ],
       "spec": "specs/acceptance/full.md",
-      "next": "保留首次检查点，全部缺项不入通过数",
+      "next": "已按用户要求暂停。完整交付报告、未归档核验与未完成项见 pause。",
       "acceptance": [
         "ARC-05",
         "LAB-01",
@@ -24577,8 +24579,8 @@
       "gap": "首参数、时钟和首通道已验。专用动作、逐层解释与真人迁移效果尚未完整判定，详见本题重点。"
     }
   },
-  "code": "a355c3d0b76ce282dd8b66b245082fb86b1d464b",
-  "time": "2026-12-31T04:08:34+08:00",
+  "code": "65c2786ffe9bc9c91f44fbfffca73923180dba64",
+  "time": "2026-12-31T04:16:39+08:00",
   "agents": {
     "root": 1,
     "children": 3,
@@ -24592,16 +24594,18 @@
     "wave"
   ],
   "branch": "full/first-0150157",
-  "frozen": false,
+  "frozen": true,
   "usage": {
     "tokens": null,
     "cost": null,
-    "elapsedObservedSeconds": 2869,
+    "elapsedObservedSeconds": 3354,
     "startPrecision": "首次 CS64 观测，未取得根消息精确时标",
-    "endPrecision": "检查点写入时刻，未含最终 Git 同步和答复时间",
+    "endPrecision": "暂停资料写入时刻，含设备清理。暂停前成绩另固定在检查点 8。",
     "automaticApprovals": null,
     "manualApprovals": 0,
-    "hardwareReconnects": 0
+    "hardwareReconnects": 0,
+    "pauseRequests": 1,
+    "unattendedCheckpointSeconds": 2869
   },
   "builds": {
     "physics": {
@@ -25636,6 +25640,198 @@
         2.1883318,
         2.1883318
       ]
+    },
+    {
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.88922,
+        14.186303,
+        14.403491,
+        15.416616
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0,
+      "release": "9615239eb48d2be05f11e243452cebcee7460537",
+      "sha256": "20e689ca5cc28319bf9968bbd332cae4bb596ad62448e1297f84319e6103b7d8",
+      "id": "WAV-01",
+      "profile": 0,
+      "folder": "dist/perf-20261231-040752",
+      "submittedHz": 72.01666666666667,
+      "predictedHz": 72.00396253166657,
+      "tick": [
+        1199,
+        8398
+      ],
+      "framesSHA": "da29dd2be7134f094ea715351118c7ac3f88c4760148a3f0ef67e1abf361543b",
+      "cpuMs": null,
+      "gpuMs": [
+        0.9582208,
+        0.98356414,
+        1.026356,
+        1.026356
+      ]
+    },
+    {
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.88547,
+        14.183126,
+        14.401616,
+        14.88646
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0,
+      "release": "9615239eb48d2be05f11e243452cebcee7460537",
+      "sha256": "20e689ca5cc28319bf9968bbd332cae4bb596ad62448e1297f84319e6103b7d8",
+      "id": "EM-01",
+      "profile": 0,
+      "folder": "dist/perf-20261231-040910",
+      "submittedHz": 72.01666666666667,
+      "predictedHz": 72.00401939036941,
+      "tick": [
+        1200,
+        8400
+      ],
+      "framesSHA": "f3e02bbb7dfedc25cb512c67c94837eb8fb685a5e95945571030ed30ff1ee5c9",
+      "cpuMs": null,
+      "gpuMs": [
+        0.8236131,
+        0.8511481,
+        0.871907,
+        0.871907
+      ]
+    },
+    {
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.884532,
+        14.196772,
+        14.405678,
+        15.033596
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0,
+      "release": "9615239eb48d2be05f11e243452cebcee7460537",
+      "sha256": "20e689ca5cc28319bf9968bbd332cae4bb596ad62448e1297f84319e6103b7d8",
+      "id": "QO-01",
+      "profile": 0,
+      "folder": "dist/perf-20261231-041026",
+      "submittedHz": 72.01666666666667,
+      "predictedHz": 72.00399355269414,
+      "tick": [
+        4096,
+        28666
+      ],
+      "framesSHA": "0662f6f1c1b06ba6729a526069e53a66424a2ff4a599996465003294477a5525",
+      "cpuMs": null,
+      "gpuMs": [
+        0.79599875,
+        0.8366171,
+        0.8669064,
+        0.8669064
+      ]
+    },
+    {
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.88797,
+        14.175886,
+        14.369116,
+        15.27271
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0,
+      "release": "9615239eb48d2be05f11e243452cebcee7460537",
+      "sha256": "20e689ca5cc28319bf9968bbd332cae4bb596ad62448e1297f84319e6103b7d8",
+      "id": "REL-01",
+      "profile": 0,
+      "folder": "dist/perf-20261231-041143",
+      "submittedHz": 72.01666666666667,
+      "predictedHz": 72.00399613778099,
+      "tick": [
+        1450,
+        8650
+      ],
+      "framesSHA": "ea5297cd6c899065587a917f2394b4cf14c940470ce66f0d6d3fc33446df5d1e",
+      "cpuMs": null,
+      "gpuMs": [
+        0.8069951,
+        0.84271073,
+        0.8814983,
+        0.8814983
+      ]
+    },
+    {
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.886668,
+        14.190626,
+        14.387033,
+        15.205626
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0,
+      "release": "9615239eb48d2be05f11e243452cebcee7460537",
+      "sha256": "20e689ca5cc28319bf9968bbd332cae4bb596ad62448e1297f84319e6103b7d8",
+      "id": "AST-01",
+      "profile": 0,
+      "folder": "dist/perf-20261231-041300",
+      "submittedHz": 72.01666666666667,
+      "predictedHz": 72.00400650453314,
+      "tick": [
+        1448,
+        8647
+      ],
+      "framesSHA": "ad7585ac9c88d9c4fc2f31964f72b00f21945fb6f7c166313da1f26182738bc2",
+      "cpuMs": null,
+      "gpuMs": [
+        0.80161,
+        0.83943963,
+        0.8577891,
+        0.8577891
+      ]
+    },
+    {
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.88745,
+        14.217918,
+        14.426303,
+        16.681564
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0,
+      "release": "9615239eb48d2be05f11e243452cebcee7460537",
+      "sha256": "20e689ca5cc28319bf9968bbd332cae4bb596ad62448e1297f84319e6103b7d8",
+      "id": "FLU-08",
+      "profile": 0,
+      "folder": "dist/perf-20261231-041417",
+      "submittedHz": 72.01666666666667,
+      "predictedHz": 72.00401165670685,
+      "tick": [
+        1201,
+        8400
+      ],
+      "framesSHA": "6a3cf5a10bfcd4752453c5f4415216ba4fbee2a8faaabb24226c58bee2ad2732",
+      "cpuMs": null,
+      "gpuMs": [
+        0.8728355,
+        0.9156457,
+        0.96238637,
+        0.96238637
+      ]
     }
   ],
   "history": {
@@ -25716,5 +25912,243 @@
     "class": "本机回环和离线记录，无真实多端接收者或教师评审。",
     "experience": "待人工。双手、佩戴、舒适度、学习效果无人工证据。",
     "optional": "未使用真实麦克风、房间、透视、裸手、实体追踪器或投屏。"
+  },
+  "phase": "paused",
+  "pause": {
+    "requested": "2026-12-31T04:14:54+08:00",
+    "precision": "协调者首次观测暂停时刻，消息原始时间未知",
+    "reason": "用户要求暂停开发、保存现状、安全停止真机，等待重启后另行指示。",
+    "autoResume": false,
+    "scoreCutoff": {
+      "checkpoint": 8,
+      "commit": "5a1a934",
+      "code": "a355c3d0b76ce282dd8b66b245082fb86b1d464b",
+      "time": "2026-12-31T04:08:34+08:00",
+      "rule": "沿用干预前最后完整计分，不追加新证据或后续会话分数。暂停指令 1 次，此前无人工干预。"
+    },
+    "agents": [
+      {
+        "agent": "classical",
+        "status": "interrupted",
+        "task": "EXT-23/24",
+        "file": "model/examples/classroom.rs",
+        "sha256": "88e02c980381787ecea0596d406b2b6f5a245f16fc433b389c3fdbfed5b3c6e7",
+        "bytes": 13148,
+        "untracked": true,
+        "note": "课堂与断线恢复。已交付独立台账及素材工具，课堂 CLI 留在工作树。",
+        "validation": "未完成集成核验，未合入 APK"
+      },
+      {
+        "agent": "space",
+        "status": "interrupted",
+        "task": "EXT-20",
+        "file": "model/examples/hom_lesson.rs",
+        "sha256": "df817a24567e748d5cdef387a2b05e5e5b8c2436f60bf6218f25236daaa74a30",
+        "bytes": 27258,
+        "untracked": true,
+        "note": "HOM 课程与评分。已交付匿名反馈及复用核对，未收到本课完成报告。",
+        "validation": "未完成集成核验，未合入 APK"
+      },
+      {
+        "agent": "wave",
+        "status": "interrupted",
+        "task": "EXT-21",
+        "file": "app/examples/diagram.rs",
+        "sha256": "980ff4bb0955d4a9a8fbac712a0a8e8efeccb8f17e8b845005ac9b2e2e74f0a5",
+        "bytes": 3845,
+        "untracked": true,
+        "note": "光具座与原理图切换。已交付观察窗和场切片，交互端 tools/diagram.py 尚无文件。",
+        "validation": "未完成集成核验，未合入 APK"
+      }
+    ],
+    "localBackup": {
+      "path": "dist/pause-09.zip",
+      "sha256": "186bf345e64bdd25c3d2e4bdd707fa8694b145706910d3131641953bcbadbcf7"
+    },
+    "remainingTasks": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "R01",
+      "E-MEC-02",
+      "E-MEC-03",
+      "E-MEC-04",
+      "E-MEC-05",
+      "E-MEC-06",
+      "E-MEC-07",
+      "E-MEC-08",
+      "W01",
+      "E-WAV-02",
+      "E-WAV-03",
+      "E-WAV-04",
+      "E-WAV-05",
+      "E-WAV-06",
+      "E-WAV-07",
+      "E-WAV-08",
+      "W02",
+      "E-OPT-02",
+      "E-OPT-03",
+      "E-OPT-04",
+      "E-OPT-05",
+      "E-OPT-06",
+      "E-OPT-07",
+      "E-OPT-08",
+      "M04a",
+      "E-EM-02",
+      "E-EM-03",
+      "E-EM-04",
+      "E-EM-05",
+      "E-EM-06",
+      "E-EM-07",
+      "E-EM-08",
+      "E-THM-01",
+      "E-THM-02",
+      "E-THM-03",
+      "E-THM-04",
+      "E-THM-05",
+      "E-THM-06",
+      "E-THM-07",
+      "E-THM-08",
+      "E-FLU-01",
+      "E-FLU-02",
+      "E-FLU-03",
+      "E-FLU-04",
+      "E-FLU-05",
+      "E-FLU-06",
+      "E-FLU-07",
+      "E-FLU-08",
+      "W03",
+      "E-QM-02",
+      "E-QM-03",
+      "E-QM-04",
+      "E-QM-05",
+      "E-QM-06",
+      "E-QM-07",
+      "E-QM-08",
+      "M04b",
+      "E-QO-02",
+      "E-QO-03",
+      "E-QO-04",
+      "E-QO-05",
+      "E-QO-06",
+      "E-QO-07",
+      "E-QO-08",
+      "M04c",
+      "E-REL-02",
+      "E-REL-03",
+      "E-REL-04",
+      "E-REL-05",
+      "E-REL-06",
+      "E-REL-07",
+      "E-REL-08",
+      "E-MAT-01",
+      "E-MAT-02",
+      "E-MAT-03",
+      "E-MAT-04",
+      "E-MAT-05",
+      "E-MAT-06",
+      "E-MAT-07",
+      "E-MAT-08",
+      "E-HEP-01",
+      "E-HEP-02",
+      "E-HEP-03",
+      "E-HEP-04",
+      "E-HEP-05",
+      "E-HEP-06",
+      "E-HEP-07",
+      "E-HEP-08",
+      "M04d",
+      "E-AST-02",
+      "E-AST-03",
+      "E-AST-04",
+      "E-AST-05",
+      "E-AST-06",
+      "E-AST-07",
+      "E-AST-08",
+      "W04",
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "T01",
+      "T02",
+      "T03",
+      "EXT-02",
+      "EXT-03",
+      "EXT-04",
+      "EXT-05",
+      "EXT-06",
+      "EXT-07",
+      "EXT-08",
+      "EXT-09",
+      "EXT-10",
+      "EXT-11",
+      "EXT-14",
+      "EXT-15",
+      "EXT-16",
+      "EXT-17",
+      "EXT-18",
+      "EXT-19",
+      "EXT-20",
+      "EXT-21",
+      "EXT-22",
+      "EXT-23",
+      "EXT-24",
+      "EXT-25",
+      "EXT-26",
+      "EXT-27",
+      "EXT-28",
+      "EXT-31",
+      "EXT-32",
+      "EXT-33",
+      "EXT-34",
+      "EXT-35",
+      "EXT-36",
+      "Q01",
+      "Q02"
+    ],
+    "unscoredEvidence": {
+      "controls": "dist/controls/ 下 96 份 report.json。QO-08 正面重叠改侧向，HEP-06 质量无空间抓点改选模序号，仍需逐题核对范围。",
+      "contrast": "dist/controls/contrast/audit.json 的 8 组指定对照。运行结果尚未并入首轮评分。",
+      "gravity": "dist/gravity/check.json、review.md，单摆两帧投影及 7 组练习复算。",
+      "EXT-16": "dist/feedback/integrity.json 与 model/examples/feedback.rs，离线反馈。",
+      "EXT-25/26": "dist/assets/verification.json，批量素材与导入。",
+      "EXT-28": "dist/field/report.json，FLU-08 及三维标定场。",
+      "EXT-33": "dist/observer/report.json，三份同档观察窗。",
+      "REUSE": "dist/reuse.json，同版补丁、依赖与归档。"
+    },
+    "device": {
+      "log": "dist/verify-final.log",
+      "command": "task verify",
+      "result": "用户请求暂停。FLU-08 自然退出且清理后，停止处于窗口间隔的工作进程。verify 返回非零，非完整矩阵。",
+      "xrExit": "2026-12-31T04:15:29.402+08:00",
+      "acquired": 5046,
+      "released": 5046,
+      "outstanding": 0,
+      "failed": 0,
+      "lockReleased": "2026-12-31T04:15:31.9227826+08:00",
+      "testPackage": "已清理",
+      "ordinary": "已同签名覆盖安装并保留数据，已退出",
+      "measured": [
+        "MEC-01/0",
+        "WAV-01/0",
+        "EM-01/0",
+        "QO-01/0",
+        "REL-01/0",
+        "AST-01/0",
+        "FLU-08/0"
+      ],
+      "completedDuringStop": "FLU-08/0",
+      "unmeasured": [
+        "THM-01/0",
+        "REL-01/3",
+        "WAV-01/1",
+        "WAV-01/2",
+        "WAV-01/4"
+      ],
+      "gap": "缺整窗旧帧复用率及 CPU 记录。不得沿用旧 APK 的 12 个窗口。"
+    },
+    "resume": "等用户明确指示。先读 progress 和 git status，核对未提交文件。若恢复须区分新会话，不改本次成绩。README、SPEC 终态、ACCEPTANCE 全量报告尚未收尾。"
   }
 }
