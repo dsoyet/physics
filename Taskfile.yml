@@ -88,3 +88,7 @@ tasks:
     cmds:
       - cargo run --locked -p model --example registry -- dist/fork-registry
       - uv run --no-project python -B tools/registry.py {{.CLI_ARGS}}
+  blend-check: uv run tools/test_blend.py
+  mentor-lag: cargo run --locked -p app --features enhanced --example mentor_lag -- {{.CLI_ARGS}}
+  refinement: uv run --no-project python -B tools/refinement.py {{.CLI_ARGS}}
+  fork-report: uv run --no-project python -B tools/fork_report.py {{.CLI_ARGS}}

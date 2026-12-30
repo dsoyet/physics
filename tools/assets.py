@@ -384,6 +384,10 @@ def probe(root, name, budget=None, required=None):
                 "sha256",
             ):
                 check(manifest[k] == actual[k], "asset metadata mismatch")
+            check(
+                manifest.get("transparent") == actual.get("transparent"),
+                "transparent sort policy mismatch",
+            )
             check(budget is None or actual["estimatedGpuBytes"] <= budget, "GPU budget")
             if required == "scale":
                 check(
@@ -402,6 +406,11 @@ def probe(root, name, budget=None, required=None):
                 "estimatedGpuBytes": actual["estimatedGpuBytes"],
                 "drawCalls": actual["drawCalls"],
                 "loadMs": round((time.perf_counter() - start) * 1000, 3),
+                **(
+                    {"transparent": actual["transparent"]}
+                    if "transparent" in actual
+                    else {}
+                ),
                 "warnings": errors,
             }
         except FAILURES as e:

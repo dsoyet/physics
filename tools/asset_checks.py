@@ -247,6 +247,7 @@ def materials(api, root):
         ("axis", ["extras", "up"], "+Z"),
         ("pivot", ["extras", "anchors", "pivot"], [1, 0, 0]),
         ("license", ["extras", "provenance", "license"], "unknown"),
+        # Switching a cutout to BLEND without removing alphaCutoff remains invalid.
         ("blend", ["materials", 1, "alphaMode"], "BLEND"),
         ("range", ["bufferViews", 0, "byteOffset"], 100000),
         ("normal", ["accessors", 1, "bufferView"], 0),

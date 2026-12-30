@@ -7,6 +7,7 @@
 Run after task assets -- build and task science.
 task theme-lab
 task theme-lab -- --check --window
+task theme-lab -- --pane dist/assets/candidate.glb [--back]
 
 No device surface, screenshots or GPU readback. The frame is drawn from
 meters, camera-independent recorded gate times and validated prop vertices.
@@ -33,7 +34,13 @@ THEMES = {
     NIGHT: ("#071829", "#173148", "#def4ff", "#54edcf", "#ffca6a"),
     SAND: ("#28211f", "#493b34", "#fff2d9", "#96f5dd", "#ffbe76"),
 }
-NAMES = {"pendulum": "摆球", "ruler": "米尺", "coil": "线圈", "lattice": "晶格"}
+NAMES = {
+    "pane": "导入件",
+    "pendulum": "摆球",
+    "ruler": "米尺",
+    "coil": "线圈",
+    "lattice": "晶格",
+}
 OUT = Path("dist/fork-theme")
 LEN = 420
 PIVOT = (310, 71)
@@ -149,6 +156,198 @@ def load(root, name, level, budget):
     return result, texture
 
 
+PANE = 129
+PANE_CENTRE = (670, 245)
+DEPTH_EPS = 1e-7  # metres, near float32 resolution around one metre
+
+
+def linear(code):
+    v = code / 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def srgb(v):
+    return round(
+        255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)
+    )
+
+
+def edge(a, b, p):
+    return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+
+def covered(a, b, w):
+    # Half-open edges avoid compositing a shared diagonal twice.
+    if abs(w) > 1e-9:
+        return w > 0
+    return (a[1], a[0]) < (b[1], b[0])
+
+
+def pane_surface(doc, get, back):
+    """CPU orthographic base-colour preview, never a source of scale or measurements."""
+
+    def attrib(index):
+        a = doc["accessors"][index]
+        fmt = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}[a["componentType"]]
+        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}[a["type"]]
+        return list(iter_unpack("<" + fmt * width, get(a["bufferView"])))
+
+    primitives = doc["meshes"][0]["primitives"]
+    positions = {p["attributes"]["POSITION"] for p in primitives}
+    bounds = []
+    for i in positions:
+        a = doc["accessors"][i]
+        bounds.extend((a["min"], a["max"]))
+    xmin, ymin, _ = map(min, zip(*bounds))
+    xmax, ymax, _ = map(max, zip(*bounds))
+    scale = (PANE - 4) / max(xmax - xmin, ymax - ymin, 1e-9)
+    mid = (PANE - 1) / 2
+    sign = -1 if back else 1
+
+    def project(q):
+        x, y, z = q
+        return (
+            mid + sign * scale * (x - (xmin + xmax) / 2),
+            mid + scale * (y - (ymin + ymax) / 2),
+            sign * z,
+        )
+
+    opaque = {}
+    transparent = {}
+    maps = {}
+    triangles = 0
+    work = 0
+    for slot, p in enumerate(primitives):
+        material = doc["materials"][p["material"]]
+        mode = material.get("alphaMode", "OPAQUE")
+        pbr = material["pbrMetallicRoughness"]
+        factor = pbr.get("baseColorFactor", [1] * 4)
+        tex = None
+        if "baseColorTexture" in pbr:
+            ix = doc["textures"][pbr["baseColorTexture"]["index"]]["source"]
+            if ix not in maps:
+                with Image.open(BytesIO(get(doc["images"][ix]["bufferView"]))) as img:
+                    maps[ix] = img.convert("RGBA")
+            tex = maps[ix]
+        points = [project(q) for q in attrib(p["attributes"]["POSITION"])]
+        uv = attrib(p["attributes"]["TEXCOORD_0"])
+        indices = (
+            [v[0] for v in attrib(p["indices"])]
+            if "indices" in p
+            else range(len(points))
+        )
+        triangles += len(indices) // 3
+        ensure(triangles <= 40000, "装饰面数超限")
+        for j in range(0, len(indices), 3):
+            ids = list(indices[j : j + 3])
+            tri = [points[k] for k in ids]
+            area = edge(*tri)
+            if abs(area) < 1e-9 or (area < 0 and not material.get("doubleSided")):
+                continue
+            if area < 0:
+                area = -area
+                tri.reverse()
+                ids.reverse()
+            xs, ys, _ = zip(*tri)
+            x1, x2 = max(0, math.ceil(min(xs))), min(PANE - 1, math.floor(max(xs)))
+            y1, y2 = max(0, math.ceil(min(ys))), min(PANE - 1, math.floor(max(ys)))
+            work += max(0, x2 - x1 + 1) * max(0, y2 - y1 + 1)
+            ensure(work <= 1_000_000, "装饰覆盖超限")
+            edges = [(tri[1], tri[2]), (tri[2], tri[0]), (tri[0], tri[1])]
+            for x in range(x1, x2 + 1):
+                for y in range(y1, y2 + 1):
+                    xy = (x, y)
+                    ws = [edge(a, b, xy) for a, b in edges]
+                    if not all(covered(a, b, w) for (a, b), w in zip(edges, ws)):
+                        continue
+                    depth = sum(w * q[2] for w, q in zip(ws, tri)) / area
+                    rgba = (255, 255, 255, 255)
+                    if tex:
+                        u, v = (
+                            sum(w * uv[k][axis] for k, w in zip(ids, ws)) / area
+                            for axis in (0, 1)
+                        )
+                        rgba = tex.getpixel(
+                            (int((u % 1) * tex.width), int((v % 1) * tex.height))
+                        )
+                    alpha = factor[3] * rgba[3] / 255
+                    colour = tuple(
+                        linear(channel) * f for channel, f in zip(rgba[:3], factor[:3])
+                    )
+                    if mode == "BLEND" and alpha > 0:
+                        stack = transparent.setdefault(xy, [])
+                        ensure(len(stack) < 12, "透明层数超限")
+                        stack.append((depth, slot, colour, alpha))
+                    elif (
+                        mode == "OPAQUE"
+                        or (
+                            mode == "MASK" and alpha >= material.get("alphaCutoff", 0.5)
+                        )
+                    ) and (xy not in opaque or depth > opaque[xy][0]):
+                        opaque[xy] = (depth, colour)
+
+    # Use the nearest opaque fragment as a depth limit. Crossed material
+    # slots or coplanar transparent fragments are ambiguous at this precision.
+    # Fall back to opaque-only for the entire optional prop, never paint a
+    # misleading subset over the apparatus.
+    order = set()
+    ambiguous = False
+    for xy, stack in transparent.items():
+        stack.sort(key=lambda v: v[0])
+        z = opaque[xy][0] if xy in opaque else -math.inf
+        for j, (d, slot, _, _) in enumerate(stack):
+            if abs(d - z) <= DEPTH_EPS:
+                ambiguous = True
+            if d <= z:
+                continue
+            for prior, other, _, _ in stack[:j]:
+                if prior <= z:
+                    continue
+                if abs(d - prior) <= DEPTH_EPS or (slot, other) in order:
+                    ambiguous = True
+                if slot != other:
+                    order.add((other, slot))
+    output = Image.new("RGBA", (PANE, PANE))
+    for xy in opaque.keys() | transparent.keys():
+        z, rgb = opaque.get(xy, (-math.inf, (0.0, 0.0, 0.0)))
+        alpha = float(xy in opaque)
+        if not ambiguous:
+            for d, _, src, a in transparent.get(xy, ()):
+                if d > z:
+                    rgb = tuple(a * s + (1 - a) * v for s, v in zip(src, rgb))
+                    alpha = a + (1 - a) * alpha
+        if alpha:
+            output.putpixel(
+                (xy[0], PANE - 1 - xy[1]),
+                tuple(srgb(min(1, max(0, c / alpha))) for c in rgb)
+                + (round(alpha * 255),),
+            )
+    return output, {
+        "triangles": triangles,
+        "blendHidden": ambiguous,
+        "back": back,
+        "order": [list(pair) for pair in sorted(order)] if not ambiguous else [],
+    }
+
+
+def load_pane(path, back, budget):
+    start = time.perf_counter()
+    try:
+        ensure(path.suffix == ".glb", "请先导入 GLB")
+        stat = probe(path.parent, path.stem, budget)
+        ensure(stat["state"] == "loaded", "素材不可用")
+        ensure(
+            hashlib.sha256(path.read_bytes()).hexdigest() == stat["sha256"], "校验不符"
+        )
+        doc, get = read_glb(path)
+        tex, meta = pane_surface(doc, get, back)
+        stat.update(meta, prepareMs=timed(start))
+        stat.pop("warnings", None)
+        return stat, tex
+    except FAILURES:
+        return {"state": "neutral", "prepareMs": timed(start)}, None
+
+
 def archive(path):
     raw = path.read_bytes()
     ensure(len(raw) <= 2000000, "记录过大")
@@ -183,7 +382,9 @@ def archive(path):
 
 
 class Bench:
-    def __init__(self, root, recording, budget):
+    def __init__(self, root, recording, budget, pane=None, back=False):
+        self.pane = pane
+        self.back = back
         self.base = root
         self.run, self.sha = recording
         self.budget = budget
@@ -199,12 +400,18 @@ class Bench:
         self.stats = {}
         left = self.budget
         for name in ("ruler", "pendulum", "lattice", "coil"):
-            if not self.decor and name in ("lattice", "coil"):
+            if (self.pane or not self.decor) and name in ("lattice", "coil"):
                 continue
             item, image = load(self.base, name, self.level, left)
             self.stats[name] = item
             if image is not None:
                 self.textures[name] = image
+                left -= item["estimatedGpuBytes"]
+        if self.pane and self.decor:
+            item, image = load_pane(self.pane, self.back, left)
+            self.stats["pane"] = item
+            if image is not None:
+                self.textures["pane"] = image
                 left -= item["estimatedGpuBytes"]
         self.ms = timed(start)
         ensure(left >= 0, "超出预算")
@@ -371,7 +578,19 @@ class Window:
             text(505, 158, f"长度探针    {data['probe_m']:.2f} m", mint, 13)
         else:
             text(505, 158, "长度探针    禁用", amber, 13)
-        if b.decor:
+        if b.decor and b.pane:
+            stat = b.stats["pane"]
+            label = "导入件未加载，保留仪器"
+            if "pane" in b.textures:
+                icon("pane", *PANE_CENTRE)
+                side = "背面" if b.back else "正面"
+                label = (
+                    "透明层相交或同深，已隐藏"
+                    if stat["blendHidden"]
+                    else f"导入件 · {side} · 颜色与透明度示意"
+                )
+            text(670, 324, label, amber, 10, "center")
+        elif b.decor:
             for j, name in enumerate(("coil", "lattice")):
                 cx = 583 + 175 * j
                 if name in b.textures:
@@ -533,11 +752,15 @@ def verify(base, recording, path, window):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--pane", type=Path, help="已导入并带清单的 GLB 示意件")
+    cli.add_argument("--back", action="store_true", help="从背面查看导入件")
     cli.add_argument("--check", action="store_true")
     cli.add_argument("--window", action="store_true")
     cli.add_argument("--run", type=Path, default=Path("dist/science/run-3.json"))
     cli.add_argument("--budget-kib", type=int, default=8192)
     args = cli.parse_args()
+    ensure(not args.back or args.pane, "--back 需要 --pane")
+    ensure(not args.check or not args.pane, "透明预览增量检查请用 test_blend.py")
     record = archive(args.run)
     if args.check:
         verify(OUTPUT, record, args.run, args.window)
@@ -545,7 +768,7 @@ def main():
         import tkinter as tk
 
         ensure(args.budget_kib > 0, "无效资源预算")
-        b = Bench(OUTPUT, record, args.budget_kib * 1024)
+        b = Bench(OUTPUT, record, args.budget_kib * 1024, args.pane, args.back)
         b.setup()
         root = tk.Tk()
         Window(root, b)

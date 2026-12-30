@@ -2,6 +2,8 @@
 
 One right-handed metre mesh, one or more triangle/material slots, packed
 accessors, TEXCOORD_0. OPAQUE and MASK need no view-dependent sorting.
+BLEND has straight alpha and linear coverage. The theme workbench sorts
+transparent fragments per view, after opaque surfaces and cutouts.
 Numerical maps in extras.fieldTexture and metrical ticks stay full size.
 """
 
@@ -69,8 +71,9 @@ def glb(scene, raw):
 def thumbnail(image, role):
     w, h = image.size
     size = (max(1, w // 2), max(1, h // 2))
-    if role in ("normal", "mask"):
-        # Preserve encoded unit vectors and cutout decisions exactly.
+    if role in ("normal", "mask", "blend"):
+        # Keep encoded normals and alpha samples. Avoid filtering RGB across
+        # transparent texels or interpreting the alpha channel as sRGB.
         return image.resize(size, Image.Resampling.NEAREST), "nearest"
     if role not in ("base", "emission"):
         return image.resize(size, Image.Resampling.BOX), "linear-box"
@@ -99,7 +102,7 @@ def thumbnail(image, role):
 
 def texture(blob, role, far):
     check(blob.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"), "PNG trailer")
-    space = "sRGB" if role in ("base", "mask", "emission") else "linear"
+    space = "sRGB" if role in ("base", "mask", "emission", "blend") else "linear"
     with Image.open(BytesIO(blob), formats=["PNG"]) as img:
         w, h = img.size
         check(
@@ -120,12 +123,12 @@ def texture(blob, role, far):
             check(img.mode == "RGB", "normal texture needs XYZ")
         if role == "mask":
             check(img.mode == "RGBA", "cutout alpha required")
-        elif img.mode == "RGBA":
+        elif img.mode == "RGBA" and role != "blend":
             check(
                 img.getchannel("A").getextrema() == (255, 255),
                 "undeclared transparency",
             )
-        clean = img.convert("RGBA" if role == "mask" else "RGB")
+        clean = img.convert("RGBA" if role in ("mask", "blend") else "RGB")
         method = "native"
         if far:
             clean, method = thumbnail(clean, role)
@@ -449,7 +452,7 @@ def decode(path, far=False):
                 "alphaCutoff",
                 "doubleSided",
             }
-            and mode in ("OPAQUE", "MASK")
+            and mode in ("OPAQUE", "MASK", "BLEND")
             and ("alphaCutoff" not in mat or mode == "MASK")
             and number(mat.get("alphaCutoff", 0.5))
             and type(mat.get("doubleSided", False)) is bool,
@@ -474,8 +477,14 @@ def decode(path, far=False):
             (mat.get("emissiveFactor", [0] * 3), 3),
         ):
             check(len(v) == count and all(number(x) for x in v), "material factors")
+        if mode == "BLEND":
+            check(not extras.get("scale"), "transparent scale is not measurable")
         for group, key, role in (
-            (pbr, "baseColorTexture", "mask" if mode == "MASK" else "base"),
+            (
+                pbr,
+                "baseColorTexture",
+                {"MASK": "mask", "BLEND": "blend"}.get(mode, "base"),
+            ),
             (pbr, "metallicRoughnessTexture", "metallicRoughness"),
             (mat, "normalTexture", "normal"),
             (mat, "occlusionTexture", "occlusion"),
@@ -531,6 +540,11 @@ def decode(path, far=False):
     result = glb(doc, out)
     check(len(result) <= MAX_BYTES, "GLB budget")
     gpu = sum(i["gpuBytes"] for i in infos)
+    blended = [
+        i
+        for i, p in enumerate(primitives)
+        if materials[p["material"]].get("alphaMode") == "BLEND"
+    ]
     return result, {
         "tool": GENERATOR,
         "pillow": __version__,
@@ -547,6 +561,18 @@ def decode(path, far=False):
         "scale": extras.get("scale", False),
         "fieldTexture": extras.get("fieldTexture"),
         "materials": len(materials),
+        **(
+            {
+                "transparent": {
+                    "slots": blended,
+                    "alpha": "straight-linear",
+                    "order": "per-view far to near",
+                    "ambiguous": "hide blend",
+                }
+            }
+            if blended
+            else {}
+        ),
         "drawCalls": len(primitives),
         "estimatedGpuBytes": geometry_bytes + gpu,
         "decodedBytes": gpu,
