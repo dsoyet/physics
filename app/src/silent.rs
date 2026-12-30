@@ -97,12 +97,14 @@ fn render_evidence() {
         let mut png =
             png::Encoder::new(File::create(dir.join(format!("{name}.png"))).unwrap(), W, H);
         png.set_color(png::ColorType::Rgba);
+        png.set_compression(png::Compression::Fast);
         png.write_header()
             .unwrap()
             .write_image_data(&staging.slice(..).get_mapped_range().unwrap())
             .unwrap();
         staging.unmap();
     };
+    lab.rebuild();
     capture(&lab, "ready");
     lab.exp.params = Params {
         length_m: 1.,
@@ -118,5 +120,25 @@ fn render_evidence() {
     lab.exp.b.as_mut().unwrap().advance(5400);
     lab.operate(Target::Mark(4));
     lab.operate(Target::Mark(12));
+    lab.rebuild();
     capture(&lab, "comparison");
+    use protocol::Panel;
+    lab.panel(Panel::Menu);
+    lab.rebuild();
+    capture(&lab, "catalog");
+    let selection = std::env::var("PHYSICS_IDS").unwrap_or_default();
+    for (i, &(id, _)) in model::lab::CATALOG.iter().enumerate().skip(1) {
+        if !selection.is_empty() && !selection.split(',').any(|x| x == id) {
+            continue;
+        }
+        lab.panel(Panel::Open(i));
+        assert_eq!(lab.gallery.index, i);
+        lab.rebuild();
+        capture(&lab, &format!("{id}-initial"));
+        lab.gallery.playing = true;
+        assert!(lab.gallery.advance(3_750_000_000));
+        lab.rebuild();
+        capture(&lab, &format!("{id}-later"));
+        lab.panel(Panel::Menu);
+    }
 }

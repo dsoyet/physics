@@ -1,5 +1,5 @@
 use super::{Lab, Source, Target, Work};
-use glam::{Vec3,vec3};
+use glam::{Vec3, vec3};
 use model::lab::{BLUE, CATALOG, Frame, GOLD, MINT, PINK, Recipe, WHITE, lookup};
 use protocol::{Board, Panel, Panel::*, Tile};
 use std::collections::BTreeMap;
@@ -22,7 +22,7 @@ const DOMAINS: [&str; 12] = [
 pub(crate) struct Gallery {
     pub index: usize,
     domain: usize,
-    menu: bool,
+    pub menu: bool,
     search: bool,
     page: usize,
     query: String,
@@ -31,7 +31,7 @@ pub(crate) struct Gallery {
     reduced: bool,
     palette: bool,
     spin: f32,
-    cursor: Option<u64>,
+    pub cursor: Option<u64>,
     accumulator: u64,
     selected: usize,
     read_page: usize,
@@ -42,7 +42,7 @@ pub(crate) struct Gallery {
     watch: Option<u64>,
     stopwatch: f64,
     energy: bool,
-    hidden: bool,
+    pub hidden: bool,
     fit: Vec<(f64, f64, f64)>,
 }
 fn fmt(v: f64) -> String {
@@ -220,7 +220,7 @@ impl Gallery {
         );
         tile(b, 1., -0.82, 0.9, "退出应用", Some(Exit), PINK);
     }
-    fn refresh(&mut self) -> bool {
+    pub fn refresh(&mut self) -> bool {
         if self.index == 0 || self.menu {
             return true;
         }
@@ -275,7 +275,11 @@ impl Gallery {
                 if cfg!(feature = "scripted") {
                     Source::Script
                 } else {
-                    Source::Manual
+                    if cfg!(test) {
+                        Source::Headless
+                    } else {
+                        Source::Manual
+                    }
                 },
             ) else {
                 return false;
@@ -338,6 +342,7 @@ impl Gallery {
         let map = |p: [f64; 3]| {
             vec3(-0.46, 0.08, -0.08)
                 + glam::Quat::from_rotation_y(self.spin)
+                    * glam::Quat::from_rotation_x(if i == 8 { 0.51 } else { 0. })
                     * Vec3::from_array(p.map(|v| v as f32))
                     * 0.88
         };
@@ -353,7 +358,7 @@ impl Gallery {
         for j in -4..=4 {
             let x = j as f64 * 0.23;
             b.lines
-                .push((map([x, -0.67, -0.47]), map([x, -0.67, 0.47]), 0x1f394a));
+                .push((map([x, -0.48, -0.38]), map([x, -0.48, 0.38]), 0x1f394a));
         }
         for &(p, q, c) in f.lines.iter().take(2000) {
             b.lines.push((map(p), map(q), color(c)))

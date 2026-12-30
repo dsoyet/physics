@@ -106,7 +106,9 @@ def certificate(apk):
     return re.search(r"certificate SHA-256 digest: (\w+)", details)[1]
 
 
-def build(scripted):
+def build(scripted, enhanced=False):
+    from scope import check, labs
+    check()
     triple = "aarch64-linux-android"
     clang = (
         Path(os.environ["ANDROID_NDK_HOME"])
@@ -115,7 +117,7 @@ def build(scripted):
     os.environ["CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"] = str(
         clang / (triple + "29-clang.cmd")
     )
-    flags = ["--features", "scripted"] if scripted else []
+    flags = ["--features", "scripted" if scripted else "enhanced"] if scripted or enhanced else []
     run(
         "cargo",
         "build",
@@ -133,14 +135,17 @@ def build(scripted):
     )
     if (b"DEV01_SCRIPT" in lib.read_bytes()) != scripted:
         raise ValueError("unexpected input adapter")
-    pkg = PKG + (".test" if scripted else "")
-    apk = DIST / ("physics-test.apk" if scripted else "physics.apk")
+    pkg = PKG + (".test" if scripted else ".plus" if enhanced else "")
+    apk = DIST / ("physics-test.apk" if scripted else "physics-plus.apk" if enhanced else "physics.apk")
     manifest = Path("AndroidManifest.xml")
-    if scripted:
+    extra = {"android.permission.INTERNET"} if enhanced else set()
+    if scripted or enhanced:
         xml = manifest.read_text(encoding="utf8")
+        if enhanced:
+            xml=xml.replace("<queries>", '<uses-permission android:name="android.permission.INTERNET"/>\n    <queries>')
         manifest = DIST / "AndroidManifest.xml"
         manifest.write_text(
-            xml.replace(PKG, pkg).replace("Physics ", "Physics Test "), encoding="utf8"
+            xml.replace(PKG, pkg).replace("Physics ", "Physics Test " if scripted else "Physics Plus "), encoding="utf8"
         )
     base, aligned = DIST / "base.apk", DIST / "aligned.apk"
     run(
@@ -162,6 +167,10 @@ def build(scripted):
         )
         out.writestr("META-INF/LICENSE", loader.read("META-INF/LICENSE"))
         out.write(DIST / "OFL.txt", "assets/OFL.txt")
+        binary = lib.read_bytes()
+        if any(i.encode() not in binary for i in labs):
+            raise ValueError("compiled catalog missing entries")
+        out.writestr("assets/catalog.txt", "\n".join(labs))
     run(BT / "zipalign.exe", "-f", "4", base, aligned)
     key, password = signing_key()
     run(
@@ -186,6 +195,7 @@ def build(scripted):
         != {
             "org.khronos.openxr.permission.OPENXR",
             "org.khronos.openxr.permission.OPENXR_SYSTEM",
+            *extra,
         }
     ):
         raise ValueError(info)
@@ -207,4 +217,4 @@ def build(scripted):
 if __name__ == "__main__":
     prepare()
     if sys.argv[1] != "prepare":
-        build(sys.argv[1] == "scripted")
+        build(sys.argv[1] == "scripted", sys.argv[1] == "enhanced")

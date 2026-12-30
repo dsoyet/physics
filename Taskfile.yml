@@ -13,6 +13,11 @@ tasks:
       - cargo test -p app --lib --locked render_evidence -- --ignored
       - uv run tools/device.py frames
   build: uv run --no-project python tools/build.py build
+  tour:
+    cmds:
+      - uv run --no-project python tools/audit.py
+  scope: uv run --no-project python tools/scope.py {{.CLI_ARGS}}
+  enhanced: uv run --no-project python tools/build.py enhanced
   scripted: uv run --no-project python tools/build.py scripted
   probe: uv run tools/device.py probe
   install: uv run tools/device.py install

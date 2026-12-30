@@ -102,7 +102,7 @@ macro_rules! domains {
         }
     }
 }
-domains! {1=>wav,2=>opt,5=>flu,8=>rel,9=>mat}
+domains! {0=>mec,1=>wav,2=>opt,3=>em,4=>thm,5=>flu,6=>qm,7=>qo,10=>hep,11=>ast,8=>rel,9=>mat}
 impl Spec {
     pub fn ticks(&self) -> u64 {
         if self.trials {
@@ -306,3 +306,24 @@ fn clock_contract() {
     assert_eq!(uniform(4101, 123), uniform(trials.seed, 123));
 }
 
+#[cfg(test)]
+#[test]
+fn endpoint_contract(){
+    let mut invalid=vec![];
+    for (i,(id,_)) in CATALOG.iter().enumerate().skip(1){
+        let (s,_)=lookup(i).unwrap();
+        let mut r=Recipe::new(i,1,protocol::Source::Headless).unwrap();
+        assert!(s.valid(&r.params)&&s.duration>0.&&s.ticks()>0,"{id}");
+        for (j,d) in s.params.iter().enumerate(){
+            for val in [d.min,d.max]{
+                r.params[j]=val;
+                for tick in [0,s.ticks()/2,s.ticks()]{
+                    let ok=std::panic::catch_unwind(||r.frame(tick)).is_ok_and(|res|res.is_ok());
+                    if !ok{invalid.push((id,j,val,tick));}
+                }
+            }
+            r.params[j]=d.default;
+        }
+    }
+    assert!(invalid.is_empty(),"{invalid:?}");
+}

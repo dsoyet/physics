@@ -191,6 +191,8 @@ pub struct Tile {
 }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Panel {
+    Mentor(u8),
+    Course(u8),
     Menu,
     OpenLesson,
     Domain(usize),

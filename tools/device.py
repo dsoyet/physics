@@ -219,7 +219,7 @@ if __name__ == "__main__":
 
 elif __name__ == "__quest__":
     mode = sys.argv[1]
-    q = Quest(os.environ["PHYSICS_ADB_TARGET"])
+    q = Quest(os.environ["PHYSICS_ADB_TARGET"], ledger=DIST / "first-connection-attempts")
     q.probe()
     from session import window
 

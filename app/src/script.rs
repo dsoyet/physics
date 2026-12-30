@@ -10,6 +10,8 @@ pub(super) struct Script {
     stopped: u64,
     id: u64,
     resume: u8,
+    #[cfg(feature = "scripted")]
+    tour: Tour,
 }
 
 impl Script {
@@ -58,6 +60,21 @@ impl Script {
             7 => Mark(1),
             8 => Keep,
             9 => Reset,
+            #[cfg(feature = "scripted")]
+            10 => {
+                if f >= 2 {
+                    if f == 2 {
+                        self.frames += 1;
+                        self.tour.pressed = true
+                    }
+                    if self.tour.failed {
+                        return input;
+                    }
+                    return self.tour.input(lab, input);
+                }
+                PanelAction(protocol::Panel::Menu)
+            }
+            #[cfg(not(feature = "scripted"))]
             10 => Exit,
             _ => return input,
         };
@@ -179,4 +196,237 @@ fn input_rehearsal() {
         }
     }
     panic!("timeout at stage {}", script.stage);
+}
+
+/// The APK uses this after the pendulum regression. Host rehearsals exercise
+/// exactly the same rays, including the return trip through the browser.
+#[derive(Default)]
+pub(crate) struct Tour {
+    pub index: usize,
+    step: usize,
+    pressed: bool,
+    pub failed: bool,
+    before: Option<model::lab::Recipe>,
+}
+impl Tour {
+    pub fn input(&mut self, lab: &Lab, mut input: Input) -> Input {
+        use protocol::Panel as P;
+        input.hands = [Hand {
+            aim: Some((Vec3::ZERO, Vec3::NEG_Z)),
+            ..Default::default()
+        }; 2];
+        if self.pressed {
+            self.pressed = false;
+            return input;
+        }
+        let i = self.index;
+        let g = &lab.gallery;
+        let mut sequence = vec![P::Domain(i / 8), P::Open(i)];
+        if i != 0 {
+            let sign = model::lab::lookup(i).map_or(1, |(s, _)| {
+                if s.params[0].default >= s.params[0].max {
+                    -1
+                } else {
+                    1
+                }
+            });
+            sequence.extend([P::Parameter(0), P::Change(sign), P::Advance, P::Sample]);
+        }
+        sequence.push(P::Menu);
+        let action = if i >= 96 {
+            P::Exit
+        } else {
+            sequence[self.step]
+        };
+        let ok = match self.step {
+            0 | 1 => g.menu,
+            2 => !g.menu && g.index == i,
+            3 => {
+                self.before = g.runs.get(&i).cloned();
+                self.before.is_some()
+            }
+            4 => self.before.as_ref().is_some_and(|old| {
+                g.runs.get(&i).is_some_and(|r| {
+                    r.params[0] != old.params[0]
+                        && old.params[1..] == r.params[1..]
+                        && r.parent == Some((old.run_id, 0))
+                })
+            }),
+            5 => g.runs[&i].tick == 1,
+            6 => g.runs[&i].samples.len() == 1,
+            _ => false,
+        };
+        let point = lab
+            .board
+            .tiles
+            .iter()
+            .find(|t| t.action == Some(action))
+            .map(|t| t.at);
+        if !ok || point.is_none() {
+            log::error!(
+                "TOUR failure index={i} step={} action={action:?}",
+                self.step
+            );
+            self.failed = true;
+            return input;
+        }
+        let m = lab.placement.matrix();
+        input.hands[i % 2] = Hand {
+            aim: Some((
+                m.transform_point3(point.unwrap() + Vec3::Z),
+                m.transform_vector3(Vec3::NEG_Z).normalize(),
+            )),
+            trigger: 1.,
+            ..Default::default()
+        };
+        self.pressed = true;
+        self.step += 1;
+        if self.step == sequence.len() {
+            self.step = 0;
+            self.index += 1
+        }
+        input
+    }
+}
+
+#[cfg(all(test, not(feature = "scripted")))]
+#[test]
+#[ignore = "Use task tour for selected experiments"]
+fn tour_evidence() {
+    use model::lab::*;
+    use serde_json::json;
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/tour");
+    std::fs::create_dir_all(&dir).unwrap();
+    let selection = std::env::var("PHYSICS_IDS").unwrap_or_default();
+    let mut errors = vec![];
+    assert!(
+        selection.is_empty()
+            || selection
+                .split(',')
+                .all(|x| CATALOG.iter().any(|p| p.0 == x))
+    );
+    let mut lab = Lab::new(dir.clone(), false);
+    lab.panel(protocol::Panel::Menu);
+    let mut ns = 0;
+    for (i, &(id, _)) in CATALOG.iter().enumerate() {
+        if !selection.is_empty() && !selection.split(',').any(|x| x == id) {
+            continue;
+        }
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut tour = Tour {
+                index: i,
+                pressed: true,
+                ..Default::default()
+            };
+            let mut states = vec![];
+            let mut events = vec![];
+            for _ in 0..20 {
+                ns += 13_888_889;
+                let mut input = Input {
+                    focused: true,
+                    time_ns: ns,
+                    ..Default::default()
+                };
+                lab.rebuild();
+                input = tour.input(&lab, input);
+                lab.frame(input);
+                events.push(format!("{:?}", lab.scene().hover));
+                assert!(!tour.failed, "failed at step {}", tour.step);
+                if tour.index > i {
+                    break;
+                }
+                if i > 0 && tour.pressed && (tour.step == 3 || tour.step == 6) {
+                    let g = &lab.gallery;
+                    let r = &g.runs[&i];
+                    let f = &g.frame;
+                    assert_eq!(f, &r.frame(r.tick).unwrap());
+                    let b = &lab.board;
+                    assert!(b.lines.len() > 9 || !b.beads.is_empty(), "absent geometry");
+                    states.push(json!({"params":r.params,"tick":r.tick,"readings":f.readings,"lines":b.lines.len(),"beads":b.beads.len(),"note":f.note}));
+                }
+            }
+            assert!(tour.index > i && lab.gallery.menu);
+            let mut data =
+                json!({"id":id,"input":"host ray","events":events,"states":states,"returned":true});
+            if i > 0 {
+                let r = &lab.gallery.runs[&i];
+                let raw = serde_json::to_string(r).unwrap();
+                assert_eq!(Recipe::restore(&raw).unwrap(), *r);
+                let mut broken = r.clone();
+                broken.samples[0].readings[0].1 += 1.;
+                assert!(Recipe::restore(&serde_json::to_string(&broken).unwrap()).is_err());
+                assert!(r.branch(1, 0, 0, f64::NAN).is_err());
+                let (s, _) = lookup(i).unwrap();
+                for tick in [s.ticks() / 2, s.ticks()] {
+                    r.frame(tick).unwrap();
+                }
+                data["recipe"] = json!(r);
+                std::fs::write(dir.join(format!("{id}.csv")), r.csv()).unwrap();
+            }
+            std::fs::write(
+                dir.join(format!("{id}.json")),
+                serde_json::to_vec(&data).unwrap(),
+            )
+            .unwrap();
+        }));
+        if result.is_err() {
+            errors.push(id);
+            lab.panel(protocol::Panel::Menu);
+        }
+    }
+    assert!(errors.is_empty(), "{errors:?}");
+}
+#[cfg(feature = "scripted")]
+impl Lab {
+    pub(crate) fn tour_submission(&self) {
+        let tour = &self.script.tour;
+        if self.script.stage != 10 || !tour.pressed {
+            return;
+        }
+        let g = &self.gallery;
+        if g.menu && tour.step == 0 && tour.index > 0 {
+            log::info!("TOUR returned {}", model::lab::CATALOG[tour.index - 1].0);
+        } else if !g.menu && (tour.step == 2 || tour.step == 6) && g.index > 0 {
+            let r = &g.runs[&g.index];
+            log::info!(
+                "TOUR projection id={} run={} step={} tick={} value={} samples={} reading={:?} geometry={}",
+                r.experiment,
+                r.run_id,
+                tour.step,
+                r.tick,
+                r.params[0],
+                r.samples.len(),
+                g.frame.readings.first(),
+                g.frame.lines.len() + g.frame.balls.len()
+            );
+        }
+    }
+}
+#[cfg(all(feature = "scripted", test))]
+#[test]
+fn whole_script() {
+    let mut lab = Lab::new(PathBuf::from("../dist/script-rehearsal"), false);
+    for n in 0..4300 {
+        let exit = lab
+            .frame(Input {
+                time_ns: n * 1_000_000_000 / 72,
+                focused: n != 220,
+                ..Default::default()
+            })
+            .exit;
+        lab.tour_submission();
+        assert!(
+            !lab.script.tour.failed,
+            "index {} step {}",
+            lab.script.tour.index, lab.script.tour.step
+        );
+        if exit {
+            assert_eq!(lab.script.tour.index, 96);
+            return;
+        }
+    }
+    panic!(
+        "script timed out: {} {}",
+        lab.script.stage, lab.script.tour.index
+    )
 }

@@ -514,7 +514,9 @@ impl Lab {
             if !self.gallery.advance(ns) {
                 self.say("求解异常，已暂停")
             }
-            self.rebuild();
+            if self.board.tiles.is_empty() {
+                self.rebuild();
+            }
             #[cfg(feature = "scripted")]
             let input = {
                 let mut script = std::mem::take(&mut self.script);

@@ -10,6 +10,7 @@ crate-type = ["cdylib","rlib"]
 
 [features]
 scripted = []
+enhanced = []
 
 [dependencies]
 protocol.workspace = true

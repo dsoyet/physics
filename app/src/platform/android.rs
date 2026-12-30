@@ -199,6 +199,8 @@ impl Application for LabView {
     }
 
     fn submitted(&mut self, now: Instant, session: &xr::Session<xr::Vulkan>) -> bool {
+        #[cfg(feature = "scripted")]
+        self.lab.tour_submission();
         if std::mem::take(&mut self.first) {
             let hz = super::metrics::rate(session);
             let props = session.instance().properties();

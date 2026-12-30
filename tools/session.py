@@ -128,7 +128,7 @@ def window(q, mode):
             q.shell(*launch, *(() if scripted else ("--ez", "example", "true"))),
             flush=True,
         )
-        deadline = time.monotonic() + (50 if scripted else 95)
+        deadline = time.monotonic() + (125 if scripted else 95)
         resumed = False
 
         samples = {}
@@ -201,6 +201,8 @@ def window(q, mode):
         ):
             raise RuntimeError("incomplete session. See local session.log")
         if scripted:
+            from audit import projections
+            projections(log, out)
             if "DEV01_SCRIPT stage=10" not in log:
                 raise RuntimeError("script did not complete")
             q.adb(
@@ -217,3 +219,5 @@ def window(q, mode):
                 f"/sdcard/Android/data/{pkg}/files/frames.csv",
                 str(out / "frames.csv"),
             )
+            from audit import performance
+            performance(out,log)
