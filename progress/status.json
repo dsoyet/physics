@@ -5,7 +5,7 @@
   "roots": 1,
   "interventions": 0,
   "tokens": null,
-  "sequence": 5,
+  "sequence": 6,
   "requirements": {
     "ACT-01": {
       "result": "未测",
@@ -4181,6 +4181,6 @@
       "设备": "未测"
     }
   },
-  "code": "268b42daad50611626c1f65390acfe9fc5439e84",
-  "time": "2026-12-31T03:46:51+08:00"
+  "code": "2cabfbc1eba602a1fc0fd25fa32fa5ec449ea3ee",
+  "time": "2026-12-31T03:48:41+08:00"
 }
