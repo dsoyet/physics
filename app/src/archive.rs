@@ -9,11 +9,15 @@ use std::{
 };
 
 pub enum Work {
+    Capture(Box<model::lab::Recipe>),
+    ReadLab(usize),
     Save(Option<Run>, Box<Run>),
     Restore,
     Delete(u64),
 }
 pub enum Reply {
+    Captured,
+    Recipe(Box<model::lab::Recipe>),
     Saved,
     Loaded(Option<Run>, Box<Run>),
     Deleted,
@@ -78,6 +82,28 @@ fn process(dir: &Path, job: Work) -> Result<Reply> {
         Ok(serde_json::from_slice(&fs::read(&index)?)?)
     };
     match job {
+        Work::Capture(r) => {
+            let id = model::lab::CATALOG[r.index()?].0;
+            let path = dir.join(format!(
+                "{id}-{}-{}-{}.json",
+                r.run_id,
+                r.tick,
+                r.samples.len()
+            ));
+            publish(&path.with_extension("csv"), &r.csv())?;
+            let data = serde_json::to_string(&r)?;
+            publish(&path, &data)?;
+            publish(&dir.join(format!("{id}.json")), &data)?;
+            Ok(Reply::Captured)
+        }
+        Work::ReadLab(i) => {
+            let id = model::lab::CATALOG[i].0;
+            let path = dir.join(format!("{id}.json"));
+            ensure!(path.metadata()?.len() <= 2_000_000);
+            let r = model::lab::Recipe::restore(&fs::read_to_string(path)?)?;
+            ensure!(r.experiment == id);
+            Ok(Reply::Recipe(Box::new(r)))
+        }
         Work::Save(a, b) => {
             for run in a.iter().chain([b.as_ref()]) {
                 let path = file(dir, key(run));

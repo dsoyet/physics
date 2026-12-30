@@ -189,7 +189,7 @@ impl Lab {
             self.controls.ray = Some((o, hit.map_or(o + 3. * d, |(_, p)| p)));
         }
         let near = h.grip.and_then(|p| {
-            if self.exp.b.is_some() {
+            if self.exp.b.is_some() || self.board.replace {
                 return None;
             }
             [Ball, Length]

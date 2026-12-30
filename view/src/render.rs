@@ -253,6 +253,7 @@ mod tests {
             prediction: 1.,
         };
         let s = Scene {
+            board: None,
             b,
             a: Some(b),
             ready: false,

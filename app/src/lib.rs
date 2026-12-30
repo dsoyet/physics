@@ -1,6 +1,7 @@
 //! A single input/clock update produces both eyes' immutable view.
 mod archive;
 mod controls;
+mod gallery;
 #[cfg(any(target_os = "android", test))]
 mod platform;
 #[cfg(any(test, feature = "scripted"))]
@@ -96,6 +97,8 @@ impl Placement {
 }
 
 pub struct Lab {
+    gallery: gallery::Gallery,
+    board: protocol::Board,
     archive: Archive,
     exp: Experiment,
     manual: Option<Experiment>,
@@ -120,6 +123,8 @@ pub struct Lab {
 impl Lab {
     pub fn new(dir: PathBuf, demo: bool) -> Self {
         Self {
+            gallery: Default::default(),
+            board: Default::default(),
             archive: Archive::new(dir.join("runs")),
             exp: Experiment::default(),
             manual: None,
@@ -149,6 +154,7 @@ impl Lab {
         let e = &self.exp;
         let b = e.track();
         Scene {
+            board: Some(&self.board),
             b,
             a: e.a.as_ref().map(|a| a.track(Some(b.now.tick))),
             ready: e.b.is_none(),
@@ -200,13 +206,16 @@ impl Lab {
         while let Ok(reply) = self.archive.rx.try_recv() {
             match reply {
                 Ok(Reply::Saved) => {
-                    if self.delete_until == 0
-                        && self.manual.is_none()
-                        && self.exp.selected[1].is_none()
-                    {
+                    if self.delete_until == 0 && self.manual.is_none() {
                         self.say("已保存配方和过门表")
                     }
                 }
+                Ok(Reply::Recipe(r)) => {
+                    self.restoring = false;
+                    self.gallery.loaded(*r);
+                    self.say("配方与样本核对完成")
+                }
+                Ok(Reply::Captured) => self.say("已保存配方与模拟读数"),
                 Ok(Reply::Deleted) => self.say("已删除本次记录"),
                 Ok(Reply::Loaded(a, b)) => {
                     self.restoring = false;
@@ -305,6 +314,7 @@ impl Lab {
             return;
         }
         match t {
+            PanelAction(k) => self.panel(k),
             Exit => {
                 if self.exp.b.is_some() {
                     self.save();
@@ -354,6 +364,7 @@ impl Lab {
                 }
             }
             Reset => {
+                self.gallery.reset_watch();
                 if self.exp.b.is_some() {
                     self.save();
                 }
@@ -477,6 +488,7 @@ impl Lab {
             self.placement.anchor(input.head);
         }
         if !input.focused || input.interrupted || input.recenter {
+            self.gallery.playing = false;
             self.cancel();
             self.controls = Default::default();
             self.last_ns = None;
@@ -499,6 +511,10 @@ impl Lab {
             }
             let ns = elapsed.min(100_000_000);
             self.advance(ns);
+            if !self.gallery.advance(ns) {
+                self.say("求解异常，已暂停")
+            }
+            self.rebuild();
             #[cfg(feature = "scripted")]
             let input = {
                 let mut script = std::mem::take(&mut self.script);
@@ -508,6 +524,7 @@ impl Lab {
             };
             self.handle(input, ns as f32 * 1e-9);
         }
+        self.rebuild();
         Output {
             scene: self.scene(),
             bench: self.placement.matrix(),

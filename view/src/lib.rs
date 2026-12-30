@@ -74,6 +74,15 @@ pub fn seek(s: &Scene, p: Vec3) -> f64 {
 
 pub fn center(s: &Scene, t: Target) -> Vec3 {
     match t {
+        PanelAction(k) => {
+            s.board
+                .unwrap()
+                .tiles
+                .iter()
+                .find(|b| b.action == Some(k))
+                .unwrap()
+                .at
+        }
         Ball => ball(s.b.params),
         Length => knob(s.b.params),
         Guess(n) => vec3(0.75 + 0.255 * (n as f32).log2(), -0.467, Z),
@@ -120,6 +129,16 @@ pub fn hit(s: &Scene, o: Vec3, d: Vec3) -> Option<(Target, Vec3)> {
             nearest = o.z - c.z;
         }
     };
+    if let Some(board) = s.board {
+        for tile in &board.tiles {
+            if let Some(k) = tile.action {
+                check(PanelAction(k), tile.at, tile.width, tile.height);
+            }
+        }
+        if board.replace {
+            return best;
+        }
+    }
     if s.ready {
         check(Ball, ball(s.b.params), 0.177, 0.162);
         check(Length, knob(s.b.params), 0.18, 0.136);
@@ -176,6 +195,7 @@ mod tests {
             negative: true,
         }];
         let mut s = Scene {
+            board: None,
             b: Track {
                 params: p,
                 now: series[0],

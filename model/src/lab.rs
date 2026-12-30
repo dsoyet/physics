@@ -102,7 +102,7 @@ macro_rules! domains {
         }
     }
 }
-domains! {1=>wav,9=>mat}
+domains! {1=>wav,2=>opt,5=>flu,8=>rel,9=>mat}
 impl Spec {
     pub fn ticks(&self) -> u64 {
         if self.trials {

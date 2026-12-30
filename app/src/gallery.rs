@@ -1,0 +1,823 @@
+use super::{Lab, Source, Target, Work};
+use glam::{Vec3,vec3};
+use model::lab::{BLUE, CATALOG, Frame, GOLD, MINT, PINK, Recipe, WHITE, lookup};
+use protocol::{Board, Panel, Panel::*, Tile};
+use std::collections::BTreeMap;
+const DOMAINS: [&str; 12] = [
+    "经典力学",
+    "波与声",
+    "经典光学",
+    "电磁场",
+    "热力学",
+    "流体",
+    "量子力学",
+    "量子光学",
+    "相对论",
+    "凝聚态",
+    "粒子与场",
+    "天体物理",
+];
+
+#[derive(Default)]
+pub(crate) struct Gallery {
+    pub index: usize,
+    domain: usize,
+    menu: bool,
+    search: bool,
+    page: usize,
+    query: String,
+    pub playing: bool,
+    slow: bool,
+    reduced: bool,
+    palette: bool,
+    spin: f32,
+    cursor: Option<u64>,
+    accumulator: u64,
+    selected: usize,
+    read_page: usize,
+    help: bool,
+    pub runs: BTreeMap<usize, Recipe>,
+    comparisons: BTreeMap<usize, Recipe>,
+    pub frame: Frame,
+    watch: Option<u64>,
+    stopwatch: f64,
+    energy: bool,
+    hidden: bool,
+    fit: Vec<(f64, f64, f64)>,
+}
+fn fmt(v: f64) -> String {
+    if v != 0. && !(0.001..10000.).contains(&v.abs()) {
+        format!("{v:.4e}")
+    } else {
+        format!("{v:.6}")
+            .trim_end_matches('0')
+            .trim_end_matches('.')
+            .into()
+    }
+}
+fn tile(
+    b: &mut Board,
+    x: f32,
+    y: f32,
+    w: f32,
+    text: impl Into<String>,
+    action: Option<Panel>,
+    color: u32,
+) {
+    b.tiles.push(Tile {
+        at: vec3(x, y, 0.09),
+        width: w,
+        height: if action.is_some() { 0.117 } else { 0.109 },
+        text: text.into(),
+        action,
+        color,
+    });
+}
+impl Gallery {
+    pub fn reset_watch(&mut self) {
+        self.watch = None;
+    }
+    fn matches(&self) -> Vec<usize> {
+        CATALOG
+            .iter()
+            .enumerate()
+            .filter(|(i, (id, title))| {
+                if self.search {
+                    title.contains(&self.query) || id.contains(&self.query)
+                } else {
+                    i / 8 == self.domain
+                }
+            })
+            .map(|(i, _)| i)
+            .collect()
+    }
+    fn keys(&self) -> Vec<char> {
+        let mut keys = vec![];
+        for i in self.matches() {
+            for s in [CATALOG[i].0, CATALOG[i].1] {
+                let mut rest = s;
+                while let Some((_, end)) = rest.split_once(&self.query) {
+                    let Some(c) = end.chars().next() else { break };
+                    if !keys.contains(&c) {
+                        keys.push(c)
+                    }
+                    rest = &end[c.len_utf8()..];
+                }
+            }
+        }
+        keys.sort();
+        keys
+    }
+    fn catalog(&self, b: &mut Board) {
+        tile(
+            b,
+            0.,
+            0.98,
+            3.0,
+            "物理实验室    /    12 个领域    ·    96 个问题",
+            None,
+            WHITE,
+        );
+        let found = self.matches();
+        if self.search {
+            let keys = self.keys();
+            tile(
+                b,
+                -0.8,
+                0.76,
+                1.48,
+                format!("查找  {}    {} 项", self.query, found.len()),
+                None,
+                MINT,
+            );
+            for (j, (k, label)) in [(Back, "退格"), (Clear, "清空"), (Page, "换页")]
+                .into_iter()
+                .enumerate()
+            {
+                tile(b, 0.27 + j as f32 * 0.51, 0.76, 0.47, label, Some(k), BLUE);
+            }
+            for (j, &c) in keys
+                .iter()
+                .skip((self.page % keys.len().div_ceil(30).max(1)) * 30)
+                .take(30)
+                .enumerate()
+            {
+                tile(
+                    b,
+                    -1.45 + (j % 15) as f32 * 0.207,
+                    0.57 - (j / 15) as f32 * 0.15,
+                    0.185,
+                    c.to_string(),
+                    Some(Key(c)),
+                    GOLD,
+                );
+            }
+        } else {
+            for (i, name) in DOMAINS.iter().enumerate() {
+                tile(
+                    b,
+                    -1.30 + (i % 6) as f32 * 0.52,
+                    0.74 - (i / 6) as f32 * 0.17,
+                    0.49,
+                    format!("{}  {}", CATALOG[i * 8].0.split('-').next().unwrap(), name),
+                    Some(Domain(i)),
+                    if self.domain == i { GOLD } else { BLUE },
+                );
+            }
+        }
+        for (j, &i) in found
+            .iter()
+            .skip((self.page % found.len().div_ceil(8).max(1)) * 8)
+            .take(8)
+            .enumerate()
+        {
+            let (id, title) = CATALOG[i];
+            let saved = self.runs.contains_key(&i);
+            tile(
+                b,
+                if j % 2 == 0 { -0.79 } else { 0.79 },
+                0.22 - (j / 2) as f32 * 0.20,
+                1.53,
+                format!("{id}    {title}{}", if saved { "  •" } else { "" }),
+                Some(Open(i)),
+                if saved { GOLD } else { WHITE },
+            );
+        }
+        tile(
+            b,
+            0.,
+            -0.61,
+            3.,
+            if self.search {
+                "选择下一个字或编号  /  换页浏览字符与结果"
+            } else {
+                "扳机选择  /  金色圆点表示可继续  /  摇杆调高度和距离"
+            },
+            None,
+            BLUE,
+        );
+        tile(
+            b,
+            -1.,
+            -0.82,
+            0.9,
+            if self.search {
+                "返回领域"
+            } else {
+                "按中文名或编号查找"
+            },
+            Some(Search),
+            MINT,
+        );
+        tile(
+            b,
+            0.,
+            -0.82,
+            0.9,
+            "三站课  ·  从水波开始",
+            Some(OpenLesson),
+            GOLD,
+        );
+        tile(b, 1., -0.82, 0.9, "退出应用", Some(Exit), PINK);
+    }
+    fn refresh(&mut self) -> bool {
+        if self.index == 0 || self.menu {
+            return true;
+        }
+        let r = &self.runs[&self.index];
+        if let Ok(f) = r.frame(self.cursor.unwrap_or(r.tick)) {
+            self.frame = f;
+            true
+        } else {
+            false
+        }
+    }
+    pub fn advance(&mut self, ns: u64) -> bool {
+        if self.menu || !self.playing || self.index == 0 {
+            return true;
+        }
+        let r = self.runs.get_mut(&self.index).unwrap();
+        let end = r.clock.1;
+        let scale = if self.slow { 4 } else { 1 };
+        self.accumulator += ns * end * (4 / scale);
+        let delta = self.accumulator / 40_000_000_000;
+        self.accumulator %= 40_000_000_000;
+        if delta == 0 {
+            return true;
+        }
+        let old = r.tick;
+        r.tick = (old + delta).min(end);
+        if r.tick == end {
+            self.playing = false
+        }
+        if !self.refresh() {
+            self.runs.get_mut(&self.index).unwrap().tick = old;
+            self.playing = false;
+            return false;
+        }
+        true
+    }
+    pub fn loaded(&mut self, r: Recipe) {
+        if let Ok(i) = r.index() {
+            self.runs.insert(i, r);
+            if self.index == i {
+                self.cursor = None;
+                self.playing = false;
+                self.refresh();
+            }
+        }
+    }
+    fn enter(&mut self, i: usize, id: u64) -> bool {
+        if i != 0 && !self.runs.contains_key(&i) {
+            let Some(r) = Recipe::new(
+                i,
+                id,
+                if cfg!(feature = "scripted") {
+                    Source::Script
+                } else {
+                    Source::Manual
+                },
+            ) else {
+                return false;
+            };
+            if r.frame(0).is_err() {
+                return false;
+            }
+            self.runs.insert(i, r);
+        }
+        self.domain = i / 8;
+        self.index = i;
+        self.cursor = None;
+        self.accumulator = 0;
+        self.playing = false;
+        self.selected = 0;
+        self.read_page = 0;
+        self.help = false;
+        self.menu = false;
+        self.search = false;
+        self.page = 0;
+        self.spin = 0.;
+        self.refresh()
+    }
+    fn bench(&self, b: &mut Board, msg: &str) {
+        let i = self.index;
+        let (id, name) = CATALOG[i];
+        let (s, _) = lookup(i).unwrap();
+        let r = &self.runs[&i];
+        let tick = self.cursor.unwrap_or(r.tick);
+        let a = self.comparisons.get(&i);
+        let time = fmt(s.time(tick));
+        let unit = if s.trials { "次" } else { "s" };
+        let status = if self.cursor.is_some() {
+            "回看"
+        } else if self.playing {
+            "运行"
+        } else {
+            "暂停"
+        };
+        tile(b, -0.42, 0.97, 2.37, format!("{id}    {name}"), None, WHITE);
+        tile(
+            b,
+            1.17,
+            0.97,
+            0.94,
+            format!("{status}   {time} {unit}"),
+            None,
+            MINT,
+        );
+        tile(
+            b,
+            0.,
+            0.83,
+            3.16,
+            if msg.is_empty() { s.question } else { msg },
+            None,
+            GOLD,
+        );
+        let f = &self.frame;
+        let map = |p: [f64; 3]| {
+            vec3(-0.46, 0.08, -0.08)
+                + glam::Quat::from_rotation_y(self.spin)
+                    * Vec3::from_array(p.map(|v| v as f32))
+                    * 0.88
+        };
+        let color = |c: u32| {
+            if self.palette && c == MINT {
+                0xffff77
+            } else if self.palette && c == PINK {
+                0xc0aaff
+            } else {
+                c
+            }
+        };
+        for j in -4..=4 {
+            let x = j as f64 * 0.23;
+            b.lines
+                .push((map([x, -0.67, -0.47]), map([x, -0.67, 0.47]), 0x1f394a));
+        }
+        for &(p, q, c) in f.lines.iter().take(2000) {
+            b.lines.push((map(p), map(q), color(c)))
+        }
+        for &(p, r, c) in f.balls.iter().take(500) {
+            b.beads.push((map(p), r as f32 * 0.88, color(c)))
+        }
+        for &(p, j) in &f.handles {
+            b.tiles.push(Tile {
+                at: map(p) + Vec3::Z * 0.045,
+                width: 0.125,
+                height: 0.125,
+                text: String::new(),
+                action: Some(Handle(j)),
+                color: if j == self.selected { GOLD } else { WHITE },
+            });
+        }
+        for (j, d) in s.params.iter().take(8).enumerate() {
+            tile(
+                b,
+                1.08,
+                0.665 - j as f32 * 0.133,
+                1.1,
+                format!("{}   {} {}", d.name, fmt(r.params[j]), d.unit),
+                Some(Parameter(j)),
+                if j == self.selected { GOLD } else { BLUE },
+            );
+        }
+        let readings = &f.readings;
+        let compare = a
+            .filter(|old| old.tick >= tick)
+            .and_then(|old| old.frame(tick).ok());
+        let mut info = f.note.to_owned();
+        if let Some(old) = a {
+            let changed: Vec<_> = s
+                .params
+                .iter()
+                .enumerate()
+                .filter(|(j, _)| old.params[*j] != r.params[*j])
+                .map(|(_, d)| d.name)
+                .collect();
+            info = format!(
+                "A/B  {}  {}",
+                changed.join("、"),
+                if changed.len() > 1 {
+                    "多量改变，无法单独归因"
+                } else if compare.is_none() {
+                    "A 此刻缺测"
+                } else {
+                    "按同一时刻或试次对齐"
+                }
+            );
+        }
+        let page = self.read_page % readings.len().div_ceil(3).max(1);
+        for (j, &(k, v, u)) in readings.iter().skip(page * 3).take(3).enumerate() {
+            let other = compare
+                .as_ref()
+                .and_then(|f| f.readings.iter().find(|x| x.0 == k && x.2 == u))
+                .map(|x| format!("A {} / B ", fmt(x.1)))
+                .unwrap_or_default();
+            tile(
+                b,
+                -1.06 + j as f32 * 1.06,
+                -0.59,
+                1.02,
+                format!("{k}  {other}{} {u}", fmt(v)),
+                None,
+                MINT,
+            );
+        }
+        if self.help {
+            info = match r
+                .samples
+                .last()
+                .and_then(|c| c.readings.first().map(|v| (c, v)))
+            {
+                Some((c, (k, v, u))) => format!(
+                    "本地提示  #{}  {} {} {} · 仅凭一点不能归因。{} ",
+                    c.seq,
+                    k,
+                    fmt(*v),
+                    u,
+                    s.limit
+                ),
+                None => format!("证据不足，请先采样  /  {}", s.limit),
+            };
+        }
+        if info.is_empty() {
+            info = format!(
+                "模拟数据 · 已采 {} 组  /  选圆环或右侧参数，增减建立新分支",
+                r.samples.len()
+            )
+        }
+        tile(b, 0., -0.705, 3.18, info, None, BLUE);
+        let buttons = [
+            (Menu, "实验目录"),
+            (Change(-1), "− 减少"),
+            (Change(1), "+ 增加"),
+            (Run, if self.playing { "暂停" } else { "播放" }),
+            (Advance, "单步"),
+            (Rewind, "回看"),
+            (Slow, if self.slow { "慢放 ×¼" } else { "常速" }),
+            (Reset, "复位"),
+            (Sample, "采样"),
+            (More, "翻读数"),
+            (Compare, if a.is_some() { "移除 A" } else { "保留 A" }),
+            (Save, "保存导出"),
+            (Load, "恢复"),
+            (
+                Help,
+                if self.help {
+                    "关闭提示"
+                } else {
+                    "证据提示"
+                },
+            ),
+            (Rotate, "旋转"),
+            (
+                Next,
+                if [8, 16, 48].contains(&i) {
+                    "三站轮换"
+                } else {
+                    "下一项"
+                },
+            ),
+        ];
+        for (j, (k, label)) in buttons.into_iter().enumerate() {
+            tile(
+                b,
+                -1.40 + (j % 8) as f32 * 0.4,
+                -0.848 - (j / 8) as f32 * 0.145,
+                0.38,
+                label,
+                Some(k),
+                if matches!(k, Run | Sample | Menu) {
+                    MINT
+                } else {
+                    WHITE
+                },
+            );
+        }
+        for (j, k) in [Guess(-1), Guess(0), Guess(1), Palette, Motion]
+            .into_iter()
+            .enumerate()
+        {
+            tile(
+                b,
+                -1.55,
+                0.54 - j as f32 * 0.19,
+                0.22,
+                ["猜减", "不变", "猜增", "色板", "减动"][j],
+                Some(k),
+                GOLD,
+            );
+        }
+    }
+}
+impl Lab {
+    pub(crate) fn rebuild(&mut self) {
+        let g = &self.gallery;
+        let mut b = Board {
+            hide_gravity: g.hidden,
+            replace: g.menu || g.index != 0,
+            ..Board::default()
+        };
+        if g.menu {
+            g.catalog(&mut b)
+        } else if g.index != 0 {
+            g.bench(
+                &mut b,
+                if self.now < self.deadline {
+                    &self.message
+                } else {
+                    ""
+                },
+            )
+        } else {
+            let t = self.exp.track();
+            tile(&mut b, -1.45, -0.70, 0.38, "实验目录", Some(Menu), GOLD);
+            let watch = if let Some(start) = g.watch {
+                format!("停表 {:.2}", t.now.tick.saturating_sub(start) as f64 / 240.)
+            } else {
+                format!("秒表 {:.2}", g.stopwatch)
+            };
+            for (j, (k, title)) in [
+                (Watch, watch.as_str()),
+                (Energy, "能量"),
+                (Fit, "收集拟合"),
+                (
+                    Hide,
+                    if g.hidden {
+                        "揭示重力"
+                    } else {
+                        "隐藏重力"
+                    },
+                ),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                tile(
+                    &mut b,
+                    -1.35 + j as f32 * 0.45,
+                    1.11,
+                    0.42,
+                    title,
+                    Some(k),
+                    BLUE,
+                );
+            }
+            if g.energy {
+                let ke = 0.5 * (t.params.length_m * t.now.omega).powi(2);
+                let pe = t.params.gravity_m_s2 * t.params.length_m * (1. - t.now.theta.cos());
+                tile(
+                    &mut b,
+                    0.98,
+                    1.11,
+                    1.25,
+                    format!("动能 {ke:.5} J  /  势能 {pe:.5} J"),
+                    None,
+                    MINT,
+                );
+                for (j, v) in [ke, pe].iter().enumerate() {
+                    let p = vec3(-1.28 + j as f32 * 0.06, -0.5, 0.05);
+                    b.lines.push((
+                        p,
+                        p + Vec3::Y * (*v / (ke + pe).max(1e-15)) as f32 * 0.5,
+                        if j == 0 { MINT } else { GOLD },
+                    ));
+                }
+            }
+            for &(l, t2, _) in &g.fit {
+                b.beads.push((
+                    vec3(-1.3 + l as f32 * 0.32, 0.19 + t2 as f32 * 0.02, 0.12),
+                    0.018,
+                    MINT,
+                ));
+            }
+            if !g.fit.is_empty() {
+                tile(&mut b, -1.15, 0.12, 0.4, "T²(s²) / L(m)", None, BLUE);
+            }
+        }
+        self.board = b;
+    }
+    pub(crate) fn panel(&mut self, k: Panel) {
+        self.next_id += 1;
+        let id = self.next_id;
+        let g = &mut self.gallery;
+        let i = g.index;
+        self.deadline = 0;
+        match k {
+            Menu => {
+                g.playing = false;
+                g.menu = true;
+                g.domain = i / 8;
+                g.page = 0;
+                g.frame = Frame::default();
+                self.exp.pause();
+                self.fraction = 0;
+            }
+            Search => {
+                g.search = !g.search;
+                g.query.clear();
+                g.page = 0
+            }
+            Key(c) => {
+                g.query.push(c);
+                g.page = 0
+            }
+            Back => {
+                g.query.pop();
+                g.page = 0
+            }
+            Clear => {
+                g.query.clear();
+                g.page = 0
+            }
+            Page => g.page += 1,
+            Domain(d) => g.domain = d,
+            Open(_) | OpenLesson | Next => {
+                let to = match k {
+                    Open(t) => t,
+                    OpenLesson => 8,
+                    _ => match i {
+                        8 => 16,
+                        16 => 48,
+                        48 => 8,
+                        _ => (i + 1) % 96,
+                    },
+                };
+                if !g.enter(to, id) {
+                    self.say("本实验暂不可用");
+                    return;
+                }
+                self.controls = Default::default();
+            }
+            Exit => self.operate(Target::Exit),
+            Watch => {
+                if let Some(start) = g.watch.take() {
+                    g.stopwatch = self.exp.track().now.tick.saturating_sub(start) as f64 / 240.;
+                } else if self.exp.b.is_some() {
+                    g.watch = Some(self.exp.track().now.tick)
+                } else {
+                    self.say("请先释放摆球")
+                }
+            }
+            Energy => g.energy = !g.energy,
+            Hide => g.hidden = !g.hidden,
+            Fit => {
+                let t = self.exp.track();
+                let p = t.params;
+                let Some(period) = t.period else {
+                    self.say("需要十一枚同向标记");
+                    return;
+                };
+                if (p.angle_rad.abs().to_degrees() - 5.).abs() > 0.0001 {
+                    self.say(format!(
+                        "仅用五度组拟合。小角残差 {:+.5} s",
+                        period - t.prediction
+                    ));
+                    return;
+                }
+                g.fit
+                    .retain(|&(l, _, gravity)| gravity == p.gravity_m_s2 && l != p.length_m);
+                g.fit.push((p.length_m, period * period, p.gravity_m_s2));
+                if g.fit.len() < 3 {
+                    self.say("已收集，请补齐三种不同摆长");
+                    return;
+                }
+                let slope = g.fit.iter().map(|(l, y, _)| l * y).sum::<f64>()
+                    / g.fit.iter().map(|(l, _, _)| l * l).sum::<f64>();
+                let gravity = std::f64::consts::TAU.powi(2) / slope;
+                let residual = g
+                    .fit
+                    .iter()
+                    .map(|(l, y, _)| (y - l * slope).abs())
+                    .fold(0., f64::max);
+                self.say(format!(
+                    "斜率 {slope:.4} s²/m  g≈{gravity:.4} m/s²  最大残差 {residual:.5} s²"
+                ));
+            }
+            _ if i == 0 => (),
+            _ => {
+                let r = g.runs.get_mut(&i).unwrap();
+                let (s, _) = lookup(i).unwrap();
+                let tick = g.cursor.unwrap_or(r.tick);
+                match k {
+                    Parameter(j) | Handle(j) => {
+                        g.selected = j;
+                        let d = &s.params[j];
+                        self.say(format!(
+                            "{}  [{} , {}] {} · 步长 {}",
+                            d.name,
+                            fmt(d.min),
+                            fmt(d.max),
+                            d.unit,
+                            fmt(d.step)
+                        ));
+                        return;
+                    }
+                    Change(sign) => {
+                        let j = g.selected;
+                        let d = &s.params[j];
+                        let value = (r.params[j] + sign as f64 * d.step).clamp(d.min, d.max);
+                        if value == r.params[j] {
+                            self.say("已达限位，未更改");
+                            return;
+                        }
+                        match r.branch(id, tick, j, value) {
+                            Ok(next) => {
+                                g.comparisons.entry(i).or_insert_with(|| r.clone());
+                                *r = next;
+                                g.playing = false;
+                                g.cursor = None;
+                                g.accumulator = 0;
+                            }
+                            Err(_) => {
+                                self.say("条件无效，保留原记录");
+                                return;
+                            }
+                        }
+                    }
+                    Run => {
+                        g.cursor = None;
+                        if r.tick == s.ticks() {
+                            self.say("已到终点，请复位或回看");
+                            return;
+                        }
+                        g.playing = !g.playing;
+                        g.accumulator = 0;
+                    }
+                    Advance => {
+                        g.playing = false;
+                        if g.cursor.is_some() {
+                            g.cursor = Some((tick + 1).min(r.tick))
+                        } else {
+                            r.tick = (tick + 1).min(s.ticks())
+                        }
+                    }
+                    Rewind => {
+                        g.playing = false;
+                        g.cursor = Some(tick.saturating_sub((s.ticks() / 10).max(1)))
+                    }
+                    Slow => g.slow = !g.slow,
+                    Reset => {
+                        g.playing = false;
+                        g.cursor = None;
+                        g.accumulator = 0;
+                        g.comparisons.entry(i).or_insert_with(|| r.clone());
+                        *r = r.branch(id, tick, 0, r.params[0]).unwrap();
+                    }
+                    Sample => {
+                        if g.cursor.is_some() {
+                            self.say("回看只读");
+                            return;
+                        }
+                        let msg = if r.measure().is_ok() {
+                            format!("已记录 #{} · 模拟数据", r.samples.len())
+                        } else {
+                            "缺测或样本已满".into()
+                        };
+                        self.say(msg);
+                        return;
+                    }
+                    More => g.read_page += 1,
+                    Compare => {
+                        if g.comparisons.remove(&i).is_none() {
+                            g.comparisons.insert(i, r.clone());
+                        }
+                    }
+                    Save => {
+                        if !self.archive.submit(Work::Capture(Box::new(r.clone()))) {
+                            self.say("队列已满，未保存")
+                        }
+                        return;
+                    }
+                    Load => {
+                        g.playing = false;
+                        self.restoring = self.archive.submit(Work::ReadLab(i));
+                        if !self.restoring {
+                            self.say("队列已满")
+                        }
+                        return;
+                    }
+                    Help => g.help = !g.help,
+                    Rotate => g.spin += std::f32::consts::PI / 12.,
+                    Palette => g.palette = !g.palette,
+                    Motion => {
+                        g.reduced = !g.reduced;
+                        g.playing = false;
+                        g.slow = g.reduced;
+                    }
+                    Guess(v) => {
+                        r.predictions.push((tick, v));
+                        self.say("已记录首个通道的预测或修订");
+                        return;
+                    }
+                    _ => return,
+                }
+                if !g.refresh() {
+                    g.playing = false;
+                    self.say("运算异常，已暂停")
+                }
+            }
+        }
+    }
+}

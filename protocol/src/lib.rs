@@ -89,6 +89,7 @@ pub struct Input {
 }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Target {
+    PanelAction(Panel),
     Ball,
     Length,
     Gate,
@@ -122,6 +123,7 @@ pub struct Track<'a> {
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Scene<'a> {
+    pub board: Option<&'a Board>,
     pub b: Track<'a>,
     pub a: Option<Track<'a>>,
     pub ready: bool,
@@ -167,4 +169,59 @@ fn fixture() {
         negative: true,
     };
     assert_eq!(e.run_id, s.run_id);
+}
+
+/// A retained, bench-local surface. Hit testing and both eyes use this same list.
+#[derive(Default, Debug)]
+pub struct Board {
+    pub replace: bool,
+    pub hide_gravity: bool,
+    pub tiles: Vec<Tile>,
+    pub lines: Vec<(Vec3, Vec3, u32)>,
+    pub beads: Vec<(Vec3, f32, u32)>,
+}
+#[derive(Debug)]
+pub struct Tile {
+    pub at: Vec3,
+    pub width: f32,
+    pub height: f32,
+    pub text: String,
+    pub action: Option<Panel>,
+    pub color: u32,
+}
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Panel {
+    Menu,
+    OpenLesson,
+    Domain(usize),
+    Open(usize),
+    Search,
+    Key(char),
+    Back,
+    Clear,
+    Page,
+    Parameter(usize),
+    Handle(usize),
+    Change(i32),
+    Run,
+    Advance,
+    Rewind,
+    Slow,
+    Reset,
+    Sample,
+    Compare,
+    Save,
+    Load,
+    Guess(i8),
+    Help,
+    Next,
+    More,
+    Palette,
+    Motion,
+    Rotate,
+    Watch,
+    Fit,
+    Energy,
+    Hide,
+    Exit,
 }

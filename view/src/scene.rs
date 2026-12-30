@@ -680,7 +680,11 @@ impl Mesh {
             0.055,
             0.528,
             WHITE,
-            &format!("g  {} m/s²", p.gravity_m_s2),
+            &if s.board.is_some_and(|b| b.hide_gravity) {
+                "g  ? m/s²".into()
+            } else {
+                format!("g  {} m/s²", p.gravity_m_s2)
+            },
         );
         self.text(
             vec3(-0.035, 0.773, -0.016),
@@ -728,7 +732,7 @@ impl Mesh {
                 "右手  /  扳机远指  ·  握把近抓  ·  B 取消"
             },
         );
-        self.text(vec3(-1.449, -0.701, 0.158), 0.043, 0.36, CYAN, "MEC  /  01");
+
         self.button(s, Delete, "删除", false, COL - 0.024);
         for t in BUTTONS {
             let (label, on) = match t {
@@ -770,10 +774,66 @@ impl Mesh {
         }
     }
     pub(crate) fn build(&mut self, s: &Scene) {
-        self.stand(s);
-        self.motion(s);
-        self.chart(s);
-        self.labels(s);
+        if let Some(board) = s.board {
+            for &(a, b, c) in &board.lines {
+                let normal = (b - a)
+                    .normalize_or_zero()
+                    .any_orthogonal_vector()
+                    .normalize_or_zero()
+                    * 0.004;
+                self.quad([a - normal, b - normal, b + normal, a + normal], [c; 4]);
+                let normal = (b - a).normalize_or_zero().cross(normal);
+                self.quad([a - normal, b - normal, b + normal, a + normal], [c; 4]);
+            }
+            for &(p, r, c) in &board.beads {
+                // Faceted octahedra keep dense fields and paired traces bounded.
+                for i in 0..4 {
+                    let a = [Vec3::X, Vec3::Z, -Vec3::X, -Vec3::Z, Vec3::X];
+                    for sign in [-1., 1.] {
+                        self.triangle(
+                            [p + r * a[i], p + r * a[i + 1], p + sign * r * Vec3::Y],
+                            shade(c, 0.69 + 0.16 * sign + 0.08 * i as f32),
+                        );
+                    }
+                }
+            }
+            for b in &board.tiles {
+                let hover = b.action.is_some_and(|k| s.hover == Some(PanelAction(k)));
+                let mut at = b.at;
+                if b.action.is_some() {
+                    if b.text.is_empty() {
+                        self.ring(
+                            at,
+                            if hover { 0.062 } else { 0.045 },
+                            0.008,
+                            if hover { WHITE } else { b.color },
+                        );
+                        continue;
+                    }
+                    self.plate(
+                        at,
+                        b.width,
+                        b.height,
+                        0.018,
+                        if hover { b.color } else { 0x19364b },
+                    );
+                    at.z += 0.004;
+                }
+                self.text(
+                    at,
+                    (b.height * 0.52).min(0.078),
+                    b.width - 0.02,
+                    if hover { INK } else { b.color },
+                    &b.text,
+                );
+            }
+        }
+        if !s.board.is_some_and(|b| b.replace) {
+            self.stand(s);
+            self.motion(s);
+            self.chart(s);
+            self.labels(s);
+        }
         if let Some((a, b)) = s.ray
             && a != b
         {
