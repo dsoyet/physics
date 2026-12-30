@@ -2,16 +2,16 @@
 
 [总规范](../../SPEC.md) · [调研原文](physics-vr-references-20261230.md) · [首版任务](../milestones/M01.md) · [Look / XR 代码入口](../contracts/look-xr.md)
 
-原始报告按 0.1 保存。以下是 0.2 的采用决策。表内链接跳到实际要求，代码链接放在使用它的段落。可查到源码的项目优先固定到所读提交。只有课程、厂商演示或论文的地方按这种证据标注，不推测源码地址、授权范围或硬件兼容性。
+原始报告按 0.1 保存。以下保留 0.2 的来源映射，0.3 的采用范围见[全部能力](../planning/capabilities.md)。表内链接跳到实际要求，代码链接放在使用它的段落。可查到源码的项目优先固定到所读提交。只有课程、厂商演示或论文的地方按这种证据标注，不推测源码地址、授权范围或硬件兼容性。
 
 ## 实验和研究
 
 | 报告条目 | 借鉴与限制 | 需求位置 |
 |---|---|---|
 | 01 Maroon | 过零事件、参数驱动干涉图、按目标设置检查，区分物理读数和触觉提示 | [MEC-01](../experiments/pendulum.md#计时门与读数的设计依据) · [干涉](../experiments/interference.md#两类容易混淆的验证) · [EM-01](../experiments/induction.md#手部反馈的边界) |
-| 02 Physualize | 在运动发生处显示轨迹和图表。实物追踪另列候选 | [VIS-01](../modules/visualization.md) · [MEC-01](../experiments/pendulum.md) |
+| 02 Physualize | 在运动发生处显示轨迹和图表。实物追踪对应 EXT-04 | [VIS-01](../modules/visualization.md) · [MEC-01](../experiments/pendulum.md) |
 | 03 Spatial Projectiles Lab | 慢放、顶点分量和射线交互；用水平抛射检查读数 | [MEC-02](../domains/mechanics.md#mec-02-水平抛出的球何时落地) |
-| 04 希腊开放大学 | 多摆长独立计时；人工秒表留到后续 | [单摆复验](../experiments/pendulum.md#计时门与读数的设计依据) |
+| 04 希腊开放大学 | 多摆长独立计时，人工秒表对应 EXT-29 | [单摆复验](../experiments/pendulum.md#计时门与读数的设计依据) |
 | 05 PhET | 单摆独立计时与双源激励。参照旧版公开代码和模型说明，见[维护状态](https://github.com/phetsims/pendulum-lab/blob/6736a0649688c4f76a49a3daf38c409c9e7f0ab3/README.md) | [计时门](../experiments/pendulum.md) · [波面](../experiments/interference.md) |
 | 06 Sci-Sim | 将小角预测与时戳测量分开，防止助教把公式当观测 | [MEC-01](../experiments/pendulum.md) · [ACT-01](../contracts/ai-actions.md) · [AIT-01](../acceptance/ai.md) |
 | 07 OpenPhysicsAI | 原数据探针、指向时刻、空间回标和动作白名单；不以模拟 WebXR 代替头显实测 | [AI-01](../modules/ai.md) · [ACT-02](../contracts/ai-actions.md) · [AST-01](../experiments/binary.md#从光谱选点回到轨道) |
@@ -31,7 +31,7 @@
 
 ## 读法
 
-P02 只读单摆和测量相关项。P03 主要读共享运行时及 XR 接口缺口。P04 主要读 VIS-01、双目绘制与图表定位。P05 按调度和设备验收文档操作。M02 以后的实验不随此次调研进入 P01–P05，外部资料不可访问也不阻塞已明确的产品要求。
+P02 只读单摆和测量相关项。P03 主要读共享运行时及 XR 接口缺口。P04 主要读 VIS-01、双目绘制与图表定位。P05 按调度和设备验收文档操作。P01–P05 属于历史版本。当前按[全量覆盖表](../planning/coverage.md)查每个实验，保留原报告与源码出处。
 
 ## 四个评审问题
 

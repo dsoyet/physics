@@ -4,9 +4,9 @@
 
 > 摆长从 25 厘米变成 1 米，长摆完成一次往返时，短摆会回来几次？如果把两只摆都拉得很高，你还能用同一个公式测出重力吗？
 
-以下分镜描述完整体验。M01 的开发范围由里程碑选定，AI 引导留到 M03。所有关键读数均可离线取得。
+以下分镜描述完整体验。M01 为历史子集。本轮补齐完整分镜、M03 的 AI 引导和三种长度的重力反演。所有关键读数均可离线取得。
 
-## 分镜提案
+## 实验分镜
 
 | 镜头 | 学生的动作 | 画面与可查证的现象 |
 |---|---|---|
@@ -46,4 +46,4 @@
 
 - **01 Maroon、05 PhET**　参考 [Maroon 的过零与停止事件](https://github.com/GameLabGraz/Maroon/blob/c425fa7814bb3d8784df6b447cabf9f9ec0cf9ca/unity/Assets/Maroon/scenes/experiments/Pendulum/Scripts/Pendulum.cs#L105-L134)和 [PhET 的单摆计时说明](https://github.com/phetsims/pendulum-lab/blob/6736a0649688c4f76a49a3daf38c409c9e7f0ab3/doc/model.md)。每只摆的过门事件按运行分别记录。检测用求解器的有符号摆角，恰好落在步边界的过零只记一次。选择另一只摆或旋转台面后，原来的两次读数仍归属原运行。Maroon 该版单摆只有 PC 场景。另见 PhET [旧版 PeriodTimer.js](https://github.com/phetsims/pendulum-lab/blob/456c39ca2363c318eaf1e3852088807ea11ca6f7/js/lab/model/PeriodTimer.js#L78-L128) 的选摆监听、解绑和重置。这里只借鉴计时器的归属管理。Physics 切换焦点时保留各轮记录，仍用 11 个同向过门事件计时。
 - **06 Sci-Sim**　[运动积分和仪表](https://github.com/NemesisWaVe/Sci-Sim/blob/0968d645106d81e8785d2b50f1e68797eebba9a7/components/lab/pendulum-3d.tsx#L46-L82)使用不同的近似，[助教上下文](https://github.com/NemesisWaVe/Sci-Sim/blob/0968d645106d81e8785d2b50f1e68797eebba9a7/components/lab/physics-lab.tsx#L77-L91)又直接取仪表周期。用上表 1 m、60° 组做反例。小角预测约 2.0061 s，十周期过门平均应接近 2.1529 s。导出中区分预测和测量来源，关闭预测层后仍能复算测量值。
-- **02 Physualize、04 希腊开放大学**　借鉴 [Physualize 的原位轨迹与图表](https://www.physualize.app/) 和 [虚拟单摆课的秒表与多摆长对照](https://www.mdpi.com/2227-7102/13/11/1083)。学生点中过门标记，应能在曲线和摆球位置看到同一时刻。两者均未核实公开源码。真实物体追踪与人工秒表只作后续选题，不增加 M01 依赖。
+- **02 Physualize、04 希腊开放大学**　借鉴 [Physualize 的原位轨迹与图表](https://www.physualize.app/) 和 [虚拟单摆课的秒表与多摆长对照](https://www.mdpi.com/2227-7102/13/11/1083)。学生点中过门标记，应能在曲线和摆球位置看到同一时刻。两者均未核实公开源码。本轮按 [EXT-04 与 EXT-29](../planning/capabilities.md) 实现实物追踪和独立人工秒表，不将其设为自动计时前提。

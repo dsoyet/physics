@@ -1,12 +1,22 @@
-# 任务索引。路径相对仓库根。M01 入选。ready 仍须满足依赖，P05 单独记录人工结果。
-# scope 是逻辑写入范围。exclusive 仅在接触设备的验收步骤持有，完成即释放。
-# depends_on 是本示例排期；可选 AI 诊断、语音和课堂能力需按里程碑另选前置。
-# acceptance 仅覆盖当前任务相关部分，完整阶段由集成者复核。
-schema_version = 1
+# FULL：当前唯一调度基线。history 为 M01 原始结果，不参与依赖放行。
+# pending 是已入选、等待接口；ready 可开始。进展写 progress/status.json，保留本表作首轮分母。
+# depends_on 为接口就绪前置；verify_after 为集成核验前置。collects 是报告汇总范围，包含未通过项。
+# kind=experiment 唯一拥有实验 ID。其他 experiments 是联测例子。硬件动作只由 Q01 统一持锁。
+schema_version = 2
+campaign = "FULL"
+base = "7603dad035b78098cbec3713fec7b01fc3876aad"
 roadmap = "specs/roadmap.md"
-allowed_status = ["proposed", "ready", "running", "verified", "partial", "blocked"]
+entry = "specs/planning/FULL-ACP.md"
+coverage = "specs/planning/coverage.md"
+acceptance_spec = "specs/acceptance/full.md"
+allowed_status = ["pending", "ready", "running", "verified", "partial", "blocked"]
+experiment_count = 96
+new_experiment_count = 95
+capability_count = 36
+requirement_count = 79
+active_task_count = 147
 
-[[task]]
+[[history]]
 id = "P01"
 title = "冻结单摆数据与输入样例"
 spec = "specs/milestones/M01.md"
@@ -17,7 +27,7 @@ scope = ["contracts"]
 acceptance = ["DATA-01", "DATA-02", "DATA-03"]
 exclusive = []
 
-[[task]]
+[[history]]
 id = "P02"
 title = "单摆求解、仪器、导出与无头复验"
 spec = "specs/milestones/M01.md"
@@ -28,7 +38,7 @@ scope = ["model.pendulum", "record"]
 acceptance = ["DATA-04", "SCI-01", "SCI-07"]
 exclusive = []
 
-[[task]]
+[[history]]
 id = "P03"
 title = "复用 Look 共享运行时，接入双目、输入与焦点"
 spec = "specs/milestones/M01.md"
@@ -39,7 +49,7 @@ scope = ["platform.xr"]
 acceptance = ["REUSE-01", "REUSE-02", "REUSE-03", "REUSE-04", "XR-01", "XR-02", "XR-03", "XR-04"]
 exclusive = []
 
-[[task]]
+[[history]]
 id = "P04"
 title = "摆台、轨迹、曲线与对照"
 spec = "specs/milestones/M01.md"
@@ -50,7 +60,7 @@ scope = ["view.pendulum"]
 acceptance = ["VIS-01", "VIS-03", "VIS-05"]
 exclusive = []
 
-[[task]]
+[[history]]
 id = "P05"
 title = "集成、实机短测与分项报告"
 spec = "specs/milestones/M01.md"
@@ -62,166 +72,1978 @@ acceptance = ["SCI-01", "SCI-07", "DEV-01", "DEV-02", "DEV-03", "DEV-05", "DEV-0
 exclusive = ["quest3"]
 
 [[task]]
-id = "W01"
-title = "双源水波与稳态振幅"
-spec = "specs/milestones/M02.md"
-status = "proposed"
-depends_on = ["P05"]
-experiments = ["WAV-01"]
-scope = ["lab.waves"]
-acceptance = ["SCI-02"]
+id = "F00"
+title = "冻结单根会话、任务与判据，初始化进度"
+kind = "foundation"
+spec = "specs/acceptance/full.md"
+status = "ready"
+depends_on = []
+experiments = []
+scope = ["progress"]
+acceptance = ["ARC-05", "LAB-01"]
 exclusive = []
+
+[[task]]
+id = "F01"
+title = "注册表、时钟、命令、记录与兼容读取"
+kind = "foundation"
+spec = "specs/contracts/runtime.md"
+status = "pending"
+depends_on = ["F00"]
+experiments = []
+scope = ["core"]
+acceptance = ["ARC-01", "ARC-02", "ARC-04", "DATA-01", "DATA-02", "DATA-03", "DATA-04", "SIM-01", "SIM-02", "SIM-03", "SIM-04", "SIM-05", "SIM-06", "LAB-04", "LAB-05", "LAB-06", "LAB-08", "SCI-07"]
+exclusive = []
+
+[[task]]
+id = "F02"
+title = "目录、仪器、可视化及 XR 交互公共路径"
+kind = "foundation"
+spec = "specs/architecture.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = []
+scope = ["shell"]
+acceptance = ["ARC-03", "LAB-01", "LAB-02", "LAB-03", "LAB-10", "XR-01", "XR-02", "XR-04", "VIS-01", "VIS-02", "VIS-03", "VIS-04", "VIS-05", "ASSET-01", "ASSET-02", "REUSE-01", "REUSE-02", "REUSE-03", "REUSE-04"]
+exclusive = []
+
+[[task]]
+id = "F03"
+title = "批量离线复验、证据有效性与计分器反例"
+kind = "foundation"
+spec = "specs/acceptance/full.md"
+status = "pending"
+depends_on = ["F00"]
+experiments = []
+scope = ["verification"]
+acceptance = ["ARC-05", "SCI-07", "SIM-06", "LAB-08", "ASSET-05"]
+exclusive = []
+
+[[task]]
+id = "F04"
+title = "普通版、增强版、测试版构建和受锁批测入口"
+kind = "foundation"
+spec = "specs/acceptance/quest3.md"
+status = "pending"
+depends_on = ["F00"]
+experiments = []
+scope = ["packaging"]
+acceptance = ["REUSE-01", "REUSE-04", "DEV-01", "DEV-03", "DEV-04", "DEV-05", "DEV-06"]
+exclusive = []
+
+[[task]]
+id = "R01"
+title = "单摆能测出当地重力吗"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-01"]
+scope = ["lab.MEC-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SCI-01", "XR-03"]
+exclusive = []
+family = "轨迹"
+detail = "specs/experiments/pendulum.md"
+milestone = "specs/milestones/M01.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-02"
+title = "水平抛出的球何时落地"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-02"]
+scope = ["lab.MEC-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-03"
+title = "谁先滚下斜坡"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-03"]
+scope = ["lab.MEC-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-04"
+title = "把碰撞搬到质心系"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-04"]
+scope = ["lab.MEC-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-05"
+title = "旋转台上的能量从哪里来"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-05"]
+scope = ["lab.MEC-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-06"
+title = "在轨道上剪出等时扇区"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-06"]
+scope = ["lab.MEC-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-07"
+title = "双摆的预测窗口"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-07"]
+scope = ["lab.MEC-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MEC-08"
+title = "走进洛伦兹吸引子"
+kind = "experiment"
+spec = "specs/domains/mechanics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-08"]
+scope = ["lab.MEC-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "W01"
+title = "双点源水波怎样留下静止的暗纹"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-01"]
+scope = ["lab.WAV-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SCI-02"]
+exclusive = []
+family = "场"
+detail = "specs/experiments/interference.md"
+milestone = "specs/milestones/M02.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-02"
+title = "绳端为什么会翻转脉冲"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-02"]
+scope = ["lab.WAV-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-03"
+title = "用手定位驻波的节点"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-03"]
+scope = ["lab.WAV-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-04"
+title = "空气柱里最安静的位置"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-04"]
+scope = ["lab.WAV-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-05"
+title = "从波前间距读出多普勒频移"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-05"]
+scope = ["lab.WAV-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-06"
+title = "从快振动里找到慢拍"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-06"]
+scope = ["lab.WAV-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-07"
+title = "波峰能跑出波包吗"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-07"]
+scope = ["lab.WAV-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-WAV-08"
+title = "不移动声源就让波束转向"
+kind = "experiment"
+spec = "specs/domains/waves.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["WAV-08"]
+scope = ["lab.WAV-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
 
 [[task]]
 id = "W02"
-title = "双缝强度与像素响应"
-spec = "specs/milestones/M02.md"
-status = "proposed"
-depends_on = ["P05"]
+title = "双缝远场衍射与干涉"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
 experiments = ["OPT-01"]
-scope = ["lab.optics"]
-acceptance = ["SCI-02"]
+scope = ["lab.OPT-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SCI-02"]
 exclusive = []
+family = "光路"
+detail = "specs/experiments/interference.md"
+milestone = "specs/milestones/M02.md"
+verify_after = ["F02", "F03"]
 
 [[task]]
-id = "W03"
-title = "单粒子事件与统计"
-spec = "specs/milestones/M02.md"
-status = "proposed"
-depends_on = ["W02"]
-experiments = ["QM-01"]
-scope = ["lab.quantum"]
-acceptance = ["SCI-02", "SCI-07"]
+id = "E-OPT-02"
+title = "看见实像与虚像的边界"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-02"]
+scope = ["lab.OPT-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
 exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
 
 [[task]]
-id = "W04"
-title = "三站教学与最高负载画面"
-spec = "specs/milestones/M02.md"
-status = "proposed"
-depends_on = ["W01", "W03"]
-experiments = ["WAV-01", "OPT-01", "QM-01"]
-scope = ["integration"]
-acceptance = ["SCI-02", "SCI-07", "DEV-03"]
-exclusive = ["quest3"]
-
-[[task]]
-id = "A01"
-title = "构造最小证据集"
-spec = "specs/milestones/M03.md"
-status = "proposed"
-depends_on = ["P05"]
-experiments = ["MEC-01"]
-scope = ["ai.context"]
-acceptance = ["AIT-01", "AIT-06", "AIT-08"]
+id = "E-OPT-03"
+title = "全反射界面的倏逝场"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-03"]
+scope = ["lab.OPT-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
 exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
 
 [[task]]
-id = "A02"
-title = "提案预览与提交"
-spec = "specs/milestones/M03.md"
-status = "proposed"
-depends_on = ["A01"]
-experiments = ["MEC-01"]
-scope = ["ai.proposal"]
-acceptance = ["AIT-02", "AIT-03", "AIT-04"]
+id = "E-OPT-04"
+title = "三片偏振片之间的光"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-04"]
+scope = ["lab.OPT-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
 exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
 
 [[task]]
-id = "A03"
-title = "本地交互、可选后端、慢响应降级"
-spec = "specs/milestones/M03.md"
-status = "proposed"
-depends_on = ["A02"]
-experiments = ["MEC-01"]
-scope = ["ai.adapter"]
-acceptance = ["AIT-01", "AIT-04", "AIT-07", "DEV-03", "DEV-04"]
-exclusive = ["quest3"]
-
-[[task]]
-id = "A04"
-title = "从单摆迁移到干涉"
-spec = "specs/milestones/M03.md"
-status = "proposed"
-depends_on = ["A03", "W04"]
-experiments = ["WAV-01", "QM-01"]
-scope = ["ai.lessons"]
-acceptance = ["AIT-05", "AIT-08"]
+id = "E-OPT-05"
+title = "迈克耳孙干涉仪的位移尺"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-05"]
+scope = ["lab.OPT-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
 exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-OPT-06"
+title = "薄膜中的颜色与相位"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-06"]
+scope = ["lab.OPT-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-OPT-07"
+title = "光栅光谱与重叠级次"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-07"]
+scope = ["lab.OPT-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-OPT-08"
+title = "在傅里叶平面剪裁图像"
+kind = "experiment"
+spec = "specs/domains/optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["OPT-08"]
+scope = ["lab.OPT-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
 
 [[task]]
 id = "M04a"
-title = "磁体与线圈"
-spec = "specs/milestones/M04.md"
-status = "proposed"
-depends_on = ["P05"]
+title = "磁体穿过线圈"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
 experiments = ["EM-01"]
-scope = ["lab.induction"]
-acceptance = ["SCI-03", "SCI-07", "DEV-03"]
-exclusive = ["quest3"]
+scope = ["lab.EM-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SCI-03"]
+exclusive = []
+family = "场"
+detail = "specs/experiments/induction.md"
+milestone = "specs/milestones/M04.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-02"
+title = "伸手捏一个高斯面"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-02"]
+scope = ["lab.EM-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-03"
+title = "用电势地图导航"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-03"]
+scope = ["lab.EM-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-04"
+title = "磁场中的螺旋轨道"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-04"]
+scope = ["lab.EM-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-05"
+title = "充电电容里的两张曲面"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-05"]
+scope = ["lab.EM-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-06"
+title = "旋转矢量与串联谐振"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-06"]
+scope = ["lab.EM-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-07"
+title = "发电机与机械功"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-07"]
+scope = ["lab.EM-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-EM-08"
+title = "在电磁波中放置能流计"
+kind = "experiment"
+spec = "specs/domains/electromagnetism.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["EM-08"]
+scope = ["lab.EM-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-01"
+title = "从分子速度看温度"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-01"]
+scope = ["lab.THM-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-02"
+title = "同样压到一半，压力为何不同"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-02"]
+scope = ["lab.THM-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-03"
+title = "手动跑完一圈热机"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-03"]
+scope = ["lab.THM-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-04"
+title = "抽去隔板后，熵在哪里"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-04"]
+scope = ["lab.THM-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-05"
+title = "用一团扩散的点测扩散系数"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-05"]
+scope = ["lab.THM-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-06"
+title = "把温度波纹抹平"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-06"]
+scope = ["lab.THM-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-07"
+title = "热接触中的时间箭头"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-07"]
+scope = ["lab.THM-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-THM-08"
+title = "液固界面吞下的热量"
+kind = "experiment"
+spec = "specs/domains/thermal.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["THM-08"]
+scope = ["lab.THM-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-01"
+title = "奇形容器里的等压面"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-01"]
+scope = ["lab.FLU-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-02"
+title = "给潜水器配重"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-02"]
+scope = ["lab.FLU-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-03"
+title = "看见文丘里管里的压力变化"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-03"]
+scope = ["lab.FLU-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-04"
+title = "在细管里测黏度"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-04"]
+scope = ["lab.FLU-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-05"
+title = "两块平板如何拖动一整层液体"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-05"]
+scope = ["lab.FLU-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-06"
+title = "微球下落为何很快就不再加速"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-06"]
+scope = ["lab.FLU-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-07"
+title = "转动水桶，测出重力"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-07"]
+scope = ["lab.FLU-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-FLU-08"
+title = "从升力曲线找回脱落的涡"
+kind = "experiment"
+spec = "specs/domains/fluids.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["FLU-08"]
+scope = ["lab.FLU-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "数据"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "W03"
+title = "单粒子双缝与路径可区分性"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01", "W02"]
+experiments = ["QM-01"]
+scope = ["lab.QM-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04", "SCI-02"]
+exclusive = []
+family = "统计"
+detail = "specs/experiments/interference.md"
+milestone = "specs/milestones/M02.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-02"
+title = "自由波包的展开"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-02"]
+scope = ["lab.QM-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-03"
+title = "无限深势阱里的量子拍频"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-03"]
+scope = ["lab.QM-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-04"
+title = "波包与隧穿势垒"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-04"]
+scope = ["lab.QM-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-05"
+title = "谐振子的两种摆动"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-05"]
+scope = ["lab.QM-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-06"
+title = "走进氢原子的节点"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-06"]
+scope = ["lab.QM-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-07"
+title = "串联自旋分析器"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-07"]
+scope = ["lab.QM-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QM-08"
+title = "几何相位与闭合路径"
+kind = "experiment"
+spec = "specs/domains/quantum.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QM-08"]
+scope = ["lab.QM-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
 
 [[task]]
 id = "M04b"
-title = "双光子干涉与延迟校准"
-spec = "specs/milestones/M04.md"
-status = "proposed"
-depends_on = ["W04"]
+title = "Hong–Ou–Mandel 双光子干涉"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01", "W04"]
 experiments = ["QO-01"]
-scope = ["lab.hom"]
-acceptance = ["SCI-04", "SCI-07", "DEV-03"]
-exclusive = ["quest3"]
+scope = ["lab.QO-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04", "SCI-04", "AIT-05"]
+exclusive = []
+family = "统计"
+detail = "specs/experiments/hom.md"
+milestone = "specs/milestones/M04.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-02"
+title = "光子到达时间的关联"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-02"]
+scope = ["lab.QO-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-03"
+title = "单光子的两条干涉臂"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-03"]
+scope = ["lab.QO-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-04"
+title = "从四组关联重建 CHSH 量"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-04"]
+scope = ["lab.QO-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-05"
+title = "双比特消息与量子隐形传态"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-05"]
+scope = ["lab.QO-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-06"
+title = "零拍探测与压缩真空"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-06"]
+scope = ["lab.QO-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-07"
+title = "腔中的真空拉比振荡"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-07"]
+scope = ["lab.QO-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-QO-08"
+title = "从三组测量重建偏振态"
+kind = "experiment"
+spec = "specs/domains/quantum-optics.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-08"]
+scope = ["lab.QO-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
 
 [[task]]
 id = "M04c"
 title = "光钟与同时性切片"
-spec = "specs/milestones/M04.md"
-status = "proposed"
-depends_on = ["P05"]
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
 experiments = ["REL-01"]
-scope = ["lab.relativity"]
-acceptance = ["SCI-05", "SCI-07", "DEV-03"]
-exclusive = ["quest3"]
+scope = ["lab.REL-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SCI-05"]
+exclusive = []
+family = "变换"
+detail = "specs/experiments/relativity.md"
+milestone = "specs/milestones/M04.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-02"
+title = "一把尺子的两种长度"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-02"]
+scope = ["lab.REL-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-03"
+title = "追赶光脉冲"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-03"]
+scope = ["lab.REL-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-04"
+title = "双生子的两条世界线"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-04"]
+scope = ["lab.REL-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-05"
+title = "自由落体舱里的潮汐"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-05"]
+scope = ["lab.REL-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-06"
+title = "两层平台的引力红移"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-06"]
+scope = ["lab.REL-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-07"
+title = "把两幅像合成爱因斯坦环"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-07"]
+scope = ["lab.REL-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-REL-08"
+title = "用一圈自由质点接收引力波"
+kind = "experiment"
+spec = "specs/domains/relativity.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["REL-08"]
+scope = ["lab.REL-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-01"
+title = "实空间与倒空间布拉格衍射"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-01"]
+scope = ["lab.MAT-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-02"
+title = "消失的晶面反射"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-02"]
+scope = ["lab.MAT-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-03"
+title = "用晶格传播一阵短波"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-03"]
+scope = ["lab.MAT-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-04"
+title = "光学支中的轻重原子"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-04"]
+scope = ["lab.MAT-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-05"
+title = "把离散能级连成能带"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-05"]
+scope = ["lab.MAT-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-06"
+title = "交换载流子的符号"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-06"]
+scope = ["lab.MAT-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "过程"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-07"
+title = "剪开一条 SSH 链"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-07"]
+scope = ["lab.MAT-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-MAT-08"
+title = "给陈数找一次跳变"
+kind = "experiment"
+spec = "specs/domains/matter.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MAT-08"]
+scope = ["lab.MAT-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-01"
+title = "把氢谱线挂回能级"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-01"]
+scope = ["lab.HEP-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-02"
+title = "绕着一条谱线看塞曼分裂"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-02"]
+scope = ["lab.HEP-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-03"
+title = "寿命是一次事件还是一群事件"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-03"]
+scope = ["lab.HEP-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-04"
+title = "拆开一次二体衰变"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-04"]
+scope = ["lab.HEP-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-05"
+title = "在两条缪子记录里找峰"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-05"]
+scope = ["lab.HEP-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SIM-04"]
+exclusive = []
+family = "统计"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-06"
+title = "把一个场拆成独立振子"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-06"]
+scope = ["lab.HEP-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-07"
+title = "用一个相位旋钮检验守恒"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-07"]
+scope = ["lab.HEP-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-HEP-08"
+title = "沿势谷走一圈"
+kind = "experiment"
+spec = "specs/domains/particles.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-08"]
+scope = ["lab.HEP-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "场"
+verify_after = ["F02", "F03"]
 
 [[task]]
 id = "M04d"
-title = "双星光谱反演"
-spec = "specs/milestones/M04.md"
-status = "proposed"
-depends_on = ["P05"]
+title = "双星轨道与视向速度"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
 experiments = ["AST-01"]
-scope = ["lab.binary"]
-acceptance = ["SCI-06", "SCI-07", "DEV-03"]
-exclusive = ["quest3"]
+scope = ["lab.AST-01"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02", "SCI-06"]
+exclusive = []
+family = "轨迹"
+detail = "specs/experiments/binary.md"
+milestone = "specs/milestones/M04.md"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-02"
+title = "只看阴影找行星"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-02"]
+scope = ["lab.AST-02"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "光路"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-03"
+title = "用地球轨道当尺子"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-03"]
+scope = ["lab.AST-03"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-04"
+title = "收集轨道扇面"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-04"]
+scope = ["lab.AST-04"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-05"
+title = "给恒星找半径"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-05"]
+scope = ["lab.AST-05"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-06"
+title = "从星系旋转曲线称质量"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-06"]
+scope = ["lab.AST-06"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "轨迹"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-07"
+title = "换一座星系看膨胀"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-07"]
+scope = ["lab.AST-07"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "变换"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "E-AST-08"
+title = "把宇宙背景光谱倒回过去"
+kind = "experiment"
+spec = "specs/domains/astro.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-08"]
+scope = ["lab.AST-08"]
+acceptance = ["SCI-07", "SIM-03", "VIS-01", "LAB-03", "LAB-08", "AI-02"]
+exclusive = []
+family = "谱"
+verify_after = ["F02", "F03"]
+
+[[task]]
+id = "W04"
+title = "干涉三站连续教学与状态隔离"
+kind = "integration"
+spec = "specs/milestones/M02.md"
+status = "pending"
+depends_on = ["W01", "W02", "W03", "F02"]
+experiments = ["WAV-01", "OPT-01", "QM-01"]
+scope = ["workflow.W04"]
+acceptance = ["SCI-02", "SCI-07", "LAB-09", "DEV-03"]
+exclusive = []
+
+[[task]]
+id = "A01"
+title = "构造最小证据集"
+kind = "integration"
+spec = "specs/milestones/M03.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-01"]
+scope = ["workflow.A01"]
+acceptance = ["AI-01", "AI-02", "ACT-01", "AIT-01", "AIT-06", "AIT-08"]
+exclusive = []
+
+[[task]]
+id = "A02"
+title = "提案预览与确认"
+kind = "integration"
+spec = "specs/milestones/M03.md"
+status = "pending"
+depends_on = ["A01"]
+experiments = ["MEC-01"]
+scope = ["workflow.A02"]
+acceptance = ["AI-03", "ACT-02", "ACT-03", "ACT-04", "AIT-02", "AIT-03", "AIT-04"]
+exclusive = []
+
+[[task]]
+id = "A03"
+title = "真实适配通路、交互与慢响应降级"
+kind = "integration"
+spec = "specs/milestones/M03.md"
+status = "pending"
+depends_on = ["A02"]
+experiments = ["MEC-01"]
+scope = ["workflow.A03"]
+acceptance = ["AI-04", "AIT-01", "AIT-04", "AIT-06", "AIT-07", "AIT-08", "DEV-03", "DEV-04"]
+exclusive = []
+
+[[task]]
+id = "A04"
+title = "从单摆到干涉及其他实验的迁移验证"
+kind = "integration"
+spec = "specs/milestones/M03.md"
+status = "pending"
+depends_on = ["A03", "W04"]
+experiments = ["WAV-01", "OPT-01", "QM-01"]
+scope = ["workflow.A04"]
+acceptance = ["AIT-05", "AIT-08", "LAB-07"]
+exclusive = []
 
 [[task]]
 id = "T01"
-title = "编排经典双缝和单粒子两站"
+title = "教师编排、隐藏答案和学生视图"
+kind = "integration"
 spec = "specs/milestones/M05.md"
-status = "proposed"
-depends_on = ["W04"]
+status = "pending"
+depends_on = ["F01"]
 experiments = ["OPT-01", "QM-01"]
-scope = ["teaching.author"]
-acceptance = ["TEACH-01", "TEACH-02"]
+scope = ["workflow.T01"]
+acceptance = ["TEACH-01", "TEACH-02", "LAB-09"]
 exclusive = []
+verify_after = ["W04"]
 
 [[task]]
 id = "T02"
-title = "学生复验与离线评分"
+title = "离线评分、故障诊断与学生复验"
+kind = "integration"
 spec = "specs/milestones/M05.md"
-status = "proposed"
+status = "pending"
 depends_on = ["T01"]
-experiments = ["OPT-01", "QM-01"]
-scope = ["teaching.review"]
-acceptance = ["TEACH-04", "ASSET-05"]
+experiments = ["OPT-01", "QM-01", "QO-01"]
+scope = ["workflow.T02"]
+acceptance = ["TEACH-03", "TEACH-04", "LAB-08", "ASSET-05"]
 exclusive = []
+verify_after = ["W04", "M04b"]
 
 [[task]]
 id = "T03"
-title = "可选协作范围评估"
+title = "整合课堂投屏、交接和素材创作"
+kind = "integration"
 spec = "specs/milestones/M05.md"
-status = "proposed"
+status = "pending"
 depends_on = ["T02"]
 experiments = []
-scope = ["planning"]
-acceptance = ["TEACH-05"]
+scope = ["workflow.T03"]
+acceptance = ["TEACH-05", "XR-05", "AI-05", "ASSET-03"]
 exclusive = []
+verify_after = ["EXT-03", "EXT-07", "EXT-15", "EXT-22", "EXT-23", "EXT-24", "EXT-26"]
+
+[[task]]
+id = "EXT-01"
+title = "双手操作"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-01"]
+acceptance = ["XR-01", "XR-02", "LAB-02"]
+exclusive = []
+
+[[task]]
+id = "EXT-02"
+title = "裸手操作"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-02"]
+acceptance = ["XR-02", "XR-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-03"
+title = "混合现实"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-03"]
+acceptance = ["XR-01", "XR-05", "DEV-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-04"
+title = "实物追踪与测量"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["MEC-01"]
+scope = ["capability.EXT-04"]
+acceptance = ["VIS-01", "SIM-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-05"
+title = "触觉提示"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = ["EM-01"]
+scope = ["capability.EXT-05"]
+acceptance = ["XR-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-06"
+title = "空间音频与声化"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["QO-01", "REL-03"]
+scope = ["capability.EXT-06"]
+acceptance = ["ASSET-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-07"
+title = "语音和字幕"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A01"]
+experiments = []
+scope = ["capability.EXT-07"]
+acceptance = ["AI-04", "XR-05", "DEV-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-08"
+title = "减少动态与无障碍"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-08"]
+acceptance = ["LAB-10", "VIS-04", "VIS-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-09"
+title = "真实模型接入"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A01"]
+experiments = []
+scope = ["capability.EXT-09"]
+acceptance = ["AI-01", "ACT-01", "AIT-07"]
+exclusive = []
+
+[[task]]
+id = "EXT-10"
+title = "全目录证据问答"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A01"]
+experiments = []
+scope = ["capability.EXT-10"]
+acceptance = ["LAB-07", "AI-01", "AI-02", "AI-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-11"
+title = "受控提案与扫描"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A02"]
+experiments = []
+scope = ["capability.EXT-11"]
+acceptance = ["AI-03", "ACT-02", "ACT-03", "ACT-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-12"
+title = "反向设计"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A02"]
+experiments = []
+scope = ["capability.EXT-12"]
+acceptance = ["AI-03", "AI-05", "SIM-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-13"
+title = "竞争模型与下一次测量"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A02"]
+experiments = []
+scope = ["capability.EXT-13"]
+acceptance = ["AI-05", "AIT-05", "AIT-08"]
+exclusive = []
+
+[[task]]
+id = "EXT-14"
+title = "实验配方与讲解动画"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["A02"]
+experiments = []
+scope = ["capability.EXT-14"]
+acceptance = ["AI-05", "ASSET-02", "DATA-02"]
+exclusive = []
+
+[[task]]
+id = "EXT-15"
+title = "AI 教案与示意素材"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["T01", "A02"]
+experiments = []
+scope = ["capability.EXT-15"]
+acceptance = ["AI-05", "TEACH-05", "ASSET-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-16"
+title = "匿名作业反馈"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["T02", "A01"]
+experiments = []
+scope = ["capability.EXT-16"]
+acceptance = ["AI-05", "TEACH-04", "AIT-06"]
+exclusive = []
+
+[[task]]
+id = "EXT-17"
+title = "分层练习与迁移"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = []
+scope = ["capability.EXT-17"]
+acceptance = ["LAB-09", "TEACH-01"]
+exclusive = []
+
+[[task]]
+id = "EXT-18"
+title = "教师编排"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["T01"]
+experiments = []
+scope = ["capability.EXT-18"]
+acceptance = ["TEACH-02", "LAB-08"]
+exclusive = []
+
+[[task]]
+id = "EXT-19"
+title = "学生离线复验"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["T02"]
+experiments = []
+scope = ["capability.EXT-19"]
+acceptance = ["TEACH-01", "TEACH-04", "DATA-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-20"
+title = "HOM 诊断课与评分"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["T02"]
+experiments = ["QO-01"]
+scope = ["capability.EXT-20"]
+acceptance = ["TEACH-03", "TEACH-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-21"
+title = "装置与原理图互转"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-21"]
+acceptance = ["TEACH-02", "VIS-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-22"
+title = "教师投屏"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["T01"]
+experiments = []
+scope = ["capability.EXT-22"]
+acceptance = ["TEACH-02", "DEV-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-23"
+title = "多人协作"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = []
+scope = ["capability.EXT-23"]
+acceptance = ["TEACH-05", "DATA-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-24"
+title = "轮换与断线恢复"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["EXT-23"]
+experiments = []
+scope = ["capability.EXT-24"]
+acceptance = ["TEACH-05", "DATA-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-25"
+title = "模型与贴图导入"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = []
+scope = ["capability.EXT-25"]
+acceptance = ["ASSET-03", "ASSET-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-26"
+title = "批量素材与重建"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["EXT-25"]
+experiments = []
+scope = ["capability.EXT-26"]
+acceptance = ["ASSET-01", "ASSET-02", "ASSET-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-27"
+title = "场景主题与画质"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-27"]
+acceptance = ["ASSET-03", "VIS-04", "VIS-05"]
+exclusive = []
+
+[[task]]
+id = "EXT-28"
+title = "预计算场与切片"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = []
+scope = ["capability.EXT-28"]
+acceptance = ["ARC-04", "SIM-01", "ASSET-02"]
+exclusive = []
+
+[[task]]
+id = "EXT-29"
+title = "单摆进阶测量"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["R01"]
+experiments = ["MEC-01"]
+scope = ["capability.EXT-29"]
+acceptance = ["SCI-01", "SIM-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-30"
+title = "阈值探测器"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["M04b"]
+experiments = ["QO-01"]
+scope = ["capability.EXT-30"]
+acceptance = ["SCI-04"]
+exclusive = []
+
+[[task]]
+id = "EXT-31"
+title = "CMS 教学样本"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["HEP-05"]
+scope = ["capability.EXT-31"]
+acceptance = ["SIM-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-32"
+title = "真实星表"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = ["AST-03", "AST-05"]
+scope = ["capability.EXT-32"]
+acceptance = ["DATA-01"]
+exclusive = []
+
+[[task]]
+id = "EXT-33"
+title = "桌面观察窗"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F01"]
+experiments = []
+scope = ["capability.EXT-33"]
+acceptance = ["ARC-01", "LAB-08"]
+exclusive = []
+
+[[task]]
+id = "EXT-34"
+title = "多视图绘制"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-34"]
+acceptance = ["ARC-03", "REUSE-02"]
+exclusive = []
+
+[[task]]
+id = "EXT-35"
+title = "注视点优化"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-35"]
+acceptance = ["ARC-03", "DEV-03"]
+exclusive = []
+
+[[task]]
+id = "EXT-36"
+title = "异步计算"
+kind = "capability"
+spec = "specs/planning/capabilities.md"
+status = "pending"
+depends_on = ["F02"]
+experiments = []
+scope = ["capability.EXT-36"]
+acceptance = ["ARC-02", "ARC-03", "DEV-03"]
+exclusive = []
+
+[[task]]
+id = "Q01"
+title = "离线汇总、实机批量遍历、必要性能与权限复验"
+kind = "verification"
+spec = "specs/acceptance/quest3.md"
+status = "pending"
+depends_on = ["F02", "F03", "F04"]
+experiments = []
+scope = ["integration.device"]
+acceptance = ["DEV-01", "DEV-02", "DEV-03", "DEV-04", "DEV-05", "DEV-06", "REUSE-04"]
+exclusive = ["quest3"]
+collects = ["experiment", "capability", "integration"]
+
+[[task]]
+id = "Q02"
+title = "同一交付版本复核与严格首轮封存"
+kind = "verification"
+spec = "specs/acceptance/full.md"
+status = "pending"
+depends_on = ["F00"]
+experiments = []
+scope = ["progress"]
+acceptance = ["ARC-05", "LAB-01", "LAB-02", "LAB-03", "LAB-04", "LAB-05", "LAB-06", "LAB-07", "LAB-08", "LAB-09", "LAB-10"]
+exclusive = []
+collects = ["foundation", "experiment", "capability", "integration", "Q01"]

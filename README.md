@@ -4,7 +4,11 @@
 
 [六组动画分镜](specs/experiments/README.md)　·　[96 个实验](specs/catalog.md)　·　[产品需求](SPEC.md)　·　[首版范围](specs/milestones/M01.md)　·　[开发路线](specs/roadmap.md)
 
-> M01 已交付中文单摆实验室，Quest 3 可独立离线运行。[验收与未测项](ACCEPTANCE.md) · [单摆算例](specs/experiments/pendulum.md) · [实现边界](specs/milestones/M01.md)。后续实验仍为候选。
+> M01 已交付中文单摆实验室，Quest 3 可独立离线运行。[验收与未测项](ACCEPTANCE.md) · [单摆算例](specs/experiments/pendulum.md) · [实现边界](specs/milestones/M01.md)。这是已发布的开发基线。
+
+**本轮目标 · 尚待启动**　一个 Ultra 根会话完成 12 领域 96 项实验、M02–M05 和全部原候选能力。原有单摆保留并补强，新增目标 95 项。下述操作和命令对应当前 M01，开发进度与已验收版本分开记录。
+
+[全量 ACP 执行稿](specs/planning/FULL-ACP.md)　·　[96 项逐题验收](specs/planning/coverage.md)　·　[功能全表](specs/planning/capabilities.md)　·　[任务依赖](specs/planning/tasks.toml)　·　[单次成绩](specs/acceptance/full.md)
 
 ## 两分钟复查
 
@@ -35,9 +39,9 @@ task build
 - `install`、`script`、`perf` 和 `verify` 在 CS64 自动使用 [XR 公共 PowerShell 7.4+ 工具](https://github.com/dsoyet/xr/blob/815aa071a15a1db4cf6b16393103cc629efc65bb/quest-test.ps1)。一次 `verify` 全程持有 `Global\Quest3-XR-Test`。只读探测、离线任务和构建可并行。[启动器](tools/quest.py) 校验固定 SHA-256，优先复用同级 XR 仓库，缺失或版本不符时从 GitHub 获取指定提交并缓存在 `dist/`。此版本独立于 Rust 适配器。环境变量 `QUEST3_TEST_TIMEOUT_SECONDS` 控制最长等待秒数，默认 300。遇到中断记录先按 [XR 恢复说明](https://github.com/dsoyet/xr/blob/815aa071a15a1db4cf6b16393103cc629efc65bb/README.md#shared-quest-3-test-lock-on-cs64) 核查，保留其他项目资源。
 - [XR 依赖与资产来源、补丁和性能口径](ACCEPTANCE.md) · [协作约定](AGENTS.md)。
 
-## 后续实验分镜
+## 全量开发分镜
 
-[参考项目与需求对应表](specs/research/README.md)　·　[调研原文](specs/research/physics-vr-references-20261230.md)　·　[Look / XR 复用清单](specs/contracts/look-xr.md)　·　[首版 ACP 执行稿](specs/planning/M01-ACP.md)
+[参考项目与需求对应表](specs/research/README.md)　·　[调研原文](specs/research/physics-vr-references-20261230.md)　·　[Look / XR 复用清单](specs/contracts/look-xr.md)　·　[历史 M01 执行稿](specs/planning/M01-ACP.md)
 
 ![单粒子双缝实验。标记态相同与正交时，落点积累出不同的分布](specs/figures/double-slit.svg)
 
@@ -45,7 +49,7 @@ task build
 
 从[水波、光与单粒子](specs/experiments/interference.md)开始。用双手分开两列水波，再把它们合起来，让探针安静下来。换上光具座，只动缝宽，让第三级亮纹消失。最后把光源切到逐次发射，每次只出现一个落点。保持双缝开放，改变路径标记，观察干涉条纹怎样消失。
 
-后续 AI 设想可以把“这里为什么暗”定位到你指着的探针、屏幕位置和当前时刻。只看一张水面截图时，它应当请你再看一段时间。只有一个落点时，它应当说明缺哪些证据。一个问题可以留下预测、操作、原始读数和能重做的对照。
+本轮要求 AI 能把“这里为什么暗”定位到你指着的探针、屏幕位置和当前时刻。只看一张水面截图时，它应当请你再看一段时间。只有一个落点时，它应当说明缺哪些证据。一个问题可以留下预测、操作、原始读数和能重做的对照。
 
 ### 按兴趣看分镜
 
@@ -58,9 +62,9 @@ task build
 | [光钟与同时性](specs/experiments/relativity.md) | 把时间轴提起来，移动接收相机 | 发生顺序和接收顺序有什么差别 |
 | [双星反演](specs/experiments/binary.md) | 从谱线拉出两套不同轨道 | 为什么观测相同，质量却可相差八倍 |
 
-### 首版与后续范围
+### 从单摆扩展到完整实验室
 
-1. **第一版的大小。** 先做 [M01 单摆](specs/milestones/M01.md)，先验证 Quest 3 上单手可操作、测量可信、回放可查。用干涉三站承担后续展示。
+1. **第一版的大小。** [M01 单摆](specs/milestones/M01.md)已经验证核心路径。本轮干涉三站与其他实验全部纳入，不在单个里程碑处等待反馈。
 2. **空间表现。** [15 类可视化](specs/modules/visualization.md)覆盖从场切片、相位叠加到时空图。每一层都对应一个可测的问题。
 3. **AI 介入程度。** [AI 实验伙伴](specs/modules/ai.md)默认按需唤起，能引用、标记、建议、设计对照。应用改动需预览并确认，离线也能完成实验。
 
