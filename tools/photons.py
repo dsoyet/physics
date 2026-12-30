@@ -1,7 +1,8 @@
 """Audit supplementary *host* input paths for four domains, 02..08.
 
 Run the photons example after task paths, controls, interference, reference
-and visual. Existing SCI-07 results are reused by digest; they are not
+and visual, then task handout -- audit dist/paths dist/fork-handout.
+Existing SCI-07 results are reused by digest; they are not
 regenerated, nor does input agreement substitute for an independent check.
 Matching ticks, trial seeds, channel names, units and counts must agree.
 Only floating point dial rounding up to 1e-10 and scalar readings up to
@@ -17,6 +18,8 @@ import json
 import math
 import subprocess
 from pathlib import Path
+
+from evidence_inputs import retain, teaching
 
 DIST = Path("dist")
 OUT = DIST / "fork-photons"
@@ -391,7 +394,7 @@ def summarize(code, rows):
 def main():
     benchmark = read(DIST / "interference/report.json")
     visual = read(DIST / "frames/visual.json")
-    teacher = {x["id"]: x for x in read(DIST / "handout-9615239/audit.json")["cases"]}
+    teacher = teaching(visual)
     reference = read(DIST / "tour/reference.json")
     points = {x["id"]: x for x in reference["results"]}
     require(visual["audit_revision"] == reference["revision"], "离屏与主机版本不同")
@@ -458,10 +461,8 @@ def main():
             }
             print(code, err)
     for name, data in (("report", summary), ("audit", detail)):
-        (OUT / f"{name}.json").write_text(
-            json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-            encoding="utf8",
-        )
+        if len(detail) == len(IDS):
+            retain(OUT / f"{name}.json", data)
     print(
         len(detail),
         "subjects",

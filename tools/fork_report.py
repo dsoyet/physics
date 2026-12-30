@@ -290,7 +290,11 @@ def lab_results(proof, prior, samples):
             ),
             k,
         )
-    for k, v in proof.data("controls/contrast/audit").items():
+    contrasts = proof.data("controls/contrast/audit")
+    require(
+        set(contrasts) == (set(PRIMARY) - {"MEC-01"}) | {"QO-01-polar"}, "重点对照缺项"
+    )
+    for k, v in contrasts.items():
         paired(k, *v["readings"])
     require(
         proof.data("fork-measures/EM-02/1-0p4/warning")
@@ -495,7 +499,7 @@ def extensions(proof, prior, lab):
         False,
         "dist/fork-proposals/report.json",
         "task proposals",
-        "真实 Job 向本机夹具传输。单摆重复确认仅一个子运行，5×256 点扫中止留三点，两点缺测。",
+        "本机模拟端实收请求。单摆重复确认仅一个子运行。5 点、每点 256 次的扫描中止后留三点，两点缺测。",
         "实际推理仅允许追问，全部动作撤销、审计清除和同一入口的端到端验证未全。",
     )
     browser = proof.data("fork-author/browser")
@@ -749,6 +753,24 @@ def performance(proof, builds):
         )
     final = (FOLDER / "fork-verify.log").is_file()
     if final:
+        target = {
+            (i, 0)
+            for i in (
+                "MEC-01",
+                "WAV-01",
+                "EM-01",
+                "QO-01",
+                "REL-01",
+                "AST-01",
+                "FLU-08",
+                "THM-01",
+            )
+        } | {("REL-01", 3), ("WAV-01", 1), ("WAV-01", 2), ("WAV-01", 4)}
+        require(
+            len(receipts) == 12
+            and {(r["scene"], r["profile"]) for r in receipts} == target,
+            "性能矩阵不完整",
+        )
         log = proof.pin(FOLDER / "fork-verify.log").read_text("utf8")
         require(
             "Test cleanup Success" in log
@@ -773,8 +795,39 @@ def progress(s, proof):
         "恢复范围错误",
     )
     s["packages"] = packages(proof)
+    require(
+        not git(
+            "diff",
+            "--name-only",
+            BUILD,
+            "HEAD",
+            "--",
+            "model/src",
+            "app/src",
+            "view",
+            "protocol",
+            "tools/build.py",
+            "tools/font.py",
+            "Cargo.lock",
+            "Cargo.toml",
+            "patches",
+            "AndroidManifest.xml",
+        ),
+        "当前提交不再对应候选软件",
+    )
+    s["candidate"] = BUILD
+    s["scopeNote"] = "后续人工授权 Fork，与检查点 8 单根成绩隔离。未重新计算原成绩。"
+    s["agentUse"] = {"root": 1, "children": 3, "peak": 4, "tokens": None, "cost": None}
+    s["validation"] = {
+        "model": "未调用真实模型。实际客户端配合自有回环模拟服务。",
+        "physical": "应用内测试包适配层注入。真实手持、舒适度、语音、教师反馈未验证。",
+        "install": "同签名覆盖安装，保留原数据，增强包未部署。",
+    }
+
     quest, raw = headset(proof, s["packages"])
-    s["quest"] = quest
+    s["quest"] = dict(
+        **quest, revision=BUILD, sha256=s["packages"]["physics-test"]["sha256"]
+    )
     s["performance"], s["released"] = performance(proof, s["packages"])
     s["labs"], representation = lab_results(proof, prior, raw)
     s["representations"] = {
@@ -811,7 +864,11 @@ def progress(s, proof):
             evidence="dist/fork-journal/report.json。四种档案，检查点后命令和批注分离，未来版只读，删除父副本后重演到 16384 次。拒绝十种错误。",
             gap="本机副本工具，不能补回旧档没有记录的动作。头显新增题未具备逐命令日志与逐运行删除。",
         )
+    req["SIM-02"].update(
+        evidence="EM-02 高斯面奇点首次 A/B 提示遮挡。0b6f14e 定向复核两模式均可见，通量保持缺测。"
+    )
     refinement = proof.data("fork-refinement/report")
+    require(all(x.get("passed") is True for x in refinement.values()), "加密验收失败")
     require(set(refinement) == {"FLU-08", "EM-02", "QM-04"}, "加密对照")
     req["SCI-07"].update(
         evidence="dist/fork-refinement/report.json 与原步长、暂停恢复数据。流场细网格周期 0.33–0.34 s，量子散射归一误差约 7.07e−6 降至 9.94e−7。",
@@ -925,7 +982,11 @@ def progress(s, proof):
         ("F04", FOLDER.as_posix(), "增强设备授权与普通版合成器指标"),
         ("A01", "dist/fork-cards.json", "射线歧义消解和最小披露的全部交互"),
         ("A02", "dist/fork-proposals/report.json", "撤销与按运行清除审计联动"),
-        ("A03", "dist/fork-lag/retry/report.json", "增强版桌面慢响应已验。仍缺真实模型、语音与真机等待画面"),
+        (
+            "A03",
+            "dist/fork-lag/retry/report.json",
+            "增强版桌面慢响应已验。仍缺真实模型、语音与真机等待画面",
+        ),
         ("A04", "dist/fork-cards.json", "未穷尽错误猜想后的空间回标和实机迁移"),
         (
             "T01",
@@ -950,6 +1011,14 @@ def progress(s, proof):
         status="verified",
         evidence=["tools/ledger.py", "tools/fork_report.py"],
         next="核对批量证据与四类反例。各产品子项按自身结果计。",
+    )
+    jobs["A03"].update(
+        evidence=["dist/fork-lag/retry/report.json", "dist/fork-proposals/report.json"],
+        next="增强客户端换题与模拟迟答已验，真实问答与头显等待帧时未测。",
+    )
+    jobs["W04"].update(
+        evidence=["dist/lesson0.log", "dist/fork-lag/retry/report.json"],
+        next="三站时钟与档案已复核，跨站标线和连续释义未全",
     )
     require(set(jobs) == tasks.keys(), "任务缺项")
     s["columns"] = {
@@ -981,6 +1050,8 @@ def markdown(s):
         "",
         s["event"],
         "",
+        f"本轮首次可观测时刻 {s['startObserved']}，至本检查点可核实 {s.get('elapsedObservedSeconds', 0) // 60} 分 {s.get('elapsedObservedSeconds', 0) % 60} 秒。一个协调者与三个同根子任务，令牌和费用无计量。",
+        "",
         "原[首轮成绩](../summary.md)固定在检查点 8，检查点 9 保留暂停现场。本轮是人工要求的后续工作，使用独立台账。下列数量是当前版本有证据的集合，不能与首轮相加。详见[机器记录](status.json)与[事件](events.jsonl)。",
         "",
         f"完整核验任务 {n('verifiedTasks')}/147，仍部分或未测 {len(s['remaining'])}。扩展 {n('extensions')}/36，原始编号 {n('requirements')}/79，M02–M05 里程碑 {n('milestones')}/15。开发端能力按能力表允许的入口计，不能外推到头显。",
@@ -988,6 +1059,10 @@ def markdown(s):
         f"六列最低证据交集 {n('minimum')}/96，其中新增 {len(set(scored['minimum']) - {'MEC-01'})}/95。完整领域和分镜通过 {n('full')}/96，其中新增 {len(set(scored['full']) - {'MEC-01'})}/95。单摆完整回归仍有缺口。",
         "",
         "、".join(f"{k} {v}/96" for k, v in s["columns"].items()),
+        "",
+        "原有未完整核验的 141 项中，"
+        + str(len(set(s["inputTasks"]) & set(scored["verifiedTasks"])))
+        + " 项新增完整核验。其余项可能有新的局部证据。详见下表和机器记录中的 remaining。",
         "",
         "## 设备与构建",
         "",
@@ -1157,6 +1232,19 @@ def validate_state(s, events, md):
         len({x["folder"] for x in s["performance"]}) == len(s["performance"]),
         "重复场景目录",
     )
+    require(
+        s["quest"]["revision"] == BUILD
+        and s["quest"]["sha256"] == s["packages"]["physics-test"]["sha256"]
+        and s["quest"]["source"] == SCRIPT.as_posix(),
+        "同一实验号的测试版本已过期",
+    )
+    require(
+        set(s["summary"]["minimum"])
+        == {i for i, row in s["labs"].items() if row["minimum"]}
+        and set(s["summary"]["full"])
+        == {i for i, row in s["labs"].items() if row["full"]},
+        "交集不符",
+    )
     require(md == markdown(s), "摘要不一致")
     require(
         not re.search(
@@ -1180,7 +1268,7 @@ def negatives(s, events, md):
             elif case == 2:
                 bad["labs"]["MEC-02"]["device"][0]["value"] += 1
             else:
-                bad["labs"]["MEC-02"]["device"][0]["id"] = "WAV-02"
+                bad["quest"]["revision"] = BASE
             validate_state(bad, events, md)
         except ValueError:
             continue
@@ -1222,6 +1310,12 @@ def main():
             "event": args.record,
         }
         s.update(event)
+        s["elapsedObservedSeconds"] = int(
+            (
+                datetime.fromisoformat(s["time"])
+                - datetime.fromisoformat(s["startObserved"])
+            ).total_seconds()
+        )
         events.append(event)
         md = markdown(s)
         validate_state(s, events, md)

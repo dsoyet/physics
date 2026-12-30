@@ -1,4 +1,6 @@
 """Reuse archived UI sessions and independent cosmos references for 30 labs.
+Run after task paths, task controls, task cosmos, task visual and
+task handout -- audit dist/paths dist/fork-handout.
 Supplement only omitted key contrasts through the actual application input
 mapping. See specs/planning/coverage.md and the four domain documents.
 Reference budgets: existing cosmos absolute 1e-9*max(1, abs(x)) unless a
@@ -12,7 +14,8 @@ import math
 import subprocess
 from pathlib import Path
 
-from cosmos import AU, require, validate
+from cosmos import AU, fingerprint, plan, require, validate
+from evidence_inputs import retain, teaching
 
 ROOT = Path("dist/fork-skylab")
 PLAN = [
@@ -75,14 +78,49 @@ def digest(path):
 
 
 def old():
-    """Only the archived AST-05/08 evaluations used the new Wien estimator."""
+    """Fresh cosmos already contains all 32. Only the original batch
+    without a source manifest needs the two separately corrected Wien cases.
+    """
     result = {}
-    for folder in ("cosmos", "cosmos/wien"):
+    base = Path("dist/cosmos")
+    historical = (
+        read(base / "inputs.json")["revision"]
+        == "268b42daad50611626c1f65390acfe9fc5439e84"
+    )
+    folders = ["cosmos", "cosmos/wien"] if historical else ["cosmos"]
+    for folder in folders:
         root = Path("dist") / folder
         manifest = read(root / "inputs.json")
         report = read(root / "report.json")
         require(report["revision"] == manifest["revision"], "cosmos version")
-        if "archive_sha256" in manifest:
+        require(report["archive"] == "samples.jsonl", "unexpected cosmos archive")
+        if historical and folder == "cosmos":
+            # This original package predates source metadata. Its
+            # original bytes plus the explicit correction batch are fixed.
+            require(
+                digest(root / "inputs.json")
+                == "7cef32638f7591a75d5ebfccfcebd6e1a4a56beb019245dd25a9a02c9f2954ae"
+                and digest(root / "samples.jsonl")
+                == "5b743e9915a9773a60712cde0c1ae015980ddc237943b0986dfe19dbdbd64064"
+                and digest(root / "report.json")
+                == "ed813ff641d106ba12b57da122e35fe62c4b71dda921e40097e2bfd0b3b24156",
+                "unrecognised legacy archive",
+            )
+        else:
+            selected = plan()
+            if historical:
+                require(
+                    manifest["revision"] == "4350ee5f71344c64adf74992be56e6a824e2e713",
+                    "wrong correction batch",
+                )
+                selected = {
+                    k: v for k, v in selected.items() if k[0] in {"AST-05", "AST-08"}
+                }
+            require(
+                manifest["runs"] == list(selected.values())
+                and manifest["source_sha256"] == fingerprint(selected),
+                "stale cosmos inputs",
+            )
             require(
                 manifest["archive_sha256"] == digest(root / report["archive"]),
                 "cosmos checksum",
@@ -93,10 +131,14 @@ def old():
         validate(manifest["runs"], raw)
         for r in report["results"]:
             code = r["code"]
-            if code in {"AST-01", "REL-01"} or (folder == "cosmos") == (
-                code in {"AST-05", "AST-08"}
+            if code in {"AST-01", "REL-01"} or (
+                historical and ((folder == "cosmos") == (code in {"AST-05", "AST-08"}))
             ):
                 continue
+            require(
+                code not in result and any(x["code"] == code for x in manifest["runs"]),
+                "duplicate or unknown ID",
+            )
             checks = r["checks"]
             require(r["passed"] and not r["error"] and checks, "incomplete checks")
             for query in checks:
@@ -381,10 +423,15 @@ GAPS = {
 
 
 def main():
-    acquire()
     prior = old()
-    teaching = {c["id"]: c for c in read("dist/handout-9615239/audit.json")["cases"]}
-    visual = read("dist/frames/visual.json")["reports"]
+    frames = read("dist/frames/visual.json")
+    students = teaching(frames)
+    visual = frames["reports"]
+    require(
+        all((Path("dist/controls") / lab / "report.json").is_file() for lab in prior),
+        "先完成 task controls",
+    )
+    acquire()
     report = {}
     for code, science in prior.items():
         raw = read(f"dist/controls/{code}/report.json")
@@ -421,7 +468,7 @@ def main():
             )
             extra[name] = v
         label, checks = compare(code, raw, extra)
-        instruction = teaching[code]
+        instruction = students[code]
         path = read(f"dist/paths/{code}.json")
         require(
             path["id"] == code
@@ -464,12 +511,8 @@ def main():
         }
         folder = ROOT / code
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "evidence.json").write_text(
-            json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf8"
-        )
-    (ROOT / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", "utf8"
-    )
+        retain(folder / "evidence.json", data)
+    retain(ROOT / "report.json", report)
     print(len(report), len(PLAN), sum(t["checks"] for t in prior.values()))
 
 

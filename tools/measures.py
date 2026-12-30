@@ -1,6 +1,7 @@
 """Check 30 spatial controls against the signed release's archived instruments.
 
-Run after task controls, task paths and task bench. Only missing interactions
+Run after task paths, task controls and task bench. Use --batch NAME to
+select one complete dist/bench/NAME directory. Only missing interactions
 are collected. The original scientific thresholds and trials remain independent.
 Names, units, ticks, control bounds, accepted control deltas and source matter.
 Float comparison at equal settings uses roundoff allowance 1e-10 relative,
@@ -8,12 +9,16 @@ Float comparison at equal settings uses roundoff allowance 1e-10 relative,
 statistical experiments use the original 2% and 5% limits. See bench.py.
 """
 
+import argparse
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
+
+from evidence_inputs import retain
 
 ROOT = Path("dist/fork-measures")
 # Case names reference the preserved *inputs* in the physical plan. Omitted
@@ -125,9 +130,9 @@ def collect(batches, selected):
     if packets:
         ROOT.mkdir(parents=True, exist_ok=True)
         attempt = len(list(ROOT.glob("requests-*.json"))) + 1
-        (ROOT / f"requests-{attempt}.json").write_text(
-            json.dumps(packets, indent=2), "utf8"
-        )
+        while (ROOT / f"requests-{attempt}.json").exists():
+            attempt += 1
+        retain(ROOT / f"requests-{attempt}.json", packets)
         print(f"{len(packets)} new instrument cases")
         subprocess.run(
             ["cargo", "run", "--locked", "-p", "app", "--example", "measures"],
@@ -137,10 +142,75 @@ def collect(batches, selected):
         )
 
 
-def batch_map():
-    base = read_evidence(Path("dist/bench/4350ee5f7134"))
-    extended = read_evidence(Path("dist/bench/2cabfbc1eba6-THM-08"))
-    return {i: extended if i == "THM-08" else base for i in ALL}
+def batch_map(batch=None):
+    """A fresh task bench already includes THM-08 resumption.
+    Select one entire batch. Never fill holes from a different revision.
+    """
+    base = Path("dist/bench")
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True, timeout=10
+    ).strip()
+    name = batch or revision[:12]
+    require(
+        re.fullmatch("[0-9a-f]{12}(?:-[0-9]+)?", name),
+        "pass the full bench folder basename",
+    )
+    if not batch:
+        require(
+            not any(
+                re.fullmatch(r"[0-9a-f]{12}-[0-9]+", v.name)
+                for v in base.glob(name + "-*")
+            ),
+            "多个完整批次，请用 --batch 明确选择",
+        )
+    if batch or (base / name).exists():
+        merged = read_evidence(base / name)
+        meta = merged[0]
+        require(
+            meta["revision"].startswith(name[:12])
+            and (batch or meta["revision"] == revision),
+            "incorrect batch revision",
+        )
+        require(
+            set(meta["reports"]) == ALL | {"EM-01"}
+            and {"resume-1", "resume-2"} <= meta["reports"]["THM-08"]["runs"].keys(),
+            "run full task bench",
+        )
+        require(
+            all(
+                meta["sources"].get(k) == sha(k)
+                for k in (
+                    "model/examples/bench.rs",
+                    "tools/bench.py",
+                    "model/src/lab.rs",
+                    "model/src/lab/mec.rs",
+                    "model/src/lab/em.rs",
+                    "model/src/lab/flu.rs",
+                    "model/src/lab/thm.rs",
+                    "model/src/lab/flu/wake.rs",
+                    "model/src/lab/flu/dfg.bin",
+                )
+            ),
+            "stale bench sources",
+        )
+        return dict.fromkeys(ALL, merged)
+    # Only the frozen split campaign has a separate continuation case.
+    old = base / "4350ee5f7134"
+    extra = base / "2cabfbc1eba6-THM-08"
+    require(
+        old.is_dir() and extra.is_dir(),
+        "先执行 task bench，或传 --batch 完整批次目录名",
+    )
+    require(
+        sha(old / "checks.json")
+        == "1a7354dfde8d739ec1c79daffb48a93e50f025f11a8035a260ab4cece667ca94"
+        and sha(extra / "checks.json")
+        == "97652a53258c1799b96054fab1d4fbf78d9668b2528d029991e937ebf75879b2",
+        "unexpected split batch",
+    )
+    original = read_evidence(old)
+    extended = read_evidence(extra)
+    return {i: extended if i == "THM-08" else original for i in ALL}
 
 
 def warning():
@@ -537,6 +607,8 @@ def report(batches):
         if lab == "EM-02":
             w = data(folder(lab, "1-0.4") / "warning.json")
             passed = w["normal"] and w["paired"]
+            if passed:
+                gap = "奇点提示在普通与 A/B 模式均可见，仍缺同形网格加密操作。"
         output[lab] = {
             "interaction": passed,
             "science": True,
@@ -560,10 +632,7 @@ def report(batches):
         }
     require(len(output) == 30, "incomplete report")
     for tag, doc in [("details", details), ("report", output)]:
-        (ROOT / f"{tag}.json").write_text(
-            json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-            encoding="utf8",
-        )
+        retain(ROOT / f"{tag}.json", doc)
     print(
         "30 labs,",
         sum(x["interaction"] for x in output.values()),
@@ -577,9 +646,29 @@ def main(args):
     if args == ["--paired-warning"]:
         warning()
         return
-    require(not args or set(args) <= ALL, "unknown lab")
-    batches = batch_map()
-    collect(batches, set(args) if args else ALL)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--batch", help="dist/bench 下的完整批次目录名，默认取本次提交")
+    cli.add_argument("ids", nargs="*", help="仅补缺少的指定操作，完整后自动归档")
+    opts = cli.parse_args(args)
+    require(set(opts.ids) <= ALL, "unknown lab")
+    selected = set(opts.ids) if opts.ids else ALL
+    require(
+        all(
+            (Path("dist/controls") / lab / "report.json").is_file()
+            and (Path("dist/paths") / f"{lab}.json").is_file()
+            for lab in selected
+        ),
+        "请先运行 task paths 与 task controls",
+    )
+    batches = batch_map(opts.batch)
+    collect(batches, selected)
+    if opts.ids and any(
+        not (folder(lab, key) / "selection.json").is_file()
+        for lab, (keys, _) in PLAN.items()
+        for key in keys.split()
+    ):
+        print("已补指定操作。其余题完成后再整批汇总。")
+        return
     report(batches)
 
 
