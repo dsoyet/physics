@@ -8,6 +8,8 @@ pub mod desktop;
 mod foveation;
 mod gallery;
 mod mentor;
+#[cfg(all(test, not(feature = "scripted")))]
+mod observations;
 #[cfg(any(target_os = "android", test))]
 mod platform;
 #[cfg(any(test, feature = "scripted"))]

@@ -224,7 +224,13 @@ impl Mesh {
                 );
             }
             if i == 60 || i == -60 {
-                self.text(p + dir * 0.101, 0.046, 0.13, MUTED, &format!("{i}°"));
+                self.text(
+                    p + dir * 0.101 + Vec3::Y * 0.105,
+                    0.046,
+                    0.13,
+                    MUTED,
+                    &format!("{i}°"),
+                );
             }
             previous = p;
         }
@@ -281,7 +287,24 @@ impl Mesh {
                 );
             }
             self.ring(p, 0.073, 0.012, A_COLOR);
-            self.text(p - Vec3::X * 0.113, 0.053, 0.065, A_COLOR, "A");
+            self.text(
+                p - Vec3::X * 0.154 + Vec3::Y * 0.055,
+                0.053,
+                0.065,
+                A_COLOR,
+                "A",
+            );
+        }
+        if s.trail && !s.ready {
+            let at = |j| {
+                pendulum(
+                    b.params.length_m,
+                    b.params.angle_rad + (b.now.theta - b.params.angle_rad) * j as f64 / 48.,
+                ) - Vec3::Z * 0.058
+            };
+            for j in 0..48 {
+                self.translucent([PIVOT - Vec3::Z * 0.058, at(j), at(j + 1)], AQUA);
+            }
         }
         if s.trail {
             // 1/60 s spacing, limited to already recorded ticks.
@@ -847,7 +870,22 @@ impl Mesh {
                 self.triangle(vertices, color);
             }
             for &(p, radius, color) in &board.solids {
-                self.sphere(p, radius, color);
+                if radius < 0.022 && board.solids.len() > 12 {
+                    for i in 0..6 {
+                        let ring = |j| {
+                            let (s, c) = (j as f32 * PI / 3.).sin_cos();
+                            p + vec3(s, 0., c) * radius
+                        };
+                        for sign in [-1., 1.] {
+                            self.triangle(
+                                [ring(i), ring(i + 1), p + Vec3::Y * radius * sign],
+                                shade(color, 0.84 + 0.16 * sign),
+                            );
+                        }
+                    }
+                } else {
+                    self.sphere(p, radius, color);
+                }
             }
             for &(a, b, c) in &board.lines {
                 let normal = (b - a)

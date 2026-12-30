@@ -28,6 +28,14 @@ mod tests {
                 let f = solve(1, &p, 4096., 5101);
                 let prob = hom(tau, alpha);
                 let expected = 0.5 - depth * (-tau * tau / 10000.).exp();
+                // In the two-mode plane 0.38 units represent amplitude 1/2.
+                // The resultant's squared norm must give P11 even for partial
+                // overlap. Perfectly matched and orthogonal inputs alone
+                // cannot distinguish M from sqrt(M).
+                let first = f.lines[f.lines.len() - 2].0;
+                let end = f.lines.last().unwrap().1;
+                let p11 = ((end[0] - first[0]).hypot(end[2] - first[2]) / 0.76).powi(2);
+                assert!((p11 - expected).abs() < 1e-10);
                 assert!((prob.iter().sum::<f64>() - 1.).abs() < 1e-9);
                 for i in [0, 2] {
                     assert!((2. * prob[i] + prob[1] - 1.).abs() < 1e-9);
@@ -390,7 +398,9 @@ fn splitter(f: &mut Frame, p: &[f64], count: usize, seed: u64) {
                 ]
             });
         }
-        let overlap = (1. - 2. * hom(p[0], p[1])[1]).sqrt();
+        // The two coincidence alternatives are |u,v> and |v,u>. Their
+        // projection is <u|v><v|u> = M, not the single-mode overlap sqrt(M).
+        let overlap = 1. - 2. * hom(p[0], p[1])[1];
         f.line([-0.2, 0.46, 0.], [0.18, 0.46, 0.], BLUE);
         f.line(
             [0.18, 0.46, 0.],

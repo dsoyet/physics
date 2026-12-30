@@ -46,6 +46,42 @@ fn flow() {
     }
 }
 #[test]
+fn transit_markers() {
+    for radius in [0.0001, 0.0002, 0.0003] {
+        let p = [radius, 0.1, 0.1, 0.9];
+        let gates = stokes_gates(&p);
+        assert!(gates[0].1 < gates[1].1 && gates[1].1 < 0.02);
+        for (x, t, v) in gates {
+            let s = solve(6, &p, t, 4101);
+            assert!((s.readings[2].1 - x).abs() < 1e-14);
+            assert_eq!(s.readings[0].1, v);
+            assert!(
+                s.lines
+                    .iter()
+                    .any(|(a, _, c)| *c == GOLD && (a[1] - s.balls[0].0[1]).abs() < 1e-9)
+            );
+        }
+    }
+    let profile = solve(5, &[0.01, 0.2, 0.1, 0.5], 5., 4101);
+    assert!((profile.balls.last().unwrap().0[0] - 0.84).abs() < 1e-8);
+}
+#[test]
+fn legacy_clamps() {
+    let mut recipe = Recipe::new(45, 42, protocol::Source::Headless).unwrap();
+    recipe.tick = 375;
+    recipe.measure().unwrap();
+    let mut old = recipe.clone();
+    old.params.truncate(2);
+    old.units.truncate(2);
+    let export = old.csv();
+    let restored = Recipe::restore(&serde_json::to_string(&old).unwrap()).unwrap();
+    assert_eq!(restored, recipe);
+    assert_eq!(restored.csv(), export);
+    let alternate = stokes_gates(&[0.0001, 0.1, 0.4, 0.7]);
+    let default = stokes_gates(&restored.params);
+    assert!(alternate[0].1 > default[0].1 && alternate[1] == default[1]);
+}
+#[test]
 fn wake() {
     let mut valley = vec![];
     let mut s = vec![];

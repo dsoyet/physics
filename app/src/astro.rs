@@ -1,0 +1,231 @@
+//! Instruments for the synthetic sky. Model points retain their date and handedness.
+use super::{rig::*, *};
+use glam::Quat;
+
+pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
+    if g.index < 88 {
+        return false;
+    }
+    let mut r = Rig::new(b, g.spin);
+    let run = &g.runs[&g.index];
+    let f = &g.frame;
+    let p = &run.params;
+    let at = |x, y| vec3(x, y, 0.);
+    let prev = g
+        .comparisons
+        .get(&g.index)
+        .filter(|a| a.tick >= g.cursor.unwrap_or(run.tick))
+        .and_then(|a| a.frame(g.cursor.unwrap_or(run.tick)).ok());
+    let origin = at(-0.49, 0.);
+    let polar = |a: f32| Quat::from_rotation_z(a) * X;
+    let pi = std::f32::consts::PI;
+    // Calibrated right-hand instrument well and sample track.
+    r.block(vec3(0.49, 0., -0.15), vec3(0.95, 1.14, 0.07), SLATE);
+    r.block(vec3(0.49, 0., -0.10), vec3(0.92, 1.10, 0.035), INK);
+    for j in 0..=20 {
+        let x = 0.07 + 0.042 * j as f32;
+        r.line(
+            at(x, -0.535),
+            at(x, if j % 5 == 0 { -0.49 } else { -0.52 }),
+            STEEL,
+        )
+    }
+    let mut balls = true;
+    match g.index {
+        88 => {
+            let pivot = at(-0.51, 0.);
+            r.block(vec3(-0.5, 0.5, -0.065), vec3(0.9, 0.17, 0.06), STEEL);
+            r.block(vec3(-0.5, 0.5, -0.02), vec3(0.84, 0.14, 0.02), INK);
+            r.tube(pivot - Z * 0.04, pivot, 0.40, 0.385, COPPER);
+            r.rod(pivot - X * 0.415, pivot + X * 0.415, 0.009, STEEL);
+            r.dial(vec3(-0.83, -0.41, 0.17), 0, p[0] as f32, GOLD);
+            r.dial(vec3(-0.17, -0.41, 0.17), 1, (p[1] / 6000.) as f32, BLUE);
+            r.handle(pivot + Z * 0.08, 2, WHITE);
+            r.label(
+                at(-0.5, -0.52),
+                0.94,
+                "倾角   /   拖中心揭示   /   轨速",
+                WHITE,
+            );
+            r.rack(0.067, "500 nm · 纵轴日期向上", BLUE);
+            r.rack(
+                -0.08,
+                if p[2] < 0.5 {
+                    "先预测质量比再揭开轨道"
+                } else {
+                    "轨道半径同尺，星体放大"
+                },
+                GOLD,
+            );
+            r.line(at(0.48, -0.53), at(0.48, 0.53), STEEL);
+            for &(a, b, c) in &f.lines {
+                let u = point(a);
+                let v = point(b);
+                if a[1] == 0.43 && b[1] == 0.57 {
+                    r.rod(u, v, 0.007, WHITE)
+                } else if c == WHITE {
+                    r.tube(u - Z * 0.005, u, 0.013, 0.009, WHITE)
+                } else if a[0] == b[0] && a[1] == b[1] {
+                    r.arrow(u, v, 0.006, c)
+                } else {
+                    r.line(u, v, c)
+                }
+            }
+            if let Some(a) = prev.filter(|_| p[2] > 0.5) {
+                for &(u, v, c) in &a.lines {
+                    if u[0] < 0. && v[0] < 0. && u[1] < 0.41 && v[1] < 0.41 {
+                        r.line(point(u), point(v), if c == MINT { PINK } else { STEEL })
+                    }
+                }
+                r.rack(-0.24, "A 轨道 · 粉灰叠合", PINK);
+            }
+        }
+        89 => {
+            balls = false;
+            // Orthographic detector plane. Disk overlap is independent of head pose.
+            let star = point(f.balls[0].0);
+            r.rod(star - Z * 0.08, star, 0.30, GOLD);
+            let planet = point(f.balls[1].0).with_z(0.009);
+            r.rod(planet, planet + Z * 0.009, f.balls[1].1 as f32, INK);
+            let lens = vec3(-0.53, -0.41, 0.12);
+            r.tube(lens - Z * 0.2, lens, 0.084, 0.059, STEEL);
+            r.tube(lens, lens + Z * 0.035, 0.079, 0.061, COPPER);
+            r.rod(at(-0.88, -0.51), at(-0.14, -0.51), 0.012, STEEL);
+            r.handle(lens + Z * 0.05, 0, MINT);
+            r.handle(point(f.handles[1].0) + Z * 0.07, 1, WHITE);
+            r.ball(point(f.balls[2].0), 0.021, MINT);
+            r.rack(0.26, "投影盘 · 左右拖相机改掠距", WHITE);
+            r.rack(0.12, "右图 · 归一通量 / 时间", BLUE);
+        }
+        90 => {
+            let star = point(f.handles[0].0);
+            r.tube(origin + Z * 0.25, origin + Z * 0.27, 0.336, 0.32, STEEL);
+            r.rod(star - Y * 0.45, star, 0.016, STEEL);
+            r.handle(star + Z * 0.07, 0, GOLD);
+            r.handle(point(f.handles[1].0) + Z * 0.05, 1, MINT);
+            for j in 0..8 {
+                r.ball(
+                    at(0.49, 0.) + polar(j as f32 * pi / 4.) * 0.40,
+                    0.009,
+                    WHITE,
+                )
+            }
+            r.label(at(-0.48, -0.51), 0.96, "半年基线 · 距离示意", WHITE);
+            r.rack(0.25, "远星固定 · 角偏移放大", BLUE);
+            let day = g.cursor.unwrap_or(run.tick) as f64 / run.clock.1 as f64;
+            r.rack(0.10, format!("轨道相位 {:.2} 月", day * 12.), GOLD);
+        }
+        91 => {
+            let focus = point(f.balls[0].0);
+            r.rod(focus - Z * 0.19, focus, 0.022, COPPER);
+            r.tube(
+                at(-0.41, 0.) - Z * 0.18,
+                at(-0.41, 0.) - Z * 0.14,
+                0.44,
+                0.42,
+                STEEL,
+            );
+            r.handle(point(f.handles[0].0) + Z * 0.064, 0, GOLD);
+            for &(u, v, c) in &f.lines {
+                if matches!(c, GOLD | MINT) {
+                    let shift = if c == MINT { Z * 0.015 } else { Vec3::ZERO };
+                    r.face(
+                        [at(0.13, 0.) + shift, point(u) + shift, point(v) + shift],
+                        if c == MINT { 0x186c71 } else { 0x946027 },
+                    );
+                }
+            }
+            r.dial(vec3(0.83, 0.4, 0.13), 1, p[1] as f32 * pi / 12., MINT);
+            r.dial(vec3(0.19, 0.4, 0.13), 2, p[2] as f32 * pi, GOLD);
+            r.rack(0.12, "左盘等时分割 · 右盘叠放", WHITE);
+        }
+        92 => {
+            let (a, d, _) = f.balls[0];
+            let o = point(a);
+            r.tube(o - Z * 0.05, o, d as f32 + 0.021, d as f32 + 0.008, COPPER);
+            r.handle(o + X * (d as f32 + 0.015) + Z * 0.06, 1, GOLD);
+            r.handle(point(f.handles[1].0) + Z * 0.05, 0, MINT);
+            r.rod(at(-0.9, -0.54), at(-0.9, -0.1), 0.008, STEEL);
+            r.rack(0.13, "赫罗图 · 向右降温", MINT);
+            r.rack(-0.02, "星色示意 · 峰值见金标", WHITE);
+            r.rack(
+                -0.17,
+                if p[2] > 0.5 {
+                    "曝光锁定"
+                } else {
+                    "曝光归一"
+                },
+                GOLD,
+            );
+        }
+        93 => {
+            let axis = vec3(0., -0.16, 0.32).normalize();
+            let radius = 0.39 * p[1] as f32;
+            let o = at(-0.5, 0.);
+            r.tube(o - axis * 0.012, o, radius + 0.011, radius, STEEL);
+            r.ball(o, 0.041, COPPER);
+            r.handle(point(f.handles[1].0) + Z * 0.07, 0, GOLD);
+            r.handle(o - X * radius + Z * 0.035, 1, WHITE);
+            if let Some(a) = prev {
+                for &(u, v, c) in &a.lines {
+                    if c == BLUE {
+                        r.line(point(u) - Z * 0.006, point(v) - Z * 0.006, PINK)
+                    }
+                }
+            }
+            r.rack(0.23, "青 · 速度    金 · 包围质量", MINT);
+            r.rack(0.08, "圆环测速 · 粉色对照短弧", PINK);
+        }
+        94 => {
+            for &(v, _, c) in &f.balls {
+                if c == GOLD || c == MINT {
+                    let o = point(v);
+                    r.tube(o - Z * 0.035, o, 0.028, 0.019, c)
+                }
+            }
+            r.handle(point(f.handles[0].0) + Z * 0.055, 0, GOLD);
+            r.dial(vec3(0.79, -0.37, 0.09), 1, p[1] as f32 * pi, BLUE);
+            if let Some(a) = prev {
+                for &(v, d, _) in &a.balls {
+                    if v[0] > 0. {
+                        r.ball(point(v), d as f32, PINK)
+                    }
+                }
+            }
+            r.rack(0.21, "原点金环 · 同时空间切片", GOLD);
+            r.rack(0.07, "右图 · 退行速度 / 固有距离", WHITE);
+        }
+        95 => {
+            for j in -2..=2 {
+                let o = at(-0.50, j as f32 * 0.2);
+                r.rod(
+                    o - X * 0.43 - Z * 0.07,
+                    o + X * 0.43 - Z * 0.07,
+                    0.004,
+                    SLATE,
+                );
+            }
+            for &(a, b, c) in &f.lines {
+                if c == BLUE && a[0] < 0. {
+                    r.rod(point(a) - Z * 0.04, point(b) - Z * 0.04, 0.005, c)
+                }
+            }
+            r.dial(vec3(-0.78, -0.32, 0.10), 0, p[0] as f32, GOLD);
+            r.dial(vec3(-0.20, -0.32, 0.10), 1, p[1] as f32, BLUE);
+            r.rack(0.25, "合成背景 · 波长伪彩", MINT);
+            r.rack(0.11, "金标峰值 · 青标扫谱", GOLD);
+        }
+        _ => unreachable!(),
+    }
+    if g.index != 88 {
+        for &(a, b, c) in &f.lines {
+            r.line(point(a), point(b), c)
+        }
+    }
+    if balls {
+        for &(a, d, c) in &f.balls {
+            r.ball(point(a), d as f32, c)
+        }
+    }
+    true
+}

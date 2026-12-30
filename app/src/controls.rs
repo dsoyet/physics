@@ -252,7 +252,7 @@ impl Lab {
                     let y = (x + def.step * a.steps as f64).clamp(def.min, def.max);
                     hint = Some(if active == 2 && a.field == 1 {
                         format!(
-                            "甲与丙  /  {}  /  松开采用",
+                            "预览 · 甲与丙  /  {}  /  松开采用",
                             if y == 0. { "原内芯" } else { "交换内芯" }
                         )
                     } else {

@@ -14,8 +14,9 @@ struct Vertex {
 }
 @fragment fn fs(v: Vertex) -> @location(0) vec4f {
     var coverage = 1.;
-    if v.glyph > 0. {
+    if v.glyph > 0.9 {
         coverage = textureSampleLevel(atlas, filtering, v.uv, 0.).r;
     }
+    if v.glyph > 0. && v.glyph < 0.9 { coverage = v.glyph; }
     return vec4f(v.linear,coverage);
 }

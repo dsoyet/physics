@@ -4,6 +4,8 @@ mod render;
 mod scene;
 use glam::{Vec3, vec3};
 use protocol::{HZ, Params, Scene, Target, Target::*};
+#[cfg(not(target_os = "android"))]
+pub use render::upload_budget;
 pub use render::{CLEAR, Renderer, displayable, stereo::Stereo};
 use std::f32::consts::PI;
 

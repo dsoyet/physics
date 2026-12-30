@@ -6,7 +6,7 @@ tasks:
         sh: git rev-parse HEAD
     cmds:
       - uv run tools/font.py
-      - cargo test --locked -p app --lib quality_frames -- --ignored --nocapture
+      - cargo test --release --locked -p app --lib quality_frames -- --ignored --nocapture
   quality: uv run tools/quality.py {{.CLI_ARGS}}
   quality-check: uv run tools/quality_check.py
   prepare: uv run --no-project python tools/build.py prepare
@@ -31,6 +31,7 @@ tasks:
   enhanced: uv run --no-project python tools/build.py enhanced
   scripted: uv run --no-project python tools/build.py scripted
   probe: uv run tools/device.py probe
+  catalog: uv run tools/device.py catalog
   install: uv run tools/device.py install
   script: uv run tools/device.py script
   perf: uv run tools/device.py perf

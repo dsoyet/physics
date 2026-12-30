@@ -296,9 +296,17 @@ pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
                 }
                 f.handle(xy(x, h), i);
                 f.line(xy(x - 0.27, h), xy(x + 0.27, h), color);
-                let speed = if i == 0 { 1. } else { (hot / b).sqrt() };
+                // In the piston frame the normalized drift per second scales
+                // as sqrt(T/T0)/(V/V0). Integrate along the imposed ramp;
+                // multiplying the final speed by t accelerates earlier flights.
+                let compression = (1. - a) / 4.;
+                let phases = if i == 0 {
+                    -ratio.ln() / compression
+                } else {
+                    3. * (ratio.powf(-1. / 3.) - 1.) / compression
+                };
                 for j in 0..32 {
-                    let y = (uniform(seed, j) + t * speed).rem_euclid(2.);
+                    let y = (uniform(seed, j) + phases * (b / 300.).sqrt()).rem_euclid(2.);
                     f.ball(
                         [
                             x + 0.42 * (uniform(seed, 50 + j) - 0.5),
@@ -398,7 +406,9 @@ pub fn solve(n: u8, p: &[f64], t: f64, seed: u64) -> Frame {
                     entropy -= p * p.ln();
                 }
             }
-            let h = t.min(1.) * 0.9;
+            // Ballistic free expansion starts at t=0. Once a particle can
+            // cross the middle plane the partition must be entirely clear.
+            let h = if t == 0. { 0. } else { 0.92 };
             f.handle(xy(0., 0.), 0);
             f.line(xy(0., -0.46 + h), xy(0., 0.46), GOLD);
             f.read("内能", energy, "J");

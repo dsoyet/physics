@@ -58,6 +58,13 @@ pub(crate) struct Mesh {
     labels: Vec<Vertex>,
 }
 impl Mesh {
+    pub(crate) fn translucent(&mut self, p: [Vec3; 3], color: u32) {
+        self.solid.extend(p.map(|pos| {
+            let mut v = vertex(pos, color);
+            v.color[3] = 45;
+            v
+        }));
+    }
     pub(crate) fn triangle(&mut self, p: [Vec3; 3], color: u32) {
         self.solid.extend(p.map(|v| vertex(v, color)))
     }
@@ -104,6 +111,13 @@ impl Mesh {
     }
 }
 
+/// Offline validation of the actual upload size, including labels.
+#[cfg(not(target_os = "android"))]
+pub fn upload_budget(s: &Scene) -> (usize, usize) {
+    let mut m = Mesh::default();
+    m.build(s);
+    (m.solid.len() + m.labels.len(), MAX_VERTICES)
+}
 pub struct Renderer {
     label_start: usize,
     field: Option<compute::Field>,

@@ -133,7 +133,7 @@ def plan(selected):
     for k in (1, 2):
         run("FLU-04", str(k), [k * 0.001, 0.01])
         run("FLU-05", str(k), [0.01 / k, 0.1, 0.1, 0.5])
-        run("FLU-06", str(k), [k * 0.0001, 0.1], range(0, 1201, 30))
+        run("FLU-06", str(k), [k * 0.0001, 0.1, 0.2, 0.7], range(0, 1201, 30))
     for w in (2, 4):
         for j in range(11):
             run("FLU-07", f"{w}-{j}", [w, j * 0.025, 0])

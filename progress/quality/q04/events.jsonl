@@ -1,1 +1,2 @@
 {"seq": 1, "at": "2026-12-31T05:51:38+08:00", "agent": "root", "event": "CS64 clean, fast forward 8459b51 to a35ddd845ff4c8615900cd6c2f2755c7cb4f0836", "spec": "bb328edd853061a40d1952e349db56194c3c263c"}
+{"seq": 2, "at": "2026-12-31T06:12:50.755444+08:00", "agent": "root", "revision": "99e7e240e159ffa94324e69ff43e094bea591db3", "event": "fc8d054 pre-review returned both items, 99e7e24 revision independently reviewed and returned; new source invalidates both. See review folder."}

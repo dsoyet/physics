@@ -1,0 +1,539 @@
+//! Macroscopic instruments use the same snapshot as the representative particles.
+use super::{
+    Gallery,
+    rig::{COPPER, Rig, SLATE, STEEL, X, Y, Z, point},
+};
+use glam::{Vec3, vec3};
+use model::lab::{BLUE, Frame, GOLD, MINT, PINK, WHITE};
+use protocol::Board;
+use std::f32::consts::TAU;
+
+pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
+    if !(32..40).contains(&g.index) {
+        return false;
+    }
+    let recipe = &g.runs[&g.index];
+    let tick = g.cursor.unwrap_or(recipe.tick);
+    let t = (tick as f64 * recipe.clock.0 / recipe.clock.1 as f64) as f32;
+    let p = recipe.params.iter().map(|&v| v as f32).collect::<Vec<_>>();
+    let mut r = Rig::new(b, g.spin);
+    let f = &g.frame;
+    match g.index {
+        32 => speed(&mut r, f, &p, t),
+        33 => compression(&mut r, f, &p),
+        34 => engine(&mut r, f, &p, t),
+        35 => expansion(&mut r, f, &p, t),
+        36 => cloud(&mut r, f, &p),
+        37 => conduction(&mut r, f, &p),
+        38 => contact(&mut r, f, &p),
+        39 => melt(&mut r, f, &p, t),
+        _ => unreachable!(),
+    }
+    true
+}
+
+fn cage(r: &mut Rig, center: Vec3, extent: Vec3) {
+    for sign in [-1., 1.] {
+        let face = center + sign * extent.z * Z;
+        for s in [-1., 1.] {
+            let post = face + s * extent.x * X;
+            r.rod(post - Y * extent.y, post + Y * extent.y, 0.011, STEEL);
+            let bar = face + s * extent.y * Y;
+            r.rod(bar - extent.x * X, bar + extent.x * X, 0.011, STEEL);
+            r.rod(
+                post + s * extent.y * Y,
+                post + s * extent.y * Y - sign * Z * extent.z * 2.,
+                0.008,
+                STEEL,
+            );
+        }
+    }
+}
+
+fn particles(r: &mut Rig, f: &Frame, offset: Vec3, scale: f32) {
+    for &(p, rad, c) in &f.balls {
+        r.b.beads
+            .push((r.map(offset + scale * point(p)), rad as f32 * 0.88, c));
+    }
+}
+
+fn ellipsoid(r: &mut Rig, pos: Vec3, radii: Vec3, c: u32) {
+    for (x, y) in [(X, Y), (Y, Z), (Z, X)] {
+        let at = |i: usize| {
+            let (s, k) = (TAU * i as f32 / 64.).sin_cos();
+            pos + radii * (x * k + y * s)
+        };
+        for i in 0..64 {
+            r.line(at(i), at(i + 1), c);
+        }
+    }
+}
+
+fn bar(r: &mut Rig, a: Vec3, delta: Vec3, w: f32, col: u32) {
+    if delta.length() > 1e-6 {
+        let mut size = delta.abs();
+        if size.x == 0. {
+            size.x = w;
+        }
+        if size.y == 0. {
+            size.y = w;
+        }
+        size.z = w;
+        r.block(a + 0.5 * delta, size, col);
+    }
+}
+
+fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+    let radius = t * 0.07;
+    for (j, col) in [MINT, PINK].into_iter().enumerate() {
+        let center = vec3(j as f32 - 0.5, 0.13, 0.);
+        cage(r, center, vec3(0.39, 0.345, 0.29));
+        ellipsoid(r, center, Vec3::splat(radius), WHITE);
+        let sigma = (1.380649e-23 * p[1] / (6.64e-27 * if j == 0 { 1. } else { p[0] })).sqrt();
+        let bin = (radius / 0.00011 / sigma * 4.).floor().min(19.) as usize;
+        let mut k = 0;
+        for &(a, b, c) in &f.lines {
+            if c != col {
+                continue;
+            }
+            let (a, b) = (point(a), point(b));
+            if a.y < -0.5 {
+                bar(
+                    r,
+                    a,
+                    b - a,
+                    0.032 * sigma / 1050.,
+                    if k == bin { GOLD } else { col },
+                );
+                k += 1;
+            } else {
+                let speed = (b - center).length() / 0.00011;
+                let inside = (speed / sigma * 4.).floor().min(19.) as usize == bin;
+                r.line(a, b, if inside { GOLD } else { col });
+            }
+        }
+        r.block(center - Y * 0.675, vec3(0.84, 0.022, 0.136), STEEL);
+        bar(
+            r,
+            center + vec3(-0.385, 0.291, 0.323),
+            X * f.readings[2 + j].1 as f32 * 6.8e19,
+            0.026,
+            GOLD,
+        );
+        r.dial(
+            center + vec3(-0.286, 0.11, 0.307),
+            1 - j,
+            if j == 0 { p[1] / 100. } else { p[0] },
+            col,
+        );
+        r.label(
+            center + vec3(0., 0.446, 0.12),
+            0.84,
+            if j == 0 {
+                "甲 · 等温设定"
+            } else {
+                "乙 · 更换质量"
+            },
+            col,
+        );
+    }
+    particles(r, f, Vec3::ZERO, 1.);
+    r.label(
+        vec3(0., -0.612, 0.18),
+        1.75,
+        "每箱显示 64 / 100000 · 金条为平均动能",
+        WHITE,
+    );
+    r.rack(0.354, format!("球壳 {:.0} m/s", radius / 0.00011), GOLD);
+    r.rack(0.213, "金色标出球壳所在速率箱", WHITE);
+}
+
+fn piston(r: &mut Rig, x: f32, base: f32, height: f32, top: f32, col: u32) {
+    let bottom = vec3(x, base, 0.);
+    r.rod(bottom - Y * 0.041, bottom, 0.266, STEEL);
+    r.tube(
+        vec3(x, top, 0.),
+        vec3(x, top + 0.029, 0.),
+        0.271,
+        0.242,
+        STEEL,
+    );
+    for j in 0..10 {
+        let (s, c) = (j as f32 * TAU / 10.).sin_cos();
+        let offset = 0.258 * vec3(s, 0., c);
+        r.rod(bottom + offset, vec3(x, top, 0.) + offset, 0.005, SLATE);
+    }
+    let at = vec3(x, height, 0.);
+    r.rod(at, at + Y * 0.041, 0.251, col);
+    r.rod(at, at + Y * 0.119, 0.027, WHITE);
+    r.rod(
+        at + vec3(-0.118, 0.127, 0.),
+        at + vec3(0.118, 0.127, 0.),
+        0.023,
+        COPPER,
+    );
+    for j in 0..=10 {
+        let mark = vec3(x - 0.28, base + (top - base) * j as f32 / 10., 0.108);
+        r.line(
+            mark,
+            mark + X * if j % 5 == 0 { 0.061 } else { 0.029 },
+            WHITE,
+        );
+    }
+}
+
+fn compression(r: &mut Rig, f: &Frame, p: &[f32]) {
+    let h = -0.45 + 0.8 / f.readings[0].1 as f32;
+    for (j, col) in [MINT, PINK].into_iter().enumerate() {
+        let x = j as f32 - 0.5;
+        piston(r, x, -0.45, h, 0.35, col);
+        if j == 0 {
+            for y in [-0.304, -0.256, -0.208] {
+                r.tube(vec3(x, y, 0.), vec3(x, y + 0.015, 0.), 0.291, 0.26, BLUE);
+            }
+            r.handle(vec3(x, h + 0.104, 0.285), 0, GOLD);
+        } else {
+            for x in [x - 0.26, x + 0.26] {
+                r.block(vec3(x, -0.051, 0.), vec3(0.04, 0.833, 0.326), COPPER);
+            }
+            r.dial(vec3(0.752, -0.343, 0.257), 1, p[1] / 100., PINK);
+        }
+        let target = -0.45 + p[0] * 0.8;
+        r.line(
+            vec3(x - 0.24, target, 0.28),
+            vec3(x + 0.24, target, 0.28),
+            GOLD,
+        );
+        r.label(
+            vec3(x, 0.597, 0.087),
+            0.847,
+            if j == 0 { "恒温热浴" } else { "绝热层" },
+            col,
+        );
+    }
+    particles(r, f, Vec3::ZERO, 1.);
+    for &(a, b, c) in &f.lines {
+        if a[2] < 0. {
+            r.line(point(a), point(b), c);
+        }
+    }
+    r.label(
+        vec3(0., -0.58, 0.174),
+        1.74,
+        "准静态 · 金线为目标体积 · 背侧阴影为功",
+        GOLD,
+    );
+    r.rack(0.28, format!("等温放热 {:.0} J", f.readings[3].1), MINT);
+    r.rack(0.123, format!("绝热输入 {:.0} J", f.readings[4].1), PINK);
+}
+
+fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+    let phase = (t as usize).min(3);
+    let stage = ["吸热膨胀", "绝热膨胀", "放热压缩", "绝热压缩"][phase];
+    let height = -0.392 + f.readings[0].1 as f32 * 5.58;
+    piston(
+        r,
+        -0.535,
+        -0.401,
+        height,
+        0.418,
+        [PINK, WHITE, BLUE, GOLD][phase],
+    );
+    r.handle(vec3(-0.535, height + 0.102, 0.271), 2, GOLD);
+    for (j, col) in [PINK, BLUE].into_iter().enumerate() {
+        let x = -0.73 + j as f32 * 0.386;
+        let y = if phase == j * 2 { -0.456 } else { -0.507 };
+        r.block(vec3(x, y, 0.), vec3(0.325, 0.087, 0.258), col);
+        r.dial(vec3(x, y, 0.16), j, p[j] * 0.008, col);
+    }
+    r.label(
+        vec3(-0.54, 0.598, 0.08),
+        0.812,
+        if t == 4. { "四程闭合" } else { stage },
+        WHITE,
+    );
+    let pv = |p| {
+        let v = point(p);
+        vec3(v.x, v.y * 0.76 + 0.041, 0.)
+    };
+    for &(a, b, c) in &f.lines {
+        if a[0] >= 0. {
+            r.line(pv(a), pv(b), c);
+        }
+    }
+    r.ball(pv(f.balls[0].0), 0.025, MINT);
+    let axis = vec3(0.115, -0.317, 0.);
+    r.line(axis, axis + 0.863 * Y, WHITE);
+    r.line(axis, axis + 0.732 * X, WHITE);
+    r.label(
+        vec3(0.49, 0.567, 0.143),
+        0.846,
+        "压强 / Pa · 体积 / m³",
+        WHITE,
+    );
+    for (j, c) in [PINK, BLUE, GOLD].into_iter().enumerate() {
+        let amount = f.readings[j + 2].1 as f32 * if j == 1 { -1. } else { 1. };
+        let start = vec3(0.41, -0.387 - j as f32 * 0.09, 0.);
+        bar(r, start, X * amount * 0.00006, 0.032, c);
+        r.label(start - X * 0.408, 0.21, ["吸热", "放热", "做功"][j], c);
+    }
+    r.rack(
+        0.211,
+        if phase % 2 == 1 {
+            "绝热段 · 热流为零"
+        } else {
+            "等温段 · 热量补偿功"
+        },
+        WHITE,
+    );
+}
+
+fn expansion(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+    cage(r, Vec3::ZERO, vec3(0.811, 0.415, 0.238));
+    for &(a, b, c) in &f.lines {
+        if c == BLUE {
+            r.line(point(a) - Z * 0.22, point(b) - Z * 0.22, BLUE);
+            r.line(point(a) - Z * 0.22, point(a) + Z * 0.22, BLUE);
+        }
+    }
+    if t == 0. {
+        r.block(Vec3::ZERO, vec3(0.021, 0.82, 0.484), COPPER);
+    }
+    r.block(vec3(0., 0.461, 0.), vec3(0.217, 0.043, 0.472), GOLD);
+    particles(r, f, Vec3::ZERO, 1.);
+    r.dial(vec3(-0.64, -0.497, 0.234), 0, p[0] / 32. * TAU, BLUE);
+    r.dial(vec3(0.64, -0.497, 0.234), 1, p[1] / 2000. * TAU, MINT);
+    r.label(
+        vec3(0., 0.605, 0.17),
+        1.63,
+        format!(
+            "左 {}    /    右 {}     显示前 100 粒",
+            f.readings[2].1, f.readings[3].1
+        ),
+        WHITE,
+    );
+    r.label(
+        vec3(0., -0.503, 0.11),
+        0.952,
+        if t == 0. {
+            "播放抽板 · 左分格右粒数"
+        } else {
+            "分箱熵允许短时下降"
+        },
+        GOLD,
+    );
+    r.rack(0.29, format!("分箱熵 {:.3e} J/K", f.readings[4].1), MINT);
+    r.rack(0.14, "平衡熵差仅比较初末态", WHITE);
+}
+
+fn cloud(r: &mut Rig, f: &Frame, p: &[f32]) {
+    let center = vec3(-0.284, 0.043, 0.);
+    let n = 0.924;
+    for (i, col) in [MINT, GOLD, PINK].into_iter().enumerate() {
+        let axis = [X, Y, Z][i];
+        r.arrow(center - axis * 0.476, center + axis * 0.492, 0.006, col);
+    }
+    particles(r, f, center, n);
+    let width = |j: usize| {
+        if p[1] as usize == j {
+            0.
+        } else {
+            n * 0.52 * (2. * f.readings[j].1.sqrt() as f32).tanh()
+        }
+    };
+    ellipsoid(r, center, vec3(width(1), width(2), width(3)), WHITE);
+    let chart = |a| {
+        let v = point(a);
+        vec3(
+            0.328 + (v.x - 0.5) * 1.44,
+            -0.383 + (v.y + 0.45) * 0.46,
+            0.05,
+        )
+    };
+    for chunk in f.lines.chunks_exact(4) {
+        let (a, b, c) = chunk[0];
+        r.line(center + n * point(a), center + n * point(b), c);
+        let mut total = [Vec3::ZERO; 2];
+        for &(a, b, c) in &chunk[1..] {
+            r.line(chart(a), chart(b), c);
+            for (entry, pt) in total.iter_mut().zip([a, b]) {
+                let uv = chart(pt);
+                entry.x = uv.x;
+                entry.y += uv.y + 0.383;
+                entry.z = 0.106;
+            }
+        }
+        r.line(total[0] - Y * 0.383, total[1] - Y * 0.383, WHITE);
+    }
+    let at = center + n * point(f.balls[0].0);
+    r.ball(at, 0.022, GOLD);
+    // At t=0 every tracer and the z axis coincide. Keep the release
+    // aperture on its own forward control arm, clear of the projected cloud.
+    let nozzle = vec3(-0.74, -0.477, 0.294);
+    r.rod(nozzle - Z * 0.058, center, 0.009, COPPER);
+    r.dial(nozzle, 0, p[0] / 0.03 * TAU, GOLD);
+    r.label(vec3(-0.493, -0.59, 0.19), 0.645, "扩散率", GOLD);
+    r.dial(vec3(0.301, -0.523, 0.041), 1, p[1] * TAU / 4., BLUE);
+    r.label(
+        vec3(-0.23, 0.612, 0.068),
+        1.29,
+        "单轨与均方位移 · 96 / 10000",
+        WHITE,
+    );
+    r.label(
+        vec3(0.614, -0.525, 0.09),
+        0.44,
+        ["三维", "投影 yz", "投影 xz", "投影 xy"][p[1] as usize],
+        BLUE,
+    );
+    r.rack(0.28, "白线为三轴之和 / m²", WHITE);
+    r.rack(0.14, "白环为单轴均方根尺度", GOLD);
+}
+
+fn conduction(r: &mut Rig, f: &Frame, p: &[f32]) {
+    let shift = -X * 0.261;
+    r.tube(shift - 0.068 * Z, shift - 0.038 * Z, 0.39, 0.371, STEEL);
+    for &(a, b, c) in &f.lines {
+        let a = point(a) + shift;
+        let b = point(b) + shift;
+        if c == WHITE {
+            r.arrow(a + 0.053 * Z, b + 0.053 * Z, 0.006, MINT);
+        } else {
+            r.rod(a, b, 0.016, c);
+        }
+    }
+    let needle = point(f.handles[0].0) + shift;
+    r.rod(needle, needle + Z * 0.162, 0.014, GOLD);
+    r.handle(needle + Z * 0.175, 2, GOLD);
+    r.dial(vec3(0.587, -0.419, 0.175), 1, p[1] / 0.035 * TAU, MINT);
+    r.dial(vec3(0.587, 0.439, 0.175), 0, p[0] * TAU / 3., GOLD);
+    let log = f.readings[3].1 as f32;
+    let start = vec3(0.407, 0.208, 0.);
+    r.line(start, start + X * 0.464, STEEL);
+    r.line(start, start - Y * 0.441, STEEL);
+    r.line(start, start + X * 0.464 + Y * log * 0.011, GOLD);
+    r.label(
+        vec3(-0.292, 0.609, 0.14),
+        1.105,
+        "拖测温针 · 箭头指向低温",
+        WHITE,
+    );
+    r.label(vec3(0.596, 0.308, 0.177), 0.536, "模态", GOLD);
+    r.label(vec3(0.596, -0.568, 0.177), 0.58, "热扩散率", MINT);
+    r.rack(0.21, format!("对数幅比 {:.3}", log), GOLD);
+}
+
+fn contact(r: &mut Rig, f: &Frame, p: &[f32]) {
+    for (j, sign) in [-1., 1.].into_iter().enumerate() {
+        let temperature = f.readings[j].1 as f32;
+        let k = ((temperature - 300.) / 200.).clamp(0., 1.);
+        let metal = u32::from_be_bytes([0, (54. + 201. * k) as u8, 134, (235. - 178. * k) as u8]);
+        let block = vec3(sign * 0.268, -0.249, 0.);
+        r.block(block, vec3(0.535, 0.39, 0.362), metal);
+        for a in [-0.157, 0.157] {
+            r.rod(
+                block + vec3(a, -0.08, 0.181),
+                block + vec3(a, -0.08, 0.207),
+                0.018,
+                WHITE,
+            );
+        }
+        r.label(
+            block + vec3(0., 0.082, 0.21),
+            0.48,
+            format!("{temperature:.1} K"),
+            WHITE,
+        );
+        let origin = vec3(0.734 * sign, 0., 0.);
+        let ds = f.readings[3 + j].1 as f32;
+        bar(
+            r,
+            origin,
+            Y * ds * 0.011,
+            0.079,
+            if j == 0 { PINK } else { BLUE },
+        );
+        r.line(origin - 0.087 * X, origin + 0.087 * X, WHITE);
+    }
+    for &(a, b, c) in &f.lines {
+        if a[1] > 0. {
+            r.line(point(a), point(b), c);
+        }
+    }
+    r.block(vec3(0., -0.482, 0.), vec3(1.235, 0.067, 0.414), SLATE);
+    let flux = f.readings[2].1 as f32;
+    r.arrow(
+        vec3(-0.224, -0.012, 0.192),
+        vec3(-0.224 + flux * 0.0001, -0.012, 0.192),
+        0.013,
+        GOLD,
+    );
+    r.dial(vec3(0., -0.336, 0.251), 0, p[0] * TAU / 30., GOLD);
+    r.handle(vec3(-0.423, -0.34, 0.254), 1, PINK);
+    r.label(
+        vec3(0., 0.594, 0.08),
+        1.59,
+        "冷热端温度 / K     两侧熵变 / J/K",
+        WHITE,
+    );
+    r.label(
+        vec3(0., -0.595, 0.13),
+        1.6,
+        "拖中央接触热导 · 调左块初温",
+        GOLD,
+    );
+    r.rack(0.312, format!("总熵变 {:.4} J/K", f.readings[5].1), MINT);
+}
+
+fn melt(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+    let center = vec3(-0.52, 0., 0.);
+    let fraction = f.readings[1].1 as f32;
+    let h = fraction * 0.9;
+    let depth = 0.06 + 0.379 * p[2];
+    cage(r, center, vec3(0.271, 0.46, 0.234));
+    for (start, height, col) in [(0., h, MINT), (h, 0.90 - h, BLUE)] {
+        if height > 0.0001 {
+            r.block(
+                center + vec3(0., start + 0.5 * height - 0.45, 0.5 * depth - 0.22),
+                vec3(0.483, height, depth),
+                col,
+            );
+        }
+    }
+    let front = center + vec3(0., h - 0.45, 0.245);
+    r.line(front - X * 0.271, front + X * 0.271, GOLD);
+    r.handle(front, 0, GOLD);
+    r.handle(center + vec3(-0.27, 0.418, 0.294), 2, WHITE);
+    r.block(center - Y * 0.513, vec3(0.65, 0.078, 0.489), COPPER);
+    r.dial(
+        center + vec3(0.213, -0.489, 0.266),
+        1,
+        p[1] / 200. * TAU,
+        PINK,
+    );
+    for &(a, b, c) in &f.lines {
+        if a[0] >= 0. {
+            let graph = |u| {
+                let p = point(u);
+                vec3(
+                    p.x,
+                    -0.42 + (p.y + 0.42) * if c == PINK { 0.89 } else { 1. },
+                    p.z,
+                )
+            };
+            r.line(graph(a), graph(b), c);
+        }
+    }
+    let x = 0.05 + t * 0.0011;
+    r.line(vec3(x, -0.46, 0.017), vec3(x, 0.47, 0.017), WHITE);
+    r.label(vec3(-0.507, 0.602, 0.136), 0.814, "剖面仅示意质量比", WHITE);
+    r.label(vec3(0.427, 0.6, 0.133), 0.887, "液相分数 0–1", MINT);
+    r.label(
+        vec3(0.427, -0.528, 0.133),
+        0.887,
+        "温度 / K · 0–720 s",
+        PINK,
+    );
+    r.rack(0.23, format!("升温 {:.1} J", f.readings[3].1), PINK);
+    r.rack(0.089, "金环调质量 · 左上拖剖面", GOLD);
+}

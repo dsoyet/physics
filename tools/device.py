@@ -219,7 +219,7 @@ if __name__ == "__main__":
 
 elif __name__ == "__quest__":
     mode = sys.argv[1]
-    q = Quest(os.environ["PHYSICS_ADB_TARGET"], ledger=DIST / "first-connection-attempts")
+    q = Quest(os.environ["PHYSICS_ADB_TARGET"], ledger=DIST / "q04-connection-attempts")
     q.probe()
     from session import window, MetricError
 
@@ -234,6 +234,10 @@ elif __name__ == "__quest__":
             plan.append(item)
         if mode == "verify":
             window(q,"script")
+        if mode=="verify":
+            time.sleep(2)
+            q.probe()
+            window(q,"catalog")
         failures = []
         for j, (scene, profile) in enumerate(plan):
             if j or mode == "verify":
@@ -250,7 +254,7 @@ elif __name__ == "__quest__":
             raise ExceptionGroup("DEV03 metric gates", failures)
         raise SystemExit(0)
     for name in ["script", "perf"] if mode == "verify" else [mode]:
-        if name not in ("script", "perf", "install"):
+        if name not in ("script", "perf", "install","catalog"):
             raise ValueError(name)
         if name == "perf" and mode == "verify":
             time.sleep(2)

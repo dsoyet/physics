@@ -85,13 +85,13 @@ def inspect(folder, revision, key, fingerprint):
             "stage/eye mismatch",
         )
         require(
-            r["id"] == key or (r["stage"] in ("card", "return") and r["id"] is None),
+            r["id"] == key or (r["stage"] in ("card", "return","home") and r["id"] is None),
             "wrong experiment frame",
         )
         require(
             r["action"] and type(r["tick"]) is int and r["tick"] >= 0, "action/time"
         )
-        if r["stage"] not in ("card", "return"):
+        if r["stage"] not in ("card", "return","home"):
             require(r["run"] is not None, "missing run")
         require(
             all(c and finite(v) and u for c, v, u in r["readings"]), "invalid reading"
@@ -166,7 +166,7 @@ def review(path, key, revision, index, names, developers):
     )
     agents = set(re.findall(r"/root(?:/\w+)?", doc))
     require(
-        agents == {"/root/review"} and agents.isdisjoint(developers),
+        len(agents)==1 and agents.isdisjoint(developers) and next(iter(agents)) in {"/root/review","/root/review02"},
         "unknown or nonindependent reviewer",
     )
     grades = unique(

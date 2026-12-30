@@ -93,20 +93,28 @@ pub fn spec(n: u8) -> Spec {
     }
 }
 fn projectile(f: &mut Frame, v: f64, h: f64, b: f64, t: f64) {
-    let state = |u: f64| {
+    let flight = |initial: f64, u: f64| {
         let y = if b < 1e-8 { u } else { -(-b * u).exp_m1() / b };
         let fall = if b < 1e-8 { 0.5 * u * u } else { (u - y) / b };
-        [v * y, h - G * fall, v * (-b * u).exp(), -G * y]
+        [initial * y, h - G * fall, initial * (-b * u).exp(), -G * y]
     };
-    let (mut lo, mut hi) = (0., 1.);
-    for _ in 0..48 {
-        let mid = 0.5 * (lo + hi);
-        if state(mid)[1] > 0. {
-            lo = mid
-        } else {
-            hi = mid
+    // Both gates sample their own ball. Linear drag decouples x and y, so a
+    // change in horizontal speed alone cannot alter the vertical crossing.
+    let landing = |initial| {
+        let (mut lo, mut hi) = (0., 1.);
+        for _ in 0..48 {
+            let mid = 0.5 * (lo + hi);
+            if flight(initial, mid)[1] > 0. {
+                lo = mid
+            } else {
+                hi = mid
+            }
         }
-    }
+        hi
+    };
+    let hi = landing(v);
+    let free = landing(0.);
+    let state = |u| flight(v, u);
     let time = t.min(hi);
     let [x, y, vx, vy] = state(time);
     let at = |x: f64, y: f64| xy(-0.72 + 0.48 * x, -0.48 + 0.5 * y);
@@ -127,7 +135,11 @@ fn projectile(f: &mut Frame, v: f64, h: f64, b: f64, t: f64) {
         f.line(at(a, b), [-0.72, at(0., b)[1], -0.5 * u], BLUE);
     }
     f.ball(q, 0.04, MINT);
-    f.ball([-0.72, q[1], 0.14], 0.04, BLUE);
+    f.ball(
+        [-0.72, at(0., flight(0., t.min(free))[1])[1], 0.14],
+        0.04,
+        BLUE,
+    );
     f.line(q, [q[0] + vx * 0.052, q[1], 0.], GOLD);
     f.line(q, [q[0], q[1] + vy * 0.032, 0.], PINK);
     f.read("已飞时间", time, "s");
@@ -137,7 +149,9 @@ fn projectile(f: &mut Frame, v: f64, h: f64, b: f64, t: f64) {
     f.read("高度", y.max(0.), "m");
     if t >= hi {
         f.read("落地时刻", hi, "s");
-        f.read("落地时差", 0., "s");
+        if t >= free {
+            f.read("落地时差", hi - free, "s");
+        }
     }
 }
 /// Positive travel is downhill. At the gate the pose and meter latch independently:

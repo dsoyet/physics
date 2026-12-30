@@ -60,7 +60,12 @@ pub fn spec(n: u8) -> Spec {
             "稳态无滑移，无压差，忽略边缘",
         ),
         6 => Spec::new(
-            vec![param("半径", "m", 0.0001, 0.0003, 0.0001, 0.0001), mu()],
+            vec![
+                param("半径", "m", 0.0001, 0.0003, 0.0001, 0.0001),
+                mu(),
+                param("上门量程比", "1", 0.05, 0.4, 0.2, 0.05),
+                param("下门量程比", "1", 0.55, 0.9, 0.7, 0.05),
+            ],
             0.02,
             "加倍半径，用终速辨别阻力规律",
             "斯托克斯准稳态，无壁面与历史力",
@@ -90,6 +95,32 @@ pub fn spec(n: u8) -> Spec {
 }
 fn minmax(name: Text, d: f64) -> Param {
     param(name, "1", 0., 1., d, 0.1)
+}
+
+/// Displacement and velocity for a sphere released from rest. Keep the two
+/// gates in the calibrated measuring range at every radius and viscosity.
+fn stokes(t: f64, tau: f64, terminal: f64) -> (f64, f64) {
+    let v = terminal * (1. - (-t / tau).exp());
+    (t * terminal - v * tau, v)
+}
+
+pub fn stokes_gates(p: &[f64]) -> [(f64, f64, f64); 2] {
+    let (radius, mu) = (p[0], p[1]);
+    let tau = 2. * radius * radius * 2000. / (9. * mu);
+    let terminal = G * tau * 0.5;
+    [p[2], p[3]].map(|fraction| {
+        let x = fraction * terminal * 0.02;
+        let (mut lo, mut hi) = (0., 0.02);
+        for _ in 0..36 {
+            let mid = (lo + hi) * 0.5;
+            if stokes(mid, tau, terminal).0 < x {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        (x, hi, stokes(hi, tau, terminal).1)
+    })
 }
 pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
     let mut f = Frame::default();
@@ -208,8 +239,12 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                 } else {
                     max * (y + 1.) * 0.5
                 };
-                let x = -0.84 + (1.68 * v * t).rem_euclid(1.68);
-                f.ball(q(x, y * h), 0.015, MINT);
+                // A dye sheet leaves the outlet. Wrapping it would inject
+                // material again and make the profile jump backwards.
+                if v * t <= 1. {
+                    let x = -0.84 + 1.68 * v * t;
+                    f.ball(q(x, y * h), 0.015, MINT);
+                }
                 f.line([-0.8, y * h, 0.18], [-0.8 + v * 2., y * h, 0.18], BLUE);
             }
             if tube {
@@ -229,14 +264,16 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
         6 => {
             let tau = 2. * a * a * 2000. / (9. * b);
             let vinf = G * tau * 0.5;
-            let v = vinf * (1. - (-t / tau).exp());
-            let x = t * vinf - v * tau;
-            let y = 0.45 - x * 4800.;
+            let (x, v) = stokes(t, tau, vinf);
+            let y = 0.45 - 0.85 * x / (0.02 * vinf);
             f.ball(q(-0.35, y), 350. * a, BLUE);
             f.handle(q(-0.35, y), 0);
             for s in [-1., 1.] {
                 f.line(q(-0.35 + s * 0.2, -0.5), q(-0.35 + s * 0.2, 0.55), WHITE);
-                f.line(q(-0.56, 0.1 + s * 0.25), q(-0.14, 0.1 + s * 0.25), GOLD);
+                let i = if s < 0. { 0 } else { 1 };
+                let h = 0.45 - 0.85 * p.get(2 + i).copied().unwrap_or([0.2, 0.7][i]);
+                f.line(q(-0.56, h), q(-0.14, h), GOLD);
+                f.handle(q(-0.56, h), 2 + i);
             }
             f.line(q(-0.35, y), q(-0.35, y - 0.3 * (1. - v / vinf)), PINK);
             for i in 0..=48 {
@@ -251,6 +288,11 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
             f.read("雷诺数", 2000. * a * vinf / b, "1");
             f.read("下落距离", x, "m");
             f.read("预测终速", vinf, "m/s");
+            f.note = if f.readings[1].1 >= 0.01 {
+                "超出低雷诺数验收范围，减小微球或增黏"
+            } else {
+                "球径示意放大，测程随终速标定"
+            };
         }
         7 => {
             let height = |x: f64| a * a * x * x / (2. * G);
@@ -287,4 +329,3 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
     f
 }
 mod wake;
-

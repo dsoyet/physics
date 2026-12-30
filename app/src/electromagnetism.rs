@@ -162,6 +162,25 @@ fn induction(g: &Gallery, r: &mut Rig) {
     r.arrow(Y * 0.54, Y * 0.54 + X * 0.24, 0.006, WHITE);
     r.label(vec3(-0.175, 0.54, 0.), 0.31, "+ 法向", WHITE);
     r.rack(-0.025, "拖磁体设起点 · 每格 0.025 m", WHITE);
+    // Sample a radial strip clipped to the actual aperture. This local estimate
+    // uses the probe reading, not the analytic whole-coil flux.
+    let inner = (p[4] - 0.0005).max(0.);
+    let outer = (p[4] + 0.0005).min(0.04);
+    let area = std::f64::consts::PI * (outer * outer - inner * inner);
+    let rim = axis + X * 0.058;
+    r.tube(
+        rim,
+        rim + X * 0.004,
+        (outer * 7.) as f32,
+        (inner * 7.) as f32,
+        GOLD,
+    );
+    r.label(
+        vec3(-0.442, -0.587, 0.12),
+        0.97,
+        format!("探环估计 {:+.3} μWb", area * f.readings[3].1 * 1e6),
+        GOLD,
+    );
     r.rack(
         -0.14,
         format!("探针  {:+.4} mT", f.readings[3].1 * 1000.),
@@ -347,8 +366,23 @@ fn resonance(g: &Gallery, r: &mut Rig) {
             r.arrow(point(a) + offset, point(b) + offset, 0.007, c);
         }
     }
+    // At half power the reactance magnitude equals R. Draw only the two
+    // known crossings inside the actual 1–100 Hz scan.
+    for sign in [-1., 1.] {
+        let w = ((p[1].powi(2) + 4. * p[3] / p[2]).sqrt() + sign * p[1]) / (2. * p[3]);
+        let freq = w / std::f64::consts::TAU;
+        if (1.0..=100.0).contains(&freq) {
+            let q = vec3(
+                0.08 + 0.008 * freq as f32,
+                -0.35 + 4. / (std::f32::consts::SQRT_2 * p[1] as f32),
+                0.,
+            );
+            r.tube(q - Z * 0.003, q + Z * 0.003, 0.015, 0.009, GOLD);
+        }
+    }
     r.ball(point(f.balls[0].0), 0.023, WHITE);
     r.label(vec3(0.43, -0.47, 0.), 0.91, "频响 1–100 Hz", BLUE);
+    r.label(vec3(0.43, -0.57, 0.), 0.91, "空环为半功率点", GOLD);
     r.rack(0.09, "拖盘扫频 · 金色电感 / 粉色电容", WHITE);
     r.rack(-0.05, format!("磁场能  {:.4} J", f.readings[3].1), GOLD);
     r.rack(-0.18, format!("电场能  {:.4} J", f.readings[4].1), PINK);
@@ -393,7 +427,9 @@ fn generator(g: &Gallery, r: &mut Rig) {
     r.rod(Y * 0.437, crank, 0.012, STEEL);
     r.rod(crank, crank + Y * 0.077, 0.024, GOLD);
     r.handle(crank + Y * 0.077 + Z * 0.044, 0, GOLD);
-    let hinge = vec3(0.72, -0.3, 0.);
+    // Keep the load switch on the bench, outside the rotating magnet assembly.
+    let mut r = Rig::new(r.b, 0.);
+    let hinge = vec3(0.72, -0.3, 0.13);
     let lever = hinge + Y * 0.2 + X * p[2] as f32 * 0.105;
     r.block(hinge, vec3(0.19, 0.08, 0.1), SLATE);
     r.rod(hinge, lever, 0.017, COPPER);

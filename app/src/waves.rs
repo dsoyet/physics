@@ -140,11 +140,11 @@ fn water(r: &mut Rig, f: &Frame, p: &[f32]) {
     let longitudinal = at(-0.86, 0., p[4] * 1.6 - 0.43);
     r.rod(longitudinal, pin, 0.006, STEEL);
     r.handle(longitudinal + Vec3::Z * 0.09, 4, WHITE);
-    let lever = vec3(0.87, 0.10 * p[5] - 0.095, 0.086);
-    r.block(vec3(0.87, 0., 0.), vec3(0.07, 0.35, 0.09), DARK);
+    let lever = vec3(0.84, 0.10 * p[5] - 0.095, 0.474);
+    r.block(vec3(0.84, 0., 0.386), vec3(0.07, 0.35, 0.09), DARK);
     r.block(lever, vec3(0.095, 0.075, 0.09), MINT);
     r.handle(lever + 0.06 * Vec3::Z, 5, MINT);
-    r.label(vec3(0.84, -0.232, 0.21), 0.24, "分层", MINT);
+    r.label(vec3(0.84, -0.232, 0.502), 0.24, "分层", MINT);
     dial(r, vec3(0.805, 0.44, 0.065), p[0], 0.116, PINK, 0);
     r.label(vec3(0.79, 0.615, 0.16), 0.3, "相位", PINK);
     r.label(

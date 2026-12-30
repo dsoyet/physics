@@ -145,7 +145,7 @@ def window(q, mode, scene=None, profile=0):
         launch = ("am", "start", "-W", "-n", pkg + "/android.app.NativeActivity")
         flags = [part for i in ids for part in ("--ez",i,"true")] if subset else []
         print(
-            q.shell(*launch, *(flags if scripted else ("--ez", "example", "true","--ei","station",str(station),"--ei","quality",str(profile)))),
+            q.shell(*launch, *(flags if scripted or mode=="catalog" else ("--ez", "example", "true","--ei","station",str(station),"--ei","quality",str(profile)))),
             flush=True,
         )
         deadline = time.monotonic() + (125 if scripted else 95)
@@ -182,6 +182,21 @@ def window(q, mode, scene=None, profile=0):
                 )
             return log
 
+        if mode == "catalog":
+            # Ordinary launch, no extras or simulated input. The owned context
+            # stops just this verified process. This does not certify in-app exit.
+            until = time.monotonic()+18
+            while time.monotonic()<until:
+                time.sleep(1)
+                log=logs()
+                if "panicked" in log or "XR failed" in log:
+                    break
+                if ("XR launch example=None" in log and "XR first views=2" in log and
+                    "DEV01 catalog focused replace=true domains=12 cards=[0, 1, 2, 3, 4, 5, 6, 7] tick=0" in log and
+                    q.shell("pidof",pkg,"||","true")):
+                    print("Ordinary focused catalog, two views, no automatic experiment",flush=True)
+                    return
+            raise RuntimeError("unconfirmed cold-start catalog")
         while time.monotonic() < deadline:
             time.sleep(1 if scripted else 3)
             log = logs()

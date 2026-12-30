@@ -1,15 +1,29 @@
+#[path = "astro.rs"]
+mod astro;
 #[path = "electromagnetism.rs"]
 mod electromagnetism;
+#[path = "fluids.rs"]
+mod fluids;
+#[path = "matter.rs"]
+mod matter;
 #[path = "mechanics.rs"]
 mod mechanics;
 #[path = "optics.rs"]
 mod optics;
+#[path = "particles.rs"]
+mod particles;
 #[path = "plot.rs"]
 mod plot;
+#[path = "quantum.rs"]
+mod quantum;
 #[path = "quantum_optics.rs"]
 mod quantum_optics;
+#[path = "relativity.rs"]
+mod relativity;
 #[path = "rig.rs"]
 mod rig;
+#[path = "thermal.rs"]
+mod thermal;
 #[path = "waves.rs"]
 mod waves;
 use super::{Lab, Source, Target, Work};
@@ -63,6 +77,8 @@ pub(crate) struct Gallery {
     pub runs: BTreeMap<usize, Recipe>,
     pub(crate) comparisons: BTreeMap<usize, Recipe>,
     pub frame: Frame,
+    #[cfg(test)]
+    pub preview: Option<(Vec<f64>, Frame)>,
     watch: Option<u64>,
     stopwatch: f64,
     energy: bool,
@@ -449,57 +465,43 @@ impl Gallery {
             GOLD,
         );
         let f = &self.frame;
-        let map = |p: [f64; 3]| {
-            vec3(-0.46, 0.08, -0.08)
-                + glam::Quat::from_rotation_y(self.spin)
-                    * glam::Quat::from_rotation_x(if i == 8 { 0.51 } else { 0. })
-                    * Vec3::from_array(p.map(|v| v as f32))
-                    * 0.88
+        let drawn = match i {
+            1..=7 => mechanics::draw(self, b),
+            8..=15 => waves::draw(self, b),
+            16..=23 | 48 => optics::draw(self, b),
+            24..=31 => electromagnetism::draw(self, b),
+            32..=39 => thermal::draw(self, b),
+            40..=47 => fluids::draw(self, b),
+            49..=55 => quantum::draw(self, b),
+            56..=63 => quantum_optics::draw(self, b),
+            64..=71 => relativity::draw(self, b),
+            72..=79 => matter::draw(self, b),
+            80..=87 => particles::draw(self, b),
+            88..=95 => astro::draw(self, b),
+            _ => false,
         };
-        let color = |c: u32| {
-            if self.palette && c == MINT {
-                0xffff77
-            } else if self.palette && c == PINK {
-                0xc0aaff
-            } else {
-                c
-            }
-        };
-        if !optics::draw(self, b)
-            && !waves::draw(self, b)
-            && !mechanics::draw(self, b)
-            && !electromagnetism::draw(self, b)
-            && !quantum_optics::draw(self, b)
-        {
-            for j in -4..=4 {
-                let x = j as f64 * 0.23;
-                b.lines
-                    .push((map([x, -0.48, -0.38]), map([x, -0.48, 0.38]), 0x1f394a));
-            }
-            for &(p, q, c) in f.lines.iter().take(2000) {
-                b.lines.push((map(p), map(q), color(c)))
-            }
-            for &(p, r, c) in f.balls.iter().take(500) {
-                b.beads.push((map(p), r as f32 * 0.88, color(c)))
-            }
-            for &(p, j) in &f.handles {
-                b.tiles.push(Tile {
-                    at: map(p) + Vec3::Z * 0.045,
-                    width: 0.125,
-                    height: 0.125,
-                    text: String::new(),
-                    action: Some(Handle(j)),
-                    color: if j == self.selected { GOLD } else { WHITE },
-                });
-            }
-        }
+        debug_assert!(drawn, "missing apparatus {id}");
         for (j, d) in s.params.iter().take(8).enumerate() {
             tile(
                 b,
                 1.08,
                 0.665 - j as f32 * 0.133,
                 1.1,
-                format!("{}   {} {}", d.name, fmt(r.params[j]), d.unit),
+                if i == 2 && j == 1 {
+                    if r.params[j] == 0. {
+                        "原芯 · 甲球 丙环"
+                    } else {
+                        "换芯 · 甲环 丙球"
+                    }
+                    .to_owned()
+                } else {
+                    format!(
+                        "{}   {} {}",
+                        d.name,
+                        fmt(r.params[j]),
+                        if d.unit == "1" { "" } else { d.unit }
+                    )
+                },
                 Some(Parameter(j)),
                 if j == self.selected { GOLD } else { BLUE },
             );
@@ -518,7 +520,7 @@ impl Gallery {
                 .map(|(_, d)| d.name)
                 .collect();
             info = format!(
-                "A/B  {}  {}",
+                "A/B 模型  {}  {}",
                 changed.join("、"),
                 if changed.len() > 1 {
                     "多量改变，无法单独归因"
@@ -650,20 +652,36 @@ impl Lab {
         // Preview the same solver on a temporary parameter set. Never sample or
         // change the run, its tick, or the A reference while the hand is held.
         let g = &mut self.gallery;
+        #[cfg(test)]
+        {
+            g.preview = None;
+        }
         let mut original = None;
         let mut prior = None;
         if !g.menu && g.index > 0 && self.controls.edits().any(|(_, steps)| steps != 0) {
             let r = g.runs.get_mut(&g.index).unwrap();
             let defs = &lookup(g.index).unwrap().0.params;
-            original = Some(r.params.clone());
+            original = Some((r.params.clone(), r.tick, g.cursor));
             for (j, n) in self.controls.edits() {
                 let d = &defs[j];
                 r.params[j] = (r.params[j] + d.step * f64::from(n)).clamp(d.min, d.max);
             }
+            // Preparing a different experiment is a new run at rest.
+            // Readout-only changes preserve the measured prefix.
+            if !self.controls.edits().all(|(j, _)| {
+                matches!((g.index, j), (48, 3) | (56, 2) | (63 | 57, 1) | (60, 1 | 2))
+            }) {
+                r.tick = 0;
+                g.cursor = None;
+            }
             if let Ok(frame) = r.frame(g.cursor.unwrap_or(r.tick)) {
+                #[cfg(test)]
+                {
+                    g.preview = Some((r.params.clone(), frame.clone()));
+                }
                 prior = Some(std::mem::replace(&mut g.frame, frame));
             } else {
-                r.params = original.take().unwrap();
+                (r.params, r.tick, g.cursor) = original.take().unwrap();
             }
         }
         let g = &self.gallery;
@@ -738,6 +756,17 @@ impl Lab {
                     None,
                     MINT,
                 );
+                if let Some((time, kinetic)) = model::turning_event(t) {
+                    tile(
+                        &mut b,
+                        0.98,
+                        0.965,
+                        1.3,
+                        format!("折返插值 {time:.5} s · 动能 {kinetic:.6} J"),
+                        None,
+                        GOLD,
+                    );
+                }
                 for (j, v) in [ke, pe].iter().enumerate() {
                     let p = vec3(-1.28 + j as f32 * 0.06, -0.5, 0.05);
                     b.lines.push((
@@ -869,9 +898,10 @@ impl Lab {
                 );
             }
         }
-        if let Some(params) = original {
+        if let Some((params, tick, cursor)) = original {
             let g = &mut self.gallery;
-            g.runs.get_mut(&g.index).unwrap().params = params;
+            let r = g.runs.get_mut(&g.index).unwrap();
+            (r.params, r.tick, g.cursor) = (params, tick, cursor);
             g.frame = prior.unwrap();
         }
         self.board = b;

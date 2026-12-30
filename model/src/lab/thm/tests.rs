@@ -10,6 +10,23 @@ fn two_boxes() {
     assert!((b[0] - 2.).abs() < 0.02 && (b[1] - 2f64.powf(5. / 3.)).abs() < 0.03);
 }
 #[test]
+fn piston_relative_motion_and_partition() {
+    let flight = |t| solve(2, &[0.5, 300.], t, 4101).balls;
+    let (a, b) = (flight(2.), flight(2.00001));
+    let rel = |i: usize| {
+        let y = |p: Point, t: f64| (p[1] + 0.45) / (1. - t / 8.);
+        (y(b[i].0, 2.00001) - y(a[i].0, 2.)).abs()
+    };
+    assert!((rel(32) / rel(0) - 0.75_f64.powf(-1. / 3.)).abs() < 1e-5);
+    let f = solve(4, &[8., 1000.], 0.01, 4101);
+    assert!(
+        f.lines
+            .iter()
+            .filter(|x| x.2 == GOLD)
+            .all(|(a, b, _)| a[1].min(b[1]) >= 0.45)
+    );
+}
+#[test]
 fn reversible_cycle() {
     let p = spec(3).defaults();
     let mut v = r(3, &p, 0.);

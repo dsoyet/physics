@@ -161,7 +161,7 @@ impl Gallery {
         });
         let line = match (a, cmp) {
             (None, _) => "保留 A 后只改一个条件，再于同一时刻采样".into(),
-            (Some(_), None) => "A 同刻同单位缺测，不作插值".into(),
+            (Some(_), None) => "A 同刻同单位缺测，图表只列已采样值".into(),
             (Some(x), Some((seq, v))) => {
                 let n = x
                     .params

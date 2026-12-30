@@ -157,6 +157,23 @@ impl Run {
     }
 }
 
+/// Locate the last reversal in the visible prefix. Interpolation of angular
+/// velocity between bracketing RK4 samples does not alter the samples.
+pub fn turning_event(track: Track<'_>) -> Option<(f64, f64)> {
+    let samples = track.history.get(..=track.now.tick as usize)?;
+    let pair = samples
+        .windows(2)
+        .rev()
+        .find(|w| w[0].omega * w[1].omega <= 0. && w[0].omega != 0.)?;
+    let (a, b) = (pair[0], pair[1]);
+    let u = a.omega / (a.omega - b.omega);
+    let omega = a.omega + u * (b.omega - a.omega);
+    Some((
+        (a.tick as f64 + u) / HZ as f64,
+        0.5 * (track.params.length_m * omega).powi(2),
+    ))
+}
+
 pub fn prediction(p: Params) -> Option<f64> {
     let t = TAU * (p.length_m / p.gravity_m_s2).sqrt();
     t.is_finite().then_some(t)

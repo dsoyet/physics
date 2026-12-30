@@ -50,7 +50,14 @@ impl Rail {
     }
     fn marker(&self, w: Rolling) -> Vec3 {
         let (s, c) = (w.angle as f32).sin_cos();
-        self.up * c + self.down * s
+        // Paint the ball's fiducial on the leading meridian, so its final
+        // position stays visible above the near photogate. This initial offset
+        // is constant. Every mark advances only by the encoder displacement.
+        if w.core == 0 {
+            self.down * c - self.up * s
+        } else {
+            self.up * c + self.down * s
+        }
     }
     fn center(&self, w: Rolling) -> Vec3 {
         self.at(w.distance) + self.up * R
@@ -565,7 +572,12 @@ fn satellite(g: &Gallery, r: &mut Rig) {
     for sign in [-1., 1.] {
         r.block(q + X * 0.076 * sign, vec3(0.086, 0.044, 0.017), BLUE);
     }
-    let tangent = axis.cross(q - center).normalize();
+    // (x,y) = (cos E, sqrt(1-e²) sin E) up to a common scale. Differentiate
+    // the ellipse itself, since focally radial vectors and velocity are not
+    // perpendicular away from periapsis and apoapsis.
+    let b = (1. - p[0].powi(2)).sqrt() as f32;
+    let flat_y = axis.cross(X);
+    let tangent = (flat_y * (q.x * b) - X * (q.dot(flat_y) / b)).normalize();
     let arrow = q + tangent * (f.readings[0].1 as f32 * 0.1);
     r.arrow(q + Z * 0.04, arrow + Z * 0.04, 0.009, MINT);
     r.handle(arrow + Z * 0.065, 0, MINT);
@@ -575,13 +587,44 @@ fn satellite(g: &Gallery, r: &mut Rig) {
     r.label(vec3(0.76, -0.40, 0.), 0.42, "细分", GOLD);
     r.rack(0.19, "拖青箭头改偏心率", MINT);
     r.rack(0.06, "拖中心金杆立起轨道", GOLD);
-    r.rack(-0.08, format!("已扫  {}/24  段", j / p[1] as usize), WHITE);
-    r.rack(
-        -0.22,
-        format!("半径  {:.4} m", sample(f, "半径").unwrap()),
-        BLUE,
-    );
-    r.rack(-0.36, "近心速率高 · 等时面积相等", GOLD);
+    let segments = p[1] as usize;
+    r.rack(-0.067, format!("已扫  {}/24  段", j / segments), WHITE);
+    if j >= 12 * segments {
+        // Compare first and twelfth swept sectors face-on. Reflect the far
+        // sector about the minor axis. Distances and areas are preserved.
+        let mut rack = Rig::new(r.b, 0.);
+        let origin = vec3(1.20, -0.425, 0.12);
+        for (sector, sign, c) in [(0, 1., MINT), (11, -1., GOLD)] {
+            let projection = |q: [f64; 3]| {
+                let d = point(q) - center;
+                origin + X * (d.x * sign) + Y * d.dot(flat_y)
+            };
+            for (k, &(a, b, _)) in f
+                .lines
+                .iter()
+                .filter(|l| l.2 == MINT)
+                .skip(sector * segments)
+                .take(segments)
+                .enumerate()
+            {
+                if k == 0 {
+                    rack.line(origin, projection(a), c);
+                }
+                rack.line(projection(a), projection(b), c);
+                if k + 1 == segments {
+                    rack.line(projection(b), origin, c);
+                }
+            }
+        }
+        rack.rack(-0.402, "等时叠合 · 青近心 / 金远心", GOLD);
+    } else {
+        r.rack(
+            -0.22,
+            format!("半径  {:.4} m", sample(f, "半径").unwrap()),
+            BLUE,
+        );
+        r.rack(-0.36, "扫满半圈后叠合扇区", GOLD);
+    }
 }
 
 fn double(g: &Gallery, r: &mut Rig) {

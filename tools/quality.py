@@ -122,6 +122,10 @@ def proof(root, key, revision, pins, issues):
             data["revision"] == revision and data["id"] == key, "stale or foreign proof"
         )
         require(data["command"] and data["input"], "missing reproduction")
+        for filename,digest in data.get("files",{}).items():
+            path_on_disk=Path(filename)
+            require(path_on_disk.resolve().is_relative_to(Path("dist").resolve())
+                    and sha(path_on_disk)==digest,"raw evidence changed: "+filename)
         pins[path.relative_to(root).as_posix()] = sha(path)
         out = {}
         for clause, o in data["observations"].items():
@@ -141,7 +145,16 @@ def visibility(route, key):
     for location in ("card", "return"):
         for eye in "LR":
             # Depth is normalized in the same projection, increasing away from the eye.
-            x, y, z, nearest = route[location][eye]
+            sample = route[location][eye]
+            if isinstance(sample, dict):
+                x, y, z = sample["ndc"]
+                if not (sample["visible"] is True and finite(sample["w"]) and sample["w"] > 0):
+                    return False
+                # Direct view::visible ray query against the real occluders.
+                if not (all(map(finite, (x, y, z))) and abs(x) < 1 and abs(y) < 1 and 0 < z < 1):
+                    return False
+                continue
+            x, y, z, nearest = sample
             if not (
                 all(map(finite, (x, y, z, nearest)))
                 and abs(x) < 1

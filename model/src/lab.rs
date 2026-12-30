@@ -264,6 +264,12 @@ impl Recipe {
             r.params.push(base.params[3]);
             r.units.push(base.units[3].clone());
         }
+        // The two FLU-06 gate clamps only set passive observation points.
+        // Keep the original measured channels and sample IDs byte-for-byte.
+        if r.experiment == "FLU-06" && r.params.len() == 2 && r.units == base.units[..2] {
+            r.params.extend_from_slice(&base.params[2..]);
+            r.units.extend_from_slice(&base.units[2..]);
+        }
         ensure!(
             r.model == base.model
                 && r.units == base.units

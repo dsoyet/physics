@@ -175,7 +175,12 @@ fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     l.exp.b.as_mut().unwrap().advance(129);
     l.rebuild();
     snap(l, "after", "nearest tick before turning point");
-    l.exp.b.as_mut().unwrap().advance(5142);
+    l.exp.b.as_mut().unwrap().advance(1);
+    l.rebuild();
+    let (time, k) = model::turning_event(l.exp.track()).unwrap();
+    assert!((time - 1.07643733345).abs() < 1e-6 && k < 1e-22);
+    snap(l, "turn", "bracketed reversal");
+    l.exp.b.as_mut().unwrap().advance(5141);
     click(l, Pause, 1);
     send(l, Hand::default(), 1);
     snap(l, "readout", "ten periods");
@@ -192,9 +197,32 @@ fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
 fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     let i = l.gallery.index;
     let end = l.gallery.runs[&i].clock.1;
+    if i == 2 {
+        let handle = PanelAction(P::Handle(0));
+        let p = view::center(&l.scene(), handle);
+        drag(l, handle, p + Vec3::X * 0.055, |l| {
+            snap(l, "slope", "preview raised angle")
+        });
+        let q = view::center(&l.scene(), handle);
+        snap(l, "raised", "commit new angle");
+        drag(l, handle, q - Vec3::X * 0.055, |_| {});
+        press(l, P::Compare);
+    }
     // Record a full A before changing the preparation. Compare at the same tick.
     press(l, P::Run);
-    assert!(l.gallery.advance(10_000_000_000));
+    let first = if i == 2 { 2_000_000_000 } else { 5_000_000_000 };
+    assert!(l.gallery.advance(first));
+    l.rebuild();
+    press(l, P::Sample);
+    if i == 2 {
+        let ns = (500u64 * 10_000_000_000u64).div_ceil(end);
+        assert!(l.gallery.advance(ns - first));
+        l.rebuild();
+        press(l, P::Sample);
+        assert!(l.gallery.advance(10_000_000_000 - ns));
+    } else {
+        assert!(l.gallery.advance(10_000_000_000 - first));
+    }
     l.rebuild();
     press(l, P::Sample);
     press(l, P::Compare);
@@ -210,13 +238,29 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         .expect("missing device");
     let spec = model::lab::lookup(i).unwrap().0;
     let d = &spec.params[j];
-    let dx = if i == 25 {
-        -0.20
-    } else if d.default >= d.max {
-        -0.055
-    } else {
-        0.055
+    // Signed detents of each apparatus. A always uses the catalog defaults.
+    let steps = match CATALOG[i].0 {
+        "MEC-02" | "EM-04" | "OPT-01" | "THM-07" | "THM-08" | "HEP-02" => 2,
+        "MEC-04" | "QO-08" => -10,
+        "MEC-07" | "FLU-05" => -1,
+        "MEC-08" => -55,
+        "WAV-01" | "OPT-05" | "QO-03" | "QO-06" => 12,
+        "WAV-03" | "QM-01" | "WAV-08" => 6,
+        "WAV-05" | "MAT-07" | "OPT-02" | "HEP-08" => -8,
+        "OPT-04" => -9,
+        "WAV-06" | "QO-07" | "OPT-03" | "AST-01" => -2,
+        "EM-02" => -4,
+        "THM-01" => -3,
+        "QM-02" => -5,
+        "QM-03" | "QM-04" => 4,
+        "QO-01" => 10,
+        "REL-01" | "REL-03" | "MAT-08" => -12,
+        "REL-08" => 3,
+        "AST-02" => 11,
+        _ if d.default >= d.max => -1,
+        _ => 1,
     };
+    let dx = 0.05 * steps.clamp(-12i32, 12) as f32;
     let t = PanelAction(P::Handle(j));
     let from = l.gallery.runs[&i].run_id;
     drag(l, t, p + Vec3::X * dx, |l| {
@@ -224,6 +268,9 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         snap(l, "near", "same instant from left");
     });
     assert_ne!(from, l.gallery.runs[&i].run_id, "device did not commit");
+    for _ in 12..steps.abs() {
+        press(l, P::Change(steps.signum()));
+    }
     snap(l, "counter", "changed condition, compare to A");
     if i == 2 {
         press(l, P::Run);
@@ -231,9 +278,14 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         l.rebuild();
         snap(l, "swapped", "exchanged finish order vs A");
     }
-    if i == 2 || i == 25 {
+    if matches!(i, 2 | 25 | 88) {
         let point = view::center(&l.scene(), t);
         drag(l, t, point - Vec3::X * dx, |_| {});
+    }
+    if i == 88 {
+        press(l, P::Guess(0));
+        press(l, P::Parameter(2));
+        press(l, P::Change(1));
     }
     press(l, P::Run);
     let mut prev = 0;
@@ -247,6 +299,14 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             ("third", 350),
             ("end", 390),
             ("after", 500),
+        ]
+    } else if i == 1 {
+        vec![("before", 0), ("middle", end / 4), ("after", end)]
+    } else if i == 47 {
+        vec![
+            ("before", 0),
+            ("middle", end * 17 / 500),
+            ("after", end * 33 / 500),
         ]
     } else {
         vec![("before", 0), ("middle", end / 2), ("after", end)]
@@ -274,6 +334,34 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     snap(l, "replay", "locate measured event");
 }
 #[test]
+#[ignore = "Run before exporting to catch unsupported states and buffer overflows"]
+fn evidence_rehearsal() {
+    let mut fail = vec![];
+    for (i, (id, _)) in CATALOG.iter().enumerate().skip(1) {
+        let res = std::panic::catch_unwind(|| {
+            let mut l = start(&std::env::temp_dir().join("physics-rehearsal"));
+            press(&mut l, P::Domain(i / 8));
+            press(&mut l, P::Open(i));
+            experiment(&mut l, &mut |l, stage, _| {
+                let (size, limit) = view::upload_budget(&l.scene());
+                if size > limit {
+                    panic!("{id} {stage} upload {size} exceeds {limit}")
+                }
+                assert!(
+                    l.board.tiles.iter().all(|t| view::displayable(&t.text)),
+                    "{id} {stage} glyph"
+                );
+            });
+        });
+        if res.is_err() {
+            eprintln!("Failed {id}");
+            fail.push(id)
+        }
+    }
+    assert!(fail.is_empty(), "{fail:?}");
+}
+
+#[test]
 #[ignore = "task quality-frames"]
 fn quality_frames() {
     let rev = std::env::var("PHYSICS_REVISION").unwrap();
@@ -282,7 +370,8 @@ fn quality_frames() {
         .join(&rev);
     let mut render = camera::<W, H>();
     let mut failed = vec![];
-    let ids = std::env::var("PHYSICS_IDS").unwrap();
+    let ids = std::env::var("PHYSICS_IDS")
+        .unwrap_or_else(|_| CATALOG.iter().map(|t| t.0).collect::<Vec<_>>().join(","));
     for id in ids.split(',') {
         let i = CATALOG.iter().position(|v| v.0 == id).unwrap();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -310,12 +399,16 @@ fn quality_frames() {
                     )
                 } else {
                     let r = &g.runs[&g.index];
-                    (
-                        r.run_id,
-                        g.cursor.unwrap_or(r.tick),
-                        json!(g.frame.readings),
-                        json!(r.params),
-                    )
+                    if let Some((params, frame)) = &g.preview {
+                        (r.run_id, 0, json!(frame.readings), json!(params))
+                    } else {
+                        (
+                            r.run_id,
+                            g.cursor.unwrap_or(r.tick),
+                            json!(g.frame.readings),
+                            json!(r.params),
+                        )
+                    }
                 };
                 let shift = if stage == "near" && i == 2 {
                     Mat4::from_translation(Vec3::new(-0.88, 0., 0.))
@@ -324,19 +417,23 @@ fn quality_frames() {
                 };
                 let matrices =
                     eyes(stage == "near").map(|(vp, _)| vp * shift * l.placement.matrix());
-                for eye in
-                    0..if matches!(stage, "default" | "middle" | "replay" | "return" | "card") {
-                        2
-                    } else {
-                        1
-                    }
-                {
+                for eye in 0..if matches!(
+                    stage,
+                    "default" | "middle" | "replay" | "return" | "card" | "home"
+                ) {
+                    2
+                } else {
+                    1
+                } {
                     let side = ["L", "R"][eye];
                     let name = format!("{stage}-{side}.png");
                     render(l, matrices, eye, &folder.join(&name));
-                    frames.push(json!({"stage":stage,"eye":side,"file":name,"id":(!g.menu).then_some(CATALOG[g.index].0),"run":run,"tick":tick,"action":action,"readings":values,"params":params,"matrix":matrices[eye].to_cols_array()}));
+                    frames.push(json!({"preview":g.preview.is_some(),"stage":stage,"eye":side,"file":name,"id":(!g.menu).then_some(CATALOG[g.index].0),"run":run,"tick":tick,"action":action,"readings":values,"params":params,"matrix":matrices[eye].to_cols_array()}));
                 }
             };
+            if i == 0 {
+                snap(&l, "home", "cold start before input")
+            }
             if i / 8 != 0 {
                 press(&mut l, P::Domain(i / 8))
             }

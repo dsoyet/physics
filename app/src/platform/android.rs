@@ -190,6 +190,7 @@ struct LabView {
     depth: [wgpu::TextureView; 2],
     bare: [bool; 2],
     first: bool,
+    catalog_pending: bool,
     pending: Option<usize>,
     workload: Option<usize>,
     measure: Option<Measurement>,
@@ -263,6 +264,7 @@ impl Application for LabView {
             depth,
             bare: [false; 2],
             first: true,
+            catalog_pending: demo.is_none(),
             workload: demo,
             pending: demo.filter(|&i| i > 0),
             exit: false,
@@ -340,6 +342,38 @@ impl Application for LabView {
             head: head(eyes),
             time_ns,
         });
+        if self.catalog_pending && frame.focused && !frame.interrupted && !frame.recenter {
+            if let Some(board) = output.scene.board {
+                let domains = board
+                    .tiles
+                    .iter()
+                    .filter(|t| matches!(t.action, Some(protocol::Panel::Domain(_))))
+                    .count();
+                let cards: Vec<_> = board
+                    .tiles
+                    .iter()
+                    .filter_map(|t| {
+                        if let Some(protocol::Panel::Open(i)) = t.action {
+                            Some(i)
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                info!(
+                    "DEV01 catalog focused replace={} domains={domains} cards={cards:?} tick={} fov={:?}",
+                    board.replace,
+                    output.scene.b.now.tick,
+                    frame.views.map(|v| [
+                        v.fov.angle_left,
+                        v.fov.angle_right,
+                        v.fov.angle_down,
+                        v.fov.angle_up
+                    ])
+                );
+                self.catalog_pending = false;
+            }
+        }
         self.exit = output.exit;
         *frame.detent = output.pulse;
         frame.set_passthrough(output.background);

@@ -61,11 +61,15 @@ fn tomography(g: &Gallery, r: &mut Rig) {
     r.label(source + Z * 0.111, 0.23, "制备", WHITE);
     let port = vec3(-0.76, -0.13, 0.);
     r.dial(port, 1, basis as f32 * std::f32::consts::FRAC_PI_4, GOLD);
+    // The same analyzer can be grabbed by the highlighted axis. The sphere
+    // is deliberately oblique so none of the three endpoints covers its centre.
+    let active = pose * [X, Y, Z][basis];
+    r.handle(center + active * 0.422 + Z * 0.046, 1, GOLD);
     r.rod(port - Y * 0.09, port - Y * 0.21, 0.011, MINT);
     r.block(port - Y * 0.27, vec3(0.20, 0.11, 0.16), STEEL);
     r.label(port - Y * 0.27 + Z * 0.089, 0.2, "计数", WHITE);
     r.label(vec3(-0.75, -0.56, 0.), 0.49, "拖盘选基", GOLD);
-    r.rack(0.35, "拖球心改变制备权重", WHITE);
+    r.rack(0.35, "拖球心改权重，拖金轴换基", WHITE);
     r.rack(0.22, format!("分析基  {}", labels[basis]), GOLD);
     if let Some((low, high)) = sample(f, "区间下限").zip(sample(f, "区间上限")) {
         r.rack(0.09, format!("正向 95%  [{low:.3}, {high:.3}]"), MINT);
@@ -168,7 +172,7 @@ fn hom(g: &Gallery, r: &mut Rig) {
             r.line(point(a) + Z * 0.35, point(b) + Z * 0.35, c);
         }
         if a[1] == 0.46 {
-            let at = |q: [f64; 3]| vec3(q[0] as f32, 0.39 + q[2] as f32 * 0.53, 0.054);
+            let at = |q: [f64; 3]| vec3(q[0] as f32 * 0.53, 0.39 + q[2] as f32 * 0.53, 0.054);
             r.arrow(at(a), at(b), 0.006, c);
         }
     }
