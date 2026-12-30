@@ -17,6 +17,23 @@ pub struct Param {
     pub default: f64,
     pub step: f64,
 }
+impl Param {
+    fn accepts(&self, v: f64) -> bool {
+        if !(self.min..=self.max).contains(&v) {
+            return false;
+        }
+        // In this catalog, dimensionless selectors and counts have integral
+        // steps. Keep continuous physical inputs independent of UI increments.
+        if self.unit != "1" || self.step < 1. || matches!(self.name, "质量比" | "形变放大") {
+            return true;
+        }
+        // Signed selectors have two positions. Zero would remove the field.
+        if self.min == -1. && self.max == 1. && self.step == 2. {
+            return v.abs() == 1.;
+        }
+        v.fract() == 0.
+    }
+}
 pub fn param(name: Text, unit: Text, min: f64, max: f64, default: f64, step: f64) -> Param {
     Param {
         name,
@@ -86,6 +103,8 @@ pub fn uniform(seed: u64, index: u64) -> f64 {
     (((z ^ (z >> 31)) >> 12) as f64 + 0.5) / 4503599627370496.
 }
 mod catalog;
+#[cfg(test)]
+mod validation;
 use anyhow::{Result, ensure};
 pub use catalog::CATALOG;
 type Solver = fn(u8, &[f64], f64, u64) -> Frame;
@@ -119,12 +138,7 @@ impl Spec {
         }
     }
     pub fn valid(&self, p: &[f64]) -> bool {
-        self.params.len() == p.len()
-            && self
-                .params
-                .iter()
-                .zip(p)
-                .all(|(a, v)| (a.min..=a.max).contains(v))
+        self.params.len() == p.len() && self.params.iter().zip(p).all(|(a, &v)| a.accepts(v))
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -249,6 +263,11 @@ impl Recipe {
                 && r.clock == base.clock
                 && r.rng == base.rng
                 && r.samples.len() <= 128
+                && r.predictions.len() <= 128
+                && r.predictions.windows(2).all(|w| w[0].0 <= w[1].0)
+                && r.predictions
+                    .iter()
+                    .all(|&(t, g)| t <= r.tick && (-1..=1).contains(&g))
                 && r.parent
                     .is_none_or(|(id, t)| id != r.run_id && t <= r.clock.1)
         );
@@ -261,11 +280,6 @@ impl Recipe {
             );
             prev = c.tick;
         }
-        ensure!(
-            r.predictions
-                .iter()
-                .all(|&(t, g)| t <= r.tick && (-1..=1).contains(&g))
-        );
         Ok(r)
     }
     pub fn csv(&self) -> String {
@@ -308,22 +322,28 @@ fn clock_contract() {
 
 #[cfg(test)]
 #[test]
-fn endpoint_contract(){
-    let mut invalid=vec![];
-    for (i,(id,_)) in CATALOG.iter().enumerate().skip(1){
-        let (s,_)=lookup(i).unwrap();
-        let mut r=Recipe::new(i,1,protocol::Source::Headless).unwrap();
-        assert!(s.valid(&r.params)&&s.duration>0.&&s.ticks()>0,"{id}");
-        for (j,d) in s.params.iter().enumerate(){
-            for val in [d.min,d.max]{
-                r.params[j]=val;
-                for tick in [0,s.ticks()/2,s.ticks()]{
-                    let ok=std::panic::catch_unwind(||r.frame(tick)).is_ok_and(|res|res.is_ok());
-                    if !ok{invalid.push((id,j,val,tick));}
+fn endpoint_contract() {
+    let mut invalid = vec![];
+    for (i, (id, _)) in CATALOG.iter().enumerate().skip(1) {
+        let (s, _) = lookup(i).unwrap();
+        let mut r = Recipe::new(i, 1, protocol::Source::Headless).unwrap();
+        assert!(
+            s.valid(&r.params) && s.duration > 0. && s.ticks() > 0,
+            "{id}"
+        );
+        for (j, d) in s.params.iter().enumerate() {
+            for val in [d.min, d.max] {
+                r.params[j] = val;
+                for tick in [0, s.ticks() / 2, s.ticks()] {
+                    let ok =
+                        std::panic::catch_unwind(|| r.frame(tick)).is_ok_and(|res| res.is_ok());
+                    if !ok {
+                        invalid.push((id, j, val, tick));
+                    }
                 }
             }
-            r.params[j]=d.default;
+            r.params[j] = d.default;
         }
     }
-    assert!(invalid.is_empty(),"{invalid:?}");
+    assert!(invalid.is_empty(), "{invalid:?}");
 }

@@ -7,6 +7,7 @@ use std::{
     time::Duration,
 };
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct Projection {
     pub experiment: String,
     pub run: u64,
@@ -19,19 +20,66 @@ pub struct Projection {
     pub lines: Vec<([f64; 3], [f64; 3], u32)>,
 }
 impl Projection {
+    fn allowed(id: &str) -> Result<(usize, &'static [&'static str])> {
+        Ok(match id {
+            "QO-01" => (3, &["双光子左", "符合数", "双光子右", "符合率"]),
+            "OPT-01" => (4, &["点强", "像素均强", "像素左界", "像素右界"]),
+            "QM-01" => (3, &["有效制备", "像素次数", "左界", "右界"]),
+            _ => anyhow::bail!("no public projection for this experiment"),
+        })
+    }
+    pub fn check(&self) -> Result<()> {
+        let (count, allowed) = Self::allowed(&self.experiment)?;
+        let (s, _) = crate::lab::CATALOG
+            .iter()
+            .position(|(id, _)| *id == self.experiment)
+            .and_then(lookup)
+            .context("unregistered")?;
+        ensure!(self.active < 2 && self.tick <= s.ticks() && self.controls.len() == count);
+        for ((label, v, unit), param) in self.controls.iter().zip(s.params.iter()) {
+            ensure!(
+                label == param.name && unit == param.unit && (param.min..=param.max).contains(v)
+            );
+        }
+        ensure!(self.samples.len() <= allowed.len());
+        for (i, (label, v, unit)) in self.samples.iter().enumerate() {
+            ensure!(
+                allowed.contains(&label.as_str())
+                    && v.is_finite()
+                    && !self.samples[..i].iter().any(|s| s.0 == *label)
+            );
+            let expected = if label.ends_with("界") { "mm" } else { "1" };
+            ensure!(unit == expected);
+        }
+        let valid = |v: &f64| v.is_finite() && v.abs() <= 1000.;
+        ensure!(self.lines.len() <= 2000 && self.points.len() <= 500);
+        ensure!(
+            self.lines
+                .iter()
+                .all(|(a, b, _)| a.iter().chain(b).all(valid))
+        );
+        ensure!(
+            self.points
+                .iter()
+                .all(|(a, r, _)| a.iter().all(valid) && valid(r) && *r > 0.)
+        );
+        Ok(())
+    }
     pub fn preview(r: &Recipe, revision: u64, active: usize) -> Result<Self> {
+        let (count, allowed) = Self::allowed(&r.experiment)?;
+        let base = Recipe::new(r.index()?, r.run_id, r.source).context("unknown model")?;
+        ensure!(
+            r.schema == base.schema
+                && r.model == base.model
+                && r.rng == base.rng
+                && r.units == base.units
+                && r.clock == base.clock
+        );
         let f = r.frame(r.tick)?;
         let (s, _) = lookup(r.index()?).context("unknown experiment")?;
         // Restrict broadcast to classroom workbenches with explicit public instrument fields.
-        let (open, allowed): (&[usize], &[&str]) = match r.experiment.as_str() {
-            "QO-01" => (&[0, 1, 2], &["双光子左", "符合数", "双光子右", "符合率"]),
-            "OPT-01" => (&[0, 1, 2, 3], &["点强", "像素均强", "像素左界", "像素右界"]),
-            "QM-01" => (&[0, 1, 2], &["有效制备", "像素次数", "左界", "右界"]),
-            _ => anyhow::bail!("no public projection for this experiment"),
-        };
-        let controls = open
-            .iter()
-            .map(|&i| {
+        let controls = (0..count)
+            .map(|i| {
                 (
                     s.params[i].name.to_owned(),
                     r.params[i],
@@ -45,7 +93,7 @@ impl Projection {
             .filter(|a| allowed.contains(&a.0))
             .map(|(k, v, u)| (k.into(), v, u.into()))
             .collect();
-        Ok(Self {
+        let frame = Self {
             experiment: r.experiment.clone(),
             run: r.run_id,
             tick: r.tick,
@@ -55,7 +103,9 @@ impl Projection {
             samples,
             points: f.balls,
             lines: f.lines,
-        })
+        };
+        frame.check()?;
+        Ok(frame)
     }
 }
 #[derive(Clone, Copy, Serialize, Deserialize, Debug)]
@@ -199,6 +249,7 @@ pub fn connect(addr: SocketAddr) -> Result<TcpStream> {
 }
 /// Bounded one-frame transfer, send only after local preview and consent.
 pub fn broadcast(listener: &TcpListener, frame: &Projection) -> Result<()> {
+    frame.check()?;
     listener.set_nonblocking(true)?;
     for _ in 0..200 {
         match listener.accept() {
@@ -242,6 +293,12 @@ fn handover_and_rejoin() -> Result<()> {
     };
     assert!(room.submit(0, cmd).is_err());
     let expected = room.submit(1, cmd)?;
+    let mut bad = expected.clone();
+    bad.samples.push(("answer".into(), 1., "1".into()));
+    assert!(bad.check().is_err());
+    let mut bad = local.clone();
+    bad.schema = 99;
+    assert!(Room::new(bad).is_err());
     assert_eq!(room.join(0)?, expected);
     assert_eq!(local.tick, 99);
     assert!(room.submit(1, cmd).is_err());

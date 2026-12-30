@@ -60,11 +60,17 @@ fn main() -> Result<()> {
     });
 
     for line in io::stdin().lock().lines() {
-        let (s, bench, mut info) = model.seek(line?.parse()?)?;
+        let input = line?;
+        let (s, bench, mut info) = model.seek(input.trim_start_matches("base ").parse()?)?;
         let vp = Mat4::perspective_rh(1.18, W as f32 / H as f32, 0.03, 60.);
         let matrices = [vp * bench; 2];
         renderer.prepare(&queue, &s, matrices);
         let mut encoder = device.create_command_encoder(&Default::default());
+        let enhanced = renderer.has_field() && !input.starts_with("base ");
+        info["extra_rows"] = enhanced.into();
+        if enhanced {
+            renderer.compute(&mut encoder.begin_compute_pass(&Default::default()));
+        }
         {
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
                 color_attachments: &[Some(RenderPassColorAttachment {

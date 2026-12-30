@@ -1,8 +1,27 @@
+diff --git a/src/gpu.rs b/src/gpu.rs
+index e370206..3028461 100644
+--- a/src/gpu.rs
++++ b/src/gpu.rs
+@@ -103,7 +103,13 @@ pub fn connect(
+             .expose_adapter(physical)
+             .context("XR GPU unsupported by wgpu")?;
+         let adapter = &exposed.adapter;
+-        let desc = wgpu::DeviceDescriptor::default();
++        let mut desc = wgpu::DeviceDescriptor::default();
++        if exposed.features.contains(wgpu::Features::MULTIVIEW)
++            && exposed.capabilities.limits.max_multiview_view_count >= 2
++        {
++            desc.required_features |= wgpu::Features::MULTIVIEW;
++            desc.required_limits.max_multiview_view_count = 2;
++        }
+         let features = desc.required_features;
+         let mut exts = adapter.required_device_extensions(features);
+         let base = exts.len();
 diff --git a/src/input.rs b/src/input.rs
-index 9e36130..fe6f791 100644
+index 9e36130..3edaeb8 100644
 --- a/src/input.rs
 +++ b/src/input.rs
-@@ -127,3 +127,147 @@ impl Input {
+@@ -127,3 +127,153 @@ impl Input {
          ))
      }
  }
@@ -22,7 +41,7 @@ index 9e36130..fe6f791 100644
 +}
 +
 +pub struct Pair {
-+    pulse:xr::Action<xr::Haptic>,
++    pulse: xr::Action<xr::Haptic>,
 +    set: xr::ActionSet,
 +    hands: [xr::Path; 2],
 +    aim: xr::Action<xr::Posef>,
@@ -37,10 +56,13 @@ index 9e36130..fe6f791 100644
 +}
 +
 +impl Pair {
-+    pub fn detent(&self, session:&xr::Session<xr::Vulkan>, side:usize) {
-+        if let Some(&path)=self.hands.get(side){
-+            let event=xr::HapticVibration::new().duration(xr::Duration::from_nanos(18000000)).frequency(0.).amplitude(0.18);
-+            let _=self.pulse.apply_feedback(session,path,&event);
++    pub fn detent(&self, session: &xr::Session<xr::Vulkan>, side: usize) {
++        if let Some(&path) = self.hands.get(side) {
++            let event = xr::HapticVibration::new()
++                .duration(xr::Duration::from_nanos(18000000))
++                .frequency(0.)
++                .amplitude(0.18);
++            let _ = self.pulse.apply_feedback(session, path, &event);
 +        }
 +    }
 +    pub fn new(instance: &xr::Instance, session: &xr::Session<xr::Vulkan>) -> xr::Result<Self> {
@@ -49,7 +71,7 @@ index 9e36130..fe6f791 100644
 +            instance.string_to_path("/user/hand/left")?,
 +            instance.string_to_path("/user/hand/right")?,
 +        ];
-+        let pulse=set.create_action("pulse","Detent",&hands)?;
++        let pulse = set.create_action("pulse", "Detent", &hands)?;
 +        let aim = set.create_action("aim", "Aim", &hands)?;
 +        let grip = set.create_action("grip", "Grip pose", &hands)?;
 +        let trigger = set.create_action("trigger", "Trigger", &hands)?;
@@ -65,7 +87,10 @@ index 9e36130..fe6f791 100644
 +            ("right", "a/click", "b/click"),
 +        ] {
 +            let path = |s| instance.string_to_path(&format!("/user/hand/{side}/input/{s}"));
-+            bindings.push(xr::Binding::new(&pulse,instance.string_to_path(&format!("/user/hand/{side}/output/haptic"))?));
++            bindings.push(xr::Binding::new(
++                &pulse,
++                instance.string_to_path(&format!("/user/hand/{side}/output/haptic"))?,
++            ));
 +            bindings.extend([
 +                xr::Binding::new(&aim, path("aim/pose")?),
 +                xr::Binding::new(&grip, path("grip/pose")?),
@@ -151,7 +176,7 @@ index 9e36130..fe6f791 100644
 +    }
 +}
 diff --git a/src/lib.rs b/src/lib.rs
-index 2b42087..e0d714a 100644
+index 2b42087..87974f2 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
 @@ -9,7 +9,7 @@ mod runtime;
@@ -184,7 +209,18 @@ index 2b42087..e0d714a 100644
      /// Opt into an OpenXR Touch controller action before the session begins.
      const RIGHT_TRIGGER: bool = false;
  
-@@ -80,10 +94,17 @@ pub struct Frame<'a> {
+@@ -55,6 +69,10 @@ pub trait Application: Sized {
+     /// Request EXT joint tracking with optional FB aim and pinch strengths.
+     const HAND_TRACKING: bool = false;
+ 
++    fn hands_active(&self) -> bool {
++        Self::HAND_TRACKING
++    }
++
+     /// Opt into Android hardware buffer import when supported by the XR device.
+     const ANDROID_VIDEO: bool = false;
+ 
+@@ -80,10 +98,17 @@ pub struct Frame<'a> {
      pub views: [openxr::View; 2],
      /// Analog value in 0..=1, absent when disabled or inactive.
      pub right_trigger: Option<f32>,
@@ -202,7 +238,19 @@ index 2b42087..e0d714a 100644
      passthrough: &'a mut bool,
      eyes: &'a mut runtime::Chain<2>,
      panels: &'a mut panels::Panels,
-@@ -139,6 +160,15 @@ impl Frame<'_> {
+@@ -91,6 +116,11 @@ pub struct Frame<'a> {
+ }
+ 
+ impl Frame<'_> {
++    /// Borrow only the encoder owned by this acquired projection frame.
++    pub fn compute(&mut self) -> &mut wgpu::CommandEncoder {
++        self.encoder.as_mut().expect("Call projection first")
++    }
++
+     /// Request a runtime-composited background for this frame. Projection
+     /// pixels outside the virtual screen should be transparent black.
+     /// Unsupported requests fall back to the usual opaque VR composition.
+@@ -139,6 +169,15 @@ impl Frame<'_> {
      /// Clear and draw to eye 0 (left) or 1 (right). Only the pass escapes,
      /// so applications cannot keep a swapchain view after image release.
      pub fn begin_eye(&mut self, eye: usize, clear: wgpu::Color) -> wgpu::RenderPass<'_> {
@@ -218,7 +266,7 @@ index 2b42087..e0d714a 100644
          self.encoder
              .as_mut()
              .expect("Call projection first")
-@@ -152,6 +182,16 @@ impl Frame<'_> {
+@@ -152,6 +191,16 @@ impl Frame<'_> {
                          store: wgpu::StoreOp::Store,
                      },
                  })],
@@ -236,7 +284,7 @@ index 2b42087..e0d714a 100644
              })
      }
 diff --git a/src/runtime.rs b/src/runtime.rs
-index 0507463..31ef767 100644
+index 0507463..ab9baef 100644
 --- a/src/runtime.rs
 +++ b/src/runtime.rs
 @@ -28,6 +28,7 @@ pub(crate) struct Chain<const N: usize> {
@@ -389,14 +437,14 @@ index 0507463..31ef767 100644
          let (right_trigger, controller) = match &input {
              Some(input) if live => input.sample(&session, &space, time)?,
              _ => (None, None),
-@@ -343,10 +403,18 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+@@ -343,15 +403,23 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
          panels.mesh_at = None;
          panels.projection_front = false;
          let mut requested = false;
-+        let mut detent=None;
++        let mut detent = None;
          let mut frame = Frame {
              passthrough: &mut requested,
-+            detent:&mut detent,
++            detent: &mut detent,
              gpu: &gpu,
              predicted_display_time: time,
 +            predicted_display_period: frame.predicted_display_period,
@@ -408,12 +456,18 @@ index 0507463..31ef767 100644
              views: [views[0], views[1]],
              right_trigger,
              controller,
+             hands: match &mut hands {
+-                Some(hands) if live => hands.sample(&space, time),
++                Some(hands) if live && renderer.hands_active() => hands.sample(&space, time),
+                 _ => [None; 2],
+             },
+             eyes: &mut eyes,
 @@ -362,6 +430,9 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
              frame.projection()?;
          }
          renderer.render(frame);
-+        if live && let (Some(pair),Some(side))=(&pair,detent) {
-+            pair.detent(&session,side);
++        if live && let (Some(pair), Some(side)) = (&pair, detent) {
++            pair.detent(&session, side);
 +        }
          let overlay = panels.overlay.as_ref().is_some_and(Chain::acquired);
          let project = eyes.acquired()

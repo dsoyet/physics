@@ -150,21 +150,23 @@ impl Measurement {
     }
 
     pub(super) fn observe(&mut self, f: &Frame<'_>, sc: &Scene<'_>) {
+        let demo = sc.board.and_then(|b| b.demo_tick);
         self.last = Rendered {
             predicted_ns: f.predicted_display_time.as_nanos(),
             period_ns: f.predicted_display_period.as_nanos(),
-            tick: sc.b.now.tick,
+            tick: demo.map_or(sc.b.now.tick, |d| d.1),
             events: sc.b.events.len(),
             refresh_revision: f.refresh_revision,
             active: f.focused
                 && !f.interrupted
-                && sc.example
-                && !sc.ready
-                && !sc.paused
-                && sc.trail
-                && sc.b.gate
-                && sc.b.history.len() > 1
-                && sc.b.now.tick > self.last.tick,
+                && (demo.is_some_and(|d| d.1 > self.last.tick)
+                    || (sc.example
+                        && !sc.ready
+                        && !sc.paused
+                        && sc.trail
+                        && sc.b.gate
+                        && sc.b.history.len() > 1
+                        && sc.b.now.tick > self.last.tick)),
         };
     }
 

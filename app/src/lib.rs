@@ -1,16 +1,20 @@
 //! A single input/clock update produces both eyes' immutable view.
 mod archive;
 mod controls;
+mod course;
+#[cfg(not(target_os = "android"))]
+pub mod desktop;
+#[cfg(any(test, target_os = "android"))]
+mod foveation;
 mod gallery;
 mod mentor;
-#[cfg(feature="enhanced")] mod speech;
-mod course;
-#[cfg(not(target_os="android"))]
-pub mod desktop;
 #[cfg(any(target_os = "android", test))]
 mod platform;
 #[cfg(any(test, feature = "scripted"))]
 mod script;
+#[cfg(feature = "enhanced")]
+mod speech;
+mod theme;
 
 use archive::{Archive, Reply, Work};
 use glam::{Mat4, Vec3};
@@ -25,8 +29,10 @@ pub struct Output<'a> {
     pub scene: Scene<'a>,
     pub bench: Mat4,
     pub exit: bool,
-    pub pulse:Option<usize>,
-    pub background:bool,
+    pub stereo: bool,
+    pub focus: u8,
+    pub pulse: Option<usize>,
+    pub background: bool,
 }
 
 #[derive(Default)]
@@ -104,7 +110,13 @@ impl Placement {
 }
 
 pub struct Lab {
-    pub hands_enabled:bool, haptics:bool, background:bool,pulse:Option<usize>,
+    stereo: bool,
+    focus: u8,
+    quality: theme::Quality,
+    pub hands_enabled: bool,
+    haptics: bool,
+    background: bool,
+    pulse: Option<usize>,
     gallery: gallery::Gallery,
     mentor: mentor::Tutor,
     course: course::Studio,
@@ -133,7 +145,13 @@ pub struct Lab {
 impl Lab {
     pub fn new(dir: PathBuf, demo: bool) -> Self {
         Self {
-            hands_enabled:false,haptics:false,background:false,pulse:None,
+            stereo: false,
+            focus: 0,
+            quality: Default::default(),
+            hands_enabled: false,
+            haptics: false,
+            background: false,
+            pulse: None,
             gallery: Default::default(),
             mentor: Default::default(),
             course: course::Studio::new(dir.join("courses")),
@@ -310,7 +328,9 @@ impl Lab {
     }
 
     fn operate(&mut self, t: Target) {
-        if self.haptics && self.controls.hover==Some(t){self.pulse=Some(self.controls.side);}
+        if self.haptics && self.controls.hover == Some(t) {
+            self.pulse = Some(self.controls.side);
+        }
         use Target::*;
         if t != Delete {
             self.delete_until = 0;
@@ -496,10 +516,16 @@ impl Lab {
     }
 
     pub fn frame(&mut self, input: Input) -> Output<'_> {
-        self.pulse=None;self.now = input.time_ns;
+        self.pulse = None;
+        self.now = input.time_ns;
         self.replies();
-        self.mentor_poll();
-        #[cfg(feature="enhanced")] self.speech_input(&input);
+        if input.focused && !input.interrupted && !input.recenter {
+            self.mentor_poll();
+        } else {
+            self.mentor = Default::default();
+        }
+        #[cfg(feature = "enhanced")]
+        self.speech_input(&input);
         if self.placement.head.is_none() || input.recenter {
             self.placement.anchor(input.head);
         }
@@ -547,7 +573,10 @@ impl Lab {
             scene: self.scene(),
             bench: self.placement.matrix(),
             exit: self.exit,
-            pulse:self.pulse,background:self.background,
+            stereo: self.stereo,
+            focus: self.focus,
+            pulse: self.pulse,
+            background: self.background,
         }
     }
 }

@@ -145,6 +145,7 @@ fn main() -> Result<()> {
         }
         Some("view" | "send") => {
             let p: Projection = serde_json::from_slice(&data(at(1)?)?)?;
+            p.check()?;
             inspect(&p);
             if at(0)? == "view" {
                 viewer(at(2)?, &p)?
@@ -160,6 +161,7 @@ fn main() -> Result<()> {
         Some("receive") => {
             let mut s = connect(local(at(1)?.parse()?)?)?;
             let p: Projection = receive(&mut s)?;
+            p.check()?;
             inspect(&p);
             viewer(at(2)?, &p)?;
         }

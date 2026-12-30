@@ -174,7 +174,9 @@ fn fixture() {
 /// A retained, bench-local surface. Hit testing and both eyes use this same list.
 #[derive(Default, Debug)]
 pub struct Board {
-    pub detail:u8,
+    pub demo_tick: Option<(usize, u64)>,
+    pub detail: u8,
+    pub wave: Option<(u64, u64, [f32; 6])>,
     pub replace: bool,
     pub hide_gravity: bool,
     pub tiles: Vec<Tile>,
@@ -192,8 +194,14 @@ pub struct Tile {
 }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Panel {
-    Hands, Background, Haptics, Theme,
-    Quality(u8),Mentor(u8),
+    Hands,
+    Background,
+    Haptics,
+    Theme,
+    Stereo,
+    Focus,
+    Quality(u8),
+    Mentor(u8),
     Course(u8),
     Menu,
     OpenLesson,

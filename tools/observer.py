@@ -32,8 +32,8 @@ def build():
     raise RuntimeError("missing observer")
 
 
-def read(proc, tick):
-    proc.stdin.write(f"{tick}\n".encode())
+def read(proc, tick, base=False):
+    proc.stdin.write((b"base " if base else b"") + f"{tick}\n".encode())
     proc.stdin.flush()
     line = proc.stdout.readline(1 << 20)
     if not line:
@@ -148,8 +148,8 @@ def main():
         ) as proc,
     ):
 
-        def frame(tick):
-            return pool.submit(read, proc, tick).result(timeout=15)
+        def frame(tick, base=False):
+            return pool.submit(read, proc, tick, base).result(timeout=15)
 
         try:
             if not args.check:
@@ -166,6 +166,11 @@ def main():
             data, image = frame(tick)
             if sample and data["readings"] != sample["readings"]:
                 raise ValueError("Desktop probe differs from archive")
+            if data.get("extra_rows"):
+                baseline, raster = frame(tick, True)
+                if baseline["readings"] != data["readings"] or raster == image:
+                    raise ValueError("Inconsistent wave overlay")
+                data["cpu_bytes"] = len(raster)
             if frame(0)[0] != start:
                 raise ValueError("Unstable replay")
             print(

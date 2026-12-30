@@ -65,7 +65,9 @@ def main():
     )
     chars = set(map(chr, range(32, 127)))
     for folder in ["view/src", "app/src", "model/src"]:
-        for path in Path(folder).rglob("*.rs"):
+        for path in Path(folder).rglob("*"):
+            if path.suffix not in (".rs",".java"):
+                continue
             chars.update(c for c in path.read_text(encoding="utf8") if ord(c) >= 128)
     font = ImageFont.truetype(otf, 40)
     table = bytearray()

@@ -4,7 +4,7 @@ mod render;
 mod scene;
 use glam::{Vec3, vec3};
 use protocol::{HZ, Params, Scene, Target, Target::*};
-pub use render::{CLEAR, Renderer};
+pub use render::{CLEAR, Renderer, displayable, stereo::Stereo};
 use std::f32::consts::PI;
 
 const PIVOT: Vec3 = vec3(-0.555, 0.55, 0.);

@@ -245,4 +245,3 @@ mod tests {
         assert!((cycles - 22. * reading(&r, 100, "频率比").unwrap()).abs() <= 1.);
     }
 }
-

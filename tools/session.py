@@ -1,5 +1,6 @@
 """Serial hardware window. Transport and identity live exclusively in device.py."""
 
+import os
 import re
 import tempfile
 import time
@@ -101,6 +102,8 @@ def owned(q, pkg, apk):
 
 
 def window(q, mode):
+    from scope import labs
+    station=labs.index(os.getenv("PHYSICS_SCENE","MEC-01")) if mode=="perf" else 0
     scripted = mode == "script"
     pkg = TEST if scripted else PKG
     apk = DIST / ("physics-test.apk" if scripted else "physics.apk")
@@ -125,7 +128,7 @@ def window(q, mode):
         stamp = q.shell("date", "+%m-%d_%H:%M:%S.%3N").replace("_", " ")
         launch = ("am", "start", "-W", "-n", pkg + "/android.app.NativeActivity")
         print(
-            q.shell(*launch, *(() if scripted else ("--ez", "example", "true"))),
+            q.shell(*launch, *(() if scripted else ("--ez", "example", "true","--ei","station",str(station)))),
             flush=True,
         )
         deadline = time.monotonic() + (125 if scripted else 95)
@@ -193,6 +196,9 @@ def window(q, mode):
             )[-2400:],
             flush=True,
         )
+        ends=re.findall(r"XR end nonempty=(\d+) empty=\d+ failed=(\d+) released=(\d+) acquired=(\d+) outstanding=(\d+)",log)
+        if not ends or any(int(f) or int(o) or r!=a for n,f,r,a,o in ends) or not any(int(e[0]) for e in ends):
+            raise RuntimeError("incomplete or unbalanced XR submissions")
         if (
             "XR exit" not in log
             or "outstanding=0" not in log
@@ -201,18 +207,30 @@ def window(q, mode):
         ):
             raise RuntimeError("incomplete session. See local session.log")
         if scripted:
-            from audit import projections
-            projections(log, out)
+            from audit import focus_recovery, projections
             if "DEV01_SCRIPT stage=10" not in log:
                 raise RuntimeError("script did not complete")
+            # Collect both independent judgements even if one fails. Keep
+            # the original log, input journal and per-station comparisons.
+            errors = []
+            try:
+                projections(log, out)
+            except Exception as exc:
+                errors.append(exc)
             q.adb(
                 "pull",
                 f"/sdcard/Android/data/{pkg}/files/runs",
                 str(out / "runs"),
                 timeout=30,
             )
+            try:
+                focus_recovery(log, out, resumed)
+            except Exception as exc:
+                errors.append(exc)
+            if errors:
+                raise ExceptionGroup("incomplete script evidence", errors)
         else:
-            if "DEV03 result" not in log:
+            if "DEV03 export failed" in log or f"XR launch example=Some({station})" not in log or "DEV03 result" not in log:
                 raise RuntimeError("invalid measurement")
             q.adb(
                 "pull",

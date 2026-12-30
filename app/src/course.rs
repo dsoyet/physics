@@ -11,13 +11,40 @@ use model::{
     lab::{BLUE, Frame, GOLD, MINT, Recipe, WHITE, lookup},
 };
 use protocol::{Board, Panel, Tile};
-use std::{fs, path::PathBuf, thread};
+use std::{fs, io::Read, path::PathBuf, thread};
 
 enum Outcome {
     Saved,
     Opened(Lesson),
     ReadOnly(String),
     Scan(Hom),
+}
+fn open_lesson(data: &[u8]) -> Result<Outcome> {
+    ensure!(data.len() <= 2_000_000);
+    if let Ok(c) = Lesson::decode(data) {
+        return Ok(Outcome::Opened(c));
+    }
+    let Ok(raw) = serde_json::from_slice::<serde_json::Value>(data) else {
+        return Ok(Outcome::ReadOnly("只读  文件损坏，未载入".into()));
+    };
+    let record = &raw["cards"][0]["frame"];
+    // The untrusted fallback only shows a known, short ID and one finite number.
+    let experiment = record["experiment"]
+        .as_str()
+        .filter(|id| id.len() <= 6 && model::lab::CATALOG.iter().any(|c| c.0 == *id))
+        .unwrap_or("未知");
+    let value = record["samples"][0]["readings"][0][1]
+        .as_f64()
+        .filter(|v| v.is_finite())
+        .map_or_else(|| "缺测".to_string(), |v| format!("{v:.4e}"));
+    Ok(Outcome::ReadOnly(format!(
+        "只读  {experiment}  首条读数 {value}  不兼容，未载入"
+    )))
+}
+fn ratio_text(h: &Hom, i: usize) -> String {
+    h.ratios
+        .get(i)
+        .map_or_else(|| "未算".into(), |q| format!("{q:.3}"))
 }
 pub(crate) struct Studio {
     dir: PathBuf,
@@ -101,6 +128,7 @@ impl Studio {
             }
             Outcome::ReadOnly(s) => {
                 self.message = s;
+                self.page = 1;
             }
             Outcome::Scan(h) => {
                 self.hom = h;
@@ -179,18 +207,11 @@ impl Studio {
                 let dir = self.dir.clone();
                 self.job = Some(thread::spawn(move || {
                     let path = dir.join("lesson.json");
-                    ensure!(path.metadata()?.len() <= 2_000_000);
-                    let data = fs::read(path)?;
-                    if let Ok(c) = Lesson::decode(&data) {
-                        return Ok(Outcome::Opened(c));
-                    }
-                    let raw: serde_json::Value = serde_json::from_slice(&data)?;
-                    let record = &raw["cards"][0]["frame"];
-                    Ok(Outcome::ReadOnly(format!(
-                        "只读  {}  首条读数 {}  版本或证据不兼容",
-                        record["experiment"].as_str().unwrap_or("?"),
-                        record["samples"][0]["readings"][0][1]
-                    )))
+                    let mut data = Vec::new();
+                    fs::File::open(path)?
+                        .take(2_000_001)
+                        .read_to_end(&mut data)?;
+                    open_lesson(&data)
                 }));
                 self.message = "读取中，点查看结果".into();
             }
@@ -208,6 +229,7 @@ impl Studio {
                 self.send("lesson", serde_json::to_vec_pretty(lesson)?, id)?;
             }
             12 => {
+                self.card()?;
                 self.step =
                     (self.step + 1) % self.course.as_ref().context("no course")?.cards.len();
                 self.reset();
@@ -300,7 +322,13 @@ impl Studio {
                 );
             }
             30 => self.reset(),
-            31..=33 => self.hom.cell = Some((k - 31) as usize),
+            31..=33 => {
+                let cell = Some((k - 31) as usize);
+                if cell != self.hom.cell {
+                    self.hom.ratios.clear();
+                    self.hom.cell = cell;
+                }
+            }
             34 | 35 => self.hom.sample(k == 35)?,
             36 => self.hom.recompute(self.hom.cell.context("choose cell")?)?,
             37 => self.hom.start_fault()?,
@@ -385,6 +413,7 @@ impl Studio {
             }
             59 => {
                 let room = self.room.as_ref().context("no room")?;
+                ensure!(room.joined[self.seat], "disconnected");
                 self.send("projection", serde_json::to_vec(&room.snapshot()?)?, id)?;
             }
             _ => anyhow::bail!("unknown command"),
@@ -647,13 +676,13 @@ impl Lab {
                     .filter_map(|(i, r)| {
                         Hom::count(r).ok().map(|(k, n)| {
                             format!(
-                                "{}  {k}/{n}  {:.3}",
+                                "{}  符合 {k}/{n}  所选格比值 {}",
                                 if r.params[1] == 0. {
                                     "平行"
                                 } else {
                                     "正交"
                                 },
-                                h.ratios.get(i).copied().unwrap_or_default()
+                                ratio_text(h, i)
                             )
                         })
                     })
@@ -773,5 +802,43 @@ impl Lab {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn incompatible_lesson_is_only_bounded_text() -> Result<()> {
+        let mut lesson = Lesson::interference()?;
+        lesson.schema += 1;
+        let bytes = serde_json::to_vec(&lesson)?;
+        let Outcome::ReadOnly(text) = open_lesson(&bytes)? else {
+            anyhow::bail!("unexpected runnable lesson");
+        };
+        assert!(text.contains("OPT-01") && text.chars().count() < 48);
+        let fake = serde_json::json!({"cards":[{"frame":{
+            "experiment":"A".repeat(4096),
+            "samples":[{"readings":[["",{"answer":"private"}]]}]
+        }}]});
+        let Outcome::ReadOnly(text) = open_lesson(&serde_json::to_vec(&fake)?)? else {
+            anyhow::bail!("unexpected runnable lesson");
+        };
+        assert!(text.contains("未知") && text.contains("缺测") && text.chars().count() < 48);
+        assert!(open_lesson(&vec![0; 2_000_001]).is_err());
+        Ok(())
+    }
+    #[test]
+    fn hom_counts_are_not_ratios() -> Result<()> {
+        let mut s = Studio::new(PathBuf::new());
+        for k in [32, 34] {
+            s.command(k, 1, None, None)?;
+        }
+        assert_eq!(ratio_text(&s.hom, 0), "未算");
+        s.command(36, 1, None, None)?;
+        assert_eq!(ratio_text(&s.hom, 0), "0.000");
+        s.command(33, 1, None, None)?;
+        assert_eq!(ratio_text(&s.hom, 0), "未算");
+        Ok(())
     }
 }

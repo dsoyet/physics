@@ -96,6 +96,16 @@ mod tests {
         assert!((a[0] - 170.).abs() < 1.7 && (b[0] - 85.).abs() < 0.85);
         assert_eq!((a[1] / a[0], b[1] / b[0]), (2., 3.));
         assert!(b[2].abs() > 0.99 && b[3].abs() < 1e-9);
+        // p = -ρc² ∂ξ/∂x. At the open left end the pressure decreases
+        // toward the centre, so ξ is negative at t=0 and flips at T/2.
+        for (t, sign) in [(0., -1.), (1. / 340., 1.)] {
+            let frame = solve(4, &spec(4).defaults(), t, 0);
+            let trace = frame.lines.iter().find(|l| l.2 == GOLD).unwrap().0;
+            let measured = frame.readings[3].1;
+            assert!((measured - sign * 1e6 / (1.2 * 340. * TAU * 170.)).abs() < 1e-9);
+            assert!((frame.balls[0].0[0] + 0.43 - 0.024 * sign).abs() < 1e-9);
+            assert!((trace[1] + 0.42 - 0.12 * sign).abs() < 1e-9);
+        }
     }
     #[test]
     fn doppler() {
@@ -401,7 +411,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
             let l = 0.43 * p[2];
             for i in 0..=18 {
                 let u = i as f64 / 18.;
-                let z = (2. * u - 1.) * l + 0.024 * phi(u).sin() * wt.cos();
+                let z = (2. * u - 1.) * l - 0.024 * phi(u).sin() * wt.cos();
                 let pressure = phi(u).cos() * wt.cos();
                 let r = 0.16 + 0.08 * pressure;
                 path(&mut f, 24, if pressure < 0. { PINK } else { BLUE }, |s| {
@@ -415,7 +425,7 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                 path(&mut f, 96, [MINT, GOLD][j], |u| {
                     [
                         1.5 * u - 0.75,
-                        -0.42 + 0.12 * [phi(x).cos(), phi(x).sin()][j] * (wt + u * TAU * 2.).cos(),
+                        -0.42 + 0.12 * [phi(x).cos(), -phi(x).sin()][j] * (wt + u * TAU * 2.).cos(),
                         0.32,
                     ]
                 });

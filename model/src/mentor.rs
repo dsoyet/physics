@@ -91,6 +91,15 @@ impl Evidence {
             indices.len() <= 11 && indices.iter().collect::<BTreeSet<_>>().len() == indices.len(),
             "重复或过多事件"
         );
+        if indices.len() > 2 {
+            ensure!(
+                indices.len() == 11
+                    && indices
+                        .windows(2)
+                        .all(|w| w[0].checked_add(2) == Some(w[1])),
+                "十周期需要连续十一枚同向标记"
+            );
+        }
         let p = t.params;
         let mut samples = vec![];
         for &i in indices {
@@ -121,8 +130,8 @@ impl Evidence {
             revision,
             locked,
             controls,
-            samples,
-            question: "选中的过门能量出一个完整周期吗？".into(),
+            samples: if locked { vec![] } else { samples },
+            question: "这两次过门之间是一个完整周期吗？".into(),
             limit: "静止释放，无阻力；大角下小角近似有偏差".into(),
         })
     }
@@ -174,7 +183,20 @@ impl Evidence {
         match depth {
             0 => format!("{cite}。{}", self.question),
             1 => format!("{cite}。{note}"),
-            _ => format!("{cite}。{note}。适用条件：{}", self.limit),
+            _ => {
+                let relation = match self.experiment.as_str() {
+                    "WAV-01" => "以最大与最小合成水位之差的一半估振幅，同相和反相共用高度刻度",
+                    "OPT-01" => {
+                        "缝距乘角度正弦等于整数倍波长，缝宽乘角度正弦等于一倍波长时包络为零"
+                    }
+                    "QM-01" => "纯标记下，干涉余弦项乘标记夹角余弦，正交时只剩包络",
+                    "QO-01" => "符合率由中格次数除以总试次求出。理想预测是重叠模方的补量除以二",
+                    "EM-01" => "电动势为总磁通对时间变化率的相反数",
+                    "AST-01" => "两颗星的速度半幅与质量反比，倾角改变投影",
+                    _ => &self.question,
+                };
+                format!("{cite}。{note}。{relation}。适用条件为{}", self.limit)
+            }
         }
     }
     pub fn feedback(&self, denominator: Option<u64>) -> String {
@@ -445,6 +467,7 @@ impl Scan {
     pub fn new(r: &Recipe, delays: Vec<f64>, trials: u64) -> Result<Self> {
         ensure!(
             r.experiment == "QO-01"
+                && lookup(r.index()?).is_some_and(|(s, _)| s.valid(&r.params))
                 && (1..=61).contains(&delays.len())
                 && (1..=4096).contains(&trials)
                 && delays.iter().all(|x| (-300.0..=300.).contains(x))
@@ -494,7 +517,9 @@ impl Scan {
         let next = [-60., 0., 60., 100., -100.]
             .into_iter()
             .map(|tau: f64| {
-                let a = 0.5 * (1. - (-((tau + 60.) / 100.).powi(2)).exp());
+                let a = 0.5
+                    * (1.
+                        - self.polarization.cos().powi(2) * (-((tau + 60.) / 100.).powi(2)).exp());
                 let b = 0.5 * (1. - 0.5 * (-(tau / 100.).powi(2)).exp());
                 (
                     tau,

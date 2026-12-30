@@ -24,3 +24,11 @@ tasks:
   script: uv run tools/device.py script
   perf: uv run tools/device.py perf
   verify: uv run tools/device.py verify
+  reference: uv run --no-project python tools/reference.py {{.CLI_ARGS}}
+  visual: uv run tools/visual.py {{.CLI_ARGS}}
+  assets: uv run tools/assets.py {{.CLI_ARGS}}
+  observer: uv run --no-project python tools/observer.py {{.CLI_ARGS}}
+  mentor: cargo run --locked -p model --example mentor -- {{.CLI_ARGS}}
+  course: cargo run --locked -p model --example course -- {{.CLI_ARGS}}
+  sensors: cargo run --locked -p model --example sensors -- {{.CLI_ARGS}}
+  dataset: cargo run --locked -p model --example dataset -- {{.CLI_ARGS}}

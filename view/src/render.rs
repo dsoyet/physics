@@ -2,6 +2,15 @@ use super::*;
 use bytemuck::{Pod, Zeroable, cast_slice};
 use glam::Mat4;
 use wgpu::*;
+#[path = "compute.rs"]
+mod compute;
+#[path = "stereo.rs"]
+pub mod stereo;
+
+thread_local! {
+    static CURRENT:std::cell::Cell<usize>=const{std::cell::Cell::new(0)};
+    static PREVIOUS:std::cell::Cell<(usize,usize)>=const{std::cell::Cell::new((0,0))};
+}
 
 pub const CLEAR: Color = Color {
     r: 0.004,
@@ -11,6 +20,17 @@ pub const CLEAR: Color = Color {
 };
 const ATLAS: &[u8] = include_bytes!("../../dist/font.r8");
 const TABLE: &[u8] = include_bytes!("../../dist/font.bin");
+pub fn displayable(text: &str) -> bool {
+    text.chars().all(|c| {
+        TABLE
+            .as_chunks::<5>()
+            .0
+            .binary_search_by_key(&(c as u32), |entry| {
+                u32::from_le_bytes(entry[..4].try_into().unwrap())
+            })
+            .is_ok()
+    })
+}
 const STRIDE: u32 = 48 * 32;
 const HEIGHT: u32 = ATLAS.len() as u32 / STRIDE;
 const MAX_VERTICES: usize = 131072;
@@ -46,7 +66,7 @@ impl Mesh {
         self.solid.extend([a, b, c, a, c, d]);
     }
     pub(crate) fn text(&mut self, origin: Vec3, em: f32, max_width: f32, color: u32, text: &str) {
-        let glyphs = text.chars().map(|c| {
+        let glyphs = text.chars().take(128).map(|c| {
             let entries = TABLE.as_chunks::<5>().0;
             // Table sorted by code point. ASCII is dense.
             let i = if c.is_ascii_graphic() || c == ' ' {
@@ -85,6 +105,8 @@ impl Mesh {
 }
 
 pub struct Renderer {
+    label_start: usize,
+    field: Option<compute::Field>,
     pipeline: RenderPipeline,
     eyes: [(Buffer, BindGroup); 2],
     first_upload: Option<Texture>,
@@ -92,6 +114,30 @@ pub struct Renderer {
     mesh: Mesh,
 }
 impl Renderer {
+    pub fn label_positions(&self) -> impl Iterator<Item = Vec3> + '_ {
+        self.mesh.solid[self.label_start..]
+            .iter()
+            .map(|v| Vec3::from_array(v.p))
+    }
+    pub fn budget() -> (usize, usize) {
+        PREVIOUS.get()
+    }
+    pub fn count_draw(&self) {
+        CURRENT.set(CURRENT.get() + 1);
+    }
+    pub fn has_field(&self) -> bool {
+        self.field.as_ref().is_some_and(compute::Field::active)
+    }
+    pub fn compute(&mut self, pass: &mut ComputePass<'_>) {
+        if let Some(field) = &mut self.field {
+            field.encode(pass);
+        }
+    }
+    pub fn draw_field(&self, pass: &mut RenderPass<'_>) {
+        if self.field.as_ref().is_some_and(|f| f.draw(pass)) {
+            self.count_draw();
+        }
+    }
     pub fn new(device: &Device, format: TextureFormat) -> Self {
         let shader = device.create_shader_module(include_wgsl!("lab.wgsl"));
         let pipeline = device.create_render_pipeline(&RenderPipelineDescriptor {
@@ -184,6 +230,8 @@ impl Renderer {
             mapped_at_creation: false,
         });
         Self {
+            label_start: 0,
+            field: compute::Field::new(device),
             pipeline,
             eyes,
             buffer,
@@ -192,6 +240,20 @@ impl Renderer {
         }
     }
     pub fn prepare(&mut self, queue: &Queue, scene: &Scene, matrices: [Mat4; 2]) {
+        let core = MAX_VERTICES * std::mem::size_of::<Vertex>() + ATLAS.len() + 128;
+        let extra = if let Some(field) = &mut self.field {
+            field.prepare(
+                queue,
+                scene
+                    .board
+                    .filter(|b| b.detail & 3 != 2)
+                    .and_then(|b| b.wave),
+            );
+            compute::BYTES
+        } else {
+            0
+        };
+        PREVIOUS.set((CURRENT.replace(0), core + extra));
         if let Some(texture) = self.first_upload.take() {
             queue.write_texture(
                 texture.as_image_copy(),
@@ -209,6 +271,7 @@ impl Renderer {
         let m = &mut self.mesh;
         m.solid.clear();
         m.build(scene);
+        self.label_start = m.solid.len();
         m.solid.append(&mut m.labels);
         assert!(m.solid.len() <= MAX_VERTICES);
         queue.write_buffer(&self.buffer, 0, cast_slice(&m.solid));
@@ -218,6 +281,8 @@ impl Renderer {
         pass.set_bind_group(0, &self.eyes[eye].1, &[]);
         pass.set_vertex_buffer(0, self.buffer.slice(..));
         pass.draw(0..self.mesh.solid.len() as u32, 0..1);
+        self.count_draw();
+        self.draw_field(pass);
     }
 }
 

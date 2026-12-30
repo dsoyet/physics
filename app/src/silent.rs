@@ -52,11 +52,30 @@ fn render_evidence() {
     });
     let mut capture = |lab: &Lab, name: &str| {
         let s = lab.scene();
+        if let Some(b) = s.board
+            && let Some(r) = lab.gallery.runs.get(&lab.gallery.index)
+        {
+            let v = |p: &Vec3| p.to_array();
+            let pts = b
+                .beads
+                .iter()
+                .map(|(p, r, c)| (v(p), r, c))
+                .collect::<Vec<_>>();
+            let lines = b
+                .lines
+                .iter()
+                .map(|(p, q, c)| (v(p), v(q), c))
+                .collect::<Vec<_>>();
+            fs::write(dir.join(format!("{name}.json")),serde_json::to_vec(&serde_json::json!({"id":lab.gallery.index,"readings":lab.gallery.frame.readings,"lines":lines,"points":pts,"tick":r.tick,"params":r.params})).unwrap()).unwrap();
+        }
         let vp = Mat4::perspective_rh(1.18, W as f32 / H as f32, 0.03, 60.);
         let matrices = [-0.032, 0.032]
             .map(|x| vp * Mat4::from_translation(Vec3::X * x) * lab.placement.matrix());
         renderer.prepare(&queue, &s, matrices);
         let mut encoder = device.create_command_encoder(&Default::default());
+        if renderer.has_field() {
+            renderer.compute(&mut encoder.begin_compute_pass(&Default::default()));
+        }
         {
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
                 color_attachments: &[Some(RenderPassColorAttachment {
@@ -135,10 +154,143 @@ fn render_evidence() {
         assert_eq!(lab.gallery.index, i);
         lab.rebuild();
         capture(&lab, &format!("{id}-initial"));
+        let initial = lab.gallery.frame.clone();
+        let elapsed = match id {
+            "MEC-02" | "MEC-04" => 7_500_000_000,
+            "MAT-04" => 2_000_000_000,
+            _ => 3_750_000_000,
+        };
         lab.gallery.playing = true;
-        assert!(lab.gallery.advance(3_750_000_000));
+        assert!(lab.gallery.advance(elapsed));
         lab.rebuild();
         capture(&lab, &format!("{id}-later"));
+        let f = &lab.gallery.frame;
+        if initial.readings == f.readings
+            || (initial.lines == f.lines && initial.balls == f.balls)
+            || id.starts_with("OPT")
+            || matches!(
+                id,
+                "MAT-01" | "REL-08" | "MEC-02" | "MEC-04" | "AST-06" | "REL-05"
+            )
+        {
+            let j = usize::from(matches!(id, "AST-06" | "REL-05"));
+            lab.panel(Panel::Parameter(j));
+            let d = &model::lab::lookup(i).unwrap().0.params[j];
+            for _ in 0..match id {
+                "MEC-02" => 2,
+                "AST-06" => 10,
+                _ => 1,
+            } {
+                lab.panel(Panel::Change(if j == 1 || d.default >= d.max {
+                    -1
+                } else {
+                    1
+                }));
+            }
+            lab.gallery.playing = true;
+            assert!(lab.gallery.advance(elapsed));
+            lab.rebuild();
+            capture(&lab, &format!("{id}-changed"));
+        }
         lab.panel(Panel::Menu);
     }
+}
+
+#[test]
+#[ignore = "Vulkan multiview support required"]
+fn stereo_layers() {
+    let instance = Instance::default();
+    let a = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
+    let mut desc = DeviceDescriptor::default();
+    desc.required_features = Features::MULTIVIEW;
+    desc.required_limits.max_multiview_view_count = 2;
+    let (d, q) = pollster::block_on(a.request_device(&desc)).unwrap();
+    let fmt = TextureFormat::Rgba8UnormSrgb;
+    let mut r = view::Renderer::new(&d, fmt);
+    let mut stereo = view::Stereo::new(&d, fmt, [512, 320]).unwrap();
+    let mut lab = Lab::new("dist/stereo".into(), false);
+    lab.rebuild();
+    let matrices = [-0.032, 0.032].map(|x| {
+        Mat4::perspective_rh(1.18, 1.6, 0.03, 60.)
+            * Mat4::from_translation(Vec3::X * x)
+            * lab.placement.matrix()
+    });
+    r.prepare(&q, &lab.scene(), matrices);
+    let mut e = d.create_command_encoder(&Default::default());
+    stereo.encode(&mut e, &q, &r, matrices, view::CLEAR);
+    let tex = |format| {
+        d.create_texture(&TextureDescriptor {
+            label: None,
+            size: Extent3d {
+                width: 512,
+                height: 320,
+                depth_or_array_layers: 1,
+            },
+            format,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        })
+    };
+    let t = tex(fmt);
+    let target = t.create_view(&Default::default());
+    let depth = tex(TextureFormat::Depth32Float).create_view(&Default::default());
+    let len = 512 * 320 * 4;
+    let buf = d.create_buffer(&BufferDescriptor {
+        label: None,
+        size: len * 2,
+        usage: BufferUsages::COPY_DST | BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    for i in 0..2 {
+        {
+            let mut pass = e.begin_render_pass(&RenderPassDescriptor {
+                color_attachments: &[Some(RenderPassColorAttachment {
+                    view: &target,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: Operations {
+                        load: LoadOp::Clear(view::CLEAR),
+                        store: StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
+                    view: &depth,
+                    depth_ops: Some(Operations {
+                        load: LoadOp::Clear(1.),
+                        store: StoreOp::Discard,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+            stereo.eye(&mut pass, i);
+        }
+        e.copy_texture_to_buffer(
+            t.as_image_copy(),
+            TexelCopyBufferInfo {
+                buffer: &buf,
+                layout: TexelCopyBufferLayout {
+                    offset: i as u64 * len,
+                    bytes_per_row: Some(2048),
+                    rows_per_image: None,
+                },
+            },
+            t.size(),
+        );
+    }
+    q.submit([e.finish()]);
+    buf.slice(..).map_async(MapMode::Read, |r| r.unwrap());
+    d.poll(PollType::wait_indefinitely()).unwrap();
+    let data = buf.slice(..).get_mapped_range().unwrap();
+    let (l, r) = data.split_at(len as usize);
+    assert!(
+        l != r
+            && [l, r]
+                .iter()
+                .all(|p| p.chunks(4).filter(|x| x[1] > 100).count() > 100)
+    );
 }

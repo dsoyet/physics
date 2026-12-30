@@ -556,7 +556,14 @@ impl Mesh {
         self.text(vec3(PANEL, -0.011, 0.), 0.053, 1.16, MUTED, &label);
         self.text(vec3(0.68, -0.122, 0.), 0.057, 0.53, AQUA, "十周期均值");
         self.text(vec3(1.303, -0.122, 0.), 0.083, 0.574, WHITE, &period(b));
-        if s.theory && b.prediction.is_finite() {
+        let display_g = |g: f64| {
+            if s.board.is_some_and(|b| b.hide_gravity) {
+                "?".into()
+            } else {
+                g.to_string()
+            }
+        };
+        if s.theory && b.prediction.is_finite() && !s.board.is_some_and(|b| b.hide_gravity) {
             self.text(vec3(0.615, -0.22, 0.), 0.054, 0.34, AMBER, "小角预测");
             let result = if let Some(t) = b.period {
                 format!("{:.4} s   差 {:+.4} s", b.prediction, t - b.prediction)
@@ -565,7 +572,7 @@ impl Mesh {
             };
             self.text(vec3(1.197, -0.22, 0.), 0.056, 0.78, AMBER, &result);
         } else {
-            let g = b.params.gravity_m_s2;
+            let g = display_g(b.params.gravity_m_s2);
             self.text(
                 vec3(PANEL, -0.22, 0.),
                 0.049,
@@ -629,7 +636,7 @@ impl Mesh {
                         "A    {:.2} m   {:.1}°   g={} m/s²   T  {}",
                         a.params.length_m,
                         a.params.angle_rad.to_degrees(),
-                        a.params.gravity_m_s2,
+                        display_g(a.params.gravity_m_s2),
                         period(a)
                     )
                 }
@@ -773,8 +780,45 @@ impl Mesh {
             self.button(s, t, label, on, COL - 0.024);
         }
     }
+    // Procedural, world-locked backing. Texels are vertex samples so low
+    // resolution changes neither the glyph atlas nor the instrument geometry.
+    fn backing(&mut self, detail: u8) {
+        let warm = detail & 4 != 0;
+        let n = match detail >> 4 {
+            0 => 1,
+            1 => 8,
+            _ => 24,
+        };
+        let point = |i: i32, j: i32| {
+            let u = i as f32 / n as f32;
+            let v = j as f32 / n as f32;
+            let edge = (u - 0.5).hypot(v - 0.5);
+            let grain = (u * 47. + 1.3 * (v * 11.).sin()).cos();
+            let tone = if n == 1 {
+                1.
+            } else {
+                1.16 - edge * 0.67 + 0.10 * grain
+            };
+            (
+                vec3(3.78 * u - 1.89, 2.96 * v - 1.48, -0.98),
+                shade(if warm { 0x291f25 } else { 0x102639 }, tone),
+            )
+        };
+        for i in 0..n {
+            for j in 0..n {
+                let (a, ca) = point(i, j);
+                let (b, cb) = point(i + 1, j);
+                let (c, cc) = point(i + 1, j + 1);
+                let (d, cd) = point(i, j + 1);
+                self.quad([a, b, c, d], [ca, cb, cc, cd]);
+            }
+        }
+    }
     pub(crate) fn build(&mut self, s: &Scene) {
         if let Some(board) = s.board {
+            if board.detail & 8 != 0 {
+                self.backing(board.detail);
+            }
             for &(a, b, c) in &board.lines {
                 let normal = (b - a)
                     .normalize_or_zero()
@@ -786,10 +830,37 @@ impl Mesh {
                 self.quad([a - normal, b - normal, b + normal, a + normal], [c; 4]);
             }
             for &(p, r, c) in &board.beads {
+                let level = board.detail & 3;
+                if level == 2 {
+                    // A tetrahedron is sufficient for sub-pixel field samples.
+                    let a = [
+                        vec3(1., 1., 1.),
+                        vec3(-1., -1., 1.),
+                        vec3(-1., 1., -1.),
+                        vec3(1., -1., -1.),
+                    ]
+                    .map(|d| p + d * (r / 3f32.sqrt()));
+                    for [i, j, k] in [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]] {
+                        self.triangle([a[i], a[j], a[k]], shade(c, 0.8 + 0.09 * j as f32));
+                    }
+                    continue;
+                }
                 // Faceted octahedra keep dense fields and paired traces bounded.
                 for i in 0..4 {
                     let a = [Vec3::X, Vec3::Z, -Vec3::X, -Vec3::Z, Vec3::X];
                     for sign in [-1., 1.] {
+                        if level == 1 && board.beads.len() <= 500 {
+                            // Subdivide each face on the sphere, retaining its
+                            // centre and radius exactly. Bound dense cloud cost.
+                            let [x, y, z] = [a[i], a[i + 1], sign * Vec3::Y];
+                            let [xy, yz, zx] = [x + y, y + z, z + x].map(Vec3::normalize);
+                            for tri in [[x, xy, zx], [xy, y, yz], [zx, yz, z], [xy, yz, zx]] {
+                                let normal = (tri[0] + tri[1] + tri[2]).normalize();
+                                let light = 0.82 + 0.29 * normal.dot(vec3(-0.48, 0.69, 0.54));
+                                self.triangle(tri.map(|v| p + r * v), shade(c, light));
+                            }
+                            continue;
+                        }
                         self.triangle(
                             [p + r * a[i], p + r * a[i + 1], p + sign * r * Vec3::Y],
                             shade(c, 0.69 + 0.16 * sign + 0.08 * i as f32),
@@ -815,7 +886,13 @@ impl Mesh {
                         b.width,
                         b.height,
                         0.018,
-                        if hover { b.color } else { 0x19364b },
+                        if hover {
+                            b.color
+                        } else if board.detail & 4 != 0 {
+                            0x51303b
+                        } else {
+                            0x19364b
+                        },
                     );
                     at.z += 0.004;
                 }

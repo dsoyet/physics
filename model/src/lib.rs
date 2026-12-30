@@ -1,10 +1,10 @@
 //! MEC-01. Metres, seconds, radians and joules for a 1 kg bob.
 //! The instrument reads the integrator. Neither the prediction nor the
 //! independent AGM reference in the CLI enters the event stream.
-mod record;
-pub mod lab;
 pub mod course;
+pub mod lab;
 pub mod mentor;
+mod record;
 pub mod sensors;
 
 use anyhow::{Result, bail, ensure};

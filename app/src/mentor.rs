@@ -20,6 +20,7 @@ pub(crate) struct Tutor {
     proposal: Proposal,
     scan: Option<Scan>,
     scan_live: bool,
+    scan_preview: bool,
     draft: Option<Draft>,
     cue: usize,
     page: usize,
@@ -54,13 +55,15 @@ impl Lab {
         if g.index == 0 {
             let t = self.exp.track();
             let events: Vec<usize> = if u.ten {
-                t.events
+                let picks: Vec<_> = t
+                    .events
                     .iter()
                     .enumerate()
                     .filter(|(_, x)| x.negative)
                     .take(11)
                     .map(|(j, _)| j)
-                    .collect()
+                    .collect();
+                if picks.len() == 11 { picks } else { vec![] }
             } else {
                 self.exp.selected.iter().flatten().copied().collect()
             };
@@ -77,6 +80,7 @@ impl Lab {
         self.mentor.draft = None;
         self.mentor.scan = None;
         self.mentor.scan_live = false;
+        self.mentor.scan_preview = false;
         #[cfg(feature = "enhanced")]
         {
             self.mentor.permit = false;
@@ -99,6 +103,7 @@ impl Lab {
             let s = Scan::new(r, (-30..=30).map(|j| j as f64 * 10.).collect(), 4096)?;
             u.scan = Some(s);
             u.scan_live = false;
+            u.scan_preview = true;
             Ok("预览。固定偏振和制备，扫描正负300 fs，每10 fs 一点，共61组，每组4096次。可中止并保留已完成点。".into())
         }
     }
@@ -106,7 +111,11 @@ impl Lab {
         let e = self.selected_evidence()?;
         ensure!(self.mentor.selection.as_ref() == Some(&e), "选区已改变");
         if self.gallery.index == 56 {
-            ensure!(self.mentor.scan.is_some(), "请先预览");
+            ensure!(
+                self.mentor.scan.is_some() && self.mentor.scan_preview,
+                "请先预览"
+            );
+            self.mentor.scan_preview = false;
             self.mentor.scan_live = true;
             return Ok("正在逐点采集，关闭此页仍可操作".into());
         }
@@ -154,6 +163,10 @@ impl Lab {
         #[cfg(feature = "enhanced")]
         if code != 11 && code != 12 {
             self.mentor.permit = false;
+        }
+        if code != 6 && code != 12 {
+            self.mentor.proposal.reject();
+            self.mentor.scan_preview = false;
         }
         let i = self.gallery.index;
         if code == 0 {
@@ -211,6 +224,7 @@ impl Lab {
             7 => {
                 self.mentor.proposal.reject();
                 self.mentor.scan_live = false;
+                self.mentor.scan_preview = false;
                 #[cfg(feature = "enhanced")]
                 {
                     self.mentor.job = None;
@@ -265,8 +279,13 @@ impl Lab {
                     "已有推理，点取消可撤销".into()
                 } else if !self.mentor.permit {
                     self.mentor.permit = true;
+                    let q = self
+                        .mentor
+                        .speech_question
+                        .as_deref()
+                        .unwrap_or(&e.question);
                     format!(
-                        "本机 Ollama / {}，限180词元和20秒。发送题目、模型版本、适用条件、公开参数、所选{}个模拟读数及单位和时刻。再点一次授权。",
+                        "本机 Ollama / {}，限180词元和20秒。发送题目、模型版本、适用条件、公开参数、所选{}个模拟读数及单位和时刻。提问内容为「{q}」。再点一次授权。",
                         provider(),
                         e.samples.len()
                     )
@@ -296,9 +315,15 @@ impl Lab {
             #[cfg(feature = "enhanced")]
             16 => {
                 if let Some(q) = self.mentor.dictation.take() {
-                    let reply = if q.contains("翻倍") && i == 0 {
-                        self.mentor_preview().unwrap_or_else(|err| err.to_string())
-                    } else if q.contains("扫描") && i == 56 {
+                    if !view::displayable(&q) {
+                        self.mentor.speech_question = None;
+                        self.mentor.permit = false;
+                        self.mentor.text =
+                            "转写包含无法显示的字符，已取消。请重试或选用本地问题。".into();
+                        return;
+                    }
+                    let reply = if (q.contains("翻倍") && i == 0) || (q.contains("扫描") && i == 56)
+                    {
                         self.mentor_preview().unwrap_or_else(|err| err.to_string())
                     } else {
                         e.hint(1)
@@ -380,6 +405,8 @@ impl Lab {
             return;
         }
         b.replace = true;
+        b.wave = None;
+        b.demo_tick = None;
         b.lines.clear();
         b.tiles.clear();
         b.beads.clear();
@@ -504,4 +531,41 @@ impl Lab {
 #[cfg(feature = "enhanced")]
 fn provider() -> &'static str {
     option_env!("PHYSICS_LOCAL_MODEL").unwrap_or("qwen2.5:1.5b")
+}
+
+#[cfg(all(test, not(feature = "scripted")))]
+#[test]
+fn mentor_preview_cancel_switch() {
+    let root =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/mentor-synthetic");
+    let mut lab = Lab::new(root, false);
+    lab.release();
+    lab.operate(protocol::Target::Gate);
+    lab.exp.b.as_mut().unwrap().advance(3 * 240);
+    lab.operate(protocol::Target::Mark(0));
+    lab.operate(protocol::Target::Mark(1));
+    let parent = lab.exp.track().now.run_id;
+    lab.panel(Panel::Mentor(0));
+    assert!(lab.mentor.text.contains("方向相反"));
+    for code in [5, 7, 6] {
+        lab.panel(Panel::Mentor(code));
+    }
+    assert_eq!(lab.exp.track().now.run_id, parent);
+    for code in [5, 6] {
+        lab.panel(Panel::Mentor(code));
+    }
+    assert_eq!(lab.exp.track().params.gravity_m_s2, 2.4525);
+    assert_eq!(lab.exp.a.as_ref().unwrap().track(None).now.run_id, parent);
+    lab.panel(Panel::Open(56));
+    for code in [0, 5, 6] {
+        lab.panel(Panel::Mentor(code));
+    }
+    lab.mentor_poll();
+    lab.panel(Panel::Mentor(7));
+    lab.panel(Panel::Mentor(6));
+    lab.mentor_poll();
+    let s = lab.mentor.scan.as_ref().unwrap();
+    assert_eq!(s.results.iter().flatten().count(), 1);
+    lab.panel(Panel::Open(8));
+    assert!(lab.mentor.selection.is_none());
 }

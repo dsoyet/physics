@@ -27,10 +27,12 @@ pub(crate) struct Gallery {
     page: usize,
     query: String,
     pub playing: bool,
+    pub repeat: bool,
+    cycles: u64,
     slow: bool,
     reduced: bool,
     palette: bool,
-    dark:bool,
+    dark: bool,
     spin: f32,
     pub cursor: Option<u64>,
     accumulator: u64,
@@ -247,8 +249,13 @@ impl Gallery {
             return true;
         }
         let old = r.tick;
-        r.tick = (old + delta).min(end);
-        if r.tick == end {
+        if self.repeat && old == end {
+            self.cycles += 1;
+            r.tick = delta.min(end);
+        } else {
+            r.tick = (old + delta).min(end);
+        }
+        if r.tick == end && !self.repeat {
             self.playing = false
         }
         if !self.refresh() {
@@ -290,6 +297,8 @@ impl Gallery {
             }
             self.runs.insert(i, r);
         }
+        self.repeat = false;
+        self.cycles = 0;
         self.domain = i / 8;
         self.index = i;
         self.cursor = None;
@@ -311,6 +320,23 @@ impl Gallery {
         let r = &self.runs[&i];
         let tick = self.cursor.unwrap_or(r.tick);
         let a = self.comparisons.get(&i);
+        if i == 8 {
+            b.wave = Some((
+                r.run_id,
+                tick,
+                [
+                    r.params[0] as f32,
+                    r.params[1] as f32,
+                    r.params[2] as f32,
+                    r.params[5] as f32,
+                    s.time(tick) as f32,
+                    self.spin,
+                ],
+            ));
+        }
+        if self.playing && self.repeat {
+            b.demo_tick = Some((i, self.cycles * s.ticks() + tick))
+        }
         let time = fmt(s.time(tick));
         let unit = if s.trials { "次" } else { "s" };
         let status = if self.cursor.is_some() {
@@ -602,13 +628,62 @@ impl Lab {
                 tile(&mut b, -1.15, 0.12, 0.4, "T²(s²) / L(m)", None, BLUE);
             }
         }
-        if g.menu{
-            for (j,(k,title,active)) in [(Haptics,"触觉",self.haptics),(Theme,"深色",g.dark),(Hands,"裸手",self.hands_enabled),(Background,"透视",self.background)].into_iter().enumerate(){
-                if j>=2&&!cfg!(feature="enhanced"){continue}
-                tile(&mut b,-1.36+j as f32*0.46,-1.01,0.43,format!("{title} {}",if active{"开"}else{"关"}),Some(k),if active{GOLD}else{BLUE});
+        if g.menu {
+            for (j, (k, title, active)) in [
+                (Haptics, "触觉", self.haptics),
+                (Theme, "深色", g.dark),
+                (Hands, "裸手", self.hands_enabled),
+                (Background, "透视", self.background),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                if j >= 2 && !cfg!(feature = "enhanced") {
+                    continue;
+                }
+                tile(
+                    &mut b,
+                    -1.36 + j as f32 * 0.46,
+                    -1.01,
+                    0.43,
+                    format!("{title} {}", if active { "开" } else { "关" }),
+                    Some(k),
+                    if active { GOLD } else { BLUE },
+                );
             }
         }
-        if g.dark{for t in &mut b.tiles{if t.color==WHITE{t.color=0xb6c8eb}}}
+        if g.dark {
+            for t in &mut b.tiles {
+                if t.color == WHITE {
+                    t.color = 0xb6c8eb
+                }
+            }
+        }
+        if g.menu {
+            tile(
+                &mut b,
+                -1.04,
+                1.15,
+                0.95,
+                if self.stereo {
+                    "请求多视图"
+                } else {
+                    "逐眼绘制"
+                },
+                Some(Stereo),
+                BLUE,
+            );
+            tile(
+                &mut b,
+                -0.14,
+                1.15,
+                0.73,
+                format!("固定中心 {}", self.focus),
+                Some(Focus),
+                GOLD,
+            );
+        }
+        self.theme_tiles(&mut b);
         self.mentor_tiles(&mut b);
         self.course_tiles(&mut b);
         self.board = b;
@@ -618,16 +693,32 @@ impl Lab {
         let id = self.next_id;
         let g = &mut self.gallery;
         let i = g.index;
+        if !matches!(k, Open(_)) {
+            g.repeat = false;
+        }
         self.deadline = 0;
         match k {
-            Course(code)=>self.course_action(code),
-            Mentor(code)=>self.mentor_action(code),
-            Hands=>self.hands_enabled=!self.hands_enabled,
-            Background=>self.background=!self.background,
-            Haptics=>self.haptics=!self.haptics,
-            Theme=>g.dark=!g.dark,
+            Stereo => {
+                self.stereo = !self.stereo;
+                self.focus = 0;
+            }
+            Focus => {
+                self.focus = (self.focus + 1) % 3;
+                self.stereo = false;
+            }
+            Quality(code) => self.theme_action(code),
+            Course(code) => {
+                self.mentor = Default::default();
+                self.course_action(code)
+            }
+            Mentor(code) => self.mentor_action(code),
+            Hands => self.hands_enabled = !self.hands_enabled,
+            Background => self.background = !self.background,
+            Haptics => self.haptics = !self.haptics,
+            Theme => g.dark = !g.dark,
             Menu => {
-                self.mentor=Default::default();
+                g.repeat = false;
+                self.mentor = Default::default();
                 g.playing = false;
                 g.menu = true;
                 g.domain = i / 8;
@@ -656,7 +747,7 @@ impl Lab {
             Page => g.page += 1,
             Domain(d) => g.domain = d,
             Open(_) | OpenLesson | Next => {
-                self.mentor=Default::default();
+                self.mentor = Default::default();
                 let to = match k {
                     Open(t) => t,
                     OpenLesson => 8,
@@ -786,7 +877,11 @@ impl Lab {
                         g.cursor = None;
                         g.accumulator = 0;
                         g.comparisons.entry(i).or_insert_with(|| r.clone());
-                        *r = r.branch(id, tick, 0, r.params[0]).unwrap();
+                        let Ok(next) = r.branch(id, tick, 0, r.params[0]) else {
+                            self.say("缺少初态，无法复位");
+                            return;
+                        };
+                        *r = next;
                     }
                     Sample => {
                         if g.cursor.is_some() {
@@ -830,6 +925,10 @@ impl Lab {
                         g.slow = g.reduced;
                     }
                     Guess(v) => {
+                        if g.cursor.is_some() || r.predictions.len() >= 128 {
+                            self.say("回看只读或记录已满");
+                            return;
+                        }
                         r.predictions.push((tick, v));
                         self.say("已记录首个通道的预测或修订");
                         return;

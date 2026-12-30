@@ -86,6 +86,7 @@ mod tests {
     fn ast_05() {
         let star = |t, a| solve(5, &[t, a, 1.], 1., 0);
         let a = star(4000., SOLAR_R);
+        assert!((r(&a,"峰波长")*4000.-2.897771955e-3).abs()<1e-9);
         let b = star(8000., SOLAR_R / 4.);
         near(r(&a, "光度"), r(&b, "光度"));
         near(r(&a, "峰波长") / r(&b, "峰波长"), 2.);
@@ -454,7 +455,7 @@ fn blackbody(f: &mut Frame, temp: f64, t: f64, exposure: f64) {
     for _ in 0..100 {
         let a = (2. * lo + hi) / 3.;
         let b = (lo + 2. * hi) / 3.;
-        if intensity(a) > intensity(b) {
+        if intensity(a) < intensity(b) {
             lo = a
         } else {
             hi = b

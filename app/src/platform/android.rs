@@ -10,14 +10,14 @@ use xr_runtime::{AndroidApp, Application, Frame, Gpu, TrackedController, openxr 
 // android_main and Application::new run on the same NativeActivity thread.
 // Each activity gets its own launch options, including after a normal exit.
 thread_local! {
-    static START: RefCell<Option<(PathBuf, bool)>> = const { RefCell::new(None) };
+    static START: RefCell<Option<(PathBuf, Option<usize>)>> = const { RefCell::new(None) };
 }
 
-fn example(app: &AndroidApp) -> jni::errors::Result<bool> {
+fn example(app: &AndroidApp) -> jni::errors::Result<Option<usize>> {
     // The activity and VM outlive this call. Only borrow the JNI reference.
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) };
     let raw = app.activity_as_ptr().cast();
-    vm.attach_current_thread(|env| -> jni::errors::Result<bool> {
+    vm.attach_current_thread(|env| {
         let activity = unsafe { env.as_cast_raw::<JObject>(&raw)? };
         let intent = env
             .call_method(
@@ -28,13 +28,27 @@ fn example(app: &AndroidApp) -> jni::errors::Result<bool> {
             )?
             .l()?;
         let key = env.new_string("example")?;
-        env.call_method(
-            &intent,
-            jni_str!("getBooleanExtra"),
-            jni_sig!("(Ljava/lang/String;Z)Z"),
-            &[JValue::Object(&key), JValue::Bool(jni::sys::JNI_FALSE)],
-        )?
-        .z()
+        let on = env
+            .call_method(
+                &intent,
+                jni_str!("getBooleanExtra"),
+                jni_sig!("(Ljava/lang/String;Z)Z"),
+                &[JValue::Object(&key), JValue::Bool(jni::sys::JNI_FALSE)],
+            )?
+            .z()?;
+        if !on {
+            return Ok(None);
+        }
+        let name = env.new_string("station")?;
+        let id = env
+            .call_method(
+                &intent,
+                jni_str!("getIntExtra"),
+                jni_sig!("(Ljava/lang/String;I)I"),
+                &[JValue::Object(&name), JValue::Int(0)],
+            )?
+            .i()? as usize;
+        Ok((id < 96).then_some(id))
     })
 }
 
@@ -48,7 +62,7 @@ fn background(app: AndroidApp) -> jni::errors::Result<bool> {
     // As in example(), use this NativeActivity's reference only.
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) };
     let raw = app.activity_as_ptr().cast();
-    vm.attach_current_thread(|env| -> jni::errors::Result<bool> {
+    vm.attach_current_thread(|env| {
         let activity = unsafe { env.as_cast_raw::<JObject>(&raw)? };
         env.call_method(
             activity,
@@ -62,7 +76,8 @@ fn background(app: AndroidApp) -> jni::errors::Result<bool> {
 
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
-    #[cfg(feature="enhanced")] crate::speech::init(app.clone());
+    #[cfg(feature = "enhanced")]
+    crate::speech::init(app.clone());
     android_logger::init_once(
         android_logger::Config::default()
             .with_tag("Physics")
@@ -76,8 +91,12 @@ fn android_main(app: AndroidApp) {
         error!("App storage unavailable");
         return;
     };
-    let demo = !cfg!(feature = "scripted") && example(&app).unwrap_or(false);
-    info!("XR launch example={demo}");
+    let demo = if cfg!(feature = "scripted") {
+        None
+    } else {
+        example(&app).unwrap_or_default()
+    };
+    info!("XR launch example={demo:?}");
     START.set(Some((dir, demo)));
     #[cfg(feature = "scripted")]
     BACKGROUND.set(Some(app.clone()));
@@ -117,9 +136,13 @@ fn hand(t: TrackedController) -> Hand {
 
 struct LabView {
     lab: Lab,
+    stereo: Option<view::Stereo>,
+    fovea: crate::foveation::Focus,
     renderer: view::Renderer,
     depth: [wgpu::TextureView; 2],
+    bare: [bool; 2],
     first: bool,
+    pending: Option<usize>,
     measure: Option<Measurement>,
     exit: bool,
     #[cfg(feature = "scripted")]
@@ -128,13 +151,20 @@ struct LabView {
 
 impl Application for LabView {
     const TOUCH_PAIR: bool = true;
-    const HAND_TRACKING:bool=cfg!(feature="enhanced");
-    const PASSTHROUGH:bool=cfg!(feature="enhanced");
+    fn hands_active(&self) -> bool {
+        self.lab.hands_enabled
+    }
+    const HAND_TRACKING: bool = cfg!(feature = "enhanced");
+    const PASSTHROUGH: bool = cfg!(feature = "enhanced");
     const DISPLAY_STATS: bool = true;
 
     fn new(gpu: &Gpu<'_>) -> Self {
         let (dir, demo) = START.take().expect("NativeActivity launch");
         let [width, height] = gpu.extent;
+        info!(
+            "XR eye size={width}x{height} stereo_limit={}",
+            gpu.device.limits().max_multiview_view_count
+        );
         let depth = std::array::from_fn(|_| {
             gpu.device
                 .create_texture(&wgpu::TextureDescriptor {
@@ -155,11 +185,15 @@ impl Application for LabView {
                 .create_view(&Default::default())
         });
         Self {
-            measure: demo.then(|| Measurement::new(dir.join("frames.csv"))),
-            lab: Lab::new(dir, demo),
+            measure: demo.map(|_| Measurement::new(dir.join("frames.csv"))),
+            lab: Lab::new(dir, demo == Some(0)),
+            stereo: None,
+            fovea: Default::default(),
             renderer: view::Renderer::new(gpu.device, gpu.format),
             depth,
+            bare: [false; 2],
             first: true,
+            pending: demo.filter(|&i| i > 0),
             exit: false,
             #[cfg(feature = "scripted")]
             run_background: false,
@@ -169,18 +203,52 @@ impl Application for LabView {
     fn render(&mut self, mut frame: Frame<'_>) {
         let eyes = frame.views.map(|v| pose(v.pose));
         let time_ns = frame.predicted_display_time.as_nanos();
-        let mut hands=frame.touch.map(hand);
-        if self.lab.hands_enabled{
-            for (i,h) in hands.iter_mut().enumerate(){
-                if h.aim.is_some()||h.grip.is_some(){continue}
-                let Some(j)=frame.hands[i].filter(|s|!s.system_gesture)else{continue};
-                let Some([index,middle,_,little])=j.pinch else{continue};
-                let tip=j.joints[xr::HandJoint::INDEX_TIP];
-                let flags=xr::SpaceLocationFlags::POSITION_TRACKED|xr::SpaceLocationFlags::POSITION_VALID;
-                if tip.location_flags.contains(flags){h.grip=Some(pose(tip.pose).w_axis.truncate());}
-                h.aim=j.aim.map(pose).filter(|m|m.is_finite()).map(|m|(m.w_axis.truncate(),-m.z_axis.truncate()));
-                h.trigger=index;h.squeeze=middle;h.secondary=little>0.7;
+        let mut hands = frame.touch.map(hand);
+        let mut bare = [false; 2];
+        if self.lab.hands_enabled {
+            for (i, h) in hands.iter_mut().enumerate() {
+                if h.aim.is_some() || h.grip.is_some() {
+                    continue;
+                }
+                let Some(j) = frame.hands[i].filter(|s| !s.system_gesture) else {
+                    continue;
+                };
+                let Some([index, middle, _, little]) = j.pinch else {
+                    continue;
+                };
+                let tip = j.joints[xr::HandJoint::INDEX_TIP];
+                let flags = xr::SpaceLocationFlags::POSITION_TRACKED
+                    | xr::SpaceLocationFlags::POSITION_VALID;
+                bare[i] = true;
+                let pos = tip.pose.position;
+                let p = Vec3::new(pos.x, pos.y, pos.z);
+                if tip.location_flags.contains(flags) && p.is_finite() {
+                    h.grip = Some(p);
+                }
+                h.aim = j
+                    .aim
+                    .map(pose)
+                    .filter(|m| m.is_finite())
+                    .map(|m| (m.w_axis.truncate(), -m.z_axis.truncate()));
+                h.trigger = index;
+                h.squeeze = middle;
+                h.secondary = little > 0.7;
             }
+        }
+        for i in 0..2 {
+            if self.bare[i] != bare[i] {
+                hands[i] = Hand::default();
+            }
+        }
+        self.bare = bare;
+        if frame.focused
+            && !frame.interrupted
+            && !frame.recenter
+            && let Some(i) = self.pending.take()
+        {
+            self.lab.panel(protocol::Panel::Open(i));
+            self.lab.gallery.playing = true;
+            self.lab.gallery.repeat = true;
         }
         let output = self.lab.frame(Input {
             hands,
@@ -191,7 +259,7 @@ impl Application for LabView {
             time_ns,
         });
         self.exit = output.exit;
-        *frame.detent=output.pulse;
+        *frame.detent = output.pulse;
         frame.set_passthrough(output.background);
         #[cfg(feature = "scripted")]
         {
@@ -207,9 +275,48 @@ impl Application for LabView {
         });
         self.renderer
             .prepare(frame.gpu.queue, &output.scene, matrices);
-        for (i, depth) in self.depth.iter().enumerate() {
-            let mut pass = frame.eye_pass(i, if output.background{wgpu::Color::TRANSPARENT}else{view::CLEAR}, Some(depth));
-            self.renderer.draw(&mut pass, i);
+        let device = frame.gpu.device;
+        let queue = frame.gpu.queue;
+        let format = frame.gpu.format;
+        let extent = frame.gpu.extent;
+        let clear = if output.background {
+            wgpu::Color::TRANSPARENT
+        } else {
+            view::CLEAR
+        };
+        if output.stereo && self.stereo.is_none() {
+            self.stereo = view::Stereo::new(device, format, extent);
+        } else if !output.stereo {
+            self.stereo = None;
+        }
+        if let Some(pair) = self.stereo.as_mut() {
+            pair.encode(frame.compute(), queue, &self.renderer, matrices, clear);
+            for (i, depth) in self.depth.iter().enumerate() {
+                pair.eye(&mut frame.eye_pass(i, clear, Some(depth)), i);
+            }
+        } else {
+            if self.renderer.has_field() {
+                self.renderer
+                    .compute(&mut frame.compute().begin_compute_pass(&Default::default()));
+            }
+            for (i, depth) in self.depth.iter().enumerate() {
+                let enabled = self.fovea.prepare(
+                    frame.compute(),
+                    &self.renderer,
+                    i,
+                    matrices[i],
+                    clear,
+                    device,
+                    format,
+                    extent,
+                    output.focus,
+                );
+                let mut pass = frame.eye_pass(i, clear, Some(depth));
+                if enabled {
+                    self.fovea.periphery(&mut pass);
+                }
+                self.renderer.draw(&mut pass, i);
+            }
         }
         if let Some(m) = &mut self.measure {
             m.observe(&frame, &output.scene);
