@@ -2,7 +2,9 @@
 
 [首页](../README.md) · [产品边界](../SPEC.md) · [六组重点分镜](experiments/README.md) · [路线](roadmap.md)
 
-每个入口都包含可改变的量、同步动画、AI 追问、物理判据及模型限制。96 项全部属于 FULL。按下方领域编号查原始要求，再看[逐项任务与独立核验](planning/coverage.md)和[能力表](planning/capabilities.md)。以下探索路线只用于导航。
+普通冷启动先显示本目录。首屏 12 个领域，所选领域列出八张题卡。课程与下方探索路线是可选入口。查阅[逐题装置、操作与必看画面](planning/visual-cases.md)，每一项均须达到首版单摆质量。
+
+本页是交付要求。每个入口都须包含可改变的量、同步动画、AI 追问、物理判据及模型限制。96 项全部属于 FULL。按下方领域编号查原始要求，再看[逐项任务与独立核验](planning/coverage.md)和[能力表](planning/capabilities.md)。以下探索路线只用于导航。
 
 ## 选一条探索路线
 
