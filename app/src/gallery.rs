@@ -944,3 +944,7 @@ impl Lab {
         }
     }
 }
+
+#[cfg(all(test, not(feature = "scripted")))]
+#[path = "paths.rs"]
+mod paths;

@@ -32,3 +32,9 @@ tasks:
   course: cargo run --locked -p model --example course -- {{.CLI_ARGS}}
   sensors: cargo run --locked -p model --example sensors -- {{.CLI_ARGS}}
   dataset: cargo run --locked -p model --example dataset -- {{.CLI_ARGS}}
+  paths:
+    cmds:
+      - cargo test -p app --lib --locked evidence_paths -- --ignored
+      - uv run --no-project python tools/paths.py
+  bench: uv run tools/bench.py {{.CLI_ARGS}}
+  cosmos: uv run --no-project python tools/cosmos.py {{.CLI_ARGS}}
