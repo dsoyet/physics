@@ -134,14 +134,8 @@ impl Station {
         );
         Ok(json!({"id":"MEC-01","runs":results,"counter":msg,"repair":s.message}))
     }
-    fn drag(&mut self, id: &str, j: usize, delta: f32, cancel: bool) -> Result<String> {
-        let mut h = self.aim(P(Handle(j)))?;
-        if id == "QO-08" {
-            // At normal incidence the Z basis physically occludes the centre.
-            let (o, d) = h.aim.unwrap();
-            let offset = Vec3::X * 0.21;
-            h.aim = Some((o + offset, (d * 0.62 - offset).normalize()));
-        }
+    fn drag(&mut self, _id: &str, j: usize, delta: f32, cancel: bool) -> Result<String> {
+        let h = self.aim(P(Handle(j)))?;
         let dx = self.rest().bench.transform_vector3(Vec3::X * delta);
         let (o, d) = h.aim.unwrap();
         let end = Hand {
@@ -183,7 +177,6 @@ impl Station {
         path: &Path,
         variant: Option<(usize, i32)>,
     ) -> Result<Value> {
-        self.tap(P(Menu))?;
         self.tap(P(Domain(i / 8)))?;
         self.tap(P(Open(i)))?;
         let file: Value = serde_json::from_slice(&fs::read(format!("dist/paths/{id}.json"))?)?;
@@ -321,6 +314,7 @@ fn main() -> Result<()> {
         };
         rig.rest();
         let res = if i == 0 {
+            rig.tap(P(Open(0)))?;
             rig.gates()
         } else {
             rig.compare(i, id, &path, None)

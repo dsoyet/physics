@@ -18,7 +18,7 @@ def require(condition, reason):
 
 def host_evidence(out):
     """Permit a documentation-only commit after the host rehearsal."""
-    data = Path("dist/tour/audit.json").read_bytes()
+    data = (Path(os.environ.get("PHYSICS_TOUR_DIR","dist/tour"))/"audit.json").read_bytes()
     entries = json.loads(data)
     host = entries[0]["revision"]
     build, apk = (out / "build.txt").read_text("utf8").split()
@@ -74,7 +74,7 @@ def projections(log, out, ids=labs):
     require(tutor == [(*row, "true") for row in expected_charts], "tutor sample linkage or absent reference")
     require("TOUR failure" not in log and "DEV01_SCRIPT failure" not in log, "input failure")
     for a,b in zip(rows[::2],rows[1::2]):
-        require(a[2:4]==("2","0") and b[2:4]==("6","1") and a[1]!=b[1] and a[4]!=b[4]
+        require(a[2:4]==("2","0") and b[2]=="6" and int(b[3])>1 and a[1]!=b[1] and a[4]!=b[4]
                 and (a[5],b[5])==("0","1") and min(int(a[7]),int(b[7]))>0, a[0])
     if "MEC-01" in ids:
         require("DEV01_SCRIPT paused" in log and "period id=" in log, "pendulum")
@@ -166,7 +166,7 @@ def validate(entries,expected,revision):
         r=d["recipe"]
         require(i==r["experiment"] and a["params"][0]!=b["params"][0] and
                 a["params"][1:]==b["params"][1:] and b["params"]==r["params"] and
-                b["tick"]==r["tick"]==1 and b["readings"]==r["samples"][0]["readings"] and
+                b["tick"]==r["tick"]==max(1,r["clock"][1]//4) and b["readings"]==r["samples"][0]["readings"] and
                 all(math.isfinite(v) and u for _,v,u in b["readings"]), i)
     require(seen==set(expected),"coverage")
 
@@ -177,7 +177,8 @@ def main():
     ids=os.environ.get("PHYSICS_IDS","").split(",") if os.environ.get("PHYSICS_IDS") else labs
     require(len(set(ids))==len(ids) and set(ids)<=set(labs),"requested IDs")
     revision=subprocess.check_output(["git","rev-parse","HEAD"],timeout=10,text=True).strip()
-    directory=Path("dist/tour")
+    directory=Path(os.environ.get("PHYSICS_TOUR_DIR","dist/tour")).resolve()
+    os.environ["PHYSICS_TOUR_DIR"]=str(directory)
     directory.mkdir(exist_ok=True,parents=True)
     for i in ids:
         (directory/f"{i}.json").unlink(missing_ok=True)
@@ -190,7 +191,7 @@ def main():
     validate(entries,ids,revision)
     if ids==labs:
         broken=copy.deepcopy(entries)
-        broken[1]["states"][1]["readings"][0][1]+=1
+        broken[1]["states"][1]["readings"][0][1]+=1+abs(broken[1]["states"][1]["readings"][0][1])
         for bad in (entries[1:],entries+[entries[0]],broken,[dict(entries[0],revision="obsolete")]+entries[1:]):
             try:
                 validate(bad,ids,revision)

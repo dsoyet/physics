@@ -244,7 +244,7 @@ fn energy_labels_and_bars_follow_cursor_without_mutating_samples() {
             lab.board
                 .tiles
                 .iter()
-                .any(|t| t.text == format!("动能 {ke:.5} J  /  势能 {pe:.5} J"))
+                .any(|t| t.text == format!("左 动能 {ke:.5} J  /  右 势能 {pe:.5} J"))
         );
         for (value, color) in [(ke, MINT), (pe, GOLD)] {
             let &(a, b, _) = lab.board.lines.iter().find(|e| e.2 == color).unwrap();

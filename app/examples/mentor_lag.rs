@@ -182,6 +182,7 @@ impl Desk {
     fn first(&mut self, peer: &Peer) -> Result<Value> {
         use Target::*;
         self.rest();
+        self.key(Open(0))?;
         self.trigger(Ball)?;
         self.trigger(Gate)?;
         self.duration(2_000_000_000);

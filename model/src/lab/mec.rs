@@ -261,7 +261,7 @@ fn ramp(f: &mut Frame, angle: f64, swap: bool, t: f64) {
     f.note = if lanes.iter().any(|w| w.arrival.is_some()) {
         "模拟光门 · 到站定格，速度和动能保留触发瞬时值。看转角验证是否停转"
     } else {
-        "同高同质量，半径 0.18 m · 接触速度为平动与轮缘速度之差"
+        "每格 0.1 m，半径 0.18 m · 红点指示接触，青色平动与金色轮缘速度相消"
     };
 }
 fn collision(f: &mut Frame, p: &[f64], t: f64) {

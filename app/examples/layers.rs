@@ -223,7 +223,6 @@ fn main() -> Result<()> {
             now: 1_000_000,
         };
         station.rest();
-        station.tap(P(Menu))?;
         if id == "AST-01" {
             station.binary(&path)?
         } else {

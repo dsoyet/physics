@@ -2,6 +2,8 @@
 mod electromagnetism;
 #[path = "mechanics.rs"]
 mod mechanics;
+#[path = "optics.rs"]
+mod optics;
 #[path = "plot.rs"]
 mod plot;
 #[path = "quantum_optics.rs"]
@@ -32,6 +34,7 @@ const DOMAINS: [&str; 12] = [
 
 #[derive(Default)]
 pub(crate) struct Gallery {
+    histograms: [Option<Recipe>; 3],
     pub index: usize,
     domain: usize,
     pub menu: bool,
@@ -154,12 +157,24 @@ impl Gallery {
         tile(
             b,
             0.,
-            0.98,
+            1.04,
             3.0,
             "实验目录  ·  12 个领域  ·  96 个实验",
             None,
             WHITE,
         );
+        b.tiles.last_mut().unwrap().height = 0.16;
+        if !self.search {
+            tile(
+                b,
+                0.,
+                0.39,
+                2.0,
+                format!("{}  /  8 个实验", DOMAINS[self.domain]),
+                None,
+                MINT,
+            );
+        }
         let found = self.matches();
         if self.search {
             let keys = self.keys();
@@ -450,7 +465,8 @@ impl Gallery {
                 c
             }
         };
-        if !waves::draw(self, b)
+        if !optics::draw(self, b)
+            && !waves::draw(self, b)
             && !mechanics::draw(self, b)
             && !electromagnetism::draw(self, b)
             && !quantum_optics::draw(self, b)
@@ -589,7 +605,14 @@ impl Gallery {
                 },
             ),
             (Rotate, "旋转"),
-            (Previous, "上一项"),
+            (
+                Previous,
+                if self.lesson {
+                    "上一站"
+                } else {
+                    "上一项"
+                },
+            ),
         ];
         for (j, (k, label)) in buttons.into_iter().enumerate() {
             tile(
@@ -711,7 +734,7 @@ impl Lab {
                     0.98,
                     1.11,
                     1.25,
-                    format!("动能 {ke:.5} J  /  势能 {pe:.5} J"),
+                    format!("左 动能 {ke:.5} J  /  右 势能 {pe:.5} J"),
                     None,
                     MINT,
                 );
@@ -766,10 +789,11 @@ impl Lab {
                 }
             }
         }
-        if g.menu {
+        self.theme_tiles(&mut b);
+        if g.menu && b.tiles.iter().any(|t| t.action == Some(Quality(6))) {
             tile(
                 &mut b,
-                -1.04,
+                -0.54,
                 1.15,
                 0.95,
                 if self.stereo {
@@ -782,7 +806,7 @@ impl Lab {
             );
             tile(
                 &mut b,
-                -0.14,
+                0.54,
                 1.15,
                 0.73,
                 format!("固定中心 {}", self.focus),
@@ -791,9 +815,9 @@ impl Lab {
             );
         }
         if !g.menu && g.index > 0 {
+            tile(&mut b, 1.10, 1.12, 0.86, "快进 1/4 程", Some(Skip), BLUE);
             tile(&mut b, 0., 1.12, 1.12, "测量图与对照", Some(Chart(0)), GOLD);
         }
-        self.theme_tiles(&mut b);
         self.mentor_tiles(&mut b);
         if g.graph.is_some() && !g.menu {
             g.plot(&mut b);
@@ -861,6 +885,9 @@ impl Lab {
             g.repeat = false;
         }
         self.deadline = 0;
+        if i == 48 && matches!(k, Change(_) | Compare) {
+            optics::remember(g);
+        }
         match k {
             Stereo => {
                 self.stereo = !self.stereo;
@@ -1038,7 +1065,10 @@ impl Lab {
                             Ok(mut next) => {
                                 // Detector resolution is a view of the same event prefix.
                                 // Never copy measured values under the new readout mode.
-                                if r.experiment == "QO-01" && j == 2 {
+                                if matches!(
+                                    (r.experiment.as_str(), j),
+                                    ("QO-01", 2) | ("QO-08" | "QO-02", 1) | ("QO-05", 1 | 2)
+                                ) {
                                     next.tick = tick;
                                 }
                                 g.comparisons.entry(i).or_insert_with(|| r.clone());
@@ -1061,6 +1091,15 @@ impl Lab {
                         }
                         g.playing = !g.playing;
                         g.accumulator = 0;
+                    }
+                    Skip => {
+                        g.playing = false;
+                        let next = (tick + (s.ticks() / 4).max(1)).min(s.ticks());
+                        if g.cursor.is_some() {
+                            g.cursor = Some(next.min(r.tick))
+                        } else {
+                            r.tick = next
+                        }
                     }
                     Advance => {
                         g.playing = false;

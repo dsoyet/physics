@@ -41,7 +41,7 @@ impl Rail {
             axis,
             down: slope * Z,
             up: slope * Y,
-            middle: axis * ((j as f32 - 1.) * 0.60) - Y * 0.015,
+            middle: axis * ((j as f32 - 1.) * 0.60) + Y * 0.097,
             vertical: pose * Y,
         }
     }
@@ -82,7 +82,7 @@ impl Rail {
                     r.rod(cap, cap + axis * sign * 0.004, 0.018, SLATE);
                     r.rod(cap, cap + mark * R, 0.006, INK);
                 }
-                r.ball(cap + mark * (R * 0.9), 0.011, RED);
+                r.ball(cap + mark * (R * 0.9), 0.011, WHITE);
             }
             r.rod(
                 q - axis * half + mark * R,
@@ -120,7 +120,7 @@ impl Rail {
             );
             for step in [0., LENGTH] {
                 let p = self.at(step) + edge - n * 0.04;
-                let foot = p - self.vertical * (0.446 + (p - self.middle).dot(self.vertical));
+                let foot = p - self.vertical * (0.403 + (p - self.middle).dot(self.vertical));
                 r.rod(foot, p, 0.013, STEEL);
                 r.rod(foot, foot + self.vertical * 0.035, 0.028, SLATE);
             }
@@ -147,7 +147,8 @@ impl Rail {
         );
         self.body(r, w, color);
         let contact = self.at(w.distance);
-        r.rod(contact - a * 0.081, contact + a * 0.081, 0.005, RED);
+        r.rod(contact - a * 0.083, contact + a * 0.106, 0.005, RED);
+        r.ball(contact + a * 0.106 + n * 0.007, 0.011, RED);
         let p = contact + a * 0.094 + n * 0.007;
         r.arrow(p, p + d * (w.speed as f32 * 0.034), 0.005, MINT);
         r.arrow(p, p - d * ((w.omega * RADIUS) as f32 * 0.034), 0.005, GOLD);
@@ -188,6 +189,12 @@ fn ramp(g: &Gallery, r: &mut Rig) {
             r.handle(mount + Z * 0.05, 0, GOLD);
         }
         let name = ["甲", "乙", "丙"][j];
+        let pin = rail.at(1.25) - rail.axis * 0.18;
+        r.rod(rail.at(1.25), pin, 0.007, STEEL);
+        r.rod(pin, pin + rail.up * 0.064, 0.006, STEEL);
+        let tag = pin + rail.up * 0.092;
+        r.block(tag, vec3(0.088, 0.088, 0.012), INK);
+        r.label(tag + Z * 0.013, 0.10, name, color);
         let body = ["球", "柱", "环"][w.core];
         let arrival = w
             .arrival
@@ -195,7 +202,10 @@ fn ramp(g: &Gallery, r: &mut Rig) {
         let y = 0.15 - j as f32 * 0.19;
         r.rack(
             y,
-            format!("{name}  {body}   {arrival}   {:.2} m", w.distance),
+            format!(
+                "{name}{body} {arrival}  {:.2}m  {:.2}rad",
+                w.distance, w.angle
+            ),
             color,
         );
         // Flat instrument rack independent of table rotation. Mass-section
@@ -244,7 +254,7 @@ fn ramp(g: &Gallery, r: &mut Rig) {
         if recipe.params[1] == 0. {
             "剖面 · 右拖甲换球环内芯"
         } else {
-            "已换芯 · 左拖甲还原"
+            "剖面 · 左拖甲还原球芯"
         },
         WHITE,
     );
@@ -254,7 +264,10 @@ fn ramp(g: &Gallery, r: &mut Rig) {
         -0.49,
         0.681,
         1.76,
-        "坡长 2 m  每格 0.1 m  /  红色接触点",
+        format!(
+            "甲接触 v−Rω  {:.3} m/s  ·  白点跟踪",
+            wheels[0].contact_speed()
+        ),
         None,
         WHITE,
     );

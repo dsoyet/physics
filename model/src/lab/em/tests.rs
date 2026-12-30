@@ -63,6 +63,16 @@ fn gauss_and_voltage() {
 }
 #[test]
 fn helix_rc_resonance() {
+    for sign in [-1., 1.] {
+        let frame = |t| solve(4, &[1., sign, 1.], t, 4101);
+        let point = |t| frame(t).balls[0].0;
+        let (q, v, _) = *frame(0.25).lines.last().unwrap();
+        let dv = sub(point(0.25001), point(0.24999));
+        for k in 0..3 {
+            let speed = dv[k] / (0.00002 * [0.42, 0.7, 0.7][k]);
+            assert!((speed - (v[k] - q[k]) / 0.12).abs() < 1e-8);
+        }
+    }
     let a = r(4, &[1., 1., 1.], 1.);
     let b = r(4, &[2., -1., 1.], 1.);
     assert!((a[0] * 2. - b[0]).abs() < 1e-9 && a[1] == b[1] && a[2] == -b[2]);

@@ -73,7 +73,6 @@ impl Station {
         let (s, _) = lookup(i).unwrap();
         let values: Vec<f64> = serde_json::from_value(req["params"].clone())?;
         ensure!(s.params.len() == values.len());
-        self.tap(P(Menu))?;
         self.tap(P(Domain(i / 8)))?;
         self.tap(P(Open(i)))?;
         for (j, (val, param)) in values.iter().zip(&s.params).enumerate() {

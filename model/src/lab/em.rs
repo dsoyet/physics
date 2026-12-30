@@ -357,8 +357,8 @@ pub fn solve(n: u8, p: &[f64], t: f64, _seed: u64) -> Frame {
                 q,
                 [
                     q[0] + 0.12,
-                    q[1] - 0.12 * a * (w * t).sin(),
-                    q[2] - 0.12 * a * (w * t).cos(),
+                    q[1] - 0.12 * radius * w * (w * t).sin(),
+                    q[2] - 0.12 * radius * w * (w * t).cos(),
                 ],
                 GOLD,
             );

@@ -8,7 +8,7 @@ const W: u32 = 1680;
 const H: u32 = 1760;
 // Resolution from DEV-01. Simulated asymmetric frusta, not device telemetry.
 const FOV: [[f32; 4]; 2] = [[-0.91, 0.79, -0.86, 0.86], [-0.79, 0.91, -0.86, 0.86]];
-fn eyes(near: bool) -> [(Mat4, Vec3); 2] {
+pub(crate) fn eyes(near: bool) -> [(Mat4, Vec3); 2] {
     std::array::from_fn(|i| {
         let p = Vec3::new(if i == 0 { -0.032 } else { 0.032 }, 0., 0.)
             + if near {
@@ -140,6 +140,18 @@ fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             snap(l, "near", "buckle from left");
         },
     );
+    click(l, Ball, 1);
+    click(l, Gate, 1);
+    l.exp.b.as_mut().unwrap().advance(482);
+    l.rebuild();
+    snap(
+        l,
+        "synchronous",
+        "5 degrees both arms, two short periods vs one long",
+    );
+    l.exp.b.as_mut().unwrap().advance(4918);
+    click(l, Keep, 1);
+    click(l, Reset, 1);
     drag(
         l,
         Ball,
@@ -148,7 +160,7 @@ fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             angle_rad: 60f64.to_radians(),
             ..Default::default()
         }),
-        |_| {},
+        |l| snap(l, "arc", "hold ball at 60 degrees"),
     );
     assert_eq!(l.exp.track().params.angle_rad, 60f64.to_radians());
     click(l, Gate, 1);
@@ -162,9 +174,10 @@ fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     snap(l, "middle", "first crossing");
     l.exp.b.as_mut().unwrap().advance(129);
     l.rebuild();
-    snap(l, "after", "opposite turning point");
+    snap(l, "after", "nearest tick before turning point");
     l.exp.b.as_mut().unwrap().advance(5142);
     click(l, Pause, 1);
+    send(l, Hand::default(), 1);
     snap(l, "readout", "ten periods");
     click(l, Mark(0), 1);
     click(l, Mark(1), 1);
@@ -172,24 +185,38 @@ fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     snap(l, "counter", "opposite direction");
     click(l, Mark(4), 1);
     click(l, Mark(12), 1);
+    send(l, Hand::default(), 1);
     snap(l, "replay", "same direction, reference A");
 }
 
 fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     let i = l.gallery.index;
     let end = l.gallery.runs[&i].clock.1;
+    // Record a full A before changing the preparation. Compare at the same tick.
+    press(l, P::Run);
+    assert!(l.gallery.advance(10_000_000_000));
+    l.rebuild();
+    press(l, P::Sample);
+    press(l, P::Compare);
+    snap(l, "reference", "A at end");
     let (j, p) = l
         .board
         .tiles
         .iter()
         .find_map(|t| match t.action {
-            Some(P::Handle(j)) if i != 2 || j == 1 => Some((j, t.at)),
+            Some(P::Handle(j)) if j == usize::from(i == 2) => Some((j, t.at)),
             _ => None,
         })
         .expect("missing device");
     let spec = model::lab::lookup(i).unwrap().0;
     let d = &spec.params[j];
-    let dx = if d.default >= d.max { -0.055 } else { 0.055 };
+    let dx = if i == 25 {
+        -0.20
+    } else if d.default >= d.max {
+        -0.055
+    } else {
+        0.055
+    };
     let t = PanelAction(P::Handle(j));
     let from = l.gallery.runs[&i].run_id;
     drag(l, t, p + Vec3::X * dx, |l| {
@@ -199,6 +226,12 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     assert_ne!(from, l.gallery.runs[&i].run_id, "device did not commit");
     snap(l, "counter", "changed condition, compare to A");
     if i == 2 {
+        press(l, P::Run);
+        assert!(l.gallery.advance(10_000_000_000));
+        l.rebuild();
+        snap(l, "swapped", "exchanged finish order vs A");
+    }
+    if i == 2 || i == 25 {
         let point = view::center(&l.scene(), t);
         drag(l, t, point - Vec3::X * dx, |_| {});
     }
@@ -236,6 +269,7 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     snap(l, "readout", "paused sample");
     press(l, P::Chart(0));
     snap(l, "chart", "instrument history");
+    press(l, P::Chart(2));
     press(l, P::Chart(5));
     snap(l, "replay", "locate measured event");
 }
@@ -283,7 +317,13 @@ fn quality_frames() {
                         json!(r.params),
                     )
                 };
-                let matrices = eyes(stage == "near").map(|(vp, _)| vp * l.placement.matrix());
+                let shift = if stage == "near" && i == 2 {
+                    Mat4::from_translation(Vec3::new(-0.88, 0., 0.))
+                } else {
+                    Mat4::IDENTITY
+                };
+                let matrices =
+                    eyes(stage == "near").map(|(vp, _)| vp * shift * l.placement.matrix());
                 for eye in
                     0..if matches!(stage, "default" | "middle" | "replay" | "return" | "card") {
                         2

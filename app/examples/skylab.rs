@@ -57,7 +57,6 @@ impl Station {
             .iter()
             .position(|e| e.0 == id)
             .context("unknown lab")?;
-        self.tap(P(Menu))?;
         self.tap(P(Domain(i / 8)))?;
         self.tap(P(Open(i)))?;
         let (spec, _) = lookup(i).context("missing spec")?;

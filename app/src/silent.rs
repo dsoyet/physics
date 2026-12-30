@@ -316,6 +316,7 @@ fn camera<const W: u32, const H: u32>() -> impl FnMut(&Lab, [Mat4; 2], usize, &s
         let mut png = png::Encoder::new(File::create(path).unwrap(), W, H);
         png.set_color(png::ColorType::Rgba);
         png.set_compression(png::Compression::Fast);
+        png.set_filter(png::Filter::NoFilter);
         let bytes = staging.slice(..).get_mapped_range().unwrap();
         let pixels: Vec<u8> = bytes
             .chunks_exact(stride as usize)
@@ -332,4 +333,4 @@ fn camera<const W: u32, const H: u32>() -> impl FnMut(&Lab, [Mat4; 2], usize, &s
 }
 #[cfg(not(feature = "scripted"))]
 #[path = "quality.rs"]
-mod quality;
+pub(crate) mod quality;

@@ -81,20 +81,7 @@ impl Station {
             "missing {p:?}"
         );
         let c = view::center(&out.scene, PanelAction(p));
-        let offset = if p == Handle(0)
-            && out
-                .scene
-                .board
-                .unwrap()
-                .tiles
-                .iter()
-                .any(|t| t.text.starts_with("对角态权重"))
-        {
-            0.33
-        } else {
-            0.
-        };
-        let v = Vec3::new(offset, 0., 1.);
+        let v = Vec3::Z;
         Ok(Hand {
             aim: Some((
                 out.bench.transform_point3(c + v),
@@ -224,7 +211,7 @@ impl Station {
             Ok(serde_json::from_value(source[n]["recipe"].clone())?)
         };
         self.rest();
-        for p in [Menu, Domain(index / 8), Open(index)] {
+        for p in [Domain(index / 8), Open(index)] {
             self.tap(p)?;
         }
         let mut prev = case(0)?.params;

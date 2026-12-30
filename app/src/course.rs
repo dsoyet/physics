@@ -482,8 +482,8 @@ impl Lab {
         if w.page == 0 {
             tile(
                 b,
-                0.85,
-                if self.gallery.menu { 1.15 } else { -1.14 },
+                if self.gallery.menu { 0.0 } else { 0.85 },
+                if self.gallery.menu { -1.17 } else { -1.14 },
                 1.18,
                 "课程  /  教师与学生",
                 1,

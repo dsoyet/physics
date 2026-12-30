@@ -312,11 +312,29 @@ impl Mesh {
                 if selected(s, Ball) { WHITE } else { AQUA },
             );
         }
-        if b.now.omega.abs() > 1e-4 {
+        if s.theory
+            && !s.ready
+            && b.prediction.is_finite()
+            && !s.board.is_some_and(|b| b.hide_gravity)
+        {
+            let phase = std::f64::consts::TAU * seconds(b) / b.prediction;
+            let model =
+                pendulum(b.params.length_m, b.params.angle_rad * phase.cos()) + Vec3::Z * 0.058;
+            self.ring(model, 0.063, 0.006, AMBER);
+            self.text(
+                vec3(-0.88, 0.61, 0.02),
+                0.047,
+                0.60,
+                AMBER,
+                "空环 · 小角预测",
+            );
+        }
+        let speed = (b.params.length_m * b.now.omega).abs() as f32;
+        if speed > 0.02 {
             let dir = vec3(b.now.theta.cos() as f32, b.now.theta.sin() as f32, 0.)
                 * b.now.omega.signum() as f32;
             let a = p + dir * 0.074 + Vec3::Z * 0.041;
-            let tip = a + dir * 0.097;
+            let tip = a + dir * (0.036 + 0.046 * speed);
             let w = dir.cross(Vec3::Z) * 0.024;
             self.stroke(a, tip, 0.009, AQUA);
             self.triangle(
@@ -427,6 +445,8 @@ impl Mesh {
         );
         let direction = if b.now.omega.abs() < 1e-4 {
             "静止"
+        } else if (b.params.length_m * b.now.omega).abs() < 0.02 {
+            "近静止"
         } else if b.now.omega > 0. {
             "向右"
         } else {
@@ -546,15 +566,19 @@ impl Mesh {
                 );
             }
         }
-        let counts = b.events.iter().filter(|e| e.negative).count();
+        let counts = b
+            .events
+            .iter()
+            .filter(|e| e.negative && e.tick <= b.now.tick)
+            .count();
         let n = counts.saturating_sub(1).min(10);
         let label = if b.gate {
-            format!("实心向左  /  空心向右      {n} / 10 周期")
+            format!("实心向左  /  空心向右    到此 {n} / 10 周期")
         } else {
             "释放后点计时门，测十次完整往返".to_owned()
         };
         self.text(vec3(PANEL, -0.011, 0.), 0.053, 1.16, MUTED, &label);
-        self.text(vec3(0.68, -0.122, 0.), 0.057, 0.53, AQUA, "十周期均值");
+        self.text(vec3(0.68, -0.122, 0.), 0.057, 0.53, AQUA, "全程十周期均值");
         self.text(vec3(1.303, -0.122, 0.), 0.083, 0.574, WHITE, &period(b));
         let display_g = |g: f64| {
             if s.board.is_some_and(|b| b.hide_gravity) {
@@ -920,7 +944,12 @@ impl Mesh {
         if let Some((a, b)) = s.ray
             && a != b
         {
-            self.rod(a, b, 0.002, if s.held.is_some() { AMBER } else { WHITE });
+            self.rod(
+                a,
+                b,
+                0.0013,
+                if s.held.is_some() { AMBER } else { 0x79a8bc },
+            );
             self.ring(
                 b + Vec3::Z * 0.014,
                 0.019,

@@ -221,6 +221,7 @@ pub enum Panel {
     Change(i32),
     Run,
     Advance,
+    Skip,
     Rewind,
     Slow,
     Reset,

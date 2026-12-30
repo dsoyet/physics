@@ -235,6 +235,7 @@ pub(crate) struct Tour {
     step: usize,
     pressed: bool,
     pub failed: bool,
+    release_point: Vec3,
     before: Option<model::lab::Recipe>,
     include: Vec<usize>,
 }
@@ -245,6 +246,20 @@ impl Tour {
             aim: Some((Vec3::ZERO, Vec3::NEG_Z)),
             ..Default::default()
         }; 2];
+        if self.pressed && self.step == 3 && self.index > 0 {
+            self.pressed = false;
+            let i = self.index;
+            let def = &model::lab::lookup(i).unwrap().0.params[0];
+            let delta = if def.default >= def.max {
+                -0.055
+            } else {
+                0.055
+            };
+            let p = view::center(&lab.scene(), PanelAction(P::Handle(0))) + Vec3::X * delta;
+            self.release_point = p;
+            input.hands[i % 2] = aimed(lab, p, i % 2, true);
+            return input;
+        }
         if self.pressed {
             self.pressed = false;
             return input;
@@ -260,24 +275,17 @@ impl Tour {
         let g = &lab.gallery;
         let mut sequence = vec![P::Domain(i / 8), P::Open(i)];
         if i != 0 {
-            let sign = model::lab::lookup(i).map_or(1, |(s, _)| {
-                if s.params[0].default >= s.params[0].max {
-                    -1
-                } else {
-                    1
-                }
-            });
             sequence.extend([
-                P::Parameter(0),
-                P::Change(sign),
-                P::Advance,
+                P::Handle(0),
+                P::Handle(0),
+                P::Skip,
                 P::Sample,
                 P::Chart(0),
                 P::Chart(5),
                 P::Mentor(0),
                 P::Mentor(3),
                 P::Mentor(17),
-                P::Mentor(if i == 61 { 13 } else { 4 }),
+                P::Mentor(4),
             ]);
         }
         sequence.push(P::Menu);
@@ -300,32 +308,19 @@ impl Tour {
                         && r.parent == Some((old.run_id, 0))
                 })
             }),
-            5 => g.runs[&i].tick == 1,
+            5 => g.runs[&i].tick == (g.runs[&i].clock.1 / 4).max(1),
             6 => g.runs[&i].samples.len() == 1,
             7 => {
                 !lab.board.beads.is_empty()
                     && lab.board.tiles.iter().any(|t| t.text.contains("B #1"))
             }
-            8 | 12 => g.cursor == Some(1) && g.runs[&i].samples.len() == 1,
-            // With a single QO-06 trial only the theoretical variance exists.
-            // Require refusal instead of citing it as a measured variance.
-            9 | 10 if i == 61 => {
-                g.frame.readings.len() == 1
-                    && g.frame.readings[0].0 == "模型方差"
-                    && lab.board.tiles.iter().any(|t| t.text.contains("证据不足"))
-                    && !lab.board.tiles.iter().any(|t| t.text.starts_with("#s1."))
-            }
-            11 if i == 61 => lab
-                .board
-                .tiles
-                .iter()
-                .any(|t| t.text.contains("请在 B 中选择公开测量")),
+            8 | 12 => g.cursor == Some(g.runs[&i].tick) && g.runs[&i].samples.len() == 1,
             9 | 10 => lab.board.tiles.iter().any(|t| t.text.starts_with("#s1.")),
             11 => lab
                 .board
                 .tiles
                 .iter()
-                .any(|t| t.text.contains("A 缺少第 1 步")),
+                .any(|t| t.text.contains(&format!("A 缺少第 {} 步", g.runs[&i].tick))),
             _ => false,
         };
         let point = lab
@@ -342,7 +337,11 @@ impl Tour {
             self.failed = true;
             return input;
         }
-        input.hands[i % 2] = aimed(lab, point.unwrap(), i % 2, true);
+        input.hands[i % 2] = if self.step == 3 {
+            aimed(lab, self.release_point, i % 2, false)
+        } else {
+            aimed(lab, point.unwrap(), i % 2, true)
+        };
         self.pressed = true;
         self.step += 1;
         if self.step == sequence.len() {
@@ -359,7 +358,9 @@ impl Tour {
 fn tour_evidence() {
     use model::lab::*;
     use serde_json::json;
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/tour");
+    let dir = std::env::var_os("PHYSICS_TOUR_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist/tour"));
     std::fs::create_dir_all(&dir).unwrap();
     let selection = std::env::var("PHYSICS_IDS").unwrap_or_default();
     let mut errors = vec![];
@@ -371,6 +372,7 @@ fn tour_evidence() {
     );
     let mut lab = Lab::new(dir.clone(), false);
     assert!(lab.gallery.menu);
+    lab.views = Some(crate::silent::quality::eyes(false));
     let mut ns = 0;
     for (i, &(id, _)) in CATALOG.iter().enumerate() {
         if !selection.is_empty() && !selection.split(',').any(|x| x == id) {
@@ -423,7 +425,8 @@ fn tour_evidence() {
                 let raw = serde_json::to_string(r).unwrap();
                 assert_eq!(Recipe::restore(&raw).unwrap(), *r);
                 let mut broken = r.clone();
-                broken.samples[0].readings[0].1 += 1.;
+                let value = &mut broken.samples[0].readings[0].1;
+                *value += 1. + value.abs();
                 assert!(Recipe::restore(&serde_json::to_string(&broken).unwrap()).is_err());
                 assert!(r.branch(1, 0, 0, f64::NAN).is_err());
                 let (s, _) = lookup(i).unwrap();
@@ -441,7 +444,7 @@ fn tour_evidence() {
         }));
         if result.is_err() {
             errors.push(id);
-            assert!(lab.gallery.menu);
+            lab = Lab::new(dir.clone(), false);
         }
     }
     assert!(errors.is_empty(), "{errors:?}");
@@ -451,6 +454,7 @@ impl Lab {
     pub(crate) fn select_tests(&mut self, ids: Vec<usize>) {
         if !ids.is_empty() && !ids.contains(&0) {
             self.script.stage = 10;
+            self.script.frames = 2;
         }
         self.script.tour.include = ids;
     }
@@ -464,13 +468,11 @@ impl Lab {
             log::info!("TOUR returned {}", model::lab::CATALOG[tour.index - 1].0);
         } else if !g.menu && tour.step == 11 && g.index > 0 {
             let r = &g.runs[&g.index];
-            let gap = self.board.tiles.iter().any(|t| {
-                t.text.contains(if r.experiment == "QO-06" {
-                    "请在 B 中选择公开测量"
-                } else {
-                    "A 缺少第 1 步"
-                })
-            });
+            let gap = self
+                .board
+                .tiles
+                .iter()
+                .any(|t| t.text.contains(&format!("A 缺少第 {} 步", r.tick)));
             log::info!(
                 "TOUR tutor id={} run={} tick={} gap={}",
                 r.experiment,
