@@ -4,7 +4,37 @@
 
 [六组动画分镜](specs/experiments/README.md)　·　[96 个实验](specs/catalog.md)　·　[产品需求](SPEC.md)　·　[首版范围](specs/milestones/M01.md)　·　[开发路线](specs/roadmap.md)
 
-> 当前为需求 0.2，已选定 M01 离线单摆。现有动画为二维示意，尚无可安装应用或真机结果。
+> M01 已交付中文单摆实验室，Quest 3 可独立离线运行。[验收与未测项](ACCEPTANCE.md) · [单摆算例](specs/experiments/pendulum.md) · [实现边界](specs/milestones/M01.md)。后续实验仍为候选。
+
+## 两分钟复查
+
+从头显的应用库「未知来源」启动 **Physics 单摆实验室**（`com.dsoyet.physics`）。坐姿，任一只 Touch 即可。默认静音，面向正前方。想先看效果，点右下「示例回放」，再点「退出示例」返回手动实验。
+
+1. **定位与释放**　摇杆上下调高低、左右调远近。按住 A 或 X 再上下调比例，按摇杆或点「重定位」回到面前。用扳机射线拖左侧调节扣到 0.25 m，猜摆长四倍时的周期比或跳过。拉球到 +5°，松手后点「开门计时」。也可把台面移近，用握把近抓。拖动时摇杆左右微调，B 或 Y 取消。
+2. **找出半周期**　等约 11 秒，十周期均值应约 1.0035 s。暂停，点曲线上相邻实心和空心方块，看反向提示。再选两个实心点。试单步、继续和慢放。实心代表向负角方向过门，自动读数只用开门后的前 11 个实心点。
+3. **换手与对照**　保留 A、复位。换另一手，轻扣扳机让射线切换过来。选 1.00 m，试在待发抓球时暂时失去追踪，恢复后先松开，球应保持待发。重新抓取到 +5°、松开、开门。等约 21 秒，均值约 2.0070 s。暂停，拖曲线或下方整段时间条回到前 10 秒，看两只摆和游标同步。A 记录结束后会提示缺测。
+4. **重开**　点「保存导出」，看到成功提示后「退出应用」。重开点「恢复记录」，应在暂停状态看到最近保存的实验。可复位再试 60° 与「小角预测」，或只改重力。注意双眼清晰度、重影、目标可达性和舒适度。
+
+单轮上限 180 s，曲线窗口最多 24 s。继续从最新状态推进，回看不会重写测量。调整摆长和重力前先复位。每次释放创建新运行，保留 A 后 B 从新的静止初态开始。十周期完成、保留、复位或正常退出时自动保存当前运行。导出位置为应用外部文件目录的 `runs/`（不可用时退到内部目录），每个边界保留 CSV 和 JSON，`recent.json` 指向最近一次保存。「删除」须二次点击，会删除当前运行的本地记录。示例与手动记录隔离。
+
+## 构建和离线复验
+
+CS64 工具链为 Windows、Git、Task、uv、Rust stable 与 `aarch64-linux-android`、JDK、Android SDK 36 / Build Tools 36.0.0、NDK 30。沿用 `ANDROID_HOME`、`ANDROID_NDK_HOME`。首次准备需访问锁定的 xr、字体、OpenXR loader 和包管理器。可用 `PHYSICS_XR_SOURCE` 指向只读本地 Git 镜像。签名身份由本机首次构建生成在仓库外的 LocalAppData / Physics / signing 下，升级需保留此目录。
+
+```powershell
+task prepare
+task test
+task science
+task frames
+task build
+```
+
+- `task science` 写入 `dist/science/`，含七组过门表、配方、能量漂移、减半步长与小角反演。`cargo run --locked -p model -- replay dist/science/run-6.json dist/check.csv` 从命令复演到新文件。把 `replay` 换成 `samples` 只读原始样本。
+- `task frames` 在开发机 Vulkan 上无声导出三张应用离屏帧。禁止在性能窗口执行。普通包不带图片读取、指令注入、网络或 Operator 层。
+- `task build` 验证并签署 `dist/physics.apk`。单独部署用 `task install`。所有设备任务要求当前进程的 `PHYSICS_ADB_TARGET` 为已授权的唯一无线端点。先 `task probe`。需要完整串行复验时另构建 `task scripted`，然后 `task verify`。单项分别为 `task script`、`task perf`。测试包独立，验收结束保留普通包。
+- [XR 依赖与资产来源、补丁和性能口径](ACCEPTANCE.md) · [协作约定](AGENTS.md)。
+
+## 后续实验分镜
 
 [参考项目与需求对应表](specs/research/README.md)　·　[调研原文](specs/research/physics-vr-references-20261230.md)　·　[Look / XR 复用清单](specs/contracts/look-xr.md)　·　[首版 ACP 执行稿](specs/planning/M01-ACP.md)
 
@@ -14,7 +44,7 @@
 
 从[水波、光与单粒子](specs/experiments/interference.md)开始。用双手分开两列水波，再把它们合起来，让探针安静下来。换上光具座，只动缝宽，让第三级亮纹消失。最后把光源切到逐次发射，每次只出现一个落点。保持双缝开放，改变路径标记，观察干涉条纹怎样消失。
 
-AI 可以把“这里为什么暗”定位到你指着的探针、屏幕位置和当前时刻。只看一张水面截图时，它应当请你再看一段时间。只有一个落点时，它应当说明缺哪些证据。一个问题可以留下预测、操作、原始读数和能重做的对照。
+后续 AI 设想可以把“这里为什么暗”定位到你指着的探针、屏幕位置和当前时刻。只看一张水面截图时，它应当请你再看一段时间。只有一个落点时，它应当说明缺哪些证据。一个问题可以留下预测、操作、原始读数和能重做的对照。
 
 ### 按兴趣看分镜
 

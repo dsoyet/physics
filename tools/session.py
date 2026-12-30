@@ -117,11 +117,35 @@ def window(q, mode):
         deadline = time.monotonic() + (50 if scripted else 95)
         resumed = False
 
+        samples = {}
+
         def logs():
             log = q.adb(
                 "logcat", "-d", "-v", "threadtime", "-T", stamp, "Physics:I", "*:S"
             )
             (out / "session.log").write_text(log, encoding="utf8")
+            launch_row = re.search(
+                r"\d+:\d+:\d+\.\d+\s+(\d+)\s+\d+ I Physics\s*: .*XR launch", log
+            )
+            if not scripted and launch_row:
+                raw = q.adb(
+                    "logcat",
+                    "-d",
+                    "--pid",
+                    launch_row[1],
+                    "-v",
+                    "threadtime",
+                    "-T",
+                    stamp,
+                    "VrApi:I",
+                    "*:S",
+                )
+                for line in raw.splitlines():
+                    if "FPS=" in line and "Stale=" in line:
+                        samples[line[:18]] = line
+                (out / "vrapi.log").write_text(
+                    "\n".join(samples.values()), encoding="utf8"
+                )
             return log
 
         while time.monotonic() < deadline:
