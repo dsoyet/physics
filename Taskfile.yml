@@ -62,3 +62,11 @@ tasks:
   diagram: uv run --no-project python -B tools/diagram.py {{.CLI_ARGS}}
   author: cargo run --locked -p model --example author -- {{.CLI_ARGS}}
   cast: uv run --no-project python -B tools/cast.py {{.CLI_ARGS}}
+  cards: cargo test -p app --lib --locked catalogue_cards -- --ignored
+  measures: uv run --no-project python -B tools/measures.py {{.CLI_ARGS}}
+  photons:
+    cmds:
+      - cargo run --locked -p app --example photons -- {{.CLI_ARGS}}
+      - uv run --no-project python -B tools/photons.py
+  skylab: uv run --no-project python -B tools/skylab.py
+  workshop: cargo run --locked -p model --example workshop -- {{.CLI_ARGS}}

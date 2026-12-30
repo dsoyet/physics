@@ -16,6 +16,7 @@ pub(crate) struct Tutor {
     selection: Option<Evidence>,
     text: String,
     seq: u64,
+    channel: usize,
     revision: u64,
     proposal: Proposal,
     scan: Option<Scan>,
@@ -69,7 +70,12 @@ impl Lab {
             };
             Evidence::gates(t, &events, u.revision, g.hidden)
         } else {
-            Evidence::selected(&g.runs[&g.index], u.seq, u.revision, false)
+            let mut e = Evidence::selected(&g.runs[&g.index], u.seq, u.revision, false)?;
+            if !e.samples.is_empty() {
+                let cursor = u.channel % e.samples.len();
+                e.samples.rotate_left(cursor);
+            }
+            Ok(e)
         }
     }
     fn mentor_focus(&mut self) {
@@ -88,6 +94,75 @@ impl Lab {
             self.mentor.dictation = Default::default();
             self.mentor.speech_question = None;
         }
+    }
+    fn compare_evidence(&self, e: &Evidence) -> String {
+        let g = &self.gallery;
+        let Some(b) = g
+            .runs
+            .get(&g.index)
+            .filter(|r| r.run_id == e.run && !e.locked)
+        else {
+            return "当前选区已失效，请重新选择测量。".into();
+        };
+        let Some(a) = g
+            .comparisons
+            .get(&g.index)
+            .filter(|r| r.model == b.model && r.clock == b.clock)
+        else {
+            return "请先在原条件采样并保留 A，再改变一项条件测量 B。".into();
+        };
+        let Some(y) = e.samples.first() else {
+            return "证据不足。请在 B 中选择公开测量。".into();
+        };
+        let Some((seq, x)) = a
+            .samples
+            .iter()
+            .rev()
+            .filter(|row| row.tick == y.tick)
+            .find_map(|row| {
+                row.readings
+                    .iter()
+                    .find(|(name, _, unit)| name == &y.name && unit == &y.unit)
+                    .map(|r| (row.seq, r.1))
+            })
+        else {
+            return format!(
+                "A 缺少第 {} 步的{}读数。请回到同一时刻采样，不能用邻近帧代替。",
+                y.tick, y.name
+            );
+        };
+        let diff: Vec<_> = a
+            .params
+            .iter()
+            .zip(&b.params)
+            .enumerate()
+            .filter(|(j, (x, z))| x != z && !(g.index == 48 && *j == 3))
+            .collect();
+        let cause = match diff.as_slice() {
+            [] => "未改变物理条件，先核对重复性。".to_owned(),
+            [(j, (x, z))] if a.seed == b.seed => {
+                let def = &model::lab::lookup(g.index).unwrap().0.params[*j];
+                format!(
+                    "仅改{}，{x:.4e} 至 {z:.4e} {}。一次对照不足以确定一般规律。",
+                    def.name, def.unit
+                )
+            }
+            _ => "多量或随机种子改变，无法单独归因。请只改一个条件。".to_owned(),
+        };
+        format!(
+            "第 {} 步，{}。A #{} 为 {:.5e} {}，B #{} 为 {:.5e} {}。差值 {:.5e} {}。{}",
+            y.tick,
+            y.name,
+            seq,
+            x,
+            y.unit,
+            y.id,
+            y.value,
+            y.unit,
+            y.value - x,
+            y.unit,
+            cause
+        )
     }
     fn mentor_preview(&mut self) -> Result<String> {
         let u = &mut self.mentor;
@@ -172,6 +247,13 @@ impl Lab {
         let i = self.gallery.index;
         if code == 0 {
             self.mentor.open = !self.mentor.open;
+            if self.mentor.open
+                && i != 0
+                && self.mentor.seq == 0
+                && !self.gallery.runs[&i].samples.is_empty()
+            {
+                self.mentor.selection = None;
+            }
             if self.mentor.open && self.mentor.selection.is_none() {
                 if i != 0 {
                     self.mentor.seq = self.gallery.runs[&i].samples.len() as u64;
@@ -186,7 +268,12 @@ impl Lab {
             }
             return;
         }
+        if code == 18 && i != 0 {
+            self.mentor.channel = self.mentor.channel.wrapping_add(1);
+            self.mentor_focus();
+        }
         if code == 1 {
+            self.mentor.channel = 0;
             if i == 0 {
                 self.mentor.ten = !self.mentor.ten;
             } else {
@@ -194,6 +281,10 @@ impl Lab {
                 self.mentor.seq = if n == 0 { 0 } else { self.mentor.seq % n + 1 };
             }
             self.mentor_focus();
+        }
+        if code == 13 {
+            self.mentor = Tutor::default();
+            return;
         }
         if code == 12 {
             self.mentor.page += 1;
@@ -210,6 +301,8 @@ impl Lab {
         self.mentor.page = 0;
         let text = match code {
             1..=3 => e.hint(usize::from(code - 1)),
+            17 => self.compare_evidence(&e),
+            18 => e.hint(0),
             4 => {
                 if let Some(r) = e.samples.first() {
                     self.mentor_seek(r.tick);
@@ -336,10 +429,7 @@ impl Lab {
                     "请先选择转写结果".into()
                 }
             }
-            13 => {
-                self.mentor = Tutor::default();
-                return;
-            }
+
             _ => "本地教学，无外发".into(),
         };
         self.mentor.text = text;
@@ -436,17 +526,20 @@ impl Lab {
             if let Some(s) = e.samples.first() {
                 tile(
                     b,
-                    0.,
+                    if mec { 0. } else { -0.4 },
                     0.56,
-                    3.1,
+                    if mec { 3.1 } else { 2.28 },
                     &format!(
-                        "#{}   {}   {:.6} {}     tick {}",
+                        "#{}   {}   {:.5e} {}     tick {}",
                         s.id, s.name, s.value, s.unit, s.tick
                     ),
                     None,
                     MINT,
                 );
             }
+        }
+        if !mec {
+            tile(b, 1.17, 0.56, 0.76, "核对 A/B", Some(17), GOLD);
         }
         let chars = u.text.chars().collect::<Vec<_>>();
         let start = u.page % chars.len().div_ceil(104).max(1) * 104;
@@ -513,6 +606,9 @@ impl Lab {
                 },
             ),
         ];
+        if !mec {
+            tile(b, -1.14, -1.052, 0.72, "切换读数", Some(18), BLUE);
+        }
         for (j, (k, label)) in actions.into_iter().enumerate() {
             if [5, 6].contains(&k) && !(mec || self.gallery.index == 56) {
                 continue;
@@ -569,4 +665,77 @@ fn mentor_preview_cancel_switch() {
     assert_eq!(s.results.iter().flatten().count(), 1);
     lab.panel(Panel::Open(8));
     assert!(lab.mentor.selection.is_none());
+}
+
+#[cfg(all(test, not(feature = "scripted")))]
+#[test]
+#[ignore = "Requires task paths data. Synthetic activation of the actual tutor controls."]
+fn catalogue_cards() -> Result<()> {
+    use model::lab::{CATALOG, Recipe};
+    use protocol::Target;
+    use std::fs;
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../dist");
+    let mut lab = Lab::new(root.join("fork-cards"), false);
+    fn press(lab: &mut Lab, id: u8) {
+        lab.rebuild();
+        let tgt = Target::PanelAction(Panel::Mentor(id));
+        let s = lab.scene();
+        let c = view::center(&s, tgt);
+        let hit = view::hit(&s, c + glam::Vec3::Z, glam::Vec3::NEG_Z)
+            .unwrap()
+            .0;
+        assert_eq!(tgt, hit);
+        lab.operate(hit);
+    }
+    let mut reports = vec![];
+    for (i, &(id, _)) in CATALOG.iter().enumerate().skip(1) {
+        let row: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join(format!("paths/{id}.json")))?)?;
+        let a = Recipe::restore(&row["a"].to_string())?;
+        let b = Recipe::restore(&row["b"].to_string())?;
+        lab.panel(Panel::Open(i));
+        assert!(lab.mentor.selection.is_none());
+        press(&mut lab, 0);
+        assert!(lab.mentor.text.contains("证据不足"), "{id}");
+        press(&mut lab, 13);
+        lab.gallery
+            .restore_pair(b.clone(), Some(Box::new(a.clone())));
+        press(&mut lab, 0);
+        let evidence = lab.mentor.selection.clone().unwrap();
+        let cite = &evidence.samples[0];
+        assert_eq!(evidence.run, b.run_id);
+        assert!(Evidence::selected(&b, 1, 1, true)?.samples.is_empty());
+        press(&mut lab, 2);
+        let note = lab.mentor.text.clone();
+        press(&mut lab, 3);
+        let derivation = lab.mentor.text.clone();
+        assert!(
+            derivation.contains(&cite.id)
+                && derivation.contains(&note)
+                && derivation.len() > note.len()
+                && !note.contains("单个条件不足以归因"),
+            "{id} {derivation}"
+        );
+        assert!(view::displayable(&derivation), "{id} {derivation}");
+        press(&mut lab, 17);
+        let compare = lab.mentor.text.clone();
+        assert!(
+            compare.contains("A #") || compare.contains("A 缺少"),
+            "{id} {compare}"
+        );
+        press(&mut lab, 18);
+        if evidence.samples.len() > 1 {
+            assert!(lab.mentor.text.contains(&evidence.samples[1].id))
+        }
+        press(&mut lab, 4);
+        assert_eq!(lab.gallery.cursor, Some(cite.tick));
+        assert_eq!(lab.gallery.runs[&i], b);
+        assert_eq!(lab.gallery.comparisons[&i], a);
+        reports.push(serde_json::json!({"id":id,"run":evidence.run,"sample":cite.id,"tick":cite.tick,"note":note,"derivation":derivation,"comparison":compare}));
+    }
+    fs::write(
+        root.join("fork-cards.json"),
+        serde_json::to_vec_pretty(&reports)?,
+    )?;
+    Ok(())
 }

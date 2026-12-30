@@ -249,6 +249,10 @@ impl Tour {
                 P::Sample,
                 P::Chart(0),
                 P::Chart(5),
+                P::Mentor(0),
+                P::Mentor(3),
+                P::Mentor(17),
+                P::Mentor(if i == 61 { 13 } else { 4 }),
             ]);
         }
         sequence.push(P::Menu);
@@ -277,7 +281,26 @@ impl Tour {
                 !lab.board.beads.is_empty()
                     && lab.board.tiles.iter().any(|t| t.text.contains("B #1"))
             }
-            8 => g.cursor == Some(1) && g.runs[&i].samples.len() == 1,
+            8 | 12 => g.cursor == Some(1) && g.runs[&i].samples.len() == 1,
+            // With a single QO-06 trial only the theoretical variance exists.
+            // Require refusal instead of citing it as a measured variance.
+            9 | 10 if i == 61 => {
+                g.frame.readings.len() == 1
+                    && g.frame.readings[0].0 == "模型方差"
+                    && lab.board.tiles.iter().any(|t| t.text.contains("证据不足"))
+                    && !lab.board.tiles.iter().any(|t| t.text.starts_with("#s1."))
+            }
+            11 if i == 61 => lab
+                .board
+                .tiles
+                .iter()
+                .any(|t| t.text.contains("请在 B 中选择公开测量")),
+            9 | 10 => lab.board.tiles.iter().any(|t| t.text.starts_with("#s1.")),
+            11 => lab
+                .board
+                .tiles
+                .iter()
+                .any(|t| t.text.contains("A 缺少第 1 步")),
             _ => false,
         };
         let point = lab
@@ -344,7 +367,7 @@ fn tour_evidence() {
             };
             let mut states = vec![];
             let mut events = vec![];
-            for _ in 0..20 {
+            for _ in 0..28 {
                 ns += 13_888_889;
                 let mut input = Input {
                     focused: true,
@@ -416,6 +439,22 @@ impl Lab {
         let g = &self.gallery;
         if g.menu && tour.step == 0 && tour.index > 0 {
             log::info!("TOUR returned {}", model::lab::CATALOG[tour.index - 1].0);
+        } else if !g.menu && tour.step == 11 && g.index > 0 {
+            let r = &g.runs[&g.index];
+            let gap = self.board.tiles.iter().any(|t| {
+                t.text.contains(if r.experiment == "QO-06" {
+                    "请在 B 中选择公开测量"
+                } else {
+                    "A 缺少第 1 步"
+                })
+            });
+            log::info!(
+                "TOUR tutor id={} run={} tick={} gap={}",
+                r.experiment,
+                r.run_id,
+                r.tick,
+                gap
+            );
         } else if !g.menu && tour.step == 7 && g.index > 0 {
             log::info!(
                 "TOUR chart id={} run={} tick={} marks={}",
@@ -444,7 +483,7 @@ impl Lab {
 #[test]
 fn whole_script() {
     let mut lab = Lab::new(PathBuf::from("../dist/script-rehearsal"), false);
-    for n in 0..4300 {
+    for n in 0..5300 {
         let exit = lab
             .frame(Input {
                 time_ns: n * 1_000_000_000 / 72,

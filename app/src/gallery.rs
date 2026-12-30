@@ -45,7 +45,7 @@ pub(crate) struct Gallery {
     read_page: usize,
     help: bool,
     pub runs: BTreeMap<usize, Recipe>,
-    comparisons: BTreeMap<usize, Recipe>,
+    pub(crate) comparisons: BTreeMap<usize, Recipe>,
     pub frame: Frame,
     watch: Option<u64>,
     stopwatch: f64,
@@ -496,6 +496,11 @@ impl Gallery {
                 "模拟数据 · 已采 {} 组  /  选圆环或右侧参数，增减建立新分支",
                 r.samples.len()
             )
+        }
+        // Screened or singular samples must retain their physical explanation
+        // even when comparison or help text is also present.
+        if !f.note.is_empty() && (a.is_some() || self.help) {
+            info = format!("{}  /  {info}", f.note);
         }
         tile(b, 0., -0.705, 3.18, info, None, BLUE);
         let buttons = [

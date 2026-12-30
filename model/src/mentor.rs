@@ -10,6 +10,21 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 pub mod inference;
+mod mechanics_cards;
+mod photon_cards;
+mod space_cards;
+
+fn concept(id: &str) -> Option<(&'static str, &'static str)> {
+    if id == "REL-01" {
+        return Some((
+            "反转车速后再移相机。分别比较发射时差和接收时差。",
+            "站台同时的两事件在车厢系相差 −γvΔx/c² 秒。换相机只改传播时延。",
+        ));
+    }
+    mechanics_cards::card(id)
+        .or_else(|| photon_cards::card(id))
+        .or_else(|| space_cards::card(id))
+}
 #[cfg(test)]
 mod tests;
 
@@ -142,7 +157,12 @@ impl Evidence {
         let Some(a) = self.samples.first() else {
             return format!("证据不足，请选择样本。{}", self.question);
         };
-        let cite = format!("#{} {} {:.6} {}", a.id, a.name, a.value, a.unit);
+        let value = if a.value != 0. && !(0.001..10000.).contains(&a.value.abs()) {
+            format!("{:.5e}", a.value)
+        } else {
+            format!("{:.6}", a.value)
+        };
+        let cite = format!("#{} {} {} {}", a.id, a.name, value, a.unit);
         if self.experiment == "MEC-01" {
             let Some(b) = self.samples.last().filter(|q| q.id != a.id) else {
                 return format!("{cite}。只选了一次过门，请补选同向事件");
@@ -171,6 +191,7 @@ impl Evidence {
             }
             return format!("{pair}。同向间隔 {delta:.6} s。相邻同向才是一周期");
         }
+        let extra = concept(&self.experiment);
         let note = match self.experiment.as_str() {
             "WAV-01" => "单帧过零不能判节点。只转相位，比较两周期振幅",
             "OPT-01" => "固定缝距，改缝宽。分开看点强与有限像素",
@@ -178,7 +199,7 @@ impl Evidence {
             "QO-01" => "一次未符合不能证明相消。时延与偏振均可能，先扫延迟再校准偏振",
             "EM-01" => "磁通峰值不等于变化率峰值。比较中心前后电压",
             "AST-01" => "仅凭光谱不能唯一判定总质量。改变倾角做对照",
-            _ => "单个条件不足以归因，请只改变一个参数复验",
+            _ => extra.map_or("单个条件不足以归因，请只改变一个参数复验", |x| x.0),
         };
         match depth {
             0 => format!("{cite}。{}", self.question),
@@ -193,9 +214,21 @@ impl Evidence {
                     "QO-01" => "符合率由中格次数除以总试次求出。理想预测是重叠模方的补量除以二",
                     "EM-01" => "电动势为总磁通对时间变化率的相反数",
                     "AST-01" => "两颗星的速度半幅与质量反比，倾角改变投影",
-                    _ => &self.question,
+                    _ => extra.map_or(self.question.as_str(), |x| x.1),
                 };
-                format!("{cite}。{note}。{relation}。适用条件为{}", self.limit)
+                let stop = |s: &str| {
+                    if s.ends_with(['。', '？', '！']) {
+                        ""
+                    } else {
+                        "。"
+                    }
+                };
+                format!(
+                    "{cite}。{note}{}{relation}{}适用条件为{}",
+                    stop(note),
+                    stop(relation),
+                    self.limit
+                )
             }
         }
     }
