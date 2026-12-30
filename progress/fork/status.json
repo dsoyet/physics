@@ -1,10 +1,10 @@
 {
   "session": "FULL-828K-fork",
-  "sequence": 3,
-  "time": "2026-12-31T05:12:11+08:00",
+  "sequence": 4,
+  "time": "2026-12-31T05:18:21+08:00",
   "actor": "root",
-  "code": "822a5662ffcdd7c56e28c1d6f59f987c83ead370",
-  "event": "新版测试包 96 项往返、190 读数及 95 组图表与缺证据提示已核对，隔离包已移除。普通包同签名升级成功，性能采集中。新增主机证据及仍未通过项逐题列出。",
+  "code": "f200bdc228a8b561ef1384a25ab8e903ed460ba0",
+  "event": "0b6f14e 普通版已覆盖安装并退出，隔离包已移除，05:17:39 共享锁释放。12 窗 51852 次提交，应用与漏帧达标，全部缺有效旧帧计数。原始命令非零，未判完整通过。",
   "startObserved": "2026-12-31T04:48:09+08:00",
   "source": "9e888020f2f38a452a55ab35b2a81edac0d55cf9",
   "firstScore": "5a1a934",
@@ -454,7 +454,9 @@
       "events_at_resume": 5,
       "total_events": 21,
       "period_s": 2.007021914952497
-    }
+    },
+    "revision": "0b6f14e3c1440ed22b7c66fc586a944d5a18aa3e",
+    "sha256": "48499f31705a31bf52608a1090196a5f21d264dfbddf3cf4431ff3327f53d93a"
   },
   "performance": [
     {
@@ -610,9 +612,119 @@
       "app": true,
       "stale": null,
       "dropped": 0.0
+    },
+    {
+      "scene": "THM-01",
+      "profile": 0,
+      "folder": "dist/0b6f14e/perf-20261231-051121",
+      "gpu": {
+        "p50": 0.8108223,
+        "p95": 0.85970336,
+        "p99": 0.866648,
+        "max": 0.866648
+      },
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.884324,
+        14.209689,
+        14.445054,
+        14.961876
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0
+    },
+    {
+      "scene": "REL-01",
+      "profile": 3,
+      "folder": "dist/0b6f14e/perf-20261231-051237",
+      "gpu": {
+        "p50": 1.424075,
+        "p95": 1.5576655,
+        "p99": 1.5832866,
+        "max": 1.5832866
+      },
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.881303,
+        14.300939,
+        14.488491,
+        15.649012
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0
+    },
+    {
+      "scene": "WAV-01",
+      "profile": 1,
+      "folder": "dist/0b6f14e/perf-20261231-051352",
+      "gpu": {
+        "p50": 1.283238,
+        "p95": 1.323539,
+        "p99": 1.3251723,
+        "max": 1.3251723
+      },
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.880314,
+        14.341407,
+        14.681459,
+        15.260314
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0
+    },
+    {
+      "scene": "WAV-01",
+      "profile": 2,
+      "folder": "dist/0b6f14e/perf-20261231-051510",
+      "gpu": {
+        "p50": 1.2233996,
+        "p95": 1.2462312,
+        "p99": 1.2730364,
+        "max": 1.2730364
+      },
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.881147,
+        14.296043,
+        14.529324,
+        15.489637
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0
+    },
+    {
+      "scene": "WAV-01",
+      "profile": 4,
+      "folder": "dist/0b6f14e/perf-20261231-051626",
+      "gpu": {
+        "p50": 0.8711341,
+        "p95": 0.9057,
+        "p99": 0.93865097,
+        "max": 0.93865097
+      },
+      "hz": 72.0,
+      "n": 4321,
+      "ms": [
+        13.882033,
+        14.239169,
+        14.506772,
+        15.148856
+      ],
+      "app": true,
+      "stale": null,
+      "dropped": 0.0
     }
   ],
-  "released": false,
+  "released": true,
   "labs": {
     "MEC-01": {
       "task": "R01",
@@ -7157,7 +7269,7 @@
       "result": "未测",
       "variant": "开发机离线",
       "implementation": "task proposals",
-      "evidence": "真实 Job 向本机夹具传输。单摆重复确认仅一个子运行，5×256 点扫中止留三点，两点缺测。",
+      "evidence": "本机模拟端实收请求。单摆重复确认仅一个子运行。5 点、每点 256 次的扫描中止后留三点，两点缺测。",
       "artifact": "dist/fork-proposals/report.json",
       "gap": "实际推理仅允许追问，全部动作撤销、审计清除和同一入口的端到端验证未全。"
     },
@@ -7846,9 +7958,9 @@
         "Q01"
       ],
       "implementation": "tools/device.py、tools/session.py、app/src/script.rs",
-      "evidence": "dist/quest-first.log 记录输入适配层过门及 A/B，dist/quest-astro.log 记录失败，dist/quest-astro2.log 记录定向恢复与测试包清理",
-      "gap": "尚待整轮最终普通包身份、数据保留、代表矩阵、退出状态及人工步骤统一归档",
-      "result": "未测"
+      "evidence": "dist/0b6f14e/fork-verify.log、测试包与各普通包 session.log。受锁单批、目标核验、测试包移除、同签名安装、XR 退出及释放锁。",
+      "gap": "仅判设备操作与清理，性能缺项另计。",
+      "result": "通过"
     },
     "LAB-01": {
       "tasks": [
@@ -8373,7 +8485,7 @@
         "F01"
       ],
       "implementation": "model/src/lab.rs、app/src/gallery.rs、tools/measures.py",
-      "evidence": "dist/fork-measures/report.json 中 EM-02 穿面时停测，但 A/B 提示掩盖奇点说明，关 A 后可见。",
+      "evidence": "EM-02 高斯面奇点首次 A/B 提示遮挡。0b6f14e 定向复核两模式均可见，通量保持缺测。",
       "gap": "非有限值及失稳时定位触发命令、具体通道和过载显式减速缺少全链证据。",
       "result": "未测"
     },
@@ -10585,7 +10697,7 @@
     "W04": {
       "title": "干涉三站连续教学与状态隔离",
       "status": "partial",
-      "next": "连续问题与完整状态联动",
+      "next": "三站时钟与档案已复核，跨站标线和连续释义未全",
       "spec": "specs/milestones/M02.md",
       "depends": [
         "W01",
@@ -10595,7 +10707,8 @@
       ],
       "after": [],
       "evidence": [
-        "dist/optics/report.json"
+        "dist/lesson0.log",
+        "dist/fork-lag/retry/report.json"
       ]
     },
     "A01": {
@@ -10627,14 +10740,15 @@
     "A03": {
       "title": "真实适配通路、交互与慢响应降级",
       "status": "partial",
-      "next": "增强版桌面慢响应已验。仍缺真实模型、语音与真机等待画面",
+      "next": "增强客户端换题与模拟迟答已验，真实问答与头显等待帧时未测。",
       "spec": "specs/milestones/M03.md",
       "depends": [
         "A02"
       ],
       "after": [],
       "evidence": [
-        "dist/fork-lag/retry/report.json"
+        "dist/fork-lag/retry/report.json",
+        "dist/fork-proposals/report.json"
       ]
     },
     "A04": {
@@ -11221,6 +11335,7 @@
       "AIT-07",
       "ARC-01",
       "DEV-05",
+      "DEV-06",
       "LAB-09",
       "REUSE-01",
       "REUSE-02",
@@ -11542,41 +11657,57 @@
     "dist/0b6f14e/perf-20261231-051002/judgement.json": "79d20c9571421427b9201e209c41bdc5007e44537bb96b3d59d76703a504feef",
     "dist/0b6f14e/perf-20261231-051002/frames.csv": "385b6cd04d2af7aefe0182ab0a1015800b3dea9e0d57a9bc054947f13f797820",
     "dist/0b6f14e/perf-20261231-051002/session.log": "cd5e8972fc9bd780655fe474974481668c2b91d14c64d07ee2a9bfc24418648c",
+    "dist/0b6f14e/perf-20261231-051121/judgement.json": "3cf9d322a35331fefe5593c85d922accaaf7660dfbb7252f28eadb49c05fb963",
+    "dist/0b6f14e/perf-20261231-051121/frames.csv": "dd9cbb3fa62622fe00b9d61f7333971c7c571b69aa175f84a40b2ab01b81a049",
+    "dist/0b6f14e/perf-20261231-051121/session.log": "35085f291de96fbc205210a0393ddc6b9dfd858204474e4814ff09c411efb0eb",
+    "dist/0b6f14e/perf-20261231-051237/judgement.json": "f437b6238110647550e0ac5f39daff91b8d3e28b29aac44086465e8e584faa1c",
+    "dist/0b6f14e/perf-20261231-051237/frames.csv": "eba767e5bdf6c180005b8c3f19aedd6d93590b4fddb0ec3157b6767925f63ad0",
+    "dist/0b6f14e/perf-20261231-051237/session.log": "ef4547b74e32fc862c42d45ff559025b0db29bd35524e406fd23f54065ae5642",
+    "dist/0b6f14e/perf-20261231-051352/judgement.json": "64d6eca18b55025f2e4f36c7b1690feaa61e37e788c43d5cb02015eb14d88b57",
+    "dist/0b6f14e/perf-20261231-051352/frames.csv": "261292c59a4621083d2a2051a23d9000313282cc51666430a7e72ac80a306e78",
+    "dist/0b6f14e/perf-20261231-051352/session.log": "5d7bd84b85ff5ddf46f7729a28db8fca4ba5da1a6677f3fdfd8c228fe10c4280",
+    "dist/0b6f14e/perf-20261231-051510/judgement.json": "4b07bd5fb2a589c08cb2cb45e3eea5391a9310974059320060c56381a2346e1f",
+    "dist/0b6f14e/perf-20261231-051510/frames.csv": "cea623b92923af208209e302f7bfbe276fbd53661bc01117943ecd01b2819518",
+    "dist/0b6f14e/perf-20261231-051510/session.log": "c06fd6a0bdc332e4e13f566d2860b3766551be4496c33f3693400cf6b867e83d",
+    "dist/0b6f14e/perf-20261231-051626/judgement.json": "b53feae32b65fea52a358d79c15034ddb790f3e454da70566ccec11a17965a05",
+    "dist/0b6f14e/perf-20261231-051626/frames.csv": "0749eb97286bcc474c8c7831e9376c0ecf10037a2ce99e92f7256ebc0ee4ec7e",
+    "dist/0b6f14e/perf-20261231-051626/session.log": "162a8b8a8e8e5ab78d3f794b7d0717c74b71e09b9bb7bba633ee07819630767c",
+    "dist/0b6f14e/fork-verify.log": "ab638151c2f5f70b90dd1fe57906c1a8ef2c40e7db036a89bbf513596f4f2d3a",
     "dist/fork-measures/report.json": "74290ecc0e55a7ec95513e2608b5e8ffe829db0c25ac1d496bf9f773a07640bb",
     "dist/fork-photons/report.json": "2808b1c14800662cccd7e0142846b9cc4c6d3d8d4b5b51bbca5ef6b2be42f6d8",
     "dist/fork-skylab/report.json": "de60b79d522275ef421b212b823808278f2f29b0c0b97cea394100eb9139b93d",
     "dist/fork-measures/details.json": "12a7c39899a15c7e23dbe92cf9c3dbc9fa545f911effb9dfe05ca6fac9fd976b",
     "dist/fork-photons/audit.json": "79b4d1fa336af2801ff063de1e7b1a6a1f4ef1838a52421923895a0efc164fa7",
     "dist/fork-skylab/REL-05/evidence.json": "673a58ac88b740f1e07f8c9d579b45699a5bf48f23ce3dd7b8afb651912c17db",
-    "dist/fork-skylab/HEP-06/evidence.json": "17fb0d438a2ecd3fba095b2f90d9cc63b07b6f4bcae6e5c4fbc8d827ff089bf2",
     "dist/fork-skylab/AST-05/evidence.json": "3a67d87e7f4cae27753e4063549191a8499816c6436fd9e6d0f9b9919157a69f",
-    "dist/fork-skylab/MAT-08/evidence.json": "2d7c9edf8f761dded667aca78d260e25b80189241784f59ec045b87510c55328",
-    "dist/fork-skylab/MAT-04/evidence.json": "f07c5b7ff3c34dd130a4dad2a7a2eaf92fca9cf100fa697f6036963cfdfde94e",
-    "dist/fork-skylab/MAT-06/evidence.json": "690a89967369f901902ed3cb78a716a6eefdbe94885a5887d7b4a0e835c4adea",
-    "dist/fork-skylab/REL-08/evidence.json": "76b00c809ded5591dedce7ce8cd004ada8f236e67e392dde61722b93577e4f3f",
     "dist/fork-skylab/AST-06/evidence.json": "5c01299fc7062dd93dab2c735c7194a99dd7c953b20f97b49e9e333ad1c02c84",
+    "dist/fork-skylab/REL-06/evidence.json": "cf1dda9d2cd7a47295069dfc1ce16c2504c81d9bec60c8bb520516347b9a31e7",
+    "dist/fork-skylab/MAT-02/evidence.json": "0007ab7cb48c1fd631ba3b03e58e67a8b1097071365c87c03a8c00e3525b0697",
     "dist/fork-skylab/HEP-01/evidence.json": "3ba3e099193d084ae357247ae418f8e97666e130126563e43f0c391e0de8353e",
     "dist/fork-skylab/MAT-01/evidence.json": "1ad60d9aba78d23b7129dcfb0e6d57126c12d7eef603a1819973588e8f95c879",
+    "dist/fork-skylab/AST-02/evidence.json": "332d2cd6acce38533244c4ca832e98b2d48e5b613a90daea39f517939769fd7f",
     "dist/fork-skylab/REL-04/evidence.json": "ff6ba0de8f6c25d42ead43e18b185f276a41037a6a099a0fe07cfd88278ceadf",
     "dist/fork-skylab/AST-08/evidence.json": "5d6b39a6f8686965af88bef83413370a3c6d1877dd6bb0bbe77f6f368c3470fe",
-    "dist/fork-skylab/AST-02/evidence.json": "332d2cd6acce38533244c4ca832e98b2d48e5b613a90daea39f517939769fd7f",
-    "dist/fork-skylab/REL-07/evidence.json": "6b6a85726efb8c93c866ddce5124888dd347f53050418b39357fe61a7022f3bf",
-    "dist/fork-skylab/AST-07/evidence.json": "e05b7ea4cb5826c4fd42f1bcb27cc9b9d5bb9f99e80da50fdce204a2b86164e2",
-    "dist/fork-skylab/HEP-05/evidence.json": "183695af60bdf23cf0cb1dbb1f7de8c9163ac724fe0659957fd6065921460409",
-    "dist/fork-skylab/AST-04/evidence.json": "40f1410b42cbe290d82153f61fbda3b40679cac225ffca88bd92a98aee119153",
-    "dist/fork-skylab/HEP-08/evidence.json": "f1c9a4541e92f37d51547e59fad3055ed02b307d71040f48d5b86219d29fb5e5",
-    "dist/fork-skylab/MAT-02/evidence.json": "0007ab7cb48c1fd631ba3b03e58e67a8b1097071365c87c03a8c00e3525b0697",
-    "dist/fork-skylab/HEP-04/evidence.json": "c056a871b820729c2bd553bf242a61c783a181ab2de9b0b6e0135cf00345c353",
-    "dist/fork-skylab/MAT-05/evidence.json": "fd54ec2f282efbb94f4b0d0a0d650a8dae312fd4bf386ca4539289e4d66cb760",
-    "dist/fork-skylab/HEP-02/evidence.json": "15b3c01d52a1137e3261cb1c9cd23555c94e280881dbc002165f69cc38ea2b55",
+    "dist/fork-skylab/MAT-08/evidence.json": "2d7c9edf8f761dded667aca78d260e25b80189241784f59ec045b87510c55328",
+    "dist/fork-skylab/MAT-06/evidence.json": "690a89967369f901902ed3cb78a716a6eefdbe94885a5887d7b4a0e835c4adea",
     "dist/fork-skylab/MAT-03/evidence.json": "fe8da36dd23d4440766fd6273f166d488136557c67d10aa43c1e773a8964787d",
-    "dist/fork-skylab/REL-02/evidence.json": "f11e2077b879627e8226b651dd544363d3964cf0a178c9c729ce4dac0eadfb44",
-    "dist/fork-skylab/REL-03/evidence.json": "44ac3b905ba2af0fae29c71b85d2d8e73a369aaab7e083c6ad23b26f43dad17f",
-    "dist/fork-skylab/REL-06/evidence.json": "cf1dda9d2cd7a47295069dfc1ce16c2504c81d9bec60c8bb520516347b9a31e7",
-    "dist/fork-skylab/HEP-03/evidence.json": "7d9a6be83c823e856f6163214cf41b4f878042b3b6c94f77b546bf0d3be3b2d0",
+    "dist/fork-skylab/HEP-06/evidence.json": "17fb0d438a2ecd3fba095b2f90d9cc63b07b6f4bcae6e5c4fbc8d827ff089bf2",
+    "dist/fork-skylab/REL-07/evidence.json": "6b6a85726efb8c93c866ddce5124888dd347f53050418b39357fe61a7022f3bf",
     "dist/fork-skylab/HEP-07/evidence.json": "22199dc62720ed3ad493581cf049de06566815e7cf0002dc0322a00e65438345",
+    "dist/fork-skylab/MAT-05/evidence.json": "fd54ec2f282efbb94f4b0d0a0d650a8dae312fd4bf386ca4539289e4d66cb760",
+    "dist/fork-skylab/MAT-04/evidence.json": "f07c5b7ff3c34dd130a4dad2a7a2eaf92fca9cf100fa697f6036963cfdfde94e",
     "dist/fork-skylab/AST-03/evidence.json": "2077f615d2bcb75f5787a7d2f66a0ac39e364208b6434a62f20267891980c459",
+    "dist/fork-skylab/HEP-08/evidence.json": "f1c9a4541e92f37d51547e59fad3055ed02b307d71040f48d5b86219d29fb5e5",
+    "dist/fork-skylab/AST-07/evidence.json": "e05b7ea4cb5826c4fd42f1bcb27cc9b9d5bb9f99e80da50fdce204a2b86164e2",
+    "dist/fork-skylab/HEP-02/evidence.json": "15b3c01d52a1137e3261cb1c9cd23555c94e280881dbc002165f69cc38ea2b55",
+    "dist/fork-skylab/AST-04/evidence.json": "40f1410b42cbe290d82153f61fbda3b40679cac225ffca88bd92a98aee119153",
+    "dist/fork-skylab/HEP-04/evidence.json": "c056a871b820729c2bd553bf242a61c783a181ab2de9b0b6e0135cf00345c353",
     "dist/fork-skylab/MAT-07/evidence.json": "2bfc46541e2753a138764c6dbeafc6dcb4c207362b0b8dba237497fc76844ba1",
+    "dist/fork-skylab/HEP-05/evidence.json": "183695af60bdf23cf0cb1dbb1f7de8c9163ac724fe0659957fd6065921460409",
+    "dist/fork-skylab/HEP-03/evidence.json": "7d9a6be83c823e856f6163214cf41b4f878042b3b6c94f77b546bf0d3be3b2d0",
+    "dist/fork-skylab/REL-03/evidence.json": "44ac3b905ba2af0fae29c71b85d2d8e73a369aaab7e083c6ad23b26f43dad17f",
+    "dist/fork-skylab/REL-08/evidence.json": "76b00c809ded5591dedce7ce8cd004ada8f236e67e392dde61722b93577e4f3f",
+    "dist/fork-skylab/REL-02/evidence.json": "f11e2077b879627e8226b651dd544363d3964cf0a178c9c729ce4dac0eadfb44",
     "dist/controls/contrast/audit.json": "e4d96477a1783e55e15ab86b13a55eb19764078793eeac9f66c439decdd058c7",
     "dist/fork-measures/EM-02/1-0p4/warning.json": "1917f7117e481408a85fecddb8ed6dfe5626d2d19b084eb2b3a28eb389e9736c",
     "dist/fork-measures/EM-02/1-0p4-r2ecbb756e141/warning.json": "ee10ed947f38014525bfc330041a89c3733d8ff5a8a1a453178610d92028088f",
@@ -11706,5 +11837,20 @@
     "dist/fork-refinement/report.json": "26f4a27b491fdc9702e099e45050297810436dde54cc72d308617fd65896497f",
     "dist/fork-lag/retry/report.json": "ff31e6d5b28ce898567c94e19551bba0f2e6a8bc2be6c0960221329b4412283d",
     "dist/fork-blend/report.json": "7689d57270360b6eb964801e107b44c119bd4a8abf4605c274b93087fa488937"
-  }
+  },
+  "candidate": "0b6f14e3c1440ed22b7c66fc586a944d5a18aa3e",
+  "scopeNote": "后续人工授权 Fork，与检查点 8 单根成绩隔离。未重新计算原成绩。",
+  "agentUse": {
+    "root": 1,
+    "children": 3,
+    "peak": 4,
+    "tokens": null,
+    "cost": null
+  },
+  "validation": {
+    "model": "未调用真实模型。实际客户端配合自有回环模拟服务。",
+    "physical": "应用内测试包适配层注入。真实手持、舒适度、语音、教师反馈未验证。",
+    "install": "同签名覆盖安装，保留原数据，增强包未部署。"
+  },
+  "elapsedObservedSeconds": 1812
 }
