@@ -6,6 +6,8 @@ use protocol::{Hand, Target::*};
 #[derive(Default)]
 pub(super) struct Script {
     starting: bool,
+    adjusted: bool,
+    adjusting: bool,
     stage: usize,
     frames: u32,
     stopped: u64,
@@ -36,6 +38,51 @@ impl Script {
     pub fn input(&mut self, lab: &Lab, mut input: Input) -> Input {
         input.hands = Default::default();
         let s = lab.scene();
+        // The seated headset can be tilted relative to the level bench. After
+        // opening the catalog, use the same distance control as a single hand.
+        // Never bypass clipping or teleport a ray to the other side of a plate.
+        if self.stage == 0
+            && lab.gallery.menu
+            && !self.adjusted
+            && let Some(views) = lab.views
+        {
+            let bench = lab.placement.matrix();
+            let corners = [
+                Vec3::new(-1.64, 1.3, 0.24),
+                Vec3::new(1.64, 1.3, 0.24),
+                Vec3::new(-1.64, -1.2, 0.24),
+                Vec3::new(1.64, -1.2, 0.24),
+            ];
+            let extent = views
+                .iter()
+                .flat_map(|(vp, _)| {
+                    corners.map(|p| {
+                        (*vp * bench)
+                            .project_point3(p)
+                            .truncate()
+                            .abs()
+                            .max_element()
+                    })
+                })
+                .fold(0f32, f32::max);
+            if extent > 0.94 && lab.placement.distance < 1.98 {
+                if !self.adjusting {
+                    log::info!(
+                        "DEV01_SCRIPT fitting visible controls extent={extent:.4} distance={:.3}",
+                        lab.placement.distance
+                    );
+                }
+                self.adjusting = true;
+                input.hands[1] = aimed(lab, Vec3::ZERO, 1, false);
+                input.hands[1].stick = [1., 0.];
+                return input;
+            }
+            self.adjusted = true;
+            log::info!(
+                "DEV01_SCRIPT bench extent={extent:.4} distance={:.3}",
+                lab.placement.distance
+            );
+        }
         if self.stage == 0 && lab.gallery.menu {
             let p = view::center(&s, PanelAction(protocol::Panel::Open(0)));
             input.hands[1] = aimed(lab, p, 1, self.frames > 0);
@@ -161,6 +208,15 @@ impl Script {
             );
         }
         let mut p = view::center(&s, target);
+        if phase == 1
+            && let Some(views) = lab.views
+        {
+            let uv = views.map(|(vp, _)| (vp * lab.placement.matrix()).project_point3(p));
+            log::info!(
+                "DEV01_SCRIPT aim target={target:?} projection={uv:?} hover={:?}",
+                lab.controls.hover
+            );
+        }
         if stage == 0 && phase >= 2 {
             p = view::knob(Params {
                 length_m: 1.,
@@ -515,6 +571,17 @@ impl Lab {
 #[test]
 fn whole_script() {
     let mut lab = Lab::new(PathBuf::from("../dist/script-rehearsal"), false);
+    // FOV from the verified Quest session. Pitch is a simulated off-axis case.
+    lab.views = Some(std::array::from_fn(|i| {
+        let p = Vec3::X * if i == 0 { -0.032 } else { 0.032 };
+        let m = Mat4::from_rotation_translation(glam::Quat::from_rotation_x(0.18), p);
+        let fov = if i == 0 {
+            [-0.94247776, 0.6981317, -0.9599311, 0.7679449]
+        } else {
+            [-0.6981317, 0.94247776, -0.9599311, 0.7679449]
+        };
+        (crate::platform::projection(m, fov), p)
+    }));
     for n in 0..5300 {
         let exit = lab
             .frame(Input {
