@@ -70,3 +70,5 @@ tasks:
       - uv run --no-project python -B tools/photons.py
   skylab: uv run --no-project python -B tools/skylab.py
   workshop: cargo run --locked -p model --example workshop -- {{.CLI_ARGS}}
+  proposals: cargo run --locked -p model --example proposals -- {{.CLI_ARGS}}
+  catalog-data: uv run --no-project python -B tools/catalog_data.py {{.CLI_ARGS}}
