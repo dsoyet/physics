@@ -17,7 +17,7 @@ pub(super) struct Script {
     tour: Tour,
 }
 
-pub(super) fn aimed(lab: &Lab, p: Vec3, side: usize, down: bool) -> Hand {
+fn pose(lab: &Lab, p: Vec3, side: usize, down: bool, height: f32) -> Hand {
     let m = lab.placement.matrix();
     let o = lab
         .placement
@@ -25,7 +25,7 @@ pub(super) fn aimed(lab: &Lab, p: Vec3, side: usize, down: bool) -> Hand {
         .unwrap_or(Mat4::IDENTITY)
         .transform_point3(Vec3::new(
             if side == 0 { -0.24 } else { 0.24 },
-            -0.27,
+            height,
             -0.36,
         ));
     Hand {
@@ -33,6 +33,9 @@ pub(super) fn aimed(lab: &Lab, p: Vec3, side: usize, down: bool) -> Hand {
         trigger: if down { 1. } else { 0. },
         ..Default::default()
     }
+}
+pub(super) fn aimed(lab: &Lab, p: Vec3, side: usize, down: bool) -> Hand {
+    pose(lab, p, side, down, -0.27)
 }
 impl Script {
     pub fn input(&mut self, lab: &Lab, mut input: Input) -> Input {
@@ -302,6 +305,23 @@ impl Tour {
             aim: Some((Vec3::ZERO, Vec3::NEG_Z)),
             ..Default::default()
         }; 2];
+        // Lift the wrist for the drum speed dial above the raised reading
+        // shelf. The ray, stereo visibility and nearest-hit tests stay active.
+        let wrist = self.index;
+        let stage = self.step;
+        let reach = |p: Vec3, down| {
+            pose(
+                lab,
+                p,
+                wrist % 2,
+                down,
+                if wrist == 46 && matches!(stage, 2 | 3) {
+                    -0.12
+                } else {
+                    -0.27
+                },
+            )
+        };
         if self.pressed && self.step == 3 && self.index > 0 {
             self.pressed = false;
             let i = self.index;
@@ -313,7 +333,7 @@ impl Tour {
             };
             let p = view::center(&lab.scene(), PanelAction(P::Handle(0))) + Vec3::X * delta;
             self.release_point = p;
-            input.hands[i % 2] = aimed(lab, p, i % 2, true);
+            input.hands[i % 2] = reach(p, true);
             return input;
         }
         if self.pressed {
@@ -404,9 +424,13 @@ impl Tour {
             return input;
         }
         input.hands[i % 2] = if self.step == 3 {
-            aimed(lab, self.release_point, i % 2, false)
+            reach(self.release_point, false)
         } else {
-            aimed(lab, point.unwrap(), i % 2, true)
+            if action == P::Handle(0) {
+                reach(point.unwrap(), true)
+            } else {
+                aimed(lab, point.unwrap(), i % 2, true)
+            }
         };
         self.pressed = true;
         self.step += 1;
