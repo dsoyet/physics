@@ -1,6 +1,6 @@
 # 从水波暗纹走到单粒子落点
 
-[重点实验](README.md) · [WAV-01](../domains/waves.md#wav-01-双点源水波怎样留下静止的暗纹) · [OPT-01](../domains/optics.md#opt-01-双缝远场衍射与干涉) · [QM-01](../domains/quantum.md#qm-01-单粒子双缝与路径可区分性)
+[重点实验](README.md) · [调研编号](../research/physics-vr-references-20261230.md) · [WAV-01](../domains/waves.md#wav-01-双点源水波怎样留下静止的暗纹) · [OPT-01](../domains/optics.md#opt-01-双缝远场衍射与干涉) · [QM-01](../domains/quantum.md#qm-01-单粒子双缝与路径可区分性)
 
 **教学目标**　学生先用手消掉一处水波，再用缝宽消掉一道亮纹，最后保持两条缝都开着，让单粒子干涉条纹消失。三次都要说明消失的是哪个量，哪台仪器还能读到信号。
 
@@ -29,3 +29,9 @@
 2. a = 50 μm 时，在 sin θ = ±0.012 处直接计算的相对强度应小于 10⁻⁸。有限像素内的积分仍可非零。第三级缺失与路径标记造成的对比度下降应能分别复现。
 3. 中心点扫相位，以 (最大值−最小值)/(最大值+最小值) 求理论可见度。三种夹角应分别为 1、0.5、0，绝对误差小于 0.001。对各组 16384 个样本，经验累积分布与独立基准的最大差值目标 ≤ 0.016。超限时保留原批次与参数排查，禁止自动换种子直到通过。
 4. 离线给出同样的预测题和测量工具。AI 只引用已解锁的测量值，学生若认为有人读取标记才会影响干涉，保持标记正交并关闭标记读出面板重跑，验证无条件分布不变。
+
+## 两类容易混淆的验证
+
+**05 PhET**　[波干涉模型文档](https://github.com/phetsims/wave-interference/blob/010698c62aefc9f657f9a1e76495b6328bb2884a/doc/model.md)用两个同相点源展示叠加。[旧版 Scene.ts](https://github.com/phetsims/wave-interference/blob/5443da094116592a549b45eb362a90600a87e4f5/js/common/model/Scene.ts#L555-L594) 将同一瞬时值写到两个源点。水槽先做这一对照，再只转动一个相位环。保留前后两个完整采样窗，比较同一点的振幅，避免把瞬时过零当节点。另见 [IntensitySample.ts](https://github.com/phetsims/wave-interference/blob/5443da094116592a549b45eb362a90600a87e4f5/js/common/model/IntensitySample.ts#L31-L76) 中强度的时间平均和空间平滑。平滑只用于显示，探针按本实验指定的物理量和采样窗独立计算。
+
+**01 Maroon**　对照 [InterferencePlate.cs](https://github.com/GameLabGraz/Maroon/blob/c425fa7814bb3d8784df6b447cabf9f9ec0cf9ca/unity/Assets/Maroon/scenes/experiments/HuygensPrinciple/scripts/InterferencePlate.cs) 和 [IntensityDistributionCheck.cs](https://github.com/GameLabGraz/Maroon/blob/c425fa7814bb3d8784df6b447cabf9f9ec0cf9ca/unity/Assets/Resources/Quests/QuestChecks/HuygensPrinciple/IntensityDistributionCheck.cs)。前者把缝宽、缝数等传给材质，后者检查装置是否调到目标参数。第二站分别检查“缝宽调到 50 μm”和“指定角度确有缺级”。渲染与仪器使用同一组参数，数值验证独立于显示曝光。

@@ -1,16 +1,16 @@
-# 任务索引。路径相对仓库根。所有任务均为候选，不代表已授权运行。
+# 任务索引。路径相对仓库根。M01 入选。ready 仍须满足依赖，P05 单独记录人工结果。
 # scope 是逻辑写入范围。exclusive 仅在接触设备的验收步骤持有，完成即释放。
 # depends_on 是本示例排期；可选 AI 诊断、语音和课堂能力需按里程碑另选前置。
 # acceptance 仅覆盖当前任务相关部分，完整阶段由集成者复核。
 schema_version = 1
 roadmap = "specs/roadmap.md"
-allowed_status = ["proposed", "ready", "running", "verified", "blocked"]
+allowed_status = ["proposed", "ready", "running", "verified", "partial", "blocked"]
 
 [[task]]
 id = "P01"
 title = "冻结单摆数据与输入样例"
 spec = "specs/milestones/M01.md"
-status = "proposed"
+status = "ready"
 depends_on = []
 experiments = ["MEC-01"]
 scope = ["contracts"]
@@ -21,29 +21,29 @@ exclusive = []
 id = "P02"
 title = "单摆求解、仪器、导出与无头复验"
 spec = "specs/milestones/M01.md"
-status = "proposed"
+status = "ready"
 depends_on = ["P01"]
 experiments = ["MEC-01"]
 scope = ["model.pendulum", "record"]
-acceptance = ["SCI-01", "SCI-07"]
+acceptance = ["DATA-04", "SCI-01", "SCI-07"]
 exclusive = []
 
 [[task]]
 id = "P03"
-title = "XR 会话、双眼与输入适配"
+title = "复用 Look 共享运行时，接入双目、输入与焦点"
 spec = "specs/milestones/M01.md"
-status = "proposed"
+status = "ready"
 depends_on = ["P01"]
 experiments = ["MEC-01"]
 scope = ["platform.xr"]
-acceptance = ["XR-02", "XR-04"]
+acceptance = ["REUSE-01", "REUSE-02", "REUSE-03", "REUSE-04", "XR-01", "XR-02", "XR-03", "XR-04"]
 exclusive = []
 
 [[task]]
 id = "P04"
 title = "摆台、轨迹、曲线与对照"
 spec = "specs/milestones/M01.md"
-status = "proposed"
+status = "ready"
 depends_on = ["P01"]
 experiments = ["MEC-01"]
 scope = ["view.pendulum"]
@@ -54,11 +54,11 @@ exclusive = []
 id = "P05"
 title = "集成、实机短测与分项报告"
 spec = "specs/milestones/M01.md"
-status = "proposed"
+status = "ready"
 depends_on = ["P02", "P03", "P04"]
 experiments = ["MEC-01"]
 scope = ["integration"]
-acceptance = ["SCI-01", "SCI-07", "DEV-01", "DEV-02", "DEV-03"]
+acceptance = ["SCI-01", "SCI-07", "DEV-01", "DEV-02", "DEV-03", "DEV-05", "DEV-06"]
 exclusive = ["quest3"]
 
 [[task]]

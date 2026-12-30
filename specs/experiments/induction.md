@@ -1,6 +1,6 @@
 # EM-01 · 磁体穿到正中时，电压表读多少
 
-[重点实验](README.md) · [电磁场与电路](../domains/electromagnetism.md)
+[重点实验](README.md) · [调研编号](../research/physics-vr-references-20261230.md) · [电磁场与电路](../domains/electromagnetism.md)
 
 > 在你认为电压绝对值最大的位置放一枚标记。匀速推动磁体穿过线圈，看看电压峰和磁通峰分别落在哪里。
 
@@ -31,3 +31,7 @@ AI 找到磁通曲线顶点，先遮住同一时刻的电表。请学生分别�
 3. 速度翻倍，峰值绝对值翻倍，半段积分不变，各允许 1% 偏差。任何位置停稳后均须回零。若仅翻转表笔，磁通符号应保持原样。
 
 [法拉第定律与符号约定](https://openstax.org/books/university-physics-volume-2/pages/13-1-faradays-law)
+
+## 手部反馈的边界
+
+**01 Maroon**　[VR_MagnetMovement.cs](https://github.com/GameLabGraz/Maroon/blob/c425fa7814bb3d8784df6b447cabf9f9ec0cf9ca/unity/Assets/Maroon/scenes/experiments/FaradaysLaw/Scripts/VR/VR_MagnetMovement.cs) 将抓取、释放与外力驱动的振动关联。本实验为开路模型，忽略负载反作用。若启用触觉，只提示抓取或吸附成功。用同一条位置记录开关触觉重放，磁通和电动势采样应相同，不用电压大小模拟手感阻力。

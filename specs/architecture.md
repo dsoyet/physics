@@ -2,7 +2,7 @@
 
 [返回总规范](../SPEC.md) · [时钟与数据](contracts/runtime.md) · [真机验收](acceptance/quest3.md)
 
-**ARC-01　部署假设**　首发目标为一台 Quest 3 运行原生 Android 应用，控制器为基本输入。拟将物理、测量、回放写成不依赖图形设备的 Rust 库。开发机无头复验使用相同数据契约。桌面观察窗按需增加，不承诺首版跨平台发行。已有 XR 项目的经验用于比对，不隐式依赖其他仓库、二进制或私有资源。
+**ARC-01　部署假设**　首发目标为一台 Quest 3 运行原生 Android 应用，控制器为基本输入。拟将物理、测量、回放写成不依赖图形设备的 Rust 库。开发机无头复验使用相同数据契约。桌面观察窗按需增加，不承诺首版跨平台发行。共享库作为唯一必要的 XR 代码依赖，遵循 [REUSE-01 至 REUSE-04](contracts/look-xr.md)。Look 的应用层、Gallery 和其他教学项目只用于设计与接口对照。
 
 ## 运行路径
 
@@ -36,9 +36,19 @@ flowchart LR
 
 **ARC-02　时序**　仿真采用固定步或由实验声明的离散事件序列，显示按预测时间更新视角。每次绘制先选一个快照对和插值系数，双眼共用。插值限连续量，碰撞、计数、分支等跳变使用确定的事件边界。绘制可丢弃过时的中间视图，不得丢失实验事件；队列饱和时减慢模拟时间并显式提示，不能偷偷更改时间步。
 
-**ARC-03　图形验证**　以 OpenXR 提供的 Vulkan 图形要求和交换链为准。首个技术切片探测运行时、设备绑定、双眼格式、同步、释放和恢复。优先验证 wgpu 能否使用同一图形设备和目标纹理。若资源导入或所有权无法可靠证明，保留模型与绘制指令不变，评估仅 XR 提交路径使用原生 Vulkan。报告代价再决定是否扩大替换范围。禁止将 CPU 读回整帧作为常规渲染路径。多视图、注视点优化和异步计算均按运行时能力逐项验证。
+**ARC-03　图形与提交**　直接沿用 [xr-runtime 的设备与导入](https://github.com/dsoyet/xr/blob/eb0d57b61a2520b2a01fd1f6486e852eb61a1106/src/gpu.rs) 及 [共享提交](https://github.com/dsoyet/xr/blob/eb0d57b61a2520b2a01fd1f6486e852eb61a1106/src/runtime.rs#L363-L481)。应用从 [Look 对接入口](https://github.com/dsoyet/look/blob/a1bacf4e5a7b38c1b0dd936d530a25afcb924b7d/android/lib.rs#L110-L164) 取双目定锚思路，使用同一设备录制，不重建 HAL、交换链和帧循环。只核验本项目的资源边界、两眼矩阵、失焦恢复及提交统计。禁止将 CPU 读回整帧作为常规渲染路径。多视图、注视点优化和异步计算均按运行时能力逐项验证。
 
 **ARC-04　内容包**　每个实验声明参数域、模型版本、仪器、可视化映射、示例、误差预算、最低画质和资源来源。优先复用现有摆、探针、光具座等原件。数据流固定后再提取通用库，不需要先开发插件市场或全能求解器。
+
+### Rust / OpenXR 源码对照
+
+仅在定位相应接口差距时阅读，不添加为首版依赖。
+
+| 来源 | 对照点 | 在本项目的判断 |
+|---|---|---|
+| [Hotham · Touch 输入](https://github.com/leetvr/hotham/blob/6a372eb0adbb6f968e71827c3db171cfdf9e4635/hotham/src/contexts/xr_context/input.rs) | 左右手各自的握持空间 | 近抓按 grip pose，远指按 aim pose，区分姿态与按键量，实测丢失一侧不影响另一侧 |
+| [indite · 交换链包装](https://github.com/celphase/indite/blob/a9d4e01788378e1e1f122379af0719f8f14b89ea/crates/indite/src/swapchain.rs) | 外部图像转 wgpu 纹理的格式、用途和存活期 | 对照 xr-runtime 所有权，不替换已经使用的导入路径；作者标注早期安全风险 |
+| [wgpu-openxr-example · XR 接入](https://github.com/philpax/wgpu-openxr-example/blob/083fac999933eae74e52f7ff04df09143c6b168e/src/xr.rs) | 帧等待、图像获取、提交和释放的次序 | 只看生命周期设计。早期 API 已过时，当前行为以锁定运行时及设备结果为准 |
 
 ## 算力分配与故障边界
 

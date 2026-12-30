@@ -1,6 +1,6 @@
 # REL-01 · 光钟与同时性切片
 
-[重点实验](README.md) · [相对论领域](../domains/relativity.md)
+[重点实验](README.md) · [调研编号](../research/physics-vr-references-20261230.md) · [相对论领域](../domains/relativity.md)
 
 **待评审分镜**　两盏灯在站台同时闪了一下。乘客说右灯先闪，站台相机也先看见右灯。两人的理由相同吗？
 
@@ -30,3 +30,7 @@ $$
 AI 只引用用户选中的事件、参考系和测量记录。若用户把“先看到”当作“先发生”，先请他固定速度、挪动相机，再固定相机、反转速度。没有两次发射的事件编号时，请求先完成测量。离线时提供同样的对照卡。
 
 自动验收逐项比对上表，模拟时刻绝对误差不超过 0.001 ns。反转速度后，车厢系发射时差反号，往返时间不变。移动相机不得改写任一发射时刻。关掉接收图层，发射事件仍可选中。速度为零时两同时面重合，绝对速度达到光速时拒绝应用。真机只需检查选点、图层联动和相机操作，避免用慢放视频估算物理量。
+
+## 两种“改变速度”的区别
+
+**16 Virtual Relativity**　参考 [观察者的运动与钟慢更新](https://github.com/albertoboffi/virtual-relativity/blob/f6d238de7b3c5e121fa7c2c50eef73123b446abf/Assets/Scripts/probe/time-dilation/TDProbeObserverMonoBehaviour.cs)及 [演示中的光速滑块](https://github.com/albertoboffi/virtual-relativity/blob/f6d238de7b3c5e121fa7c2c50eef73123b446abf/Assets/Scripts/probe/time-dilation/TDProbeControllerMonoBehaviour.cs)。此处光速固定，用户只调车速比 β。单独改变动画倍速后，表中所有事件时间戳应保持不变。原项目把同时性列为后续计划，双闪灯对照按本页事件表独立验收。

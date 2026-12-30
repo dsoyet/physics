@@ -13,6 +13,8 @@
 
 输入文本、素材说明和导入课程均作为内容处理，不能扩展权限。教师隐藏的字段在构建上下文前移除，不能只要求模型保密。若仅供本地使用，日志也遵循相同范围。
 
+**M03 证据来源。** 参考 06 [Sci-Sim 的状态摘取](https://github.com/NemesisWaVe/Sci-Sim/blob/0968d645106d81e8785d2b50f1e68797eebba9a7/components/lab/physics-lab.tsx#L77-L91)和 07 [OpenPhysicsAI 的探针取样](https://github.com/molanocortes/OpenPhysicsAI/blob/06dc624570e6296c9b44b374345b3a4133141e01/tools/xr/web/probe.js)。每个可引用的读数绑定运行、样本、时刻或时间窗、数值、单位与来源。场景坐标经逆变换后查询原始数据，禁止按渲染颜色反推。派生的周期须能追溯到计时门事件。小角预测单列模型与假设，缺测量时保持缺测。默认不向模型发送截图。
+
 ## ACT-02　动作集合
 
 | 动作 | 行为 | 提交规则 |
@@ -24,6 +26,8 @@
 | `propose_sweep` | 指定有界参数网格、每点次数和输出量 | 额外展示总量与预算，支持取消；超限时退回更小的草案 |
 
 动作参数为有类型数据，不接受脚本、系统命令、文件、网络目标、原始着色器或安装指令。后续增加动作要同步更新验收。
+
+借鉴 07 [xrlink.c 的命令白名单](https://github.com/molanocortes/OpenPhysicsAI/blob/06dc624570e6296c9b44b374345b3a4133141e01/src/core/xrlink.c#L61-L80)，按上表校验动作及字段。例如 `highlight` 携带修改重力的参数时，拒绝整条请求并说明原因，保持参数和标记不变。
 
 ## ACT-03　示例
 

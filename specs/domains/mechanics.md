@@ -16,6 +16,8 @@ AI 隐去重力读数，引导用至少三种摆长的拟合斜率反推重力�
 
 AI 让用户先在地面放好接球盘，再用前半程测量预测落点。无空气阻力、均匀重力和平地条件下，水平初速度加倍，落地时差应小于一个仿真步，射程为原来的两倍，允许 1% 误差。打开阻力后单列新结果。
 
+**03 Spatial Projectiles Lab**　借鉴 [sim.js 的顶点与投影标记](https://github.com/Thinking-Experiment-Sims/projectile-motion-webxr/blob/2c1d93598992341ceea9ed88d32d19d3135d0f4b/sim.js#L308-L334)和[慢放操作](https://thinking-experiment-sims.github.io/projectile-motion-webxr/)。此处为水平抛射，最高点就在出发处。选中首个样本时，水平速度非零，竖直分量为零。慢放后落地的模拟时间和射程应与原记录一致。
+
 ## MEC-03 谁先滚下斜坡
 
 把同质量、同半径的实心球、实心圆柱与薄圆环放在同一起跑线上，调整斜坡并同时释放。截面上显示质量分布，接触点留下瞬时速度箭头，终点旁同步拆分平动与转动动能。

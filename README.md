@@ -4,7 +4,9 @@
 
 [六组动画分镜](specs/experiments/README.md)　·　[96 个实验](specs/catalog.md)　·　[产品需求](SPEC.md)　·　[首版范围](specs/milestones/M01.md)　·　[开发路线](specs/roadmap.md)
 
-> 这是项目需求 0.1 评审稿。目前只有文档、任务清单和二维动画示意，尚无可安装应用或真机结果。
+> 当前为需求 0.2，已选定 M01 离线单摆。现有动画为二维示意，尚无可安装应用或真机结果。
+
+[参考项目与需求对应表](specs/research/README.md)　·　[调研原文](specs/research/physics-vr-references-20261230.md)　·　[Look / XR 复用清单](specs/contracts/look-xr.md)　·　[首版 ACP 执行稿](specs/planning/M01-ACP.md)
 
 ![单粒子双缝实验。标记态相同与正交时，落点积累出不同的分布](specs/figures/double-slit.svg)
 
@@ -25,9 +27,9 @@ AI 可以把“这里为什么暗”定位到你指着的探针、屏幕位置�
 | [光钟与同时性](specs/experiments/relativity.md) | 把时间轴提起来，移动接收相机 | 发生顺序和接收顺序有什么差别 |
 | [双星反演](specs/experiments/binary.md) | 从谱线拉出两套不同轨道 | 为什么观测相同，质量却可相差八倍 |
 
-### 最值得评审的三个选择
+### 首版与后续范围
 
-1. **第一版的大小。** 建议只做 [M01 单摆](specs/milestones/M01.md)，先验证 Quest 3 上单手可操作、测量可信、回放可查。用干涉三站承担后续展示。
+1. **第一版的大小。** 先做 [M01 单摆](specs/milestones/M01.md)，先验证 Quest 3 上单手可操作、测量可信、回放可查。用干涉三站承担后续展示。
 2. **空间表现。** [15 类可视化](specs/modules/visualization.md)覆盖从场切片、相位叠加到时空图。每一层都对应一个可测的问题。
 3. **AI 介入程度。** [AI 实验伙伴](specs/modules/ai.md)默认按需唤起，能引用、标记、建议、设计对照。应用改动需预览并确认，离线也能完成实验。
 

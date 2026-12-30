@@ -1,6 +1,6 @@
 # 两个光子为何总从同一端出来
 
-[重点实验](README.md) · [QO-01 双光子干涉](../domains/quantum-optics.md#qo-01-hongoumandel-双光子干涉)
+[重点实验](README.md) · [调研编号](../research/physics-vr-references-20261230.md) · [QO-01 双光子干涉](../domains/quantum-optics.md#qo-01-hongoumandel-双光子干涉)
 
 **教学目标**　让学生独立完成时延校准、偏振对照和一次故障诊断。标题描述的是两输入完全匹配、每路恰好一个光子且分束器理想平衡的情形。整场实验围绕一个问题展开。两个输出端都持续收到光，为什么同时触发的次数会降到零？
 
@@ -34,3 +34,8 @@
 - 切换阈值探测器后，同端两个光子只触发一次，界面改报点击与符合，不能把点击数当光子数。首版不引入多对发射、损耗或暗计数。AI 不得把一次未符合直接解释为双光子干涉，也不能从单条凹陷唯一确定所有失配来源。
 
 [理论参考 · Brańczyk，Hong–Ou–Mandel Interference](https://arxiv.org/abs/1711.00080)
+
+## 端口与模式的空间表达
+
+- **11 Quantum Flytrap**　借鉴[光桌](https://lab.quantumflytrap.com/)的端口布置与 [复数图例组件](https://github.com/Quantum-Flytrap/bra-ket-vue/blob/f9a53be960385ab051ede43456ab971f38522cf8/src/lib-components/complex-legend.vue)对模长、相位的分开编码。点击一格符合计数，可分别展开模型振幅和该格原始试次。组件用于表达，无法代替本页的联合抽样基准。
+- **12 AriadneVR**　借鉴 [perfect-matching.js](https://github.com/artificial-scientist-lab/AriadneVR/blob/1ee1e92592c5345bfef439383ebbd874aaa66c69/src/components/perfect-matching.js) 从一张图提取并联动显示不同组合。用这个交互呈现双透射和双反射两项，标清它们属于模型分解。改变偏振后检查末态标签能否区分，禁止为某次点击分配一条确定路线。无需引入图搜索或 A-Frame。
