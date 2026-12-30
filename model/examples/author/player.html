@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单摆 · 光门上的时间</title>
+<style>
+*{box-sizing:border-box} body{margin:auto;max-width:1080px;background:#101e2c;color:#f3f7fb;font:17px/1.6 system-ui;padding:4vw}
+header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;color:#abccde;letter-spacing:.08em}
+nav{margin:18px 0} h1{font-size:clamp(22px,3vw,34px);margin:.4em 0}
+button{padding:.55em 1em;cursor:pointer;border:1px solid #416075;border-radius:7px;background:#193346;color:inherit;font:inherit}
+button:hover,button[aria-current=true],#play{background:#8de1cb;color:#123239}
+canvas{width:100%;background:#0a1521;border-radius:14px}input{width:100%;accent-color:#91e9d0}
+output{color:#ffcd84;font-variant-numeric:tabular-nums}small{color:#a9c2d2}#hint{color:#98e2d1}details{padding:1em 0}
+</style>
+<header><b>物理实验室　 /　单摆</b><small id="edition"></small></header>
+<h1 id="q"></h1>
+<nav id="steps"></nav>
+<canvas id="board" width="1000" height="490" aria-label="摆球、光门、过门时戳与选中的物理量"></canvas>
+<input id="cursor" type="range" min="0" value="0" aria-label="时间步">
+<footer><button id="play">播放</button><button id="next">下一标记</button>
+<button id="reset">从头重演</button><button id="show">提示</button><output id="read"></output></footer>
+<p id="hint"></p>
+<details id="notes" hidden><summary>教师备课</summary><p id="text"></p></details>
+<small id="credit"></small>
+<script>
+'use strict';
+const lesson=__LESSON__;
+const el=id=>document.getElementById(id),ctx=el('board').getContext('2d');
+const gold='#ffc677',mint='#73e3c5',ice='#cfdfec',grid='#35566d';
+let scene=0,tick=0,playing=false,last=0,fraction=0,raf=0;
+const shot=()=>lesson.shots[scene],run=()=>lesson.tracks[shot().track];
+const clamp=(x,r)=>Math.max(0,Math.min(Math.round(x),r.frames.length-1));
+const gates=(r,t)=>r.marks.filter(m=>m[0]<=t);
+function line(x,y,u,v,col,w=2){
+ ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+}
+function label(text,x,y,c=ice,size=19){
+ ctx.fillStyle=c;ctx.font=size+'px system-ui';ctx.fillText(text,x,y)
+}
+function ball(x,y,r,col,solid=true){
+ ctx.fillStyle=ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);solid?ctx.fill():ctx.stroke()
+}
+function pendulum(r,t,x,color){
+ const [a,w]=r.frames[t],y=86,l=r.length*268,bx=x+l*Math.sin(a),by=y+l*Math.cos(a);
+ line(x,y,x,y+l,grid);line(x,y,bx,by,ice);ball(x,y,5,ice);
+ line(x-16,y+l,x+16,y+l,gold,6);ball(bx,by,13,color);
+ label(r.angle.toFixed(1)+'°  ·  '+r.length+' m',x-70,42,color);
+ const mark=shot().anchor;
+ if(mark==='摆球'||mark==='光门'){
+   const [px,py]=mark==='摆球'?[bx,by]:[x,y+l];
+   line(px,py+18,px,py+36,color);label(mark,px-20,py+57,color)
+ }
+ if(shot().layer==='能量'){
+   const k=0.5*(r.length*w)**2,u=r.g*r.length*(1-Math.cos(a));
+   label('动能 '+k.toFixed(5)+' J',555,148,mint);label('势能 '+u.toFixed(5)+' J',555,252,gold);
+   for(const [v,pos,c] of [[k,172,mint],[u,276,gold]])line(555,pos,555+340*v/(k+u||1),pos,c,9)
+ }else if(shot().layer!=='对照'){
+   label('摆角 / °',540,96);line(540,210,942,210,grid);
+   const count=r.frames.length-1;
+   for(let j=1;j<=400;j++){
+     const i=Math.floor(j*count/400),prev=Math.floor((j-1)*count/400);
+     if(i>t)break;
+     line(540+j-1,210-104*r.frames[prev][0]/r.frames[0][0],540+j,210-104*r.frames[i][0]/r.frames[0][0],color)
+   }
+   label((a*180/Math.PI).toFixed(2)+'°　'+(w.toFixed(3))+' rad/s',540,345,color);
+ }
+}
+function draw(){
+ const r=run(),s=shot(),pair=s.layer==='对照';
+ ctx.clearRect(0,0,1000,490);
+ pendulum(r,tick,250,mint);
+ if(pair){
+   const other=lesson.tracks[1-s.track];
+   if(tick<other.frames.length)pendulum(other,tick,750,gold);else label('对照记录已结束',670,170,gold)
+ }
+ const markers=gates(r,tick);
+ const duration=r.frames.length-1;
+ line(44,451,956,451,s.anchor==='时间轴'?gold:grid);
+ for(const [i,,,neg] of markers)ball(44+912*i/duration,451,6,neg?mint:gold,neg);
+ line(44+912*tick/duration,433,44+912*tick/duration,469,ice);
+ const m=markers.at(-1);
+ if(s.layer==='事件')label('● 负向　○ 正向',545,393);
+ el('cursor').max=duration;el('cursor').value=tick;
+ el('read').textContent=(tick/lesson.hz).toFixed(3)+' s'+(m?'　#'+m[1]+'　'+m[2].toFixed(6)+' s':'');
+ el('play').textContent=playing?'暂停':'播放'
+}
+function stop(t){cancelAnimationFrame(raf);playing=false;fraction=0;tick=clamp(t,run());draw()}
+function select(i){
+ scene=i;const s=shot();el('q').textContent=s.question;el('hint').textContent='';
+ Array.from(el('steps').children).forEach((b,j)=>b.setAttribute('aria-current',j===i));
+ if(lesson.teacher){
+  el('text').textContent=s.note+'　原组与对照组周期（秒） '+lesson.teacher.period.map(p=>p.toFixed(6)).join(' / ')+'　'+(lesson.teacher.suggestion||'');
+ }
+ stop(s.tick)
+}
+function loop(now){
+ if(!playing)return;
+ const delta=Math.min(now-last,100);last=now;
+ fraction+=delta*lesson.hz/1000;const dt=Math.floor(fraction);fraction-=dt;
+ let t=tick+dt;
+ if(scene<4 && lesson.shots[scene+1].track===shot().track && tick<lesson.shots[scene+1].tick && t>=lesson.shots[scene+1].tick){
+   const target=scene+1; select(target);if(shot().pause)return;playing=true
+ }else if(t>=run().frames.length-1){
+   if(scene===3){select(4);stop(0);playing=true}
+   else {stop(run().frames.length-1);return}
+ }else{tick=t}
+ draw();raf=requestAnimationFrame(loop)
+}
+lesson.shots.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' '+s.topic;b.onclick=()=>select(i);el('steps').append(b)});
+el('cursor').oninput=e=>stop(Number(e.target.value));
+el('play').onclick=()=>{if(playing){stop(tick);return}if(tick>=run().frames.length-1)stop(0);playing=true;last=performance.now();raf=requestAnimationFrame(loop)};
+el('next').onclick=()=>stop(run().marks.find(m=>m[0]>tick)?.[0]??run().frames.length-1);
+el('show').onclick=()=>el('hint').textContent=el('hint').textContent?'':shot().hint;
+el('reset').onclick=()=>select(0);
+el('notes').hidden=!lesson.teacher;
+el('edition').textContent='光门上的时间　 /　v'+lesson.version+(lesson.teacher?'　教师预览':'');
+el('credit').textContent='固定悬点 · 1 kg 质点 · 无阻尼 · 静止释放 · 240 Hz 模拟　／　'+lesson.model+'　／　'+lesson.license;
+select(0);
+</script></html>

@@ -841,4 +841,3 @@ fn check(dir: &Path) -> Result<()> {
     println!("{}", serde_json::to_string_pretty(&report)?);
     Ok(())
 }
-

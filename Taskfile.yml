@@ -60,3 +60,4 @@ tasks:
   classroom: cargo run --locked -p model --example classroom -- {{.CLI_ARGS}}
   hom-lesson: cargo run --locked -p model --example hom_lesson -- {{.CLI_ARGS}}
   diagram: uv run --no-project python -B tools/diagram.py {{.CLI_ARGS}}
+  author: cargo run --locked -p model --example author -- {{.CLI_ARGS}}
