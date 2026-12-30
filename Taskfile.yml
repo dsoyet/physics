@@ -1,0 +1,21 @@
+version: '3'
+tasks:
+  prepare: uv run --no-project python tools/build.py prepare
+  test:
+    cmds:
+      - task: prepare
+      - cargo test --workspace --locked
+      - uv run tools/device.py offline
+  science: cargo run --locked -p model -- science dist/science
+  frames:
+    cmds:
+      - task: prepare
+      - cargo test -p app --lib --locked render_evidence -- --ignored
+      - uv run tools/device.py frames
+  build: uv run --no-project python tools/build.py build
+  scripted: uv run --no-project python tools/build.py scripted
+  probe: uv run tools/device.py probe
+  install: uv run tools/device.py install
+  script: uv run tools/device.py script
+  perf: uv run tools/device.py perf
+  verify: uv run tools/device.py verify

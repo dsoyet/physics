@@ -1,0 +1,6 @@
+/dist/
+/target/
+__pycache__/
+*.p12
+*.apk
+*.idsig

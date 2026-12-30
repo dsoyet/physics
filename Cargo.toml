@@ -1,0 +1,17 @@
+[workspace]
+members = ["protocol", "model", "view", "app"]
+exclude = ["dist/xr"]
+resolver = "3"
+
+[workspace.dependencies]
+protocol = { path = "protocol" }
+glam = "0.30"
+wgpu = { version = "=31.0.1", default-features = false, features = ["std","vulkan","wgsl"] }
+serde = { version="1", features=["derive"] }
+serde_json = { version="1", features=["float_roundtrip"] }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "symbols"

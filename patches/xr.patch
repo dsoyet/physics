@@ -1,0 +1,427 @@
+diff --git a/src/input.rs b/src/input.rs
+index 9e36130..a074901 100644
+--- a/src/input.rs
++++ b/src/input.rs
+@@ -127,3 +127,137 @@ impl Input {
+         ))
+     }
+ }
++
++/// Separate validity for each interaction pose. Neither an inactive analog
++/// channel nor a stale, inferred pose can synthesize a release.
++#[derive(Debug, Default, Clone, Copy)]
++pub struct TrackedController {
++    pub aim: Option<xr::Posef>,
++    pub grip: Option<xr::Posef>,
++    pub trigger: f32,
++    pub squeeze: f32,
++    pub primary: bool,
++    pub secondary: bool,
++    pub stick: [f32; 2],
++    pub click: bool,
++}
++
++pub struct Pair {
++    set: xr::ActionSet,
++    hands: [xr::Path; 2],
++    aim: xr::Action<xr::Posef>,
++    grip: xr::Action<xr::Posef>,
++    spaces: [[xr::Space; 2]; 2],
++    trigger: xr::Action<f32>,
++    squeeze: xr::Action<f32>,
++    primary: xr::Action<bool>,
++    secondary: xr::Action<bool>,
++    stick: xr::Action<xr::Vector2f>,
++    click: xr::Action<bool>,
++}
++
++impl Pair {
++    pub fn new(instance: &xr::Instance, session: &xr::Session<xr::Vulkan>) -> xr::Result<Self> {
++        let set = instance.create_action_set("touch", "Touch", 0)?;
++        let hands = [
++            instance.string_to_path("/user/hand/left")?,
++            instance.string_to_path("/user/hand/right")?,
++        ];
++        let aim = set.create_action("aim", "Aim", &hands)?;
++        let grip = set.create_action("grip", "Grip pose", &hands)?;
++        let trigger = set.create_action("trigger", "Trigger", &hands)?;
++        let squeeze = set.create_action("squeeze", "Squeeze", &hands)?;
++        let primary = set.create_action("primary", "Primary", &hands)?;
++        let secondary = set.create_action("secondary", "Secondary", &hands)?;
++        let stick = set.create_action("stick", "Stick", &hands)?;
++        let click = set.create_action("click", "Stick click", &hands)?;
++        let profile = instance.string_to_path("/interaction_profiles/oculus/touch_controller")?;
++        let mut bindings = vec![];
++        for (side, a, b) in [
++            ("left", "x/click", "y/click"),
++            ("right", "a/click", "b/click"),
++        ] {
++            let path = |s| instance.string_to_path(&format!("/user/hand/{side}/input/{s}"));
++            bindings.extend([
++                xr::Binding::new(&aim, path("aim/pose")?),
++                xr::Binding::new(&grip, path("grip/pose")?),
++                xr::Binding::new(&trigger, path("trigger/value")?),
++                xr::Binding::new(&squeeze, path("squeeze/value")?),
++                xr::Binding::new(&primary, path(a)?),
++                xr::Binding::new(&secondary, path(b)?),
++                xr::Binding::new(&stick, path("thumbstick")?),
++                xr::Binding::new(&click, path("thumbstick/click")?),
++            ]);
++        }
++        instance.suggest_interaction_profile_bindings(profile, &bindings)?;
++        let spaces = |sub| -> xr::Result<_> {
++            Ok([
++                aim.create_space(session, sub, xr::Posef::IDENTITY)?,
++                grip.create_space(session, sub, xr::Posef::IDENTITY)?,
++            ])
++        };
++        let spaces = [spaces(hands[0])?, spaces(hands[1])?];
++        session.attach_action_sets(&[&set])?;
++        Ok(Self {
++            set,
++            hands,
++            aim,
++            grip,
++            spaces,
++            trigger,
++            squeeze,
++            primary,
++            secondary,
++            stick,
++            click,
++        })
++    }
++
++    pub fn sample(
++        &self,
++        session: &xr::Session<xr::Vulkan>,
++        base: &xr::Space,
++        time: xr::Time,
++    ) -> xr::Result<[TrackedController; 2]> {
++        session.sync_actions(&[(&self.set).into()])?;
++        let mut pair = [TrackedController::default(); 2];
++        for (i, hand) in pair.iter_mut().enumerate() {
++            let sub = self.hands[i];
++            let pose = |action: &xr::Action<xr::Posef>, space: &xr::Space| -> xr::Result<_> {
++                if !action.is_active(session, sub)? {
++                    return Ok(None);
++                }
++                let loc = space.locate(base, time)?;
++                use xr::SpaceLocationFlags as F;
++                let required = F::POSITION_VALID
++                    | F::ORIENTATION_VALID
++                    | F::POSITION_TRACKED
++                    | F::ORIENTATION_TRACKED;
++                Ok(loc.location_flags.contains(required).then_some(loc.pose))
++            };
++            let button = |action: &xr::Action<bool>| {
++                action
++                    .state(session, sub)
++                    .map(|s| s.is_active && s.current_state)
++            };
++            let t = self.trigger.state(session, sub)?;
++            if t.is_active {
++                hand.aim = pose(&self.aim, &self.spaces[i][0])?;
++                hand.trigger = t.current_state;
++            }
++            let g = self.squeeze.state(session, sub)?;
++            if g.is_active {
++                hand.grip = pose(&self.grip, &self.spaces[i][1])?;
++                hand.squeeze = g.current_state;
++            }
++            let s = self.stick.state(session, sub)?;
++            if s.is_active {
++                hand.stick = [s.current_state.x, s.current_state.y];
++            }
++            hand.primary = button(&self.primary)?;
++            hand.secondary = button(&self.secondary)?;
++            hand.click = button(&self.click)?;
++        }
++        Ok(pair)
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 2b42087..ef79cd0 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -9,7 +9,7 @@ mod runtime;
+ 
+ pub use android_activity::AndroidApp;
+ pub use hands::HandState;
+-pub use input::Controller;
++pub use input::{Controller, TrackedController};
+ pub use openxr;
+ pub use runtime::run;
+ pub use wgpu;
+@@ -46,6 +46,20 @@ pub struct Gpu<'a> {
+ }
+ 
+ pub trait Application: Sized {
++    /// Opt into both Touch subaction paths instead of the legacy right actions.
++    const TOUCH_PAIR: bool = false;
++    const DISPLAY_STATS: bool = false;
++
++    /// Called after each successful nonempty submission. Only read session
++    /// counters here. Return true to request an orderly exit.
++    fn submitted(
++        &mut self,
++        _now: std::time::Instant,
++        _session: &openxr::Session<openxr::Vulkan>,
++    ) -> bool {
++        false
++    }
++
+     /// Opt into an OpenXR Touch controller action before the session begins.
+     const RIGHT_TRIGGER: bool = false;
+ 
+@@ -80,6 +94,12 @@ pub struct Frame<'a> {
+     pub views: [openxr::View; 2],
+     /// Analog value in 0..=1, absent when disabled or inactive.
+     pub right_trigger: Option<f32>,
++    pub touch: [TrackedController; 2],
++    pub focused: bool,
++    pub interrupted: bool,
++    pub recenter: bool,
++    pub refresh_revision: u64,
++    pub predicted_display_period: openxr::Duration,
+     pub controller: Option<Controller>,
+     /// Left and right hands in LOCAL at predicted_display_time. Inactive,
+     /// unfocused and unsupported hands are always absent.
+@@ -139,6 +159,15 @@ impl Frame<'_> {
+     /// Clear and draw to eye 0 (left) or 1 (right). Only the pass escapes,
+     /// so applications cannot keep a swapchain view after image release.
+     pub fn begin_eye(&mut self, eye: usize, clear: wgpu::Color) -> wgpu::RenderPass<'_> {
++        self.eye_pass(eye, clear, None)
++    }
++
++    pub fn eye_pass(
++        &mut self,
++        eye: usize,
++        clear: wgpu::Color,
++        depth: Option<&wgpu::TextureView>,
++    ) -> wgpu::RenderPass<'_> {
+         self.encoder
+             .as_mut()
+             .expect("Call projection first")
+@@ -152,6 +181,16 @@ impl Frame<'_> {
+                         store: wgpu::StoreOp::Store,
+                     },
+                 })],
++                depth_stencil_attachment: depth.map(|view| {
++                    wgpu::RenderPassDepthStencilAttachment {
++                        view,
++                        depth_ops: Some(wgpu::Operations {
++                            load: wgpu::LoadOp::Clear(1.0),
++                            store: wgpu::StoreOp::Discard,
++                        }),
++                        stencil_ops: None,
++                    }
++                }),
+                 ..Default::default()
+             })
+     }
+diff --git a/src/runtime.rs b/src/runtime.rs
+index 0507463..6f0d71b 100644
+--- a/src/runtime.rs
++++ b/src/runtime.rs
+@@ -28,6 +28,7 @@ pub(crate) struct Chain<const N: usize> {
+     pub format: wgpu::TextureFormat,
+     index: Option<usize>,
+     pub updates: u64,
++    acquired_count: u64,
+ }
+ 
+ impl<const N: usize> Chain<N> {
+@@ -91,6 +92,7 @@ impl<const N: usize> Chain<N> {
+             format,
+             index: None,
+             updates: 0,
++            acquired_count: 0,
+         })
+     }
+ 
+@@ -101,6 +103,7 @@ impl<const N: usize> Chain<N> {
+     pub fn acquire(&mut self) -> Result<()> {
+         if !self.acquired() {
+             let index = self.chain.acquire_image()?;
++            self.acquired_count += 1;
+             self.chain.wait_image(xr::Duration::INFINITE)?;
+             self.index = Some(index as usize);
+         }
+@@ -139,6 +142,8 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+     let available = entry.enumerate_extensions().unwrap_or_default();
+     extensions.khr_composition_layer_cylinder =
+         A::QUAD_EXTENT.is_some() && available.khr_composition_layer_cylinder;
++    extensions.fb_display_refresh_rate = A::DISPLAY_STATS && available.fb_display_refresh_rate;
++    extensions.meta_performance_metrics = A::DISPLAY_STATS && available.meta_performance_metrics;
+     extensions.fb_passthrough = A::PASSTHROUGH && available.fb_passthrough;
+     extensions.fb_color_space = A::ANDROID_VIDEO && crate::color::supported(&available);
+     extensions.ext_hand_tracking = A::HAND_TRACKING && available.ext_hand_tracking;
+@@ -153,6 +158,14 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+             Ok(instance) => break instance,
+             Err(e) => {
+                 let features = [
++                    (
++                        "XR_META_performance_metrics",
++                        &mut extensions.meta_performance_metrics,
++                    ),
++                    (
++                        "XR_FB_display_refresh_rate",
++                        &mut extensions.fb_display_refresh_rate,
++                    ),
+                     ("XR_FB_color_space", &mut extensions.fb_color_space),
+                     (
+                         "XR_FB_hand_tracking_aim",
+@@ -182,7 +195,10 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+     info!("Session created");
+     let mut hands = A::HAND_TRACKING.then(|| crate::hands::Trackers::new(&session, system));
+     let mut passthrough = crate::passthrough::Background::new(&instance, system);
+-    let input = (A::RIGHT_TRIGGER || A::RIGHT_CONTROLLER)
++    let pair = A::TOUCH_PAIR
++        .then(|| crate::input::Pair::new(&instance, &session))
++        .transpose()?;
++    let input = (!A::TOUCH_PAIR && (A::RIGHT_TRIGGER || A::RIGHT_CONTROLLER))
+         .then(|| Input::new(&instance, &session, A::RIGHT_CONTROLLER))
+         .transpose()?;
+     let space =
+@@ -260,6 +276,12 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+     let mut renderer = A::new(&gpu);
+     info!("Stereo swapchain {width}x{height}x2");
+     let mut focused = false;
++    let mut exiting = false;
++    let mut recenter = None;
++    let mut refresh_revision = 0;
++    let mut nonempty = 0u64;
++    let mut empty = 0u64;
++    let mut failed = 0u64;
+     let mut interrupted = false;
+     let mut running = false;
+     let mut events = xr::EventDataBuffer::new();
+@@ -290,10 +312,28 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+                         xr::SessionState::READY => {
+                             session.begin(STEREO)?;
+                             running = true;
++                            if extensions.fb_display_refresh_rate {
++                                let rates = session.enumerate_display_refresh_rates();
++                                info!("XR supported rates={rates:?}");
++                                if rates.is_ok_and(|r| r.contains(&72.)) {
++                                    info!(
++                                        "XR request 72 Hz {:?}",
++                                        session.request_display_refresh_rate(72.)
++                                    );
++                                }
++                            }
+                         }
+                         xr::SessionState::STOPPING => {
+                             passthrough.stop();
+                             session.end()?;
++                            if A::DISPLAY_STATS {
++                                let released = eyes.updates;
++                                let acquired = eyes.acquired_count;
++                                info!(
++                                    "XR end nonempty={nonempty} empty={empty} failed={failed} released={released} acquired={acquired} outstanding={}",
++                                    acquired - released
++                                );
++                            }
+                             running = false;
+                             count = 0;
+                         }
+@@ -303,6 +343,15 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+                         _ => {}
+                     }
+                 }
++                xr::Event::ReferenceSpaceChangePending(e)
++                    if e.reference_space_type() == xr::ReferenceSpaceType::LOCAL =>
++                {
++                    recenter = Some(e.change_time());
++                }
++                xr::Event::DisplayRefreshRateChangedFB(e) => {
++                    refresh_revision += 1;
++                    info!("XR refresh changed to {} Hz", e.to_display_refresh_rate());
++                }
+                 xr::Event::InstanceLossPending(_) => return Ok(()),
+                 xr::Event::PassthroughStateChangedFB(e) => passthrough.state_changed(e.flags()),
+                 _ => {}
+@@ -317,6 +366,7 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+         if !frame.should_render {
+             interrupted = true;
+             stream.end(time, BLACK, &[])?;
++            empty += 1;
+             count = 0;
+             continue;
+         }
+@@ -328,12 +378,22 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+         {
+             interrupted = true;
+             stream.end(time, BLACK, &[])?;
++            empty += 1;
+             count = 0;
+             continue;
+         }
+         // Deliver a neutral frame after a gap, even if focus was lost
+         // and restored between two render calls.
+-        let live = !std::mem::take(&mut interrupted) && focused;
++        let reset = recenter.is_some_and(|at| time.as_nanos() >= at.as_nanos());
++        if reset {
++            recenter = None;
++        }
++        let gap = std::mem::take(&mut interrupted);
++        let live = !gap && focused && !(A::TOUCH_PAIR && reset);
++        let touch = match &pair {
++            Some(pair) if live => pair.sample(&session, &space, time)?,
++            _ => Default::default(),
++        };
+         let (right_trigger, controller) = match &input {
+             Some(input) if live => input.sample(&session, &space, time)?,
+             _ => (None, None),
+@@ -347,6 +407,12 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+             passthrough: &mut requested,
+             gpu: &gpu,
+             predicted_display_time: time,
++            predicted_display_period: frame.predicted_display_period,
++            touch,
++            focused,
++            interrupted: gap,
++            recenter: reset,
++            refresh_revision,
+             views: [views[0], views[1]],
+             right_trigger,
+             controller,
+@@ -447,6 +513,7 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+                 err @ (xr::sys::Result::ERROR_LAYER_INVALID
+                 | xr::sys::Result::ERROR_LAYER_LIMIT_EXCEEDED),
+             ) if mr => {
++                failed += 1;
+                 log::warn!("Passthrough composition rejected: {err}, using VR");
+                 passthrough
+                     .state_changed(xr::PassthroughStateChangedFlagsFB::NON_RECOVERABLE_ERROR);
+@@ -454,6 +521,17 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+             }
+             result => result?,
+         }
++        let submitted_at = Instant::now();
++        if layers.is_empty() {
++            empty += 1;
++            interrupted |= A::TOUCH_PAIR;
++        } else {
++            nonempty += 1;
++            if !exiting && renderer.submitted(submitted_at, &session) {
++                session.request_exit()?;
++                exiting = true;
++            }
++        }
+         if previous != Some(mode) || (!native.is_empty() && count % 180 == 0) {
+             info!(
+                 "Submitted CompositionLayerProjection={project} CompositionLayerQuad={quad} quad_updates={} CompositionLayerPassthroughFB={mr} panels={} cylinders={cylinders} mesh={mesh} projection_front={}",
+@@ -477,9 +555,8 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+         count += 1;
+         if count == 1 || count % 180 == 0 {
+             info!(
+-                "Stereo frames={count} elapsed={:.2}s {flags:?} left={:?}",
+-                start.elapsed().as_secs_f32(),
+-                views[0].pose
++                "Stereo frames={count} elapsed={:.2}s {flags:?}",
++                start.elapsed().as_secs_f32()
+             );
+         }
+     }

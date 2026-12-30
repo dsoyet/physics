@@ -1,0 +1,181 @@
+"""Serial hardware window. Transport and identity live exclusively in device.py."""
+
+import re
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+from build import DIST, PKG, certificate, digest
+
+TEST = PKG + ".test"
+SHELL = (
+    "com.oculus.vrshell",
+    "com.oculus.systemux",
+    "com.oculus.panelapp.settings",
+    "com.oculus.panelapp.launcher",
+    "com.oculus.shellenv",
+    "com.oculus.panelapp.home",
+)
+
+
+def available(q):
+    if (
+        not q.awake
+        or q.level < 12
+        or not q.front
+        or any(p not in SHELL for p in q.front)
+    ):
+        raise RuntimeError("device sleeping, battery low or foreground unavailable")
+    for pkg in (PKG, TEST):
+        if q.shell("pidof", pkg, "||", "true"):
+            raise RuntimeError(f"{pkg} already running")
+
+
+def installed(q, pkg):
+    line = q.shell("pm", "path", pkg, "||", "true")
+    if not line:
+        return None
+    if not re.fullmatch(r"package:/[\w=+~./-]+/base\.apk", line):
+        raise RuntimeError("unknown installed package layout")
+    return line.removeprefix("package:")
+
+
+def same_file(q, path, apk):
+    return q.shell("sha256sum", path).split()[0].lower() == digest(apk)
+
+
+def install(q, pkg, apk):
+    signer = certificate(apk)
+    if digest(apk) != apk.with_suffix(".sha256").read_text().split()[0]:
+        raise ValueError("APK checksum mismatch")
+    path = installed(q, pkg)
+    if path:
+        if pkg == TEST:
+            raise RuntimeError("will not replace existing test package")
+        if same_file(q, path, apk):
+            print("Already installed", pkg, flush=True)
+            return
+        with tempfile.TemporaryDirectory(dir=DIST) as folder:
+            old = Path(folder) / "base.apk"
+            q.adb("pull", path, str(old), timeout=45)
+            if signer != certificate(old):
+                raise RuntimeError("existing signer mismatch")
+    print("Installing", pkg, digest(apk), flush=True)
+    result = q.adb("install", *(["-r"] if path else []), str(apk), timeout=90)
+    if "Success" not in result or not same_file(q, installed(q, pkg), apk):
+        raise RuntimeError("installation not verified")
+
+
+@contextmanager
+def owned(q, pkg, apk):
+    # Test package must have been absent, and the installed file must
+    # still match our exact build before we stop or uninstall anything.
+    try:
+        yield
+    finally:
+        if not q.checked:
+            q.probe()
+        path = installed(q, pkg)
+        if path and same_file(q, path, apk):
+            if q.shell("pidof", pkg, "||", "true"):
+                q.shell("am", "force-stop", pkg)
+            if pkg == TEST:
+                print("Test cleanup", q.adb("uninstall", pkg, timeout=45))
+                if installed(q, pkg):
+                    raise RuntimeError("test package remains")
+
+
+def window(q, mode):
+    scripted = mode == "script"
+    pkg = TEST if scripted else PKG
+    apk = DIST / ("physics-test.apk" if scripted else "physics.apk")
+    available(q)
+    if scripted and installed(q, TEST):
+        raise RuntimeError("test package already present")
+    if mode == "install":
+        install(q, pkg, apk)
+        return
+    out = DIST / (mode + time.strftime("-%Y%m%d-%H%M%S"))
+    out.mkdir()
+    print(out, flush=True)
+    (out / "build.txt").write_text(
+        apk.with_suffix(".build").read_text(encoding="utf8").splitlines()[0]
+        + " "
+        + digest(apk)
+        + "\n",
+        encoding="utf8",
+    )
+    with owned(q, pkg, apk):
+        install(q, pkg, apk)
+        stamp = q.shell("date", "+%m-%d_%H:%M:%S.%3N").replace("_", " ")
+        launch = ("am", "start", "-W", "-n", pkg + "/android.app.NativeActivity")
+        print(
+            q.shell(*launch, *(() if scripted else ("--ez", "example", "true"))),
+            flush=True,
+        )
+        deadline = time.monotonic() + (50 if scripted else 95)
+        resumed = False
+
+        def logs():
+            log = q.adb(
+                "logcat", "-d", "-v", "threadtime", "-T", stamp, "Physics:I", "*:S"
+            )
+            (out / "session.log").write_text(log, encoding="utf8")
+            return log
+
+        while time.monotonic() < deadline:
+            time.sleep(1 if scripted else 3)
+            log = logs()
+            if any(
+                token in log
+                for token in (
+                    "XR exit",
+                    "XR failed",
+                    "panicked",
+                    "DEV01_SCRIPT failure",
+                )
+            ):
+                break
+            if scripted and "DEV01 background attempt Ok(true)" in log and not resumed:
+                resumed = True
+                time.sleep(1)
+                print(q.shell(*launch), flush=True)
+            if not q.shell("pidof", pkg, "||", "true"):
+                log = logs()
+                break
+        print(
+            "\n".join(
+                l
+                for l in log.splitlines()
+                if re.search(
+                    r"DEV0|XR end|XR first|XR exit|XR failed|Session |panicked|period id",
+                    l,
+                )
+            )[-2400:],
+            flush=True,
+        )
+        if (
+            "XR exit" not in log
+            or "outstanding=0" not in log
+            or "failed=0" not in log
+            or "XR first views=2" not in log
+        ):
+            raise RuntimeError("incomplete session. See local session.log")
+        if scripted:
+            if "DEV01_SCRIPT stage=10" not in log:
+                raise RuntimeError("script did not complete")
+            q.adb(
+                "pull",
+                f"/sdcard/Android/data/{pkg}/files/runs",
+                str(out / "runs"),
+                timeout=30,
+            )
+        else:
+            if "DEV03 result" not in log:
+                raise RuntimeError("invalid measurement")
+            q.adb(
+                "pull",
+                f"/sdcard/Android/data/{pkg}/files/frames.csv",
+                str(out / "frames.csv"),
+            )
