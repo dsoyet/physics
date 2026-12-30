@@ -1,3 +1,38 @@
+# SPEC 0.4 质量续轮 · 2026-12-31
+
+[当前台账](progress/quality/q04/summary.md) · [逐题缺口](progress/quality/q04/status.json) · [独立审图](progress/quality/q04/review/) · [上手与复验](README.md)
+
+**已安装开发候选，完整验收未通过。** 单根会话，需求 `a35ddd845ff4c8615900cd6c2f2755c7cb4f0836`，规范 `bb328ed`，同根四席。首个可观测时刻 05:51:38（UTC+8）。未取得服务档位、费用或令牌计量。
+
+## 单摆基准、首次失败与返工
+
+用隔离检出 `10afa15` 和 `0b6f14e` 的原字库生成器与正式渲染路径运行 `cargo test --locked -p app --lib render_evidence -- --ignored`。基准与旧故障原图留在 `dist/quality/q04/10afa15/` 和 `0b6f14e/`。旧脚本能点击局部 z=0.09 的按钮，三个实际渲染状态都被 z=0.15 桌板挡住。当前 `routes_and_occlusion` 拒绝旧落点、单眼遮挡及裁剪，并从目录用斜射线双向遍历 96 项。旧版实际观察见[首次故障记录](progress/quality/q04/review/legacy.md)。
+
+首次 `fc8d054` 两题预审和 `99e7e24` 两题独审均退回。第一批全目录 `f36e9f7` 共 1835 张图全部打开，1 项通过、95 项退回。返工候选 `23ccf10` 产生 2116 张新图。原图、版本、输入、相机和每帧量值以对应 SHA 目录的 manifest.json 和 index.json 为准。独审、最小六列和完整分镜各自统计，所有复审只对所列提交有效。主机使用模拟双眼，不能说明头显合成画面或手感。
+
+## 安装和运行
+
+下表路径相对于 CS64 的 `dist/quality/q04/23ccf109748ca97b6c71e77e359ebafc333b8580/`。普通包版本 0.4.0-dev（2），保留版本码与既有签名，旧包 `dist/0b6f14e/physics.apk` 可供兼容性核查。不卸载、清数据或强行降级。
+
+| 本地文件 | SHA-256 | 情况 |
+|---|---|---|
+| `packages/physics.apk` | `e42333f1a519298ea1e8b4b742de76c9cd34d4d6aa1d75dc4b79b5888b81aa89` | 指定设备同签名覆盖并核对设备摘要 |
+| `packages/physics-plus.apk` | `ded0be69e9d7964c868e40a665dfc98ce4b621bf03fbc8de1c915924302d6be5` | 同源增强，未安装 |
+| `packages/physics-test.apk` | `3951b1684f7eca8afc77d4222659bfed24ed7c2674a9ebeebf96117aecd3ac21` | 初次复位失败，已移除 |
+| `driver-6dd416ef08c883e6d69e5c986ebf900b3755c797/packages/physics-test.apk` | `914574a9e31d9295ffd0b395d25ff59799d41f08592d63dc5bc9b630071f02fe` | 复测使用，仅隔离输入脚本变化，已清理 |
+
+- DEV-01、05、06 通过固定 XR 公共锁与现有受锁入口验证。第一次预检 Look 占用，未写入。第二次隔离包复位后未回待发，留存 `script-20261231-063948/`。仅改隔离脚本后，按实际投影用摇杆将台距从 1.25 调到 1.915 m，边界投影最大绝对值由 1.5129 降至 0.9365。没有关闭可见性检查。两个构建的应用、求解、协议、着色器、字库及依赖差异仅 `app/src/script.rs`，96 题主机动作和状态均一致。两版各自记录 APK 和主机回执，复测不沿用旧包安装结果。
+- `script-20261231-064202/` 使用真实 OpenXR 帧和应用内控制器输入注入。单摆 1 m、5° 十周期平均 2.007021914952497 s，失焦前后 tick 1003、4 次过门。其余 95 题抓持后改变参数，快进到有区分度的采样点，复核 190 个首通道读数、图表与助教反馈。共 96 次按序返回，未作真人或完整分镜判定。
+- `catalog-20261231-064308/` 普通应用无额外参数冷启动，Android 371 ms。首个获焦目录有 12 个领域、8 张经典力学题卡，tick 0，双眼提交。该次由包装器关闭已核验的自有进程，普通版手柄退出未测。未采集头显像素，未改系统权限、音量或 AppOps。设备放置倾角可能使默认视野边缘裁剪，应面向台面或摇杆调远后再选。
+
+## 复算
+
+同源验证运行 `task tour`、`task quality-frames`、`task quality-check`、`task quality-observations`、`task quality-science`。首次新候选数值回归有三项失败，`science.log` 和 `science/results.json` 保留初判。MEC-05 的 debug 与 release 径向能末位不同，改用对应配置分别复演。WAV-05 未到达读数须校验为预测，HEP-04 低于阈值应拒绝生成样本。仅复验三项后数值回归 96/96，随后 `--render-only` 对照全部 96 份帧清单。数值一致不代表每题图形表达合格。
+
+---
+
+以下为 0.3 与更早历史，包状态和路径均按原时点保存。
+
 # FULL 后续验收 · 2026-12-31
 
 **已安装开发候选版，项目部分通过。** [用户入口](README.md) · [逐项报告](progress/fork/summary.md) · [证据清单](progress/fork/status.json) · [续轮事件](progress/fork/events.jsonl) · [验收判据](specs/acceptance/full.md)

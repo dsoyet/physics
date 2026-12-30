@@ -98,6 +98,69 @@ def package(path, revision, suffix):
     return digest
 
 
+def verified_driver(root, revision):
+    """Match the isolated input-only rebuild to identical production files and host states."""
+    receipt = root / "driver.json"
+    if not receipt.exists():
+        return root, revision, package(root / "packages", revision, "-test")
+    link = read(receipt)
+    driver = link["driver"]
+    require(
+        link["revision"] == revision and re.fullmatch("[0-9a-f]{40}", driver),
+        "driver receipt",
+    )
+    subprocess.run(["git", "merge-base", "--is-ancestor", revision, driver], check=True)
+    changed = subprocess.check_output(
+        [
+            "git",
+            "diff",
+            "--name-only",
+            revision,
+            driver,
+            "--",
+            "app",
+            "model",
+            "view",
+            "protocol",
+            "patches",
+            "Cargo.lock",
+            "Cargo.toml",
+            "tools/build.py",
+            "tools/font.py",
+            "AndroidManifest.xml",
+        ],
+        text=True,
+        timeout=10,
+    ).splitlines()
+    require(changed == ["app/src/script.rs"], "production source changed")
+    source = subprocess.check_output(
+        ["git", "show", driver + ":app/src/lib.rs"], timeout=10
+    )
+    require(
+        b'#[cfg(any(test, feature = "scripted"))]\nmod script;'
+        in source.replace(b"\r", b""),
+        "driver in release",
+    )
+    folder = root / ("driver-" + driver)
+    x, y = [read(p / "tour/audit.json") for p in (root, folder)]
+    validate(x, labs, revision)
+    validate(y, labs, driver)
+    for left, right in zip(x, y, strict=True):
+        require(
+            all(
+                left[k] == right[k]
+                for k in ("id", "states", "events", "input", "returned")
+            ),
+            "input regression",
+        )
+    apk = package(folder / "packages", driver, "-test")
+    require(
+        link["apk"] == apk and link["tour"] == sha(folder / "tour/audit.json"),
+        "driver hash",
+    )
+    return folder, driver, apk
+
+
 def observed(o):
     if not (o["source"] and o["reference"]):
         return False
@@ -262,7 +325,11 @@ def report(root, revision, fingerprint, reviews=REVIEWS):
     pins, issues, packages = {}, {}, {}
     for k, suffix in (("ordinary", ""), ("test", "-test"), ("plus", "-plus")):
         try:
-            packages[k] = package(root / "packages", revision, suffix)
+            if k == "test" and (root / "driver.json").exists():
+                _, _, packages[k] = verified_driver(root, revision)
+                pins["driver.json"] = sha(root / "driver.json")
+            else:
+                packages[k] = package(root / "packages", revision, suffix)
         except INVALID as exc:
             issues[k] = [str(exc)]
     tour = {}

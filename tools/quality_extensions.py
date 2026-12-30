@@ -7,10 +7,13 @@ Only the outputs from this round and current candidate assertions are scored.
 """
 
 import hashlib
+import io
 import json
 import math
 import re
+import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 from scope import labs
@@ -31,21 +34,29 @@ def require(ok, message):
 
 
 def sources(*crates):
-    paths = {Path("Cargo.toml"), Path("Cargo.lock")}
+    # Verify the recorded inputs even when HEAD later acquired driver-only
+    # updates. The content is taken from the named commit, not the worktree.
+    paths = ["Cargo.toml", "Cargo.lock"]
     for crate in crates:
-        paths.add(Path(crate) / "Cargo.toml")
-        for folder in ("src", "examples"):
-            paths.update(
-                p
-                for p in (Path(crate) / folder).rglob("*")
-                if p.is_file() and p.suffix in {".rs", ".bin", ".wgsl", ".java"}
-            )
+        paths.extend([crate + "/Cargo.toml", crate + "/src"])
+        if subprocess.check_output(
+            ["git", "ls-tree", REV, crate + "/examples"], timeout=8
+        ):
+            paths.append(crate + "/examples")
+    archive = subprocess.check_output(
+        ["git", "archive", "--format=zip", REV, "--", *paths], timeout=30
+    )
     digest = hashlib.sha256()
-    for p in sorted(paths, key=Path.as_posix):
-        raw = p.read_bytes()
-        if p.suffix != ".bin":
-            raw = raw.replace(b"\r\n", b"\n")
-        digest.update(p.as_posix().encode() + b"\0" + hashlib.sha256(raw).digest())
+    with zipfile.ZipFile(io.BytesIO(archive)) as source:
+        for name in sorted(source.namelist()):
+            if name not in paths and not name.endswith(
+                (".rs", ".bin", ".wgsl", ".java")
+            ):
+                continue
+            raw = source.read(name)
+            if not name.endswith(".bin"):
+                raw = raw.replace(b"\r\n", b"\n")
+            digest.update(name.encode() + b"\0" + hashlib.sha256(raw).digest())
     return digest.hexdigest()
 
 

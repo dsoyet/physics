@@ -41,7 +41,8 @@ def digest(path):
 
 def compile_models(examples=EXAMPLES, release=False):
     command = ["cargo", "build", "--locked", "-p", "model", "--message-format=json"]
-    if release: command.append("--release")
+    if release:
+        command.append("--release")
     for example in examples:
         command.extend(["--example", example])
     build = subprocess.run(command, capture_output=True, check=True)
@@ -347,7 +348,7 @@ def host_and_render(root, revision, code, bench_exe):
         len(samples) == 2 and raw["readout"] == samples[0][1]["readings"],
         "missing host sample",
     )
-    invalid=[]
+    invalid = []
     manifest = root / code / "manifest.json"
     if manifest.exists():
         desc = read(manifest)
@@ -362,11 +363,26 @@ def host_and_render(root, revision, code, bench_exe):
                 require(
                     frame["id"] == code and frame["run"] > 0, "foreign manifest sample"
                 )
-                if code=="HEP-04" and frame["params"][0]<3:
-                    require(frame["readings"]==[],"forbidden subthreshold event")
-                    req={"experiment":code,"ticks":[frame["tick"]],"params":frame["params"]}
-                    rejected=subprocess.run([bench_exe],cwd=root,input=json.dumps([req]).encode(),capture_output=True,timeout=10)
-                    require(rejected.returncode!=0 and b"missing sample" in rejected.stderr,"subthreshold sample was not rejected")
+                if code == "HEP-04" and frame["params"][0] < 3:
+                    require(frame["readings"] == [], "forbidden subthreshold event")
+                    req = {
+                        "experiment": code,
+                        "ticks": [frame["tick"]],
+                        "params": frame["params"],
+                    }
+                    rejected = subprocess.run(
+                        [bench_exe],
+                        check=False,
+                        cwd=root,
+                        input=json.dumps([req]).encode(),
+                        capture_output=True,
+                        timeout=10,
+                    )
+                    require(
+                        rejected.returncode != 0
+                        and b"missing sample" in rejected.stderr,
+                        "subthreshold sample was not rejected",
+                    )
                     invalid.append(frame["file"])
                 else:
                     samples.append((frame["params"], frame))
@@ -385,13 +401,22 @@ def host_and_render(root, revision, code, bench_exe):
     ]
     # Match the release render and debug host separately; no tolerance
     # adjustment for optimizations affecting intermediate floating point values.
-    if code=="MEC-05" and manifest.exists():
-        render_exe=compile_models(("bench",),release=True)["bench"]
-        responses=json.loads(execute(render_exe,root,requests))
-        debug=json.loads(execute(bench_exe,root,requests))
-        for p,row in samples[:2]:
-            require(any(s["tick"]==row["tick"] and s["readings"]==row["readings"] for item in debug for r in item["recipes"] if r["params"]==p for s in r["samples"]),"debug host mismatch")
-        samples=samples[2:]
+    if code == "MEC-05" and manifest.exists():
+        render_exe = compile_models(("bench",), release=True)["bench"]
+        responses = json.loads(execute(render_exe, root, requests))
+        debug = json.loads(execute(bench_exe, root, requests))
+        for p, row in samples[:2]:
+            require(
+                any(
+                    s["tick"] == row["tick"] and s["readings"] == row["readings"]
+                    for item in debug
+                    for r in item["recipes"]
+                    if r["params"] == p
+                    for s in r["samples"]
+                ),
+                "debug host mismatch",
+            )
+        samples = samples[2:]
     else:
         responses = json.loads(execute(bench_exe, root, requests))
     states = {}
@@ -422,24 +447,24 @@ def host_and_render(root, revision, code, bench_exe):
                 "input": requests,
                 "measured": responses,
                 "compared": len(samples),
-                "rejected":invalid,
+                "rejected": invalid,
             }
         },
     )
 
 
-def run(root,revision,out,retry=False):
+def run(root, revision, out, retry=False):
     out.mkdir(exist_ok=retry)
     folder = out / "raw"
     if retry:
-        first=read(out/"results.json")
-        require(first["revision"]==revision,"stale regression")
-        exe=compile_models(("bench",))["bench"]
-        ids=first["failed"]
+        first = read(out / "results.json")
+        require(first["revision"] == revision, "stale regression")
+        exe = compile_models(("bench",))["bench"]
+        ids = first["failed"]
     else:
-        exe=measure(folder)
-        ids=labs
-    errors={}
+        exe = measure(folder)
+        ids = labs
+    errors = {}
     for code in ids:
         try:
             raw, files, proof = host_and_render(root, revision, code, exe)

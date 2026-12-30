@@ -1,9 +1,9 @@
 {
   "run": "q04",
-  "checkpoint": 3,
+  "checkpoint": 4,
   "baseline": "a35ddd845ff4c8615900cd6c2f2755c7cb4f0836",
   "revision": "f36e9f7b91df9bd23bf1ab50a840265e5c817b99",
-  "report": "7d13786772a260236ff7f24919f58bc528aba7552382a1995ec1b4d9056ba380",
+  "report": "24a7aedc5e1a7ed551d0d267859227d6d66bb7f0e9d1699edffa45a49c6f723d",
   "groups": {
     "implementation": [
       "MEC-01",
@@ -105,7 +105,8 @@
     ],
     "minimum": [
       "THM-07",
-      "THM-08"
+      "THM-08",
+      "QM-04"
     ],
     "reviewed": [
       "MEC-01",
@@ -150,6 +151,20 @@
       "THM-08",
       "FLU-01",
       "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
       "QO-01",
       "QO-02",
       "QO-03",
@@ -168,6 +183,12 @@
       "REL-08",
       "MAT-01",
       "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
       "HEP-01",
       "HEP-02",
       "HEP-03",
@@ -232,6 +253,20 @@
       "THM-08",
       "FLU-01",
       "FLU-02",
+      "FLU-03",
+      "FLU-04",
+      "FLU-05",
+      "FLU-06",
+      "FLU-07",
+      "FLU-08",
+      "QM-01",
+      "QM-02",
+      "QM-03",
+      "QM-04",
+      "QM-05",
+      "QM-06",
+      "QM-07",
+      "QM-08",
       "QO-01",
       "QO-02",
       "QO-03",
@@ -250,6 +285,12 @@
       "REL-08",
       "MAT-01",
       "MAT-02",
+      "MAT-03",
+      "MAT-04",
+      "MAT-05",
+      "MAT-06",
+      "MAT-07",
+      "MAT-08",
       "HEP-01",
       "HEP-02",
       "HEP-03",
@@ -267,28 +308,7 @@
       "AST-07",
       "AST-08"
     ],
-    "unreviewed": [
-      "FLU-03",
-      "FLU-04",
-      "FLU-05",
-      "FLU-06",
-      "FLU-07",
-      "FLU-08",
-      "QM-01",
-      "QM-02",
-      "QM-03",
-      "QM-04",
-      "QM-05",
-      "QM-06",
-      "QM-07",
-      "QM-08",
-      "MAT-03",
-      "MAT-04",
-      "MAT-05",
-      "MAT-06",
-      "MAT-07",
-      "MAT-08"
-    ],
+    "unreviewed": [],
     "入口": [
       "MEC-01",
       "MEC-02",
@@ -585,7 +605,8 @@
     ],
     "可视化": [
       "THM-07",
-      "THM-08"
+      "THM-08",
+      "QM-04"
     ],
     "回放": [
       "MEC-01",
@@ -841,7 +862,6 @@
       "QM-01",
       "QM-02",
       "QM-03",
-      "QM-04",
       "QM-05",
       "QM-06",
       "QM-07",
@@ -887,28 +907,7 @@
       "AST-07",
       "AST-08"
     ],
-    "reviewed": [
-      "FLU-03",
-      "FLU-04",
-      "FLU-05",
-      "FLU-06",
-      "FLU-07",
-      "FLU-08",
-      "QM-01",
-      "QM-02",
-      "QM-03",
-      "QM-04",
-      "QM-05",
-      "QM-06",
-      "QM-07",
-      "QM-08",
-      "MAT-03",
-      "MAT-04",
-      "MAT-05",
-      "MAT-06",
-      "MAT-07",
-      "MAT-08"
-    ],
+    "reviewed": [],
     "visual": [
       "MEC-01",
       "MEC-02",
@@ -1255,7 +1254,6 @@
       "QM-01",
       "QM-02",
       "QM-03",
-      "QM-04",
       "QM-05",
       "QM-06",
       "QM-07",
@@ -2408,114 +2406,272 @@
     "FLU-03": {
       "index": "cb5696fa7301a31ce6e737aed25bcaad7b8dca2e16523767cf8660d22a077352",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-03.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-03.md",
+        "sha256": "eb771919d76c7ead14f8cfed3f330d6f4072793d8165ad6f36ff5b7114dbbff8",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "FLU-04": {
       "index": "ed22f8422fa782ca5cb9486d28cf7503ac8e6b209f78f73afd79baabe36a239b",
       "images": 19,
-      "review": {},
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-04.md",
+        "sha256": "0b913fb544a08b9999736d1e3ae0258160350168b8730ba0b67d76c237840a8e",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
       "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-04.md'"
+        "no aligned physical change"
       ]
     },
     "FLU-05": {
       "index": "308a4471fd474c0352e3cfb235e49991270735f5b4e96ea8a2e10626bebdea3c",
       "images": 19,
-      "review": {},
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-05.md",
+        "sha256": "045cea5d8d4f1daf54cfd43084c8da3c33cdf095e6b6b0ccc63acebf40a5d3a2",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
       "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-05.md'"
+        "no aligned physical change"
       ]
     },
     "FLU-06": {
       "index": "d9b81d9b711659bd2473d4a3e26ef704d2b3d3184f292963b94f013470617209",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-06.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-06.md",
+        "sha256": "68395f5351a6641cffce8c9e4519b8192c64c7b63b66e665060c5bd94a7593ac",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "FLU-07": {
       "index": "c9cdbb5f41e302cb386c5ba392d51263a03171ca6987be9044173f13966bffff",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-07.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-07.md",
+        "sha256": "250be038aeb436079ada2391372802690611bbba00cb932be350158836c4e317",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "FLU-08": {
       "index": "3f0e6838ced70786d49f61d99fe6ff7ee6ee5192b5c2dbf8c6f4519d6f751531",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-FLU-08.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-FLU-08.md",
+        "sha256": "433f47bd5557a72b0a85c5baea66ab2ce8a0de2b6347c70e5b048e1225edddb4",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-01": {
       "index": "0be3e56811801f23b2ad0f0d1d93156efa90b1f8cc30552ec1dd861acd3e8d46",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-01.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-01.md",
+        "sha256": "92c401688bc2be23de84839068ba2e9c1df132b2131802f50abd2fb5ddeec288",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-02": {
       "index": "acb02b5f788a70436f82750b1888cee7193077693d737f731dadbffeb62f1875",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-02.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-02.md",
+        "sha256": "366aa0dfb02b62ae5c6c47b439ce1b8cc07f11452b6d196ca4bf1bf12fd352d9",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-03": {
       "index": "936c60f91b2b41479d69f02532af32adb6009eff8d148b9accca736828862777",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-03.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-03.md",
+        "sha256": "03013b5271522d601364cdd391c101c4e48fac58c07efd6c011b5940c06d34f7",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-04": {
       "index": "e300b84b9cdd065c603e38f435f8b6e171ae768353a44bd28f0793836d25a4cf",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-04.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-04.md",
+        "sha256": "24bbca4464c7b045ccd799ab834afcfe4fd8143c51dfbcf34ee33dce41fb9b5b",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-05": {
       "index": "0dd4a1824ce7a4ae9bbe09963b920d587a9cedb1dd39a9e4197a5bc618e60bfd",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-05.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-05.md",
+        "sha256": "445f50a214768e3cf5e6c8543a1844119d8fd95da4260a662e0ce765d070cd07",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-06": {
       "index": "acc385a5b46aaaf420f2e030b4daf34757d5f50588a0b5d2ab55b2f7505bcc1f",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-06.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-06.md",
+        "sha256": "a656c633061f4156130ab276b71041885fdca9f7ab4e74c5f1280ebe6a78724d",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-07": {
       "index": "9992927b440c55d313851bd8a9ddea7c14620d91ac4b318360601c860db25e8d",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-07.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-07.md",
+        "sha256": "580cc6dd67a7fb7197bfb320d5e73b130832a72426a8b16c741dc865837eef0b",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QM-08": {
       "index": "c0ebc861285ae495149e0d28a5cdec497446ed2f733e422a80fd41bc7b5d2eab",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-QM-08.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review03",
+        "file": "f36e9f7-QM-08.md",
+        "sha256": "28adb6aa8439f322b9633a1dd87c099ce4bf5b774aa42dd61abcc786ef1620d8",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "相当",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "相当"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "QO-01": {
       "index": "638d671c14f62e3fffb9c5af33cb6352a43fc1674f952d9be9e7dbba1dfe615e",
@@ -2862,50 +3018,118 @@
     "MAT-03": {
       "index": "55aab1ef0be0a53f4feef74962a5859a80510d53b80bc8858892569b6c827d7e",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-03.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-03.md",
+        "sha256": "b60b6e5bd11b7d998042ee7a84e2cf7464bace62ff6a5213498209fb91fe632a",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "MAT-04": {
       "index": "57d2ea8e341d07c062e83260a2a2640a1eda1cd60fe8e7b9eced25e8f611dfde",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-04.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-04.md",
+        "sha256": "af7fc1801e681d6bb13d57b25f79cab043ff519333904b54a38ee42ae0d9cf60",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "MAT-05": {
       "index": "fd2598f4ee43af7074549e1d7b5073090a0fc2c1206db58ba30aae046bfaf29b",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-05.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-05.md",
+        "sha256": "3389b571da21a9ed1d4691f21a263ac9c5236fecc4050d4569ab276f75928a5f",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "MAT-06": {
       "index": "ca55f337314fe49ffea309706427282261a8437ea96e1552234854726d7f1e3b",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-06.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-06.md",
+        "sha256": "66b96f60cb8df51d87d1e47c6b5e261f862f07cf6f34e521e61ba9f6358b13fe",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "MAT-07": {
       "index": "fa9519e065a4b97c00e35b1fb9269887e2aa265fed3335a72c427520a42f45c9",
       "images": 19,
-      "review": {},
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-07.md",
+        "sha256": "5d94cf6ebadcf693364b5445cd971eeeb586b5cd44f49643fa51543dcd12c258",
+        "dimensions": {
+          "装置与空间": "相当",
+          "直接操作": "低于",
+          "物理过程": "相当",
+          "测量与反例": "相当",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
       "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-07.md'"
+        "no aligned physical change"
       ]
     },
     "MAT-08": {
       "index": "ab782562d8abbe523c2bfb9f34eb96c222e7294ee06e848898c0312844359199",
       "images": 19,
-      "review": {},
-      "issues": [
-        "[Errno 2] No such file or directory: 'progress\\\\quality\\\\q04\\\\review\\\\f36e9f7-MAT-08.md'"
-      ]
+      "review": {
+        "reviewer": "/root/review04",
+        "file": "f36e9f7-MAT-08.md",
+        "sha256": "b32c4cb8378d8aac3efeb0ead7cdde70db600265679f702042db827e3df345a2",
+        "dimensions": {
+          "装置与空间": "低于",
+          "直接操作": "低于",
+          "物理过程": "低于",
+          "测量与反例": "低于",
+          "对照与复演": "低于",
+          "清晰度与可达性": "低于"
+        },
+        "passed": false
+      },
+      "issues": []
     },
     "HEP-01": {
       "index": "1fd768ead2ad7175c7d033ad2bf128bf6db3e7972bacdd848082665ecc70a024",
@@ -5365,7 +5589,7 @@
         "入口": true,
         "交互": true,
         "科学": true,
-        "可视化": false,
+        "可视化": true,
         "回放": true,
         "教学": true
       },

@@ -65,7 +65,16 @@ def archive(data, folder, r):
             channel,
             value,
             unit,
-            "prediction" if key=="WAV-05" and channel.startswith(("左","右")) and sample["tick"]*r["clock"][0]/r["clock"][1] < next(v for k,v,_ in sample["readings"] if k==channel[0]+("首达" if channel.endswith("首达") else "次达")) else "simulation",
+            "prediction"
+            if key == "WAV-05"
+            and channel.startswith(("左", "右"))
+            and sample["tick"] * r["clock"][0] / r["clock"][1]
+            < next(
+                v
+                for k, v, _ in sample["readings"]
+                if k == channel[0] + ("首达" if channel.endswith("首达") else "次达")
+            )
+            else "simulation",
         )
         for sample in r["samples"]
         for j, (channel, value, unit) in enumerate(sample["readings"])
@@ -416,7 +425,9 @@ def supplement(data, path):
 
 def device(root, devices, cases, tour, revision):
     ordinary = package(root / "packages", revision, "")
-    apk = package(root / "packages", revision, "-test")
+    from quality import verified_driver
+
+    host_root, driver, apk = verified_driver(root, revision)
     require(ordinary != apk, "same APK")
     seen = set()
     for folder in devices:
@@ -425,14 +436,14 @@ def device(root, devices, cases, tour, revision):
         path = folder / "tour.json"
         receipt = read(path)
         require(
-            receipt["apk_revision"] == receipt["host_revision"] == revision
+            receipt["apk_revision"] == receipt["host_revision"] == driver
             and receipt["apk_sha256"] == apk
-            and receipt["host_sha256"] == sha(root / "tour/audit.json")
+            and receipt["host_sha256"] == sha(host_root / "tour/audit.json")
             and not receipt["mismatches"],
             "version mismatch",
         )
         require(
-            (folder / "build.txt").read_text("utf8").split() == [revision, apk],
+            (folder / "build.txt").read_text("utf8").split() == [driver, apk],
             "wrong build receipt",
         )
         require(

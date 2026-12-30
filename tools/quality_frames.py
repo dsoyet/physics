@@ -62,9 +62,7 @@ def sources(revision):
         resources = Path("dist")
     return {
         "sources": hashlib.sha256(files).hexdigest(),
-        "resources": {
-            name: sha(resources / name) for name in ("font.bin", "font.r8")
-        },
+        "resources": {name: sha(resources / name) for name in ("font.bin", "font.r8")},
     }
 
 
@@ -88,13 +86,14 @@ def inspect(folder, revision, key, fingerprint):
             "stage/eye mismatch",
         )
         require(
-            r["id"] == key or (r["stage"] in ("card", "return","home") and r["id"] is None),
+            r["id"] == key
+            or (r["stage"] in ("card", "return", "home") and r["id"] is None),
             "wrong experiment frame",
         )
         require(
             r["action"] and type(r["tick"]) is int and r["tick"] >= 0, "action/time"
         )
-        if r["stage"] not in ("card", "return","home"):
+        if r["stage"] not in ("card", "return", "home"):
             require(r["run"] is not None, "missing run")
         require(
             all(c and finite(v) and u for c, v, u in r["readings"]), "invalid reading"
@@ -169,7 +168,10 @@ def review(path, key, revision, index, names, developers):
     )
     agents = set(re.findall(r"/root(?:/\w+)?", doc))
     require(
-        len(agents)==1 and agents.isdisjoint(developers) and next(iter(agents)) in {"/root/review","/root/review02","/root/review03","/root/review04"},
+        len(agents) == 1
+        and agents.isdisjoint(developers)
+        and next(iter(agents))
+        in {"/root/review", "/root/review02", "/root/review03", "/root/review04"},
         "unknown or nonindependent reviewer",
     )
     grades = unique(
