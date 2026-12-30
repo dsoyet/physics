@@ -62,6 +62,7 @@ fn background(app: AndroidApp) -> jni::errors::Result<bool> {
 
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
+    #[cfg(feature="enhanced")] crate::speech::init(app.clone());
     android_logger::init_once(
         android_logger::Config::default()
             .with_tag("Physics")
@@ -127,6 +128,8 @@ struct LabView {
 
 impl Application for LabView {
     const TOUCH_PAIR: bool = true;
+    const HAND_TRACKING:bool=cfg!(feature="enhanced");
+    const PASSTHROUGH:bool=cfg!(feature="enhanced");
     const DISPLAY_STATS: bool = true;
 
     fn new(gpu: &Gpu<'_>) -> Self {
@@ -166,8 +169,21 @@ impl Application for LabView {
     fn render(&mut self, mut frame: Frame<'_>) {
         let eyes = frame.views.map(|v| pose(v.pose));
         let time_ns = frame.predicted_display_time.as_nanos();
+        let mut hands=frame.touch.map(hand);
+        if self.lab.hands_enabled{
+            for (i,h) in hands.iter_mut().enumerate(){
+                if h.aim.is_some()||h.grip.is_some(){continue}
+                let Some(j)=frame.hands[i].filter(|s|!s.system_gesture)else{continue};
+                let Some([index,middle,_,little])=j.pinch else{continue};
+                let tip=j.joints[xr::HandJoint::INDEX_TIP];
+                let flags=xr::SpaceLocationFlags::POSITION_TRACKED|xr::SpaceLocationFlags::POSITION_VALID;
+                if tip.location_flags.contains(flags){h.grip=Some(pose(tip.pose).w_axis.truncate());}
+                h.aim=j.aim.map(pose).filter(|m|m.is_finite()).map(|m|(m.w_axis.truncate(),-m.z_axis.truncate()));
+                h.trigger=index;h.squeeze=middle;h.secondary=little>0.7;
+            }
+        }
         let output = self.lab.frame(Input {
-            hands: frame.touch.map(hand),
+            hands,
             focused: frame.focused,
             interrupted: frame.interrupted,
             recenter: frame.recenter,
@@ -175,6 +191,8 @@ impl Application for LabView {
             time_ns,
         });
         self.exit = output.exit;
+        *frame.detent=output.pulse;
+        frame.set_passthrough(output.background);
         #[cfg(feature = "scripted")]
         {
             self.run_background =
@@ -190,7 +208,7 @@ impl Application for LabView {
         self.renderer
             .prepare(frame.gpu.queue, &output.scene, matrices);
         for (i, depth) in self.depth.iter().enumerate() {
-            let mut pass = frame.eye_pass(i, view::CLEAR, Some(depth));
+            let mut pass = frame.eye_pass(i, if output.background{wgpu::Color::TRANSPARENT}else{view::CLEAR}, Some(depth));
             self.renderer.draw(&mut pass, i);
         }
         if let Some(m) = &mut self.measure {

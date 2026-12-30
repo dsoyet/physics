@@ -30,6 +30,7 @@ pub(crate) struct Gallery {
     slow: bool,
     reduced: bool,
     palette: bool,
+    dark:bool,
     spin: f32,
     pub cursor: Option<u64>,
     accumulator: u64,
@@ -601,6 +602,15 @@ impl Lab {
                 tile(&mut b, -1.15, 0.12, 0.4, "T²(s²) / L(m)", None, BLUE);
             }
         }
+        if g.menu{
+            for (j,(k,title,active)) in [(Haptics,"触觉",self.haptics),(Theme,"深色",g.dark),(Hands,"裸手",self.hands_enabled),(Background,"透视",self.background)].into_iter().enumerate(){
+                if j>=2&&!cfg!(feature="enhanced"){continue}
+                tile(&mut b,-1.36+j as f32*0.46,-1.01,0.43,format!("{title} {}",if active{"开"}else{"关"}),Some(k),if active{GOLD}else{BLUE});
+            }
+        }
+        if g.dark{for t in &mut b.tiles{if t.color==WHITE{t.color=0xb6c8eb}}}
+        self.mentor_tiles(&mut b);
+        self.course_tiles(&mut b);
         self.board = b;
     }
     pub(crate) fn panel(&mut self, k: Panel) {
@@ -610,7 +620,14 @@ impl Lab {
         let i = g.index;
         self.deadline = 0;
         match k {
+            Course(code)=>self.course_action(code),
+            Mentor(code)=>self.mentor_action(code),
+            Hands=>self.hands_enabled=!self.hands_enabled,
+            Background=>self.background=!self.background,
+            Haptics=>self.haptics=!self.haptics,
+            Theme=>g.dark=!g.dark,
             Menu => {
+                self.mentor=Default::default();
                 g.playing = false;
                 g.menu = true;
                 g.domain = i / 8;
@@ -639,6 +656,7 @@ impl Lab {
             Page => g.page += 1,
             Domain(d) => g.domain = d,
             Open(_) | OpenLesson | Next => {
+                self.mentor=Default::default();
                 let to = match k {
                     Open(t) => t,
                     OpenLesson => 8,

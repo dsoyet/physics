@@ -2,6 +2,11 @@
 mod archive;
 mod controls;
 mod gallery;
+mod mentor;
+#[cfg(feature="enhanced")] mod speech;
+mod course;
+#[cfg(not(target_os="android"))]
+pub mod desktop;
 #[cfg(any(target_os = "android", test))]
 mod platform;
 #[cfg(any(test, feature = "scripted"))]
@@ -20,6 +25,8 @@ pub struct Output<'a> {
     pub scene: Scene<'a>,
     pub bench: Mat4,
     pub exit: bool,
+    pub pulse:Option<usize>,
+    pub background:bool,
 }
 
 #[derive(Default)]
@@ -97,7 +104,10 @@ impl Placement {
 }
 
 pub struct Lab {
+    pub hands_enabled:bool, haptics:bool, background:bool,pulse:Option<usize>,
     gallery: gallery::Gallery,
+    mentor: mentor::Tutor,
+    course: course::Studio,
     board: protocol::Board,
     archive: Archive,
     exp: Experiment,
@@ -123,7 +133,10 @@ pub struct Lab {
 impl Lab {
     pub fn new(dir: PathBuf, demo: bool) -> Self {
         Self {
+            hands_enabled:false,haptics:false,background:false,pulse:None,
             gallery: Default::default(),
+            mentor: Default::default(),
+            course: course::Studio::new(dir.join("courses")),
             board: Default::default(),
             archive: Archive::new(dir.join("runs")),
             exp: Experiment::default(),
@@ -297,6 +310,7 @@ impl Lab {
     }
 
     fn operate(&mut self, t: Target) {
+        if self.haptics && self.controls.hover==Some(t){self.pulse=Some(self.controls.side);}
         use Target::*;
         if t != Delete {
             self.delete_until = 0;
@@ -482,8 +496,10 @@ impl Lab {
     }
 
     pub fn frame(&mut self, input: Input) -> Output<'_> {
-        self.now = input.time_ns;
+        self.pulse=None;self.now = input.time_ns;
         self.replies();
+        self.mentor_poll();
+        #[cfg(feature="enhanced")] self.speech_input(&input);
         if self.placement.head.is_none() || input.recenter {
             self.placement.anchor(input.head);
         }
@@ -531,6 +547,7 @@ impl Lab {
             scene: self.scene(),
             bench: self.placement.matrix(),
             exit: self.exit,
+            pulse:self.pulse,background:self.background,
         }
     }
 }

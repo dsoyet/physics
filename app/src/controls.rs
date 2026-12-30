@@ -15,8 +15,18 @@ struct Drag {
     selected: [Option<usize>; 2],
 }
 
+#[derive(Clone,Copy)]
+struct Adjust{
+    field:usize,
+    start:Vec3,
+    steps:i32,
+    near:bool,
+}
+
 #[derive(Default)]
 pub(super) struct Controls {
+    adjustments:[Option<Adjust>;2],
+    scale_start:Option<(f32,f32)>,
     neutral: [[bool; 2]; 2],
     stick: [bool; 2],
     click: [bool; 2],
@@ -99,6 +109,77 @@ impl Lab {
                     || (hands[c.side].aim.is_none() && h.aim.is_some()))
             {
                 c.side = i;
+            }
+        }
+        // Independent hands own separate targets. Only explicit releases
+        // commit, and crossing a panel while dragging never presses it.
+        if c.drag.is_none() {
+            if let [Some(a),Some(b)]=hands.map(|h|h.grip)
+                && hands.iter().all(|h|h.primary && !h.secondary)
+            {
+                let d=a.distance(b)*self.placement.scale;
+                if d>0.05 {
+                    let (before,scale)=*c.scale_start.get_or_insert((d,self.placement.scale));
+                    self.placement.scale=(scale*d/before).clamp(0.38,1.);
+                }
+                c.adjustments=[None;2];
+                return
+            }
+            if let Some((_,original))=c.scale_start.take(){
+                if hands.iter().any(|h|h.grip.is_none()||h.secondary){self.placement.scale=original}
+                return
+            }
+        }
+        let active=self.gallery.index;
+        if active!=0&&!self.gallery.menu&&!self.restoring{
+            let mut handled=false;
+            let mut commits=vec![];
+            let mut hint=None;
+            for (side,h) in hands.iter().enumerate(){
+                let hit=self.board.tiles.iter().filter_map(|t|{
+                    let Some(protocol::Panel::Handle(field))=t.action else{return None};
+                    if press[side][1]&&h.grip.is_some_and(|p|p.distance(t.at)*self.placement.scale<0.065){
+                        return Some((field,h.grip.unwrap(),true))
+                    }
+                    if press[side][0]&&let Some((o,d))=h.aim&&d.z< -0.01&&o.z>t.at.z{
+                        let p=o+d*((t.at.z-o.z)/d.z);
+                        if p.distance(t.at)<0.062{return Some((field,p,false))}
+                    }
+                    None
+                }).max_by(|a,b|a.1.z.total_cmp(&b.1.z));
+                if c.adjustments[side].is_none()&&let Some((field,start,near))=hit{
+                    handled=true;
+                    if !c.adjustments.iter().flatten().any(|a|a.field==field){
+                        c.adjustments[side]=Some(Adjust{field,start,steps:0,near});
+                        self.gallery.playing=false;
+                    }
+                }
+                let Some(mut a)=c.adjustments[side].take()else{continue};
+                handled=true;
+                let pos=if a.near{h.grip}else{h.aim.and_then(|(o,d)|(d.z< -0.001&&o.z>a.start.z).then(||o+d*((a.start.z-o.z)/d.z)))};
+                let Some(p)=pos.filter(|_|!h.secondary)else{hint=Some("追踪中断或取消，未提交".to_string());continue};
+                if let Some((o,_))=h.aim{c.ray=Some((o,p))}
+                let (s,_)=model::lab::lookup(active).unwrap();
+                let def=&s.params[a.field];
+                let x=self.gallery.runs[&active].params[a.field];
+                let pitch=if active==8 && (1..=2).contains(&a.field){0.88*2.2*def.step as f32}else{0.05};
+                a.steps=((p.x-a.start.x)/pitch).round() as i32;
+                if (if a.near{h.squeeze}else{h.trigger})<0.32{
+                    commits.push((a.field,a.steps,side));
+                }else{
+                    let y=(x+def.step*a.steps as f64).clamp(def.min,def.max);
+                    hint=Some(format!("{}  {:.5e} {}   左右拖动  /  松开采用",def.name,y,def.unit));
+                    c.adjustments[side]=Some(a);
+                }
+            }
+            if handled{
+                for (j,steps,side) in commits{
+                    self.panel(protocol::Panel::Handle(j));
+                    if steps!=0{self.panel(protocol::Panel::Change(steps));}
+                    if self.haptics{self.pulse=Some(side)}
+                }
+                if let Some(s)=hint{self.say(s)}
+                return
             }
         }
         let i = c.side;

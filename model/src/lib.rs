@@ -3,6 +3,9 @@
 //! independent AGM reference in the CLI enters the event stream.
 mod record;
 pub mod lab;
+pub mod course;
+pub mod mentor;
+pub mod sensors;
 
 use anyhow::{Result, bail, ensure};
 use protocol::{Action, Command, Event, HZ, Params, Snapshot, Source, Track};

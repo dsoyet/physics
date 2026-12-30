@@ -1,8 +1,8 @@
 diff --git a/src/input.rs b/src/input.rs
-index 9e36130..a074901 100644
+index 9e36130..fe6f791 100644
 --- a/src/input.rs
 +++ b/src/input.rs
-@@ -127,3 +127,137 @@ impl Input {
+@@ -127,3 +127,147 @@ impl Input {
          ))
      }
  }
@@ -22,6 +22,7 @@ index 9e36130..a074901 100644
 +}
 +
 +pub struct Pair {
++    pulse:xr::Action<xr::Haptic>,
 +    set: xr::ActionSet,
 +    hands: [xr::Path; 2],
 +    aim: xr::Action<xr::Posef>,
@@ -36,12 +37,19 @@ index 9e36130..a074901 100644
 +}
 +
 +impl Pair {
++    pub fn detent(&self, session:&xr::Session<xr::Vulkan>, side:usize) {
++        if let Some(&path)=self.hands.get(side){
++            let event=xr::HapticVibration::new().duration(xr::Duration::from_nanos(18000000)).frequency(0.).amplitude(0.18);
++            let _=self.pulse.apply_feedback(session,path,&event);
++        }
++    }
 +    pub fn new(instance: &xr::Instance, session: &xr::Session<xr::Vulkan>) -> xr::Result<Self> {
 +        let set = instance.create_action_set("touch", "Touch", 0)?;
 +        let hands = [
 +            instance.string_to_path("/user/hand/left")?,
 +            instance.string_to_path("/user/hand/right")?,
 +        ];
++        let pulse=set.create_action("pulse","Detent",&hands)?;
 +        let aim = set.create_action("aim", "Aim", &hands)?;
 +        let grip = set.create_action("grip", "Grip pose", &hands)?;
 +        let trigger = set.create_action("trigger", "Trigger", &hands)?;
@@ -57,6 +65,7 @@ index 9e36130..a074901 100644
 +            ("right", "a/click", "b/click"),
 +        ] {
 +            let path = |s| instance.string_to_path(&format!("/user/hand/{side}/input/{s}"));
++            bindings.push(xr::Binding::new(&pulse,instance.string_to_path(&format!("/user/hand/{side}/output/haptic"))?));
 +            bindings.extend([
 +                xr::Binding::new(&aim, path("aim/pose")?),
 +                xr::Binding::new(&grip, path("grip/pose")?),
@@ -80,6 +89,7 @@ index 9e36130..a074901 100644
 +        Ok(Self {
 +            set,
 +            hands,
++            pulse,
 +            aim,
 +            grip,
 +            spaces,
@@ -141,7 +151,7 @@ index 9e36130..a074901 100644
 +    }
 +}
 diff --git a/src/lib.rs b/src/lib.rs
-index 2b42087..ef79cd0 100644
+index 2b42087..e0d714a 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
 @@ -9,7 +9,7 @@ mod runtime;
@@ -174,7 +184,7 @@ index 2b42087..ef79cd0 100644
      /// Opt into an OpenXR Touch controller action before the session begins.
      const RIGHT_TRIGGER: bool = false;
  
-@@ -80,6 +94,12 @@ pub struct Frame<'a> {
+@@ -80,10 +94,17 @@ pub struct Frame<'a> {
      pub views: [openxr::View; 2],
      /// Analog value in 0..=1, absent when disabled or inactive.
      pub right_trigger: Option<f32>,
@@ -187,7 +197,12 @@ index 2b42087..ef79cd0 100644
      pub controller: Option<Controller>,
      /// Left and right hands in LOCAL at predicted_display_time. Inactive,
      /// unfocused and unsupported hands are always absent.
-@@ -139,6 +159,15 @@ impl Frame<'_> {
+     pub hands: [Option<HandState>; 2],
++    pub detent: &'a mut Option<usize>,
+     passthrough: &'a mut bool,
+     eyes: &'a mut runtime::Chain<2>,
+     panels: &'a mut panels::Panels,
+@@ -139,6 +160,15 @@ impl Frame<'_> {
      /// Clear and draw to eye 0 (left) or 1 (right). Only the pass escapes,
      /// so applications cannot keep a swapchain view after image release.
      pub fn begin_eye(&mut self, eye: usize, clear: wgpu::Color) -> wgpu::RenderPass<'_> {
@@ -203,7 +218,7 @@ index 2b42087..ef79cd0 100644
          self.encoder
              .as_mut()
              .expect("Call projection first")
-@@ -152,6 +181,16 @@ impl Frame<'_> {
+@@ -152,6 +182,16 @@ impl Frame<'_> {
                          store: wgpu::StoreOp::Store,
                      },
                  })],
@@ -221,7 +236,7 @@ index 2b42087..ef79cd0 100644
              })
      }
 diff --git a/src/runtime.rs b/src/runtime.rs
-index 0507463..6f0d71b 100644
+index 0507463..31ef767 100644
 --- a/src/runtime.rs
 +++ b/src/runtime.rs
 @@ -28,6 +28,7 @@ pub(crate) struct Chain<const N: usize> {
@@ -374,8 +389,14 @@ index 0507463..6f0d71b 100644
          let (right_trigger, controller) = match &input {
              Some(input) if live => input.sample(&session, &space, time)?,
              _ => (None, None),
-@@ -347,6 +407,12 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+@@ -343,10 +403,18 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+         panels.mesh_at = None;
+         panels.projection_front = false;
+         let mut requested = false;
++        let mut detent=None;
+         let mut frame = Frame {
              passthrough: &mut requested,
++            detent:&mut detent,
              gpu: &gpu,
              predicted_display_time: time,
 +            predicted_display_period: frame.predicted_display_period,
@@ -387,7 +408,17 @@ index 0507463..6f0d71b 100644
              views: [views[0], views[1]],
              right_trigger,
              controller,
-@@ -447,6 +513,7 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+@@ -362,6 +430,9 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+             frame.projection()?;
+         }
+         renderer.render(frame);
++        if live && let (Some(pair),Some(side))=(&pair,detent) {
++            pair.detent(&session,side);
++        }
+         let overlay = panels.overlay.as_ref().is_some_and(Chain::acquired);
+         let project = eyes.acquired()
+             && (panels.mesh_at.is_some()
+@@ -447,6 +518,7 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
                  err @ (xr::sys::Result::ERROR_LAYER_INVALID
                  | xr::sys::Result::ERROR_LAYER_LIMIT_EXCEEDED),
              ) if mr => {
@@ -395,7 +426,7 @@ index 0507463..6f0d71b 100644
                  log::warn!("Passthrough composition rejected: {err}, using VR");
                  passthrough
                      .state_changed(xr::PassthroughStateChangedFlagsFB::NON_RECOVERABLE_ERROR);
-@@ -454,6 +521,17 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+@@ -454,6 +526,17 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
              }
              result => result?,
          }
@@ -413,7 +444,7 @@ index 0507463..6f0d71b 100644
          if previous != Some(mode) || (!native.is_empty() && count % 180 == 0) {
              info!(
                  "Submitted CompositionLayerProjection={project} CompositionLayerQuad={quad} quad_updates={} CompositionLayerPassthroughFB={mr} panels={} cylinders={cylinders} mesh={mesh} projection_front={}",
-@@ -477,9 +555,8 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
+@@ -477,9 +560,8 @@ pub fn run<A: Application>(app: AndroidApp, name: &str) -> Result<()> {
          count += 1;
          if count == 1 || count % 180 == 0 {
              info!(

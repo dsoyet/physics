@@ -106,6 +106,20 @@ def certificate(apk):
     return re.search(r"certificate SHA-256 digest: (\w+)", details)[1]
 
 
+def voice_dex():
+    """Compile only the enhanced NativeActivity and its recognizer listener."""
+    from tempfile import TemporaryDirectory
+    api = SDK / "platforms/android-36/android.jar"
+    with TemporaryDirectory(dir=DIST) as scratch:
+        root = Path(scratch)
+        run("javac", "-encoding", "UTF-8", "--release", "11", "-cp", api,
+            "-d", root, "app/src/speech/VoiceActivity.java")
+        run("java", "-cp", BT / "lib/d8.jar", "com.android.tools.r8.D8",
+            "--lib", api, "--min-api", "29", "--output", root,
+            *sorted(root.rglob("*.class")))
+        return (root / "classes.dex").read_bytes()
+
+
 def build(scripted, enhanced=False):
     from scope import check, labs
     check()
@@ -138,11 +152,15 @@ def build(scripted, enhanced=False):
     pkg = PKG + (".test" if scripted else ".plus" if enhanced else "")
     apk = DIST / ("physics-test.apk" if scripted else "physics-plus.apk" if enhanced else "physics.apk")
     manifest = Path("AndroidManifest.xml")
-    extra = {"android.permission.INTERNET"} if enhanced else set()
+    extra = {"android.permission.INTERNET","com.oculus.permission.HAND_TRACKING"} if enhanced else set()
     if scripted or enhanced:
         xml = manifest.read_text(encoding="utf8")
         if enhanced:
-            xml=xml.replace("<queries>", '<uses-permission android:name="android.permission.INTERNET"/>\n    <queries>')
+            extra.add("android.permission.RECORD_AUDIO")
+            xml = (xml.replace('android:hasCode="false"', 'android:hasCode="true"')
+                   .replace("android.app.NativeActivity", ".VoiceActivity")
+                   .replace("<queries>", '<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent>'))
+            xml=xml.replace("<queries>", '<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="com.oculus.permission.HAND_TRACKING"/><uses-feature android:name="oculus.software.handtracking" android:required="false"/><uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="false"/>\n    <queries>')
         manifest = DIST / "AndroidManifest.xml"
         manifest.write_text(
             xml.replace(PKG, pkg).replace("Physics ", "Physics Test " if scripted else "Physics Plus "), encoding="utf8"
@@ -160,6 +178,8 @@ def build(scripted, enhanced=False):
     )
     abi = "lib/arm64-v8a/"
     with ZipFile(base, "a") as out, ZipFile(AAR) as loader:
+        if enhanced:
+            out.writestr("classes.dex", voice_dex())
         out.write(lib, abi + "libphysics.so")
         out.writestr(
             abi + "libopenxr_loader.so",

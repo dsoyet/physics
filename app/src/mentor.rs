@@ -1,0 +1,507 @@
+//! Local cards and explicitly initiated inference share a read-only selection.
+use super::Lab;
+use anyhow::{Result, ensure};
+use glam::vec3;
+#[cfg(feature = "enhanced")]
+use model::mentor::inference::Job;
+use model::{
+    lab::{BLUE, GOLD, MINT, PINK, WHITE},
+    mentor::{Draft, Evidence, Proposal, Scan},
+};
+use protocol::{Action, Board, Panel, Source, Tile};
+
+#[derive(Default)]
+pub(crate) struct Tutor {
+    open: bool,
+    selection: Option<Evidence>,
+    text: String,
+    seq: u64,
+    revision: u64,
+    proposal: Proposal,
+    scan: Option<Scan>,
+    scan_live: bool,
+    draft: Option<Draft>,
+    cue: usize,
+    page: usize,
+    ten: bool,
+    #[cfg(feature = "enhanced")]
+    job: Option<Job>,
+    #[cfg(feature = "enhanced")]
+    permit: bool,
+    #[cfg(feature = "enhanced")]
+    dictation: crate::speech::Dictation,
+    #[cfg(feature = "enhanced")]
+    speech_question: Option<String>,
+}
+
+impl Lab {
+    #[cfg(feature = "enhanced")]
+    pub(crate) fn speech_input(&mut self, input: &protocol::Input) {
+        let u = &mut self.mentor;
+        if let Some(msg) = u.dictation.update(input, u.open) {
+            u.text = msg;
+            u.page = 0;
+        }
+        if !input.focused || input.interrupted || input.recenter {
+            u.speech_question = None;
+            u.permit = false;
+            u.job = None;
+        }
+    }
+    fn selected_evidence(&self) -> Result<Evidence> {
+        let g = &self.gallery;
+        let u = &self.mentor;
+        if g.index == 0 {
+            let t = self.exp.track();
+            let events: Vec<usize> = if u.ten {
+                t.events
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, x)| x.negative)
+                    .take(11)
+                    .map(|(j, _)| j)
+                    .collect()
+            } else {
+                self.exp.selected.iter().flatten().copied().collect()
+            };
+            Evidence::gates(t, &events, u.revision, g.hidden)
+        } else {
+            Evidence::selected(&g.runs[&g.index], u.seq, u.revision, false)
+        }
+    }
+    fn mentor_focus(&mut self) {
+        self.mentor.revision += 1;
+        self.mentor.selection = self.selected_evidence().ok();
+        self.mentor.proposal.reject();
+        self.mentor.page = 0;
+        self.mentor.draft = None;
+        self.mentor.scan = None;
+        self.mentor.scan_live = false;
+        #[cfg(feature = "enhanced")]
+        {
+            self.mentor.permit = false;
+            self.mentor.job = None;
+            self.mentor.dictation = Default::default();
+            self.mentor.speech_question = None;
+        }
+    }
+    fn mentor_preview(&mut self) -> Result<String> {
+        let u = &mut self.mentor;
+        let Some(e) = &u.selection else {
+            anyhow::bail!("先选样本")
+        };
+        if self.gallery.index == 0 {
+            ensure!(self.manual.is_none(), "只读示例无法派生");
+            u.proposal.preview(e, self.exp.track().params)
+        } else {
+            ensure!(self.gallery.index == 56, "在单摆或双光子实验使用");
+            let r = &self.gallery.runs[&56];
+            let s = Scan::new(r, (-30..=30).map(|j| j as f64 * 10.).collect(), 4096)?;
+            u.scan = Some(s);
+            u.scan_live = false;
+            Ok("预览。固定偏振和制备，扫描正负300 fs，每10 fs 一点，共61组，每组4096次。可中止并保留已完成点。".into())
+        }
+    }
+    fn mentor_confirm(&mut self) -> Result<String> {
+        let e = self.selected_evidence()?;
+        ensure!(self.mentor.selection.as_ref() == Some(&e), "选区已改变");
+        if self.gallery.index == 56 {
+            ensure!(self.mentor.scan.is_some(), "请先预览");
+            self.mentor.scan_live = true;
+            return Ok("正在逐点采集，关闭此页仍可操作".into());
+        }
+        ensure!(self.gallery.index == 0 && self.manual.is_none());
+        let base = self
+            .exp
+            .b
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("请先释放"))?;
+        let source = if cfg!(feature = "scripted") {
+            Source::Script
+        } else {
+            Source::Manual
+        };
+        self.next_id += 1;
+        let (_, result) = self
+            .mentor
+            .proposal
+            .confirm(&e, base, self.next_id, source)?;
+        if let Some(mut run) = result {
+            run.apply(Action::Gate)?;
+            let p = run.track(None).params;
+            self.exp.a = self.exp.b.take();
+            self.exp.b = Some(run);
+            self.exp.params = p;
+            self.exp.reset_cursor();
+            self.fraction = 0;
+            self.mentor = Tutor::default();
+            self.say("已建立对照，开门采集十周期");
+        }
+        Ok("已保留父运行，请比较同向过门".into())
+    }
+    fn mentor_seek(&mut self, tick: u64) {
+        if self.gallery.index == 0 {
+            self.exp.pause();
+            self.exp.cursor = Some(tick);
+        } else {
+            self.gallery.playing = false;
+            self.gallery.cursor = Some(tick);
+            self.gallery.refresh();
+        }
+        self.mentor.open = false;
+    }
+    pub(crate) fn mentor_action(&mut self, code: u8) {
+        #[cfg(feature = "enhanced")]
+        if code != 11 && code != 12 {
+            self.mentor.permit = false;
+        }
+        let i = self.gallery.index;
+        if code == 0 {
+            self.mentor.open = !self.mentor.open;
+            if self.mentor.open && self.mentor.selection.is_none() {
+                if i != 0 {
+                    self.mentor.seq = self.gallery.runs[&i].samples.len() as u64;
+                }
+                self.mentor_focus();
+                self.mentor.text = self
+                    .mentor
+                    .selection
+                    .as_ref()
+                    .map(|e| e.hint(0))
+                    .unwrap_or_else(|| "无有效选区".into());
+            }
+            return;
+        }
+        if code == 1 {
+            if i == 0 {
+                self.mentor.ten = !self.mentor.ten;
+            } else {
+                let n = self.gallery.runs[&i].samples.len() as u64;
+                self.mentor.seq = if n == 0 { 0 } else { self.mentor.seq % n + 1 };
+            }
+            self.mentor_focus();
+        }
+        if code == 12 {
+            self.mentor.page += 1;
+            return;
+        }
+        let Some(e) = self.mentor.selection.clone() else {
+            return;
+        };
+        if self.selected_evidence().ok() != Some(e.clone()) {
+            self.mentor = Tutor::default();
+            self.say("选区已过期");
+            return;
+        }
+        self.mentor.page = 0;
+        let text = match code {
+            1..=3 => e.hint(usize::from(code - 1)),
+            4 => {
+                if let Some(r) = e.samples.first() {
+                    self.mentor_seek(r.tick);
+                    return;
+                } else {
+                    "请先选取一条测量".into()
+                }
+            }
+            5 => self.mentor_preview().unwrap_or_else(|err| err.to_string()),
+            6 => self
+                .mentor_confirm()
+                .unwrap_or_else(|_| "没有有效预览，请重新选取".into()),
+            7 => {
+                self.mentor.proposal.reject();
+                self.mentor.scan_live = false;
+                #[cfg(feature = "enhanced")]
+                {
+                    self.mentor.job = None;
+                    self.mentor.permit = false;
+                    self.mentor.dictation = Default::default();
+                    self.mentor.speech_question = None;
+                }
+                if let Some(s) = &self.mentor.scan {
+                    format!("已停止，缺测保留为空。{}", s.diagnosis())
+                } else {
+                    "已取消，实验状态未改变".into()
+                }
+            }
+            8 => match Draft::from_selection(&e, &e.question) {
+                Ok(d) => {
+                    let t = d.cues[0].caption.clone();
+                    self.mentor.cue = 0;
+                    self.mentor.draft = Some(d);
+                    format!("本地讲解草稿。{t}")
+                }
+                Err(_) => "先选取可见样本".into(),
+            },
+            9 => {
+                if let Some(d) = &self.mentor.draft {
+                    self.mentor.cue = (self.mentor.cue + 1) % d.cues.len();
+                    let cue = &d.cues[self.mentor.cue];
+                    format!(
+                        "{} / {} · {} · t={}。{}",
+                        self.mentor.cue + 1,
+                        d.cues.len(),
+                        cue.anchor,
+                        cue.tick,
+                        cue.caption
+                    )
+                } else {
+                    "请先起草".into()
+                }
+            }
+            10 => {
+                if let Some(d) = &self.mentor.draft {
+                    self.mentor_seek(d.cues[self.mentor.cue].tick);
+                    return;
+                } else {
+                    "请先起草".into()
+                }
+            }
+            #[cfg(feature = "enhanced")]
+            11 => {
+                if e.locked {
+                    "已锁定，不可发送".into()
+                } else if self.mentor.job.is_some() {
+                    "已有推理，点取消可撤销".into()
+                } else if !self.mentor.permit {
+                    self.mentor.permit = true;
+                    format!(
+                        "本机 Ollama / {}，限180词元和20秒。发送题目、模型版本、适用条件、公开参数、所选{}个模拟读数及单位和时刻。再点一次授权。",
+                        provider(),
+                        e.samples.len()
+                    )
+                } else {
+                    self.mentor.permit = false;
+                    let question = self
+                        .mentor
+                        .speech_question
+                        .as_deref()
+                        .unwrap_or(&e.question);
+                    match Job::start(&e, question, provider(), 11434, true) {
+                        Ok(job) => {
+                            self.mentor.job = Some(job);
+                            "本机推理中，可返回继续实验".into()
+                        }
+                        Err(_) => "模型未启动，可使用本地提示".into(),
+                    }
+                }
+            }
+            #[cfg(feature = "enhanced")]
+            14 => {
+                self.mentor.speech_question = None;
+                self.mentor.dictation.start(self.controls.side)
+            }
+            #[cfg(feature = "enhanced")]
+            15 => self.mentor.dictation.edit(),
+            #[cfg(feature = "enhanced")]
+            16 => {
+                if let Some(q) = self.mentor.dictation.take() {
+                    let reply = if q.contains("翻倍") && i == 0 {
+                        self.mentor_preview().unwrap_or_else(|err| err.to_string())
+                    } else if q.contains("扫描") && i == 56 {
+                        self.mentor_preview().unwrap_or_else(|err| err.to_string())
+                    } else {
+                        e.hint(1)
+                    };
+                    let caption = format!("本地问题。{q}。{reply}");
+                    self.mentor.speech_question = Some(q);
+                    caption
+                } else {
+                    "请先选择转写结果".into()
+                }
+            }
+            13 => {
+                self.mentor = Tutor::default();
+                return;
+            }
+            _ => "本地教学，无外发".into(),
+        };
+        self.mentor.text = text;
+    }
+    pub(crate) fn mentor_poll(&mut self) {
+        let Some(e) = self.mentor.selection.as_ref() else {
+            return;
+        };
+        if self.selected_evidence().ok().as_ref() != Some(e) {
+            self.mentor = Tutor::default();
+            return;
+        }
+        let u = &mut self.mentor;
+        if u.scan_live
+            && let Some(s) = u.scan.as_mut()
+        {
+            if s.step() {
+                u.text = format!(
+                    "已采 {} / {}。{}",
+                    s.results.iter().flatten().count(),
+                    s.results.len(),
+                    s.diagnosis()
+                );
+            } else {
+                u.scan_live = false;
+            }
+        }
+        #[cfg(feature = "enhanced")]
+        if let Some(job) = &u.job
+            && let Some(response) = job.poll()
+        {
+            u.job = None;
+            u.text = response.unwrap_or_else(|_| "模型离线或引用无效。可继续本地教学。".into());
+            u.page = 0;
+        }
+    }
+    pub(crate) fn mentor_tiles(&self, b: &mut Board) {
+        if self.gallery.menu {
+            return;
+        }
+        let u = &self.mentor;
+        let tile =
+            |b: &mut Board, x: f32, y: f32, width: f32, text: &str, id: Option<u8>, color: u32| {
+                b.tiles.push(Tile {
+                    at: vec3(x, y, 0.11),
+                    width,
+                    height: 0.124,
+                    text: text.into(),
+                    action: id.map(Panel::Mentor),
+                    color,
+                });
+            };
+        let mec = self.gallery.index == 0;
+        if !u.open {
+            tile(
+                b,
+                -1.15,
+                if mec { 1.26 } else { 1.12 },
+                0.82,
+                "证据助教",
+                Some(0),
+                MINT,
+            );
+            return;
+        }
+        b.replace = true;
+        b.lines.clear();
+        b.tiles.clear();
+        b.beads.clear();
+        tile(b, -1.18, 0.91, 0.76, "返回实验", Some(0), MINT);
+        tile(b, 0., 0.91, 1.37, "选区助教  /  模拟数据", None, WHITE);
+        tile(b, 1.18, 0.91, 0.76, "清除并关闭", Some(13), PINK);
+        #[cfg(feature = "enhanced")]
+        for (j, (id, label)) in [(14, "按住说话"), (15, "更正候选"), (16, "确认提问")]
+            .into_iter()
+            .enumerate()
+        {
+            tile(b, j as f32 * 0.87 - 0.87, 1.08, 0.8, label, Some(id), MINT);
+        }
+        if let Some(e) = &u.selection {
+            let text = format!(
+                "{}   {}    {}",
+                e.experiment,
+                e.question,
+                if e.samples.is_empty() {
+                    "未选样本"
+                } else {
+                    "本地引用"
+                }
+            );
+            tile(b, 0., 0.72, 3.13, &text, None, GOLD);
+            if let Some(s) = e.samples.first() {
+                tile(
+                    b,
+                    0.,
+                    0.56,
+                    3.1,
+                    &format!(
+                        "#{}   {}   {:.6} {}     tick {}",
+                        s.id, s.name, s.value, s.unit, s.tick
+                    ),
+                    None,
+                    MINT,
+                );
+            }
+        }
+        let chars = u.text.chars().collect::<Vec<_>>();
+        let start = u.page % chars.len().div_ceil(104).max(1) * 104;
+        for (j, line) in chars[start..].chunks(26).take(4).enumerate() {
+            tile(
+                b,
+                0.,
+                0.37 - j as f32 * 0.143,
+                3.1,
+                &line.iter().collect::<String>(),
+                None,
+                WHITE,
+            );
+        }
+        if let Some(s) = &u.scan {
+            for (j, r) in s.results.iter().enumerate() {
+                if let Some(k) = r {
+                    let x = -1.19 + j as f32 * 0.04;
+                    b.lines.push((
+                        vec3(x, -0.37, 0.09),
+                        vec3(x, -0.37 + k[1] as f32 / s.trials as f32 * 0.39, 0.09),
+                        MINT,
+                    ));
+                }
+            }
+        }
+        let actions = [
+            (
+                1,
+                if mec {
+                    if u.ten {
+                        "选两次标记"
+                    } else {
+                        "选十周期"
+                    }
+                } else {
+                    "下个样本"
+                },
+            ),
+            (2, "讲解"),
+            (3, "推导"),
+            (4, "定位样本"),
+            (
+                5,
+                if mec {
+                    "预览周期翻倍"
+                } else {
+                    "预览时延扫描"
+                },
+            ),
+            (6, "确认应用"),
+            (7, "拒绝或中止"),
+            (12, "翻页"),
+            (8, "起草讲解"),
+            (9, "下一镜"),
+            (10, "回到镜次"),
+            #[cfg(feature = "enhanced")]
+            (
+                11,
+                if u.permit {
+                    "同意并发送"
+                } else {
+                    "预览本机推理"
+                },
+            ),
+        ];
+        for (j, (k, label)) in actions.into_iter().enumerate() {
+            if [5, 6].contains(&k) && !(mec || self.gallery.index == 56) {
+                continue;
+            }
+            tile(
+                b,
+                -1.14 + (j % 4) as f32 * 0.76,
+                -0.53 - (j / 4) as f32 * 0.174,
+                0.72,
+                label,
+                Some(k),
+                if k == 6 { GOLD } else { BLUE },
+            );
+        }
+    }
+}
+#[cfg(feature = "enhanced")]
+fn provider() -> &'static str {
+    option_env!("PHYSICS_LOCAL_MODEL").unwrap_or("qwen2.5:1.5b")
+}
