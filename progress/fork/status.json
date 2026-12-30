@@ -1,10 +1,10 @@
 {
   "session": "FULL-828K-fork",
-  "sequence": 1,
-  "time": "2026-12-31T04:49:33+08:00",
+  "sequence": 2,
+  "time": "2026-12-31T04:55:29+08:00",
   "actor": "root",
-  "code": "9e888020f2f38a452a55ab35b2a81edac0d55cf9",
-  "event": "恢复暂停点 9。ZIP 与三个草稿逐字节一致。工作树一份，独立分支已与远端核对。仅续测 5 个场景。",
+  "code": "da92de924415418ce62dd7144a4ce5a522b271b4",
+  "event": "三份草稿集成。主机课堂、HOM 评分、分束器原理图、投屏与单摆课件分别完成离线实测。续测 5 窗，9615239 同包累计 12 窗应用和漏帧通过，严格旧帧计数缺失。发现 EM-02 奇点提示在 A/B 时被覆盖。",
   "startObserved": "2026-12-31T04:48:09+08:00",
   "source": "9e888020f2f38a452a55ab35b2a81edac0d55cf9",
   "firstScore": "5a1a934",
@@ -175,5 +175,239 @@
     "status.json": "1631ddbe58b3a7505eb76a12f2df4abbc5a83b6a87d3af667d248cbdb8df89df",
     "summary.md": "188c45d7b5144d6e549ec75a172418f5fcfb0b08d136f98e77d84163c1ff0b82",
     "events.jsonl": "840a6c02641ff7cc0b607ee0369a4dce9415e3b9b799f0d49e86b5242f29f85a"
+  },
+  "resumedPerformance": {
+    "code": "9615239eb48d2be05f11e243452cebcee7460537",
+    "log": "dist/fork-perf.log",
+    "report": "dist/fork-9615239.json",
+    "summary": {
+      "inputs": 12,
+      "invalid": 0,
+      "duplicates": 0,
+      "unique_valid": 12,
+      "app_pass": 12,
+      "cpu_full": 0,
+      "gpu_full": 12,
+      "dropped_pass": 12,
+      "stale_pass": 0,
+      "verdicts": {
+        "未测": 12
+      }
+    },
+    "windows": [
+      {
+        "scene": "MEC-01",
+        "profile": 0,
+        "directory": "perf-20261231-040631",
+        "sha256": "d02757fba429c9e6eebb450097ab2359845ce435fcbab82860b9da88a6f9120a",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.887553,
+          14.199637,
+          14.426772,
+          15.119949
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "WAV-01",
+        "profile": 0,
+        "directory": "perf-20261231-040752",
+        "sha256": "da29dd2be7134f094ea715351118c7ac3f88c4760148a3f0ef67e1abf361543b",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.88922,
+          14.186303,
+          14.403491,
+          15.416616
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "EM-01",
+        "profile": 0,
+        "directory": "perf-20261231-040910",
+        "sha256": "f3e02bbb7dfedc25cb512c67c94837eb8fb685a5e95945571030ed30ff1ee5c9",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.88547,
+          14.183126,
+          14.401616,
+          14.88646
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "QO-01",
+        "profile": 0,
+        "directory": "perf-20261231-041026",
+        "sha256": "0662f6f1c1b06ba6729a526069e53a66424a2ff4a599996465003294477a5525",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.884532,
+          14.196772,
+          14.405678,
+          15.033596
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "REL-01",
+        "profile": 0,
+        "directory": "perf-20261231-041143",
+        "sha256": "ea5297cd6c899065587a917f2394b4cf14c940470ce66f0d6d3fc33446df5d1e",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.88797,
+          14.175886,
+          14.369116,
+          15.27271
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "AST-01",
+        "profile": 0,
+        "directory": "perf-20261231-041300",
+        "sha256": "ad7585ac9c88d9c4fc2f31964f72b00f21945fb6f7c166313da1f26182738bc2",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.886668,
+          14.190626,
+          14.387033,
+          15.205626
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "FLU-08",
+        "profile": 0,
+        "directory": "perf-20261231-041417",
+        "sha256": "6a3cf5a10bfcd4752453c5f4415216ba4fbee2a8faaabb24226c58bee2ad2732",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.88745,
+          14.217918,
+          14.426303,
+          16.681564
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "THM-01",
+        "profile": 0,
+        "directory": "perf-20261231-044853",
+        "sha256": "34efb0d74da3720f4c2a3497b40b9cee3af5a256f54ea03e7b1385fc65a5ae6a",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.887814,
+          14.201199,
+          14.425367,
+          14.991772
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "REL-01",
+        "profile": 3,
+        "directory": "perf-20261231-045008",
+        "sha256": "33d20555c8a5a0a144d35f33c93e9b25a33e2532174c0f805d728cd784668360",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.882657,
+          14.25698,
+          14.492345,
+          16.721564
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "WAV-01",
+        "profile": 1,
+        "directory": "perf-20261231-045124",
+        "sha256": "e4a0bdb6aad527ab4aedc9dc7daeb8a4a6f3c2ad3d4ddd2651ac0d6d805745e1",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.885054,
+          14.27896,
+          14.615783,
+          15.721148
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "WAV-01",
+        "profile": 2,
+        "directory": "perf-20261231-045240",
+        "sha256": "e64f90b34cc8455c00bc33f8c7c2f9bd45fd0c09f32b036f10eb8a4d64187882",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.882814,
+          14.326876,
+          14.613751,
+          15.713752
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      },
+      {
+        "scene": "WAV-01",
+        "profile": 4,
+        "directory": "perf-20261231-045354",
+        "sha256": "18a8d331e6fbec7a6a8051e9bebc8c87f56147cd6de1358deeba1ef285d1a49c",
+        "hz": 72.0,
+        "n": 4321,
+        "ms": [
+          13.884689,
+          14.219689,
+          14.497189,
+          15.149012
+        ],
+        "app": true,
+        "stale": null,
+        "dropped": 0.0
+      }
+    ],
+    "released": true,
+    "gate": "DEV-03 缺整窗旧帧和 CPU 数据。严格 perf 命令非零。"
+  },
+  "completedDrafts": {
+    "classroom": "dist/fork-classroom/formal/report.json",
+    "hom": "dist/fork-hom/audit.json",
+    "diagram": "dist/fork-diagram/diagram-1798660923135526.json",
+    "cast": "dist/fork-diagram/cast.json",
+    "author": "dist/fork-author/tests.log"
   }
 }
