@@ -16,6 +16,7 @@ tasks:
   tour:
     cmds:
       - uv run --no-project python tools/audit.py
+  gravity: uv run tools/gravity.py
   ledger: uv run tools/ledger.py {{.CLI_ARGS}}
   scope: uv run --no-project python tools/scope.py {{.CLI_ARGS}}
   enhanced: uv run --no-project python tools/build.py enhanced
@@ -28,6 +29,7 @@ tasks:
   reference: uv run --no-project python tools/reference.py {{.CLI_ARGS}}
   visual: uv run tools/visual.py {{.CLI_ARGS}}
   assets: uv run tools/assets.py {{.CLI_ARGS}}
+  observer-check: uv run --no-project python -B tools/test_observer.py
   observer: uv run --no-project python tools/observer.py {{.CLI_ARGS}}
   mentor: cargo run --locked -p model --example mentor -- {{.CLI_ARGS}}
   course: cargo run --locked -p model --example course -- {{.CLI_ARGS}}

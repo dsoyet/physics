@@ -3,23 +3,57 @@
 use anyhow::Result;
 use glam::Mat4;
 use physics::desktop::Observer;
+use protocol::Scene;
 use std::io::{self, BufRead, Write};
 use wgpu::*;
 
-fn main() -> Result<()> {
-    let mut model = Observer::open(&std::env::args().nth(1).unwrap_or_else(|| "MEC-01".into()))?;
+type Render<'a> = dyn FnMut(&Scene<'_>, Mat4, bool) -> Result<(Vec<u8>, bool)> + 'a;
+fn stream(mut model: Observer, mut render: Option<&mut Render<'_>>, mut mode: &str) -> Result<()> {
     let mut out = io::stdout().lock();
+    for line in io::stdin().lock().lines() {
+        let line = line?;
+        let (op, tick) = line.split_once(' ').unwrap_or(("frame", &line));
+        anyhow::ensure!(matches!(op, "frame" | "probe" | "base"), "unknown request");
+        let (scene, bench, mut info) = model.seek(tick.parse()?)?;
+        let mut bytes = vec![];
+        if op != "probe"
+            && let Some(draw) = &mut render
+        {
+            match draw(&scene, bench, op == "frame") {
+                Ok((data, active)) => {
+                    bytes = data;
+                    info["extra_rows"] = active.into();
+                }
+                Err(err) => {
+                    eprintln!("Graphics readback unavailable ({err})");
+                    mode = "readback-unavailable";
+                    render = None;
+                }
+            }
+        }
+        info["mode"] = mode.into();
+        info["bytes"] = bytes.len().into();
+        writeln!(out, "{info}")?;
+        out.write_all(&bytes)?;
+        out.flush()?;
+    }
+    Ok(())
+}
+
+fn main() -> Result<()> {
+    let mut args = std::env::args().skip(1);
+    let model = Observer::open(&args.next().unwrap_or_else(|| "MEC-01".into()))?;
+    if args.next().as_deref() == Some("--headless") {
+        return stream(model, None, "headless");
+    }
     let adapter = pollster::block_on(Instance::default().request_adapter(&Default::default()));
     let Ok(adapter) = adapter else {
-        for line in io::stdin().lock().lines() {
-            let mut info = model.seek(line?.parse()?)?.2;
-            info["bytes"] = 0.into();
-            writeln!(out, "{info}")?;
-            out.flush()?;
-        }
-        return Ok(());
+        return stream(model, None, "adapter-unavailable");
     };
-    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default()))?;
+    let Ok((device, queue)) = pollster::block_on(adapter.request_device(&Default::default()))
+    else {
+        return stream(model, None, "device-unavailable");
+    };
     let format = TextureFormat::Rgba8UnormSrgb;
     let mut renderer = view::Renderer::new(&device, format);
     const W: u32 = 1024;
@@ -59,15 +93,12 @@ fn main() -> Result<()> {
         mapped_at_creation: false,
     });
 
-    for line in io::stdin().lock().lines() {
-        let input = line?;
-        let (s, bench, mut info) = model.seek(input.trim_start_matches("base ").parse()?)?;
+    let mut render = |s: &Scene<'_>, bench: Mat4, extra: bool| -> Result<(Vec<u8>, bool)> {
         let vp = Mat4::perspective_rh(1.18, W as f32 / H as f32, 0.03, 60.);
         let matrices = [vp * bench; 2];
-        renderer.prepare(&queue, &s, matrices);
+        renderer.prepare(&queue, s, matrices);
         let mut encoder = device.create_command_encoder(&Default::default());
-        let enhanced = renderer.has_field() && !input.starts_with("base ");
-        info["extra_rows"] = enhanced.into();
+        let enhanced = renderer.has_field() && extra;
         if enhanced {
             renderer.compute(&mut encoder.begin_compute_pass(&Default::default()));
         }
@@ -125,10 +156,7 @@ fn main() -> Result<()> {
                 .write_image_data(&staging.slice(..).get_mapped_range()?)?;
         }
         staging.unmap();
-        info["bytes"] = data.len().into();
-        writeln!(out, "{info}")?;
-        out.write_all(&data)?;
-        out.flush()?;
-    }
-    Ok(())
+        Ok((data, enhanced))
+    };
+    stream(model, Some(&mut render), "vulkan")
 }
