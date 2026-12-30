@@ -5,7 +5,7 @@
   "roots": 1,
   "interventions": 0,
   "tokens": null,
-  "sequence": 2,
+  "sequence": 3,
   "requirements": {
     "ACT-01": {
       "result": "未测",
@@ -1219,7 +1219,7 @@
       "next": "specs/contracts/runtime.md"
     },
     "F02": {
-      "status": "running",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1228,7 +1228,7 @@
       "next": "specs/architecture.md"
     },
     "F03": {
-      "status": "running",
+      "status": "partial",
       "depends": [
         "F00"
       ],
@@ -1237,7 +1237,7 @@
       "next": "specs/acceptance/full.md"
     },
     "F04": {
-      "status": "running",
+      "status": "partial",
       "depends": [
         "F00"
       ],
@@ -1246,7 +1246,7 @@
       "next": "specs/acceptance/quest3.md"
     },
     "R01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1254,11 +1254,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-01.json",
+        "3653c00 task tour",
+        "dist/first-science.log"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1266,11 +1271,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-02.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1278,11 +1288,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-03.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1290,11 +1305,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-04.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1302,11 +1322,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-05.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1314,11 +1339,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-06.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1326,11 +1356,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-07.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MEC-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1338,8 +1373,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/mechanics.md"
+      "evidence": [
+        "dist/tour/MEC-08.json",
+        "3653c00 task tour",
+        "model/src/lab/mec.rs"
+      ],
+      "next": "specs/domains/mechanics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "W01": {
       "status": "partial",
@@ -1350,8 +1390,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-01.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-02": {
       "status": "partial",
@@ -1362,8 +1407,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-02.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-03": {
       "status": "partial",
@@ -1374,8 +1424,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-03.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-04": {
       "status": "partial",
@@ -1386,8 +1441,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-04.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-05": {
       "status": "partial",
@@ -1398,8 +1458,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-05.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-06": {
       "status": "partial",
@@ -1410,8 +1475,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-06.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-07": {
       "status": "partial",
@@ -1422,8 +1492,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-07.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-WAV-08": {
       "status": "partial",
@@ -1434,11 +1509,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/waves.md"
+      "evidence": [
+        "dist/tour/WAV-08.json",
+        "3653c00 task tour",
+        "model/src/lab/wav.rs"
+      ],
+      "next": "specs/domains/waves.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "W02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1446,11 +1526,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-01.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1458,11 +1543,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-02.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1470,11 +1560,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-03.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1482,11 +1577,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-04.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1494,11 +1594,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-05.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1506,11 +1611,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-06.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1518,11 +1628,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-07.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-OPT-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1530,11 +1645,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/optics.md"
+      "evidence": [
+        "dist/tour/OPT-08.json",
+        "3653c00 task tour",
+        "model/src/lab/opt.rs"
+      ],
+      "next": "specs/domains/optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "M04a": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1542,11 +1662,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-01.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1554,11 +1679,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-02.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1566,11 +1696,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-03.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1578,11 +1713,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-04.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1590,11 +1730,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-05.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1602,11 +1747,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-06.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1614,11 +1764,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-07.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-EM-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1626,11 +1781,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/electromagnetism.md"
+      "evidence": [
+        "dist/tour/EM-08.json",
+        "3653c00 task tour",
+        "model/src/lab/em.rs"
+      ],
+      "next": "specs/domains/electromagnetism.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1638,11 +1798,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-01.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1650,11 +1815,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-02.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1662,11 +1832,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-03.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1674,11 +1849,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-04.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1686,11 +1866,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-05.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1698,11 +1883,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-06.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1710,11 +1900,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-07.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-THM-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1722,11 +1917,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/thermal.md"
+      "evidence": [
+        "dist/tour/THM-08.json",
+        "3653c00 task tour",
+        "model/src/lab/thm.rs"
+      ],
+      "next": "specs/domains/thermal.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1734,11 +1934,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-01.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1746,11 +1951,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-02.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1758,11 +1968,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-03.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1770,11 +1985,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-04.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1782,11 +2002,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-05.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1794,11 +2019,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-06.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1806,11 +2036,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-07.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-FLU-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1818,11 +2053,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/fluids.md"
+      "evidence": [
+        "dist/tour/FLU-08.json",
+        "3653c00 task tour",
+        "model/src/lab/flu.rs"
+      ],
+      "next": "specs/domains/fluids.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "W03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01",
         "W02"
@@ -1831,11 +2071,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-01.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1843,11 +2088,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-02.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1855,11 +2105,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-03.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1867,11 +2122,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-04.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1879,11 +2139,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-05.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1891,11 +2156,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-06.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1903,11 +2173,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-07.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QM-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1915,11 +2190,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum.md"
+      "evidence": [
+        "dist/tour/QM-08.json",
+        "3653c00 task tour",
+        "model/src/lab/qm.rs"
+      ],
+      "next": "specs/domains/quantum.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "M04b": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01",
         "W04"
@@ -1928,11 +2208,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-01.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1940,11 +2225,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-02.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1952,11 +2242,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-03.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1964,11 +2259,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-04.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1976,11 +2276,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-05.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -1988,11 +2293,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-06.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2000,11 +2310,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-07.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-QO-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2012,11 +2327,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/quantum-optics.md"
+      "evidence": [
+        "dist/tour/QO-08.json",
+        "3653c00 task tour",
+        "model/src/lab/qo.rs"
+      ],
+      "next": "specs/domains/quantum-optics.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "M04c": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2024,11 +2344,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-01.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2036,11 +2361,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-02.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2048,11 +2378,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-03.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2060,11 +2395,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-04.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2072,11 +2412,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-05.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2084,11 +2429,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-06.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2096,11 +2446,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-07.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-REL-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2108,8 +2463,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/relativity.md"
+      "evidence": [
+        "dist/tour/REL-08.json",
+        "3653c00 task tour",
+        "model/src/lab/rel.rs"
+      ],
+      "next": "specs/domains/relativity.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-01": {
       "status": "partial",
@@ -2120,8 +2480,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-01.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-02": {
       "status": "partial",
@@ -2132,8 +2497,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-02.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-03": {
       "status": "partial",
@@ -2144,8 +2514,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-03.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-04": {
       "status": "partial",
@@ -2156,8 +2531,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-04.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-05": {
       "status": "partial",
@@ -2168,8 +2548,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-05.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-06": {
       "status": "partial",
@@ -2180,8 +2565,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-06.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-07": {
       "status": "partial",
@@ -2192,8 +2582,13 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-07.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-MAT-08": {
       "status": "partial",
@@ -2204,11 +2599,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/matter.md"
+      "evidence": [
+        "dist/tour/MAT-08.json",
+        "3653c00 task tour",
+        "model/src/lab/mat.rs"
+      ],
+      "next": "specs/domains/matter.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-01": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2216,11 +2616,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-01.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2228,11 +2633,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-02.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2240,11 +2650,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-03.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2252,11 +2667,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-04.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2264,11 +2684,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-05.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2276,11 +2701,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-06.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2288,11 +2718,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-07.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-HEP-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2300,11 +2735,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/particles.md"
+      "evidence": [
+        "dist/tour/HEP-08.json",
+        "3653c00 task tour",
+        "model/src/lab/hep.rs"
+      ],
+      "next": "specs/domains/particles.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "M04d": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2312,11 +2752,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-01.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-02": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2324,11 +2769,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-02.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-03": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2336,11 +2786,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-03.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2348,11 +2803,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-04.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-05": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2360,11 +2820,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-05.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-06": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2372,11 +2837,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-06.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-07": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2384,11 +2854,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-07.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "E-AST-08": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2396,11 +2871,16 @@
         "F02",
         "F03"
       ],
-      "evidence": [],
-      "next": "specs/domains/astro.md"
+      "evidence": [
+        "dist/tour/AST-08.json",
+        "3653c00 task tour",
+        "model/src/lab/ast.rs"
+      ],
+      "next": "specs/domains/astro.md",
+      "gap": "主机射线与目录已测。仍需完整领域操作、逐项量化复核、候选包与真机。"
     },
     "W04": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "W01",
         "W02",
@@ -2412,7 +2892,7 @@
       "next": "specs/milestones/M02.md"
     },
     "A01": {
-      "status": "pending",
+      "status": "running",
       "depends": [
         "F01"
       ],
@@ -2449,7 +2929,7 @@
       "next": "specs/milestones/M03.md"
     },
     "T01": {
-      "status": "pending",
+      "status": "running",
       "depends": [
         "F01"
       ],
@@ -2734,7 +3214,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-28": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2743,7 +3223,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-29": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "R01"
       ],
@@ -2752,7 +3232,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-30": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "M04b"
       ],
@@ -2761,7 +3241,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-31": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2770,7 +3250,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "EXT-32": {
-      "status": "pending",
+      "status": "partial",
       "depends": [
         "F01"
       ],
@@ -2815,7 +3295,7 @@
       "next": "specs/planning/capabilities.md"
     },
     "Q01": {
-      "status": "pending",
+      "status": "running",
       "depends": [
         "F02",
         "F03",
@@ -3701,6 +4181,6 @@
       "设备": "未测"
     }
   },
-  "code": "0dfe86fef684cc96ec1dd8a8a71c5a632355c77a",
-  "time": "2026-12-31T03:25:37+08:00"
+  "code": "3653c00f5a26d4ea8f4cd66da27df32eb7b58a5c",
+  "time": "2026-12-31T03:32:08+08:00"
 }
