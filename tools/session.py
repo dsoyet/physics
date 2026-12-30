@@ -14,12 +14,13 @@ SHELL = (
     "com.oculus.systemux",
     "com.oculus.panelapp.settings",
     "com.oculus.panelapp.launcher",
+    "com.oculus.panelapp.library",
     "com.oculus.shellenv",
     "com.oculus.panelapp.home",
 )
 
 
-def available(q):
+def available(q, scripted):
     if (
         not q.awake
         or q.level < 12
@@ -29,6 +30,19 @@ def available(q):
         raise RuntimeError("device sleeping, battery low or foreground unavailable")
     for pkg in (PKG, TEST):
         if q.shell("pidof", pkg, "||", "true"):
+            # The library can keep an empty release process after exit. The
+            # separate script APK never replaces, stops or writes to it.
+            if scripted and pkg == PKG:
+                line = q.shell("pm", "list", "packages", "-U", PKG)
+                uid = re.search(
+                    r"^package:com\.dsoyet\.physics uid:(\d+)$", line, re.MULTILINE
+                )
+                if (
+                    uid
+                    and q.shell("cmd", "activity", "get-uid-state", uid[1])
+                    == "19 (CACHED_EMPTY)"
+                ):
+                    continue
             raise RuntimeError(f"{pkg} already running")
 
 
@@ -90,7 +104,7 @@ def window(q, mode):
     scripted = mode == "script"
     pkg = TEST if scripted else PKG
     apk = DIST / ("physics-test.apk" if scripted else "physics.apk")
-    available(q)
+    available(q, scripted)
     if scripted and installed(q, TEST):
         raise RuntimeError("test package already present")
     if mode == "install":

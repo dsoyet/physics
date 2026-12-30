@@ -32,6 +32,7 @@ task build
 - `task science` 写入 `dist/science/`，含七组过门表、配方、能量漂移、减半步长与小角反演。`cargo run --locked -p model -- replay dist/science/run-6.json dist/check.csv` 从命令复演到新文件。把 `replay` 换成 `samples` 只读原始样本。
 - `task frames` 在开发机 Vulkan 上无声导出三张应用离屏帧。禁止在性能窗口执行。普通包不带图片读取、指令注入、网络或 Operator 层。
 - `task build` 验证并签署 `dist/physics.apk`。单独部署用 `task install`。所有设备任务要求当前进程的 `PHYSICS_ADB_TARGET` 为已授权的唯一无线端点。先 `task probe`。需要完整串行复验时另构建 `task scripted`，然后 `task verify`。单项分别为 `task script`、`task perf`。测试包独立，验收结束保留普通包。
+- `install`、`script`、`perf` 和 `verify` 在 CS64 自动使用 [XR 公共 PowerShell 7.4+ 工具](https://github.com/dsoyet/xr/blob/815aa071a15a1db4cf6b16393103cc629efc65bb/quest-test.ps1)。一次 `verify` 全程持有 `Global\Quest3-XR-Test`。只读探测、离线任务和构建可并行。[启动器](tools/quest.py) 校验固定 SHA-256，优先复用同级 XR 仓库，缺失或版本不符时从 GitHub 获取指定提交并缓存在 `dist/`。此版本独立于 Rust 适配器。环境变量 `QUEST3_TEST_TIMEOUT_SECONDS` 控制最长等待秒数，默认 300。遇到中断记录先按 [XR 恢复说明](https://github.com/dsoyet/xr/blob/815aa071a15a1db4cf6b16393103cc629efc65bb/README.md#shared-quest-3-test-lock-on-cs64) 核查，保留其他项目资源。
 - [XR 依赖与资产来源、补丁和性能口径](ACCEPTANCE.md) · [协作约定](AGENTS.md)。
 
 ## 后续实验分镜

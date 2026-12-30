@@ -209,16 +209,24 @@ if __name__ == "__main__":
     if mode == "frames":
         for name in ("ready", "gate", "comparison"):
             app_frame((DIST / "frames" / (name + ".png")).read_bytes())
+    elif mode == "probe":
+        Quest(os.environ["PHYSICS_ADB_TARGET"]).probe()
     elif mode != "offline":
-        q = Quest(os.environ["PHYSICS_ADB_TARGET"])
-        q.probe()
-        if mode != "probe":
-            from session import window
+        from quest import launch
 
-            for name in ["script", "perf"] if mode == "verify" else [mode]:
-                if name not in ("script", "perf", "install"):
-                    raise ValueError(name)
-                if name == "perf" and mode == "verify":
-                    time.sleep(2)
-                    q.probe()
-                window(q, name)
+        sys.stdout.flush()
+        launch()
+
+elif __name__ == "__quest__":
+    mode = sys.argv[1]
+    q = Quest(os.environ["PHYSICS_ADB_TARGET"])
+    q.probe()
+    from session import window
+
+    for name in ["script", "perf"] if mode == "verify" else [mode]:
+        if name not in ("script", "perf", "install"):
+            raise ValueError(name)
+        if name == "perf" and mode == "verify":
+            time.sleep(2)
+            q.probe()
+        window(q, name)

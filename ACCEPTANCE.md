@@ -64,3 +64,11 @@
 **DEV-05、06 通过。** 离线命令记录器覆盖空列表、手机、多目标、身份不符、掉线重连、坏图和异常清理。只操作指定且身份核实的目标，没有设置转发、调整系统音量或修改截图设置。全程没有使用系统截图。仅在性能窗口外由 CS64 运行同一绘制代码，导出 `dist/frames/{ready,gate,comparison}.png`，解码和内容复核通过。它们是单眼离屏证据。收尾核实仅普通包留装，两包均无进程，启动器可解析 NativeActivity。
 
 **DEV-02 待人工。** 真实 Touch 左右手、实际坐姿可达性、真实失踪恢复、双眼文字与融合、舒适度、普通版手动退出及重开对照留待佩戴者确认。未执行长时热测、其他实验或上游测试套件。
+
+## DEV-05、DEV-06 · Quest 3 跨项目互斥 · 2026-12-31
+
+CS64，Physics f045f8b 工作树基线，复用 10afa15 构建的隔离脚本 APK（SHA-256 前缀 edab40d5d559），[公共测试锁固定到 XR 815aa07](https://github.com/dsoyet/xr/blob/815aa071a15a1db4cf6b16393103cc629efc65bb/quest-test.ps1)。保持现有 Rust 依赖与无线目标核验。允许系统应用库处于前台，脚本包只在确认普通包为 CACHED_EMPTY 时容许其缓存进程共存，未停止或覆盖普通包。
+
+- 离线命令记录器通过。外部进程持有 `Global\Quest3-XR-Test` 时，`task script` 和 `task verify` 零等待超时，均未进入设备流程。
+- 预期两项目从安装到清理互不交叉。并发发起 `task script` 和 Look `task test:xr-lock`。北京时间 02:59:21.432 Physics 获锁，安装后冷启动，应用内脚本输入到达 stage 10。会话结束获取和释放各 1557，failed=0，outstanding=0。拉取记录、停止并卸载隔离包后于 02:59:50.673 释放。Look 等待 28,612 ms 后于 02:59:50.674 获锁。两任务均成功，结束后可立即再次获锁，无新增测试资源。
+- [主机时间线](https://github.com/dsoyet/xr/blob/815aa071a15a1db4cf6b16393103cc629efc65bb/ACCEPTANCE.md#shared-quest-3-lock--2026-12-31-cs64)及本地 `dist/script-20261231-025922/session.log` 可核对交接。Operator 输入与静音 MetaCam 仅由 Look 执行。Physics 未截图、未调用 Operator，未重复性能、真人或佩戴验收。
