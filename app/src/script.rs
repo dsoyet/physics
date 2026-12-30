@@ -106,6 +106,10 @@ impl Script {
             7 if f == 0 => s.reviewing && s.selected[0] == Some(0),
             8 if f == 0 => s.selected == [Some(0), Some(1)] && s.message.contains("半周期"),
             9 if f == 0 => s.a.is_some_and(|a| a.now.run_id == self.id),
+            #[cfg(feature = "scripted")]
+            10 if !self.tour.include.is_empty() && !self.tour.include.contains(&0) => {
+                s.ready && s.a.is_none()
+            }
             10 => s.ready && s.a.is_some(),
             _ => true,
         };
@@ -443,4 +447,31 @@ fn whole_script() {
         "script timed out: {} {}",
         lab.script.stage, lab.script.tour.index
     )
+}
+
+#[cfg(all(feature = "scripted", test))]
+#[test]
+fn targeted_retry() {
+    let mut lab = Lab::new(PathBuf::from("../dist/retry"), false);
+    lab.select_tests(vec![92, 95]);
+    for i in 0..80 {
+        let exit = lab
+            .frame(Input {
+                time_ns: i * 1_000_000_000 / 72,
+                focused: i > 0,
+                ..Default::default()
+            })
+            .exit;
+        lab.tour_submission();
+        assert_ne!(lab.script.stage, 11);
+        assert!(!lab.script.tour.failed);
+        if exit {
+            assert_eq!(
+                lab.gallery.runs.keys().copied().collect::<Vec<_>>(),
+                vec![92, 95]
+            );
+            return;
+        }
+    }
+    panic!("retry failed to exit")
 }
