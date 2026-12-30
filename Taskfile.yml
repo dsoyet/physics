@@ -83,3 +83,8 @@ tasks:
       - cargo build --locked -p model --example replay
       - uv run --no-project python -B tools/test_journal.py {{.CLI_ARGS}}
   theme-lab: uv run tools/theme_lab.py {{.CLI_ARGS}}
+  layers: uv run --no-project python -B tools/layers.py
+  registry:
+    cmds:
+      - cargo run --locked -p model --example registry -- dist/fork-registry
+      - uv run --no-project python -B tools/registry.py {{.CLI_ARGS}}
