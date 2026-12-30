@@ -1,0 +1,308 @@
+//! Per-experiment recipes. Coordinates of display primitives in [-1,1] x [-0.65,0.65] x [-0.55,0.55].
+use serde::{Deserialize, Serialize};
+pub type Text = &'static str;
+pub type Point = [f64; 3];
+pub const BLUE: u32 = 0x64bcff;
+pub const GOLD: u32 = 0xffbd59;
+pub const MINT: u32 = 0x47ecd0;
+pub const PINK: u32 = 0xff8698;
+pub const WHITE: u32 = 0xe4f2ff;
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Param {
+    pub name: Text,
+    pub unit: Text,
+    pub min: f64,
+    pub max: f64,
+    pub default: f64,
+    pub step: f64,
+}
+pub fn param(name: Text, unit: Text, min: f64, max: f64, default: f64, step: f64) -> Param {
+    Param {
+        name,
+        unit,
+        min,
+        max,
+        default,
+        step,
+    }
+}
+#[derive(Clone, Debug, Serialize)]
+pub struct Spec {
+    pub params: Vec<Param>,
+    pub duration: f64,
+    pub question: Text,
+    pub limit: Text,
+    pub seed: u64,
+    pub trials: bool,
+}
+impl Spec {
+    pub fn new(params: Vec<Param>, duration: f64, question: Text, limit: Text) -> Self {
+        Self {
+            params,
+            duration,
+            question,
+            limit,
+            seed: 4101,
+            trials: false,
+        }
+    }
+    pub fn trials(mut self, seed: u64) -> Self {
+        self.trials = true;
+        self.seed = seed;
+        self
+    }
+    pub fn defaults(&self) -> Vec<f64> {
+        self.params.iter().map(|p| p.default).collect()
+    }
+}
+#[derive(Clone, Debug, Serialize, Default, PartialEq)]
+pub struct Frame {
+    pub readings: Vec<(Text, f64, Text)>,
+    pub lines: Vec<(Point, Point, u32)>,
+    pub balls: Vec<(Point, f64, u32)>,
+    pub handles: Vec<(Point, usize)>,
+    pub note: Text,
+}
+impl Frame {
+    pub fn read(&mut self, name: Text, value: f64, unit: Text) {
+        self.readings.push((name, value, unit))
+    }
+    pub fn line(&mut self, a: Point, b: Point, color: u32) {
+        self.lines.push((a, b, color))
+    }
+    pub fn ball(&mut self, a: Point, r: f64, color: u32) {
+        self.balls.push((a, r, color))
+    }
+    pub fn handle(&mut self, a: Point, index: usize) {
+        self.handles.push((a, index))
+    }
+}
+/// SplitMix64 counter sampling with open interval output.
+pub fn uniform(seed: u64, index: u64) -> f64 {
+    let mut z = seed.wrapping_add(index.wrapping_add(1).wrapping_mul(0x9e3779b97f4a7c15));
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+    (((z ^ (z >> 31)) >> 12) as f64 + 0.5) / 4503599627370496.
+}
+mod catalog;
+use anyhow::{Result, ensure};
+pub use catalog::CATALOG;
+type Solver = fn(u8, &[f64], f64, u64) -> Frame;
+macro_rules! domains {
+    ($($i:literal=>$name:ident),* $(,)?) => {
+        $(pub mod $name;)*
+        pub fn lookup(index:usize)->Option<(Spec,Solver)>{
+            let n=(index%8+1) as u8;
+            if index==0{return None} // original 240 Hz engine
+            match index/8 {
+                $($i=>Some(($name::spec(n),$name::solve)),)*
+                _=>None,
+            }
+        }
+    }
+}
+domains! {1=>wav,9=>mat}
+impl Spec {
+    pub fn ticks(&self) -> u64 {
+        if self.trials {
+            self.duration as u64
+        } else {
+            1200
+        }
+    }
+    pub fn time(&self, tick: u64) -> f64 {
+        if self.trials {
+            tick as f64
+        } else {
+            tick as f64 * self.duration / 1200.
+        }
+    }
+    pub fn valid(&self, p: &[f64]) -> bool {
+        self.params.len() == p.len()
+            && self
+                .params
+                .iter()
+                .zip(p)
+                .all(|(a, v)| (a.min..=a.max).contains(v))
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Capture {
+    pub tick: u64,
+    pub seq: u64,
+    pub readings: Vec<(String, f64, String)>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Recipe {
+    pub schema: u32,
+    pub model: String,
+    pub experiment: String,
+    pub run_id: u64,
+    pub parent: Option<(u64, u64)>,
+    pub units: Vec<String>,
+    pub params: Vec<f64>,
+    pub seed: u64,
+    pub rng: String,
+    pub tick: u64,
+    pub clock: (f64, u64, String),
+    pub source: protocol::Source,
+    pub samples: Vec<Capture>,
+    pub predictions: Vec<(u64, i8)>,
+}
+impl Recipe {
+    pub fn new(index: usize, run_id: u64, source: protocol::Source) -> Option<Self> {
+        let (s, _) = lookup(index)?;
+        let id = CATALOG[index].0;
+        Some(Self {
+            schema: 2,
+            model: format!("{id}@1"),
+            experiment: id.into(),
+            run_id,
+            parent: None,
+            units: s.params.iter().map(|p| p.unit.to_owned()).collect(),
+            params: s.defaults(),
+            seed: s.seed,
+            rng: "splitmix64@1".into(),
+            tick: 0,
+            clock: (
+                s.duration,
+                s.ticks(),
+                if s.trials { "trial" } else { "s" }.into(),
+            ),
+            source,
+            samples: vec![],
+            predictions: vec![],
+        })
+    }
+    pub fn index(&self) -> Result<usize> {
+        CATALOG
+            .iter()
+            .position(|x| x.0 == self.experiment)
+            .ok_or_else(|| anyhow::anyhow!("unknown experiment"))
+    }
+    pub fn frame(&self, tick: u64) -> Result<Frame> {
+        let i = self.index()?;
+        let (s, solve) = lookup(i).ok_or_else(|| anyhow::anyhow!("missing solver"))?;
+        ensure!(tick <= s.ticks() && s.valid(&self.params), "out of range");
+        let f = solve((i % 8 + 1) as u8, &self.params, s.time(tick), self.seed);
+        ensure!(
+            f.readings
+                .iter()
+                .all(|(k, v, u)| !k.is_empty() && v.is_finite() && !u.is_empty())
+                && f.lines
+                    .iter()
+                    .all(|(a, b, _)| a.iter().chain(b).all(|v| v.is_finite()))
+                && f.balls
+                    .iter()
+                    .all(|(a, r, _)| r.is_finite() && a.iter().all(|v| v.is_finite()))
+                && f.handles
+                    .iter()
+                    .all(|(a, j)| *j < self.params.len() && a.iter().all(|v| v.is_finite())),
+            "invalid data"
+        );
+        Ok(f)
+    }
+    /// All prepared-condition changes start a fresh trajectory. Keep original cursor provenance.
+    pub fn branch(&self, id: u64, tick: u64, j: usize, v: f64) -> Result<Self> {
+        ensure!(id != self.run_id && tick <= self.tick && j < self.params.len());
+        let mut b = self.clone();
+        b.run_id = id;
+        b.parent = Some((self.run_id, tick));
+        b.params[j] = v;
+        b.samples.clear();
+        b.predictions.clear();
+        b.tick = 0;
+        b.frame(0)?;
+        Ok(b)
+    }
+    fn capture(&self, tick: u64, seq: u64) -> Result<Capture> {
+        let f = self.frame(tick)?;
+        ensure!(!f.readings.is_empty(), "missing sample");
+        Ok(Capture {
+            tick,
+            seq,
+            readings: f
+                .readings
+                .into_iter()
+                .map(|(k, v, u)| (k.into(), v, u.into()))
+                .collect(),
+        })
+    }
+    pub fn measure(&mut self) -> Result<()> {
+        ensure!(self.samples.len() < 128);
+        self.samples
+            .push(self.capture(self.tick, self.samples.len() as u64 + 1)?);
+        Ok(())
+    }
+    pub fn restore(json: &str) -> Result<Self> {
+        ensure!(json.len() <= 2_000_000);
+        let r: Self = serde_json::from_str(json)?;
+        let base = Self::new(r.index()?, r.run_id, r.source)
+            .ok_or_else(|| anyhow::anyhow!("model unavailable"))?;
+        ensure!(
+            r.model == base.model
+                && r.units == base.units
+                && r.schema == base.schema
+                && r.clock == base.clock
+                && r.rng == base.rng
+                && r.samples.len() <= 128
+                && r.parent
+                    .is_none_or(|(id, t)| id != r.run_id && t <= r.clock.1)
+        );
+        r.frame(r.tick)?;
+        let mut prev = 0;
+        for (j, c) in r.samples.iter().enumerate() {
+            ensure!(
+                c.tick >= prev && c.tick <= r.tick && *c == r.capture(c.tick, j as u64 + 1)?,
+                "sample mismatch"
+            );
+            prev = c.tick;
+        }
+        ensure!(
+            r.predictions
+                .iter()
+                .all(|&(t, g)| t <= r.tick && (-1..=1).contains(&g))
+        );
+        Ok(r)
+    }
+    pub fn csv(&self) -> String {
+        let mut out = String::from("experiment,run_id,sample_id,tick,channel,value,unit,origin\n");
+        for s in &self.samples {
+            for (j, (k, v, u)) in s.readings.iter().enumerate() {
+                out += &format!(
+                    "{},{},{}.{}.{},{},\"{}\",{},\"{}\",simulation\n",
+                    self.experiment,
+                    self.run_id,
+                    self.run_id,
+                    s.seq,
+                    j,
+                    s.tick,
+                    k.replace('"', "\"\""),
+                    v,
+                    u.replace('"', "\"\"")
+                );
+            }
+        }
+        out
+    }
+}
+#[test]
+fn clock_contract() {
+    let field = Spec::new(
+        vec![param("相位", "rad", 0., std::f64::consts::PI, 0., 0.1)],
+        2.,
+        "节点",
+        "线性",
+    );
+    assert_eq!(field.time(600), 1.);
+    assert!(!field.valid(&[f64::NAN]));
+    let melt = Spec::new(vec![], 720., "潜热", "无损");
+    assert_eq!(melt.time(1000), 600.);
+    let trials = Spec::new(vec![], 16384., "联合", "成对").trials(4101);
+    assert_eq!(trials.time(123), 123.);
+    assert_eq!(uniform(4101, 123), uniform(trials.seed, 123));
+}
+

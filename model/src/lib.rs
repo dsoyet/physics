@@ -2,6 +2,7 @@
 //! The instrument reads the integrator. Neither the prediction nor the
 //! independent AGM reference in the CLI enters the event stream.
 mod record;
+pub mod lab;
 
 use anyhow::{Result, bail, ensure};
 use protocol::{Action, Command, Event, HZ, Params, Snapshot, Source, Track};
