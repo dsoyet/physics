@@ -72,3 +72,14 @@ tasks:
   workshop: cargo run --locked -p model --example workshop -- {{.CLI_ARGS}}
   proposals: cargo run --locked -p model --example proposals -- {{.CLI_ARGS}}
   catalog-data: uv run --no-project python -B tools/catalog_data.py {{.CLI_ARGS}}
+  sonify: cargo run --locked -p model --example sonify -- {{.CLI_ARGS}}
+  representation: uv run tools/representation.py
+  journal:
+    cmds:
+      - cargo build --locked -p model --example replay
+      - uv run --no-project python -B tools/journal.py {{.CLI_ARGS}}
+  journal-check:
+    cmds:
+      - cargo build --locked -p model --example replay
+      - uv run --no-project python -B tools/test_journal.py {{.CLI_ARGS}}
+  theme-lab: uv run tools/theme_lab.py {{.CLI_ARGS}}
