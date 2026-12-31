@@ -236,15 +236,16 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     } else if a[0] == b[0] && a[1] == b[1] {
                         if (b[2] - a[2]).abs() > 1e-8 {
                             let away = b[2] < a[2];
-                            let dir = (w - q).normalize();
-                            let tip = w + 2. * lift;
-                            r.arrow(q + 2. * lift, tip, 0.006, if away { PINK } else { WHITE });
-                            r.label(
-                                tip + dir * 0.075,
-                                0.112,
-                                if away { "+" } else { "−" },
-                                WHITE,
-                            );
+                            let origin = offset
+                                + X * (if c == MINT { -0.069 } else { 0.069 })
+                                + Y * 0.268
+                                + Z * 0.085;
+                            let tip = origin + (w - q) * 1.12;
+                            r.ball(origin, 0.009, c);
+                            r.arrow(origin, tip, 0.005, if away { PINK } else { WHITE });
+                            let stamp = origin + X * (if c == MINT { -0.069 } else { 0.069 });
+                            r.block(stamp, vec3(0.098, 0.09, 0.022), INK);
+                            r.label(stamp + Z * 0.026, 0.09, if away { "+" } else { "−" }, c);
                         }
                     } else {
                         r.line(q, w, c);

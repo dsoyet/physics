@@ -321,6 +321,31 @@ impl Lab {
                     if close && stops_visible.is_none_or(|allowed| allowed[usize::from(dest == b)])
                     {
                         self.gallery.mounted ^= bit;
+                        if self.gallery.index == 23 && id == 2 {
+                            let run = &self.gallery.runs[&23];
+                            // A centered narrow aperture passes only DC. The
+                            // existing detector model already has that setting.
+                            let value = if dest == b { 0. } else { 1. };
+                            if run.params[0] != value {
+                                self.next_id += 1;
+                                if let Ok(branch) = run.branch(
+                                    self.next_id,
+                                    self.gallery.cursor.unwrap_or(run.tick),
+                                    0,
+                                    value,
+                                ) {
+                                    self.gallery
+                                        .comparisons
+                                        .entry(23)
+                                        .or_insert_with(|| run.clone());
+                                    self.gallery.runs.insert(23, branch);
+                                    self.gallery.cursor = None;
+                                    self.gallery.refresh();
+                                } else {
+                                    self.gallery.mounted ^= bit;
+                                }
+                            }
+                        }
                         if self.gallery.index == 56
                             && id == 3
                             && dest == b

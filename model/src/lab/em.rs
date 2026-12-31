@@ -217,6 +217,20 @@ fn solid(a: Point, b: Point, c: Point) -> f64 {
     2. * dot(a, cross).atan2(x * y * z + dot(a, b) * z + dot(b, c) * x + dot(a, c) * y)
 }
 fn gaussian(f: &mut Frame, x: f64, cube: f64, t: f64) {
+    gaussian_grid(f,x,cube,t,if (x-0.4).abs()<0.09{12}else{8});
+}
+/// Compare two meshes with the analytic enclosed charge at the *same*
+/// placement. The solid-angle formula integrates each triangle exactly;
+/// residuals at machine precision need not decrease monotonically.
+pub fn gauss_residuals(x:f64,cube:f64)->Option<[f64;2]>{
+    if (x-0.4).abs()<1e-8{return None;}
+    Some([8,12].map(|n|{
+        let mut f=Frame::default();
+        gaussian_grid(&mut f,x,cube,0.,n);
+        (f.readings[0].1-if x>0.4{1e-9/EPS}else{0.}).abs()
+    }))
+}
+fn gaussian_grid(f:&mut Frame,x:f64,cube:f64,t:f64,n:i32) {
     let positive = xy(-0.15, 0.);
     let negative = xy(x, 0.);
     f.ball(positive, 0.045, PINK);
@@ -230,7 +244,7 @@ fn gaussian(f: &mut Frame, x: f64, cube: f64, t: f64) {
     }
     let mut total = 0.;
     let mut local = 0.;
-    let n = if (x - 0.4).abs() < 0.09 { 12 } else { 8 };
+
     for axis in 0..3 {
         for sign in [-1., 1.] {
             let project = |i: i32, j: i32| {

@@ -389,12 +389,7 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, g: &Gallery) {
             for k in 0..50 {
                 r.line(at(k as f32 / 50.), at((k + 1) as f32 / 50.), GOLD);
             }
-            r.label(
-                vec3(-0.426, 0.487, 0.332),
-                0.66,
-                "振幅比 · 深度 0–2 λ",
-                GOLD,
-            );
+            r.rack(-0.438, "法向振幅比 · 深度 0–2 λ", GOLD);
         }
     }
     let h = 0.29 * p[2];
@@ -649,54 +644,121 @@ fn michelson(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32, g: &Gall
     );
     r.label(vec3(-0.605, 0.593, 0.), 0.596, "往返相位", WHITE);
     r.label(vec3(0.29, 0.593, 0.), 0.58, "微倾镜", BLUE);
-    r.rack(
-        0.23,
-        if focus {
-            "细调 · 每圈半波长"
-        } else {
-            "粗调 · 每圈一波长"
-        },
-        GOLD,
-    );
-    r.rack(-0.046, format!("正交预测 sin φ = {:+.3}", phi.sin()), MINT);
-    if let Some(data) = g.sweep.get(&20) {
+    if g.probe < 2000 {
+        r.rack(
+            0.23,
+            if focus {
+                "细调 · 每圈半波长"
+            } else {
+                "粗调 · 每圈一波长"
+            },
+            GOLD,
+        );
+    }
+    if let Some(data) = g.sweep.get(&20)
+        && g.probe >= 2000
+    {
         let series: Vec<_> = data
             .iter()
-            .filter(|(_, s)| s.params[1..] == g.runs[&20].params[1..])
+            .enumerate()
+            .filter(|(_, (_, s))| s.params[1..] == g.runs[&20].params[1..])
             .collect();
-        if let (Some(a), Some(b)) = (series.first(), series.last())
+        if let (Some((_, a)), Some((_, b))) = (series.first(), series.last())
             && b.0 > a.0
         {
             let span = (b.0 - a.0) as f32;
-            let base = vec3(0.61, -0.43, 0.218);
-            for (time, run) in &series {
-                let x = 0.93 * (time - a.0) as f32 / span;
-                let sample = run.samples.last().unwrap();
-                let signals = [
-                    (0.5 + run.params[0] / 3000., BLUE),
-                    (sample.readings[1].1 / 7.5, GOLD),
-                    (sample.readings[0].1, MINT),
-                ];
-                for (j, (value, c)) in signals.into_iter().enumerate() {
-                    r.b.beads.push((
-                        base + vec3(x, 0.074 * value as f32 + (2 - j) as f32 * 0.079, 0.),
-                        0.011,
-                        c,
-                    ));
-                }
+            let peak = series
+                .iter()
+                .map(|(_, (_, v))| v.params[0].abs())
+                .fold(1., f64::max);
+            let count = series
+                .iter()
+                .map(|(_, (_, v))| v.samples.last().unwrap().readings[1].1)
+                .fold(1., f64::max);
+            let map = |t: i64, lane: i32, value: f64| {
+                vec3(
+                    -0.84 + 1.68 * (t - a.0) as f32 / span,
+                    0.368 - 0.246 * lane as f32 + 0.166 * value as f32,
+                    0.55,
+                )
+            };
+            // Put the instrument history on the oscilloscope itself. Its
+            // calibrated axes remain independent, its time base is shared.
+            r.block(vec3(0., 0.193, 0.51), vec3(1.86, 0.802, 0.022), INK);
+            for j in 0..3 {
+                r.line(map(a.0, j, 0.), map(b.0, j, 0.), STEEL);
+                r.line(map(a.0, j, 0.), map(a.0, j, 1.), WHITE);
             }
-            r.rack(
-                -0.127,
-                format!("操作 {:.2} s · 位移 / 周期 / 强度", span * 1e-9),
-                WHITE,
-            );
-        } else {
-            r.rack(-0.361, "采两组点按操作时间对照", WHITE);
+            for &(n, (t, run)) in &series {
+                let c = run.samples.last().unwrap();
+                let x = map(*t, 2, 0.);
+                let selected = n + 2001 == g.probe as usize;
+                if selected {
+                    r.line(x - Y * 0.057, map(*t, 0, 1.12), WHITE);
+                }
+                for (j, (value, col)) in [
+                    ((run.params[0] / peak + 1.) * 0.5, BLUE),
+                    (c.readings[1].1 / count, GOLD),
+                    (c.readings[0].1, MINT),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let at = map(*t, j as i32, value);
+                    r.ball(at + Z * 0.012, 0.014, col);
+                }
+                r.socket(
+                    x - Y * 0.139 + Z * 0.018,
+                    Panel::Probe((2001 + n) as u16),
+                    if selected { GOLD } else { WHITE },
+                );
+            }
+            r.rack(0.23, format!("蓝 位移 ±{peak:.0} nm"), BLUE);
+            r.rack(0.106, format!("金 周期 0–{count:.1}"), GOLD);
+            r.rack(-0.021, "青 相对强度 0–1", MINT);
+            r.rack(-0.342, format!("操作时间 0–{:.2} s", span * 1e-9), WHITE);
+            if let Some((t, s)) = data.get((g.probe as usize).saturating_sub(2001))
+                && g.probe > 2000
+            {
+                let values = &s.samples.last().unwrap().readings;
+                r.rack(
+                    -0.458,
+                    format!(
+                        "{:.2} s  {:.0} nm  {:.2} 周  I {:.3}",
+                        (*t - a.0) as f64 * 1e-9,
+                        s.params[0],
+                        values[1].1,
+                        values[0].1
+                    ),
+                    MINT,
+                );
+            }
         }
     } else {
-        r.rack(-0.361, "往返场相位示意 · 光程非等比", WHITE);
+        r.rack(-0.046, format!("正交预测 sin φ = {:+.3}", phi.sin()), MINT);
+        r.rack(0.095, format!("每周期 {:.0} nm", p[1] * 0.5), WHITE);
     }
-    r.rack(0.095, format!("每周期 {:.0} nm", p[1] * 0.5), WHITE);
+    let can_scan = g.sweep.get(&20).is_some_and(|s| {
+        s.iter()
+            .filter(|(_, r)| r.params[1..] == g.runs[&20].params[1..])
+            .map(|v| v.0)
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+            > 1
+    });
+    if can_scan && g.probe < 2000 {
+        super::tile(
+            r.b,
+            1.08,
+            -0.36,
+            1.08,
+            "查看三路测量",
+            Some(Panel::Probe(2000)),
+            WHITE,
+        );
+    } else if g.probe < 2000 {
+        r.rack(-0.361, "采两组点按操作时间对照", WHITE);
+    }
 }
 
 fn film(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
@@ -942,7 +1004,7 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32, g: &Galler
             sensor(r, vec3(x, 0., -0.062), 0.413, 0.605);
         }
     }
-    if g.mounted != 0 || g.fitting.is_some() {
+    if g.mounted & 3 != 0 || g.fitting.is_some_and(|(id, _)| id < 2) {
         r.label(
             vec3(0., -0.578, 0.133),
             1.524,
@@ -965,18 +1027,40 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32, g: &Galler
         }
     }
     let open = p[0] > 0.;
+    let circular = g.mounted & 4 != 0;
+    let slide = r.slide(
+        g,
+        2,
+        vec3(-0.177, -0.318, 0.294),
+        vec3(-0.177, 0., 0.294),
+        PINK,
+    );
+    let center = vec3(0., slide.y, 0.116);
+    let radius = 0.01 * p[1];
+    r.tube(
+        center - Z * 0.012,
+        center + Z * 0.005,
+        0.254,
+        radius,
+        COPPER,
+    );
+    r.rod(slide - Z * 0.016, center - X * 0.173, 0.011, STEEL);
+    if g.fitting.is_some() {
+        r.rack(-0.349, "移动圆孔中 · 到位后重新计算", GOLD);
+        return;
+    }
     for &(a, size, c) in &f.balls {
         let point = point(a);
         let spot = vec3(point.x, 0., 0.025);
         r.ball(spot, size as f32 * 0.688, c);
         if point.x != 0. {
-            let blade = spot + Y * if open { 0.20 } else { 0. } + Z * 0.059;
+            let blade = spot + Y * if open || circular { 0.20 } else { 0. } + Z * 0.059;
             r.block(blade, vec3(0.035, 0.136, 0.026), COPPER);
             r.rod(blade, vec3(spot.x, 0.313, 0.084), 0.007, STEEL);
         }
     }
     r.handle(
-        vec3(p[1] * 0.02, if open { 0.2 } else { 0. }, 0.152),
+        vec3(p[1] * 0.02, if open || circular { 0.2 } else { 0. }, 0.152),
         0,
         GOLD,
     );
@@ -1008,7 +1092,9 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32, g: &Galler
     r.label(
         vec3(0., -0.59, 0.207),
         1.694,
-        if open {
+        if circular {
+            "圆孔仅通直流 · 粉环下移取出"
+        } else if open {
             "两边带通过 · 每米采样 128 点"
         } else {
             "仅直流 · 复振幅 0.5，强度 0.25"

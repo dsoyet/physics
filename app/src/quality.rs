@@ -492,6 +492,19 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             ] {
                 fit_mount(l, id, stage, snap);
             }
+            for (stage, expected) in [("pinhole-in", 0.), ("pinhole-out", 1.)] {
+                let target = PanelAction(P::Mount(2));
+                let (_, a, b) = *l.board.mounts.iter().find(|q| q.0 == 2).unwrap();
+                drag(l, target, if expected == 0. { b } else { a }, |l| {
+                    snap(
+                        l,
+                        &format!("{stage}-moving"),
+                        "slide circular aperture in common focal plane",
+                    )
+                });
+                assert_eq!(l.gallery.runs[&i].params[0], expected);
+                snap(l, stage, "compare aperture and full bandwidth image");
+            }
             press(l, P::Probe(1));
             press(l, P::Run);
             for j in 0..3 {
@@ -861,7 +874,19 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     if i == 25 {
         adjust(l, 0, -5);
         snap(l, "enclosed", "zero net charge");
-        adjust(l, 0, 5);
+        let probe = PanelAction(P::Handle(0));
+        let p = aim(l, probe, 1);
+        for (u, label) in [
+            (0., "lift"),
+            (0.05, "at-boundary"),
+            (0.10, "outside-shell"),
+            (0.25, "lifted-clear"),
+        ] {
+            send(l, script::aimed(l, p + Vec3::X * u, 1, true), 1);
+            snap(l, label, "move charge through the same closed surface");
+        }
+        send(l, script::aimed(l, p + Vec3::X * 0.25, 1, false), 1);
+        assert!((l.gallery.runs[&i].params[0] - 0.6).abs() < 1e-10);
         adjust(l, 1, 1);
     }
     if i == 24 {
@@ -1641,6 +1666,7 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         if name == "tilted" {
             adjust(l, 2, -2);
             adjust(l, 0, -6);
+            press(l, P::Sample);
             for mode in [0, 1] {
                 if l.gallery.probe != mode {
                     press(l, P::Probe(mode));
@@ -1675,7 +1701,22 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                         "read displacement, period count and fixed detector on the same input clock",
                     );
                 }
+                press(l, P::Probe(2000));
+                snap(
+                    l,
+                    &format!("meter-traces-{mode}"),
+                    "open the three measured tracks",
+                );
+                let n = l.gallery.sweep[&20].len();
+                press(l, P::Probe(2001 + (n - 3) as u16));
+                snap(
+                    l,
+                    &format!("dark-point-{mode}"),
+                    "recall the measured half-cycle minimum",
+                );
+                press(l, P::Probe(1));
                 if mode == 0 {
+                    press(l, P::Probe(0));
                     adjust(l, 0, -12);
                 }
             }
@@ -1850,6 +1891,17 @@ fn quality_frames() {
                         | "home"
                         | "controller"
                         | "shell"
+                        | "hand-turn"
+                        | "enclosed"
+                        | "outside-shell"
+                        | "draw-arc"
+                        | "same-bin"
+                        | "coincidence-bin"
+                        | "last-bin"
+                        | "previous-peak"
+                        | "dark-point-0"
+                        | "normal-section"
+                        | "pinhole-in"
                 ) || (i == 43 && matches!(stage, "before" | "after" | "near"))
                 {
                     2

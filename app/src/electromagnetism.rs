@@ -160,7 +160,20 @@ fn gauss(g: &Gallery, r: &mut Rig) {
             BLUE,
         );
     }
-    r.label(vec3(0., -0.61, 0.), 1.2, "水平尺每格 0.1 m", WHITE);
+    if !singular
+        && !g.playing
+        && (p[0] - 0.4).abs() < 0.09
+        && let Some([a, b]) = em::gauss_residuals(p[0], p[1])
+    {
+        r.label(
+            vec3(0., -0.589, 0.27),
+            1.81,
+            format!("通量误差 V m · 8格 {a:.2e} / 12格 {b:.2e}"),
+            WHITE,
+        );
+    } else {
+        r.label(vec3(0., -0.61, 0.), 1.2, "水平尺每格 0.1 m", WHITE);
+    }
 }
 
 fn induction(g: &Gallery, r: &mut Rig) {
@@ -377,6 +390,32 @@ fn potential(g: &Gallery, r: &mut Rig) {
     let volts = f.readings[1].1;
     let at = |q: [f64; 3]| point(q) * 0.79 + Y * 0.13;
     let cut = g.probe == 1;
+    if !g.drawing.is_empty() {
+        // Isolate the drawing board while the stylus is down. Do not mix the
+        // working-plane paths with the depth-displaced probes behind them.
+        let origin = g.drawing[0];
+        let last = origin + X * (0.88 * 0.79 * 1.4);
+        for mode in [0., 1.] {
+            for j in 0..48 {
+                let pos = |n: i32| {
+                    let u = n as f32 / 48.;
+                    origin.lerp(last, u)
+                        + Y * (0.88 * 0.79 * mode * 0.36 * (std::f32::consts::PI * u).sin())
+                };
+                r.b.lines
+                    .push((pos(j), pos(j + 1), if mode == 0. { MINT } else { GOLD }));
+            }
+        }
+        for pair in g.drawing.windows(2) {
+            r.b.lines
+                .push((pair[0] + Z * 0.008, pair[1] + Z * 0.008, WHITE));
+        }
+        r.b.beads
+            .extend([(origin, 0.014, MINT), (last, 0.014, GOLD)]);
+        r.rack(0.19, "同起终点 · 青直金弧", WHITE);
+        r.rack(0.05, "白线是手绘路径，松开吸附", MINT);
+        return;
+    }
     // The source pair is axisymmetric. Solve a meridian from the actual
     // voltage, then rotate it about the dipole axis. The midplane is exact.
     if volts.abs() < 1e-8 {
@@ -486,26 +525,6 @@ fn potential(g: &Gallery, r: &mut Rig) {
     }
     let pen = vec3(-0.74, 0.253, 0.43);
     r.socket(pen, Probe(4100), MINT);
-    let mut origin = r.map(pen);
-    if !g.drawing.is_empty() {
-        for mode in [0., 1.] {
-            for j in 0..32 {
-                let pos = |n: i32| {
-                    let u = n as f32 / 32.;
-                    origin
-                        + 0.88
-                            * 0.79
-                            * vec3(1.4 * u, mode * 0.36 * (std::f32::consts::PI * u).sin(), 0.)
-                };
-                r.b.lines
-                    .push((pos(j), pos(j + 1), if mode == 0. { MINT } else { GOLD }));
-            }
-        }
-        for &pt in &g.drawing {
-            r.b.lines.push((origin + Z * 0.01, pt + Z * 0.01, WHITE));
-            origin = pt;
-        }
-    }
     let source = at(f.balls[2].0);
     r.rod(source, source - Y * 0.19 + Z * 0.304, 0.013, COPPER);
     r.handle(source - Y * 0.19 + Z * 0.34, 1, WHITE);
@@ -640,7 +659,7 @@ fn rc(g: &Gallery, r: &mut Rig) {
             GOLD,
         );
         r.label(
-            center - Y * 0.31,
+            center - Y * 0.302 + Z * 0.406,
             0.16,
             if side < 0. { "+" } else { "−" },
             WHITE,
@@ -690,9 +709,11 @@ fn rc(g: &Gallery, r: &mut Rig) {
         r.line(start + edge, start, BLUE);
         if open || moving {
             // Do not display a completed flux surface while crossing a plate.
-            r.line(start + edge, tip + edge, PINK);
-            if !moving {
-                r.line(tip + edge, tip, PINK);
+            if i % 4 == 0 && s < 0.05 {
+                r.line(start + edge, tip + edge, PINK);
+            }
+            if !moving && i % 4 == 0 {
+                r.line(tip + edge, tip + edge * 0.75, PINK);
             }
         }
     }
@@ -884,7 +905,7 @@ fn generator(g: &Gallery, r: &mut Rig) {
             if sign > 0. { BLUE } else { PINK },
         );
         r.label(
-            pole + Z * 0.048,
+            pole + Z * 0.051 + Y * 0.337,
             0.16,
             if sign > 0. { "S" } else { "N" },
             WHITE,

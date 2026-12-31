@@ -141,7 +141,7 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 })
                 .collect();
             assert!(active.len() >= 2);
-            for (name, &bin) in ["last-bin", "adjacent-bin"]
+            for (name, &bin) in ["last-bin", "previous-peak"]
                 .into_iter()
                 .zip(active.iter().rev())
             {

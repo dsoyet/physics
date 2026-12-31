@@ -541,7 +541,7 @@ impl Gallery {
         debug_assert!(drawn, "missing apparatus {id}");
         let blind = i == 59 && self.probe == 1;
         let uncoupled = matches!(i, 15 | 16 | 22 | 23)
-            && (self.mounted != 0 || self.fitting.is_some())
+            && (self.mounted & 3 != 0 || self.fitting.is_some())
             || i == 64 && (self.mounted & 2 != 0 || self.fitting.is_some_and(|(id, _)| id == 1));
         for (j, d) in s.params.iter().take(8).enumerate() {
             if blind && matches!(j, 2 | 3) {
@@ -1104,7 +1104,9 @@ impl Lab {
             g.repeat = false;
         }
         self.deadline = 0;
-        if matches!(i, 16 | 22 | 23) && g.mounted != 0 && matches!(k, Run | Advance | Skip | Sample)
+        if matches!(i, 16 | 22 | 23)
+            && g.mounted & 3 != 0
+            && matches!(k, Run | Advance | Skip | Sample)
         {
             self.say("当前为装配或失效示意，请先复原光路");
             return;
@@ -1407,6 +1409,12 @@ impl Lab {
                                 if !(matches!(i, 8 | 20 | 21 | 77) || (i == 88 && j == 2)) {
                                     g.probe = 0;
                                 }
+                                if i == 23 && j == 0 && value == 1. {
+                                    g.mounted &= !(1 << 2);
+                                }
+                                if i == 20 && g.probe >= 2000 {
+                                    g.probe = 0;
+                                }
                                 g.accumulator = 0;
                             }
                             Err(_) => {
@@ -1465,6 +1473,12 @@ impl Lab {
                         let msg = if r.measure().is_ok() {
                             if matches!(i, 19 | 20 | 56) {
                                 let points = g.sweep.entry(i).or_default();
+                                if i == 20 {
+                                    points.retain(|(t, _)| *t < self.now);
+                                    if g.probe >= 2000 {
+                                        g.probe = 2000;
+                                    }
+                                }
                                 if i == 56 {
                                     points.retain(|(_, prior)| prior.run_id != r.run_id);
                                 }

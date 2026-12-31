@@ -45,6 +45,21 @@ mod tests {
         assert!(solve(4, &[2.9, 0., 0.], 0., 0).readings.is_empty());
     }
     #[test]
+    fn mass_window_membership_is_independent_of_the_display_frame() {
+        // With the transverse cut disabled all 20 exact 100 GeV lines lie
+        // in [100,102), regardless of the boost applied to the displayed pair.
+        let expected=(5..=100).step_by(5).collect::<Vec<_>>();
+        for beta in [0.1,-0.8,0.8,0.]{
+            let p=[beta,20.,0.,1.];
+            assert_eq!(members(&p,4101,100,15),expected,"beta={beta}");
+            assert!(members(&p,4101,100,14).is_empty());
+            for (m,j) in [(70.,Some(0)),(100.-1e-8,Some(14)),(100.,Some(15)),(110.,None)] {
+                assert_eq!(accepted_pair(&p,daughters(m,MUON,1.,2.)).unwrap().1,j);
+            }
+        }
+    }
+
+    #[test]
     fn hep_05() {
         let a = solve(5, &[0., 10., 0., 1.], 100., 4101);
         let b = solve(5, &[0.8, 20., 0., 1.], 100., 4101);
@@ -372,8 +387,11 @@ fn two_body(f: &mut Frame, p: &[f64], t: f64) {
 fn accepted_pair(p:&[f64],pair:[Four;2])->Option<([Four;2],Option<usize>)>{
     let boosted=pair.map(|q|boost(q,p[0]));
     if boosted.iter().any(|q|q[1].hypot(q[2])<p[2]) {return None}
-    let mass=invariant(boosted);
-    let bin=(70.0..110.0).contains(&mass).then(||((mass-70.)/40.*p[1]).floor() as usize);
+    // Bin using the input four-vectors, as for the independent event-id
+    // index. Re-evaluating M after an arbitrary display boost split exact
+    // 100 GeV lines across adjacent bins. The pT cut stays in the chosen frame.
+    let mass=invariant(pair);
+    let bin=(70.0..110.0).contains(&mass).then(||((mass-70.)*p[1]/40.).floor() as usize);
     Some((boosted,bin))
 }
 

@@ -335,17 +335,18 @@ fn hom(g: &Gallery, r: &mut Rig) {
             let format_count = |v: usize| if threshold { v.min(1) } else { v };
             let start = vec3(-0.546, -0.309, 0.231);
             let grip = if let Some(j) = target {
-                r.slide(g, 2, start, vec3(x(j), -0.308, 0.231), GOLD)
+                r.slide(g, 2, start, vec3(x(j) + 0.137, -0.307, 0.143), GOLD)
             } else {
                 start
             };
-            let card = grip - Z * 0.103;
-            r.block(card, vec3(0.304, 0.142, 0.047), COPPER);
-            r.label(card + Y * 0.032 + Z * 0.029, 0.283, format!("#{n}"), INK);
+            let card = grip - X * 0.116 - Z * 0.041;
+            r.block(card, vec3(0.173, 0.154, 0.025), COPPER);
+            r.rod(card + X * 0.081, grip - Z * 0.017, 0.009, COPPER);
+            r.label(card + Y * 0.036 + Z * 0.016, 0.169, format!("#{n}"), INK);
             r.label(
-                card - Y * 0.031 + Z * 0.029,
-                0.282,
-                format!("C {}   D {}", format_count(c), format_count(d)),
+                card - Y * 0.033 + Z * 0.016,
+                0.167,
+                format!("C{} D{}", format_count(c), format_count(d)),
                 INK,
             );
             let answer = if target.is_none() {
@@ -629,7 +630,7 @@ fn hom(g: &Gallery, r: &mut Rig) {
     r.label(
         vec3(0.252, -0.605, 0.045),
         1.156,
-        "时间带 ±500 fs · 每大格 100 fs",
+        "输入包络 · 时间放大 100 fs/格",
         WHITE,
     );
     if let Some(rate) = sample(f, "符合率") {
