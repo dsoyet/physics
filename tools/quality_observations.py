@@ -712,8 +712,8 @@ def main():
                 supplement(data, extra)
                 # Cross-reference the same physical measurement in the experiment
                 # and the owning SCI clause. No task or verdict is a measurement.
-                from quality_scope import OWNER
                 from quality import observed
+                from quality_scope import OWNER
 
                 for n in range(1, 7):
                     req = f"SCI-{n:02}"

@@ -69,7 +69,10 @@ class Proof:
     def __init__(self):
         self.files = {}
         self.commands = ["cargo test --locked --workspace"]
-        self.log = self.text(BASE / "workspace.log")
+        from quality_scope import workspace_evidence
+
+        for path in workspace_evidence(BASE):
+            self.log = self.text(path)
         require(
             "FAILED" not in self.log and self.log.count("0 failed") >= 4, "workspace"
         )

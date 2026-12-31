@@ -6,7 +6,9 @@ No headset, model service, model-generated claims or real teacher assessments.
 import hashlib
 import json
 import math
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from quality_extensions import APP, BASE, MODEL, REV, Proof, require, sources
@@ -411,7 +413,112 @@ def field():
     )
 
 
+def collect(tree: Path):
+    """Run the native examples in a clean checkout, preserving earlier evidence."""
+
+    def clean():
+        require(
+            subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=tree, text=True
+            ).strip()
+            == REV,
+            "wrong checkout",
+        )
+        require(
+            not subprocess.check_output(["git", "status", "--porcelain"], cwd=tree),
+            "dirty checkout",
+        )
+
+    clean()
+    outputs = ("field", "assets", "fork-diagram", "coincidence")
+    require(
+        not any((tree / "dist" / k).exists() for k in outputs),
+        "use a clean build directory",
+    )
+    LESSONS.mkdir()
+
+    def invoke(label, cmd, denied=False):
+        with (LESSONS / (label + ".log")).open("xb") as log:
+            r = subprocess.run(
+                cmd,
+                cwd=tree,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                timeout=300,
+                check=False,
+            )
+        require((r.returncode != 0) == denied, label + " unexpected exit")
+
+    p = (BASE / "pendulum/run-5.json").resolve()
+    lesson = (LESSONS / "lesson.json").resolve()
+    invoke(
+        "tests",
+        [
+            "cargo",
+            "test",
+            "--locked",
+            "-p",
+            "model",
+            *[
+                w
+                for name in ("design", "feedback", "author", "coincidence", "handout")
+                for w in ("--example", name)
+            ],
+        ],
+    )
+    invoke(
+        "invert",
+        [
+            "task",
+            "design",
+            "--",
+            p,
+            "2x",
+            "gravity",
+            "0",
+            "9.81",
+            "--confirm",
+            "71005",
+            (LESSONS / "trial.json").resolve(),
+        ],
+    )
+    invoke("locked", ["task", "design", "--", p, "2x", "locked", "0", "0"], True)
+    invoke("draft", ["task", "author", "--", "draft", p, "单摆半周期与60°反例", lesson])
+    for name, file in (
+        ("preview", "teacher.html"),
+        ("student", "student.html"),
+        ("adopt", "unapproved.html"),
+    ):
+        invoke(
+            "unapproved" if name == "adopt" else name,
+            ["task", "author", "--", name, p, lesson, (LESSONS / file).resolve()],
+            name == "adopt",
+        )
+    invoke("coincidence", ["task", "coincidence"])
+    invoke("feedback", ["task", "feedback", "--", "off"])
+    invoke("assets", ["task", "assets", "--", "test"])
+    invoke("field", ["task", "field", "--", "--check-window"])
+    invoke(
+        "diagram",
+        [
+            "task",
+            "diagram",
+            "--",
+            (BASE / "observations/QO-01/runs/QO-01.json").resolve(),
+            "--check",
+            "--check-window",
+        ],
+    )
+    clean()
+    for k in outputs:
+        shutil.copytree(tree / "dist" / k, LESSONS / k)
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[2] == "--record-from":
+        collect(Path(sys.argv[3]).resolve())
+    else:
+        require(sys.argv[1:] == [REV], "expected REV [--record-from CLEAN_CHECKOUT]")
     require(
         sources("model", "protocol") == MODEL
         and sources("model", "protocol", "app", "view") == APP,

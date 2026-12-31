@@ -43,6 +43,41 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def workspace_evidence(folder):
+    """Only permit a chart assertion update in the test-only lesson module."""
+    first = folder / "workspace.log"
+    if not (folder / "workspace-recheck.log").is_file():
+        return (first,)
+    patch = folder / "lesson-assertions.diff"
+    next_log = folder / "workspace-recheck.log"
+    case = "gallery::lesson_tests::three_stations_preserve_clocks_prefixes_and_segmented_exports"
+    old = first.read_text("utf8")
+    new = next_log.read_text("utf8")
+    diff = patch.read_text("utf8")
+    require(
+        re.findall(r"^test (\S+) \.\.\. FAILED$", old, re.MULTILINE) == [case]
+        and "missing 两周期振幅  (mm)" in old,
+        "unexpected initial failure",
+    )
+    require(
+        diff.count("diff --git") == 1
+        and diff.startswith(
+            "diff --git a/app/src/lesson_tests.rs b/app/src/lesson_tests.rs"
+        )
+        and diff.count("\n-") == 2
+        and 'self.text(&format!("{quantity}  ({unit})"));' in diff
+        and "fmt(reading.1)" in diff
+        and "reading.2.as_str()" in diff
+        and "last.seq" in diff,
+        "unrelated test change",
+    )
+    require(
+        case + " ... ok" in new and "FAILED" not in new and new.count("0 failed") >= 4,
+        "unsuccessful recheck",
+    )
+    return first, patch, next_log
+
+
 @cache
 def brief():
     check()

@@ -1,9 +1,9 @@
 {
   "run": "q04",
-  "checkpoint": 7,
+  "checkpoint": 8,
   "baseline": "a35ddd845ff4c8615900cd6c2f2755c7cb4f0836",
   "revision": "968986684bf56be7720b0d00eea78e5634c92e52",
-  "report": "bec29a7323ed3e5c11e1b65eb22eb514eda1a47edd9860b94b2e50a793a04fd1",
+  "report": "2bf14a98eda40861320cf511a3317373d8ddc708129b336696e32e777b486489",
   "groups": {
     "implementation": [
       "MEC-01",
@@ -1032,7 +1032,8 @@
       "EXT-25",
       "EXT-26",
       "EXT-28",
-      "EXT-30"
+      "EXT-30",
+      "EXT-33"
     ],
     "representations": [],
     "extensions": [
@@ -1049,7 +1050,8 @@
       "EXT-25",
       "EXT-26",
       "EXT-28",
-      "EXT-30"
+      "EXT-30",
+      "EXT-33"
     ],
     "milestones": []
   },
@@ -1484,7 +1486,6 @@
       "EXT-29",
       "EXT-31",
       "EXT-32",
-      "EXT-33",
       "EXT-34",
       "EXT-35",
       "EXT-36",
@@ -1527,7 +1528,6 @@
       "EXT-29",
       "EXT-31",
       "EXT-32",
-      "EXT-33",
       "EXT-34",
       "EXT-35",
       "EXT-36"
@@ -7923,7 +7923,7 @@
       ]
     },
     "EXT-33": {
-      "status": "partial",
+      "status": "verified",
       "depends": [
         "F01"
       ],
@@ -7931,9 +7931,7 @@
         "ARC-01",
         "LAB-08"
       ],
-      "remaining": [
-        "按任务原文补齐正向、边界与降级证据"
-      ]
+      "remaining": []
     },
     "EXT-34": {
       "status": "partial",

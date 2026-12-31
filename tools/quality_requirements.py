@@ -58,12 +58,16 @@ def run(revision):
             pins[name] = digest
         return receipt["detail"]
 
-    logpath = folder / "workspace.log"
+    from quality_scope import workspace_evidence
+
+    logs = workspace_evidence(folder)
+    logpath = logs[-1]
     log = logpath.read_text("utf8")
     require("FAILED" not in log and "0 failed" in log, "workspace")
 
     def test(name):
-        pins[logpath.as_posix()] = sha(logpath)
+        for path in logs:
+            pins[path.as_posix()] = sha(path)
         return number(log.count("::" + name + " ... ok"), 1, name)
 
     rows = evidence(folder / "pendulum/summary.json")["runs"]

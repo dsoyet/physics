@@ -344,7 +344,26 @@ impl Visit {
         assert_eq!(self.0.gallery.comparisons[&i], a);
         assert_eq!(a.tick, b.tick);
         self.press(Chart(0));
-        self.text(&format!("{quantity}  ({unit})"));
+        // The ordinate now omits the unit sentinel "1". Match the actual
+        // physical unit and selected numeric value, including the sample id.
+        let symbol = if unit == "1" { "" } else { unit };
+        let last = b.samples.last().unwrap();
+        let reading = &last.readings[0];
+        assert_eq!((reading.0.as_str(), reading.2.as_str()), (quantity, unit));
+        self.text(&format!(
+            "{quantity}  {symbol}    0 – {} {}    仅显示采样点",
+            fmt(lookup(i).unwrap().0.time(b.tick)),
+            b.display_unit()
+        ));
+        self.text(&format!(
+            "B #{}   {} {}   {} {symbol}    第 {} / {} 组",
+            last.seq,
+            fmt(lookup(i).unwrap().0.time(last.tick)),
+            b.display_unit(),
+            fmt(reading.1),
+            b.samples.len(),
+            b.samples.len()
+        ));
         self.text("单量对照");
         self.text("首通道预测");
         self.press(Chart(1));
