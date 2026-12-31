@@ -45,6 +45,7 @@ fn clock(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let run = &g.runs[&64];
     let elevated = g.probe == 1;
+    let loose = g.mounted & 2 != 0 || g.fitting.is_some_and(|(id, _)| id == 1);
     let x = f.readings[9].1 as f32;
     let h = f.readings[10].1 as f32;
     // Use the physical event positions and a matching bench scale on both axes.
@@ -94,23 +95,45 @@ fn clock(g: &Gallery, r: &mut Rig) {
         r.line(prev + Z * 0.051, p + Z * 0.051, GOLD);
         r.tube(p + Z * 0.051, p + Z * 0.056, 0.023, 0.018, WHITE);
         if travel > 0.1 {
-            r.label(p + Z * 0.102 + Y * 0.099, 0.1, format!("{}", j + 1), WHITE);
+            let offset = if j == 1 {
+                X * 0.153 + Y * 0.049
+            } else {
+                Y * 0.133
+            };
+            r.label(p + Z * 0.102 + offset, 0.1, format!("{}", j + 1), WHITE);
         }
         prev = p;
     }
-    r.ball(at(x, h) + Z * 0.06, 0.023, MINT);
+    if !loose {
+        r.ball(at(x, h) + Z * 0.06, 0.023, MINT);
+    }
     let cabin = vec3(-0.78, -0.493, 0.);
     r.rod(cabin, cabin + Y * 0.294, 0.004, GOLD);
     for y in [0., 0.294] {
         r.block(cabin + Y * y, vec3(0.133, 0.021, 0.079), BLUE);
     }
-    r.ball(cabin + Y * (h * 0.147) + Z * 0.048, 0.022, MINT);
     if run.tick == 0 && !g.playing {
-        r.socket(cabin + Z * 0.089, Run, GOLD);
-        r.label(cabin - Y * 0.102, 0.264, "发射", GOLD);
-    } else if run.tick > 0 {
+        let tray = cabin + X * 0.235;
+        r.block(tray - Y * 0.025, vec3(0.135, 0.024, 0.113), STEEL);
+        r.tube(tray + Z * 0.049, tray + Z * 0.054, 0.039, 0.032, MINT);
+        let grip = r.slide(g, 1, cabin + Z * 0.10, tray + Z * 0.10, MINT);
+        r.ball(grip - Z * 0.052, 0.022, MINT);
+        if !loose {
+            r.socket(cabin + Y * 0.147 + Z * 0.089, Run, GOLD);
+            r.label(cabin + Y * 0.147 - X * 0.146, 0.125, "发射", GOLD);
+        }
+        r.label(
+            cabin - Y * 0.115,
+            0.244,
+            if loose { "插回" } else { "取光点" },
+            MINT,
+        );
+    } else {
+        r.ball(cabin + Y * (h * 0.147) + Z * 0.048, 0.022, MINT);
         // Move the existing event cursor; never create a second copy of this pulse.
-        r.socket(cabin + Y * (h * 0.147) + Z * 0.123, Probe(4000), MINT);
+        if run.tick > 0 {
+            r.socket(cabin + Y * (h * 0.147) + Z * 0.123, Probe(4000), MINT);
+        }
         r.label(cabin - Y * 0.107, 0.294, "拖光点", MINT);
     }
     for (pos, name) in [(0., "1/3"), (0.294, "2")] {
@@ -130,8 +153,8 @@ fn clock(g: &Gallery, r: &mut Rig) {
         MINT,
     );
     r.label(
-        vec3(-0.398, -0.56, 0.),
-        0.627,
+        vec3(-0.344, -0.607, 0.),
+        0.586,
         format!("车载钟 {:.3} ns", f.readings[2].1),
         MINT,
     );
@@ -157,13 +180,39 @@ fn clock(g: &Gallery, r: &mut Rig) {
         }
     }
     let time = g.moment() as f32 / 120.;
+    // The rack pivots on the upper shaft. Its three synchronized hands
+    // rotate in the dial plane, including while the rack is being held.
+    let hinge = vec3(-0.25, -0.104, -0.137);
+    let grip = r.slide(
+        g,
+        0,
+        vec3(-0.25, -0.464, 0.039),
+        vec3(-0.25, -0.232, 0.291),
+        GOLD,
+    );
+    let u = ((grip.y + 0.464) / 0.232).clamp(0., 1.);
+    let pose = glam::Quat::from_rotation_x(-1.148 * u);
+    let n = pose * Z;
+    let up = pose * Y;
+    let base = hinge - up * 0.36;
+    r.rod(hinge - X * 0.089, hinge + X * 0.089, 0.018, COPPER);
+    r.rod(hinge - Z * 0.034, base - Z * 0.034, 0.017, SLATE);
+    r.rod(base - Z * 0.034, grip - Z * 0.025, 0.009, COPPER);
     for i in 0..3 {
-        let pos = vec3(-0.25, -0.147 - i as f32 * 0.125, 0.);
-        r.tube(pos - Z * 0.01, pos, 0.05, 0.04, STEEL);
+        let pos = hinge - up * (0.059 + i as f32 * 0.117);
+        r.tube(pos - n * 0.021, pos, 0.05, 0.04, STEEL);
         let (s, c) = (time * TAU / 10.).sin_cos();
-        r.rod(pos, pos + 0.042 * (X * s + Y * c), 0.005, GOLD);
-        r.label(pos + X * 0.14, 0.13, format!("S{}", i + 1), WHITE);
+        r.rod(pos, pos + 0.042 * (X * s + up * c), 0.005, GOLD);
+        if u < 0.24 {
+            r.label(pos + X * 0.135, 0.121, format!("S{}", i + 1), WHITE);
+        }
     }
+    r.label(
+        vec3(-0.111, -0.474, 0.021),
+        0.139,
+        if u < 0.5 { "折起" } else { "展开" },
+        GOLD,
+    );
     for (j, name) in ["左闪", "右闪"].into_iter().enumerate() {
         let q = chart(f.balls[2 + j * if run.params[3] > 0.5 { 3 } else { 2 }].0);
         let on = g.probe == 2 + j as u16;
@@ -180,7 +229,7 @@ fn clock(g: &Gallery, r: &mut Rig) {
     }
     let rail = chart(f.handles[1].0);
     r.handle(rail + Z * 0.147, 2, BLUE);
-    let hinge = vec3(0.349, 0.575, 0.161);
+    let hinge = vec3(0.153, 0.575, 0.161);
     r.socket(hinge, Probe(u16::from(!elevated)), GOLD);
     r.label(
         hinge + X * 0.268,
@@ -195,11 +244,11 @@ fn clock(g: &Gallery, r: &mut Rig) {
     let cam = chart(f.handles[2].0);
     r.rod(cam, cam - Y * 0.192, 0.009, PINK);
     camera(r, cam - Y * 0.171 + Z * 0.135);
-    let receiver = vec3(0.911, 0.366, 0.147);
+    let receiver = vec3(0.911, 0.575, 0.161);
     r.handle(receiver, 3, PINK);
     r.label(
-        receiver - X * 0.186,
-        0.19,
+        receiver - X * 0.174,
+        0.166,
         if run.params[3] > 0.5 {
             "收开"
         } else {
@@ -207,7 +256,11 @@ fn clock(g: &Gallery, r: &mut Rig) {
         },
         PINK,
     );
-    r.rack(-0.441, "水平 x · 竖直 ct  (光纳秒)", WHITE);
+    r.rack(
+        -0.441,
+        format!("站台 {:.2} ns · 竖直每格 1 光ns", time),
+        WHITE,
+    );
     r.rack(
         0.087,
         format!(
@@ -245,7 +298,15 @@ fn clock(g: &Gallery, r: &mut Rig) {
             WHITE,
         );
     } else {
-        r.rack(-0.322, "实心发射 / 空环接收", WHITE);
+        r.rack(
+            -0.322,
+            if loose {
+                "插回光脉冲再发射"
+            } else {
+                "横 x 纵 ct · 实心发射 / 空环接收"
+            },
+            WHITE,
+        );
     }
 }
 
@@ -609,7 +670,7 @@ fn redshift(g: &Gallery, r: &mut Rig) {
         let q = point(q);
         let c = [GOLD, MINT][j];
         r.rod(
-            q.with_y(-0.51) - Z * 0.12,
+            q.with_y(-0.33) - Z * 0.12,
             q.with_y(0.565) - Z * 0.12,
             0.02,
             STEEL,
@@ -631,8 +692,8 @@ fn redshift(g: &Gallery, r: &mut Rig) {
     r.line(vec3(-0.79, y, 0.), vec3(0.79, y, 0.), PINK);
     r.label(
         vec3(0., -0.53, 0.),
-        1.295,
-        "视界 1 rs · 仅限外部静止钟",
+        1.635,
+        "视界 1 rs · 到下限 1.25 rs 间距放大",
         PINK,
     );
     let ratio = f.readings[0].1 as f32;

@@ -327,10 +327,11 @@ fn lattice(f: &mut Frame, n: u8, p: &[f64], t: f64) {
         }
     }
 }
+pub const PACKET_SIGMA_M: f64 = 6.;
 fn wave_shape(k: f64, t: f64, x: f64) -> (f64, f64) {
     let omega = 2. * (k / 2.).sin();
     let center = 10. + (k / 2.).cos() * t;
-    let env = (-(x - center).powi(2) / 72.).exp();
+    let env = (-(x - center).powi(2) / (2. * PACKET_SIGMA_M.powi(2))).exp();
     (env, 0.12 * env * (k * (x - 10.) - omega * t).cos())
 }
 pub fn lattice_probe(k: f64, t: f64, x: f64) -> f64 {

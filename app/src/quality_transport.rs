@@ -59,12 +59,11 @@ fn wait_archive(l: &mut Lab, msg: &str) {
 }
 
 fn clamp(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
-    // Use independently tracked hands to narrow the jaws and move the
-    // flowmeter to the inlet. Both changes are committed upon release.
-    let handles = [0, 3].map(|j| view::center(&l.scene(), PanelAction(P::Handle(j))));
+    let handles = [4310, 4311].map(|n| view::center(&l.scene(), PanelAction(P::Probe(n))));
+    let before = l.gallery.runs[&42].clone();
     for (delta, down) in [(0., false), (0., true), (1., true), (1., false)] {
         let hands = std::array::from_fn(|side| {
-            let p = handles[side] + Vec3::X * [-0.05, -0.75][side] * delta;
+            let p = handles[side] + Vec3::Y * [-0.05, 0.05][side] * delta;
             script::aimed(l, p, side, down)
         });
         l.frame(Input {
@@ -74,16 +73,24 @@ fn clamp(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             hands,
             ..Default::default()
         });
-        if down && delta > 0. {
-            snap(
-                l,
-                "pinch",
-                "left hand narrows throat, right moves station to inlet",
-            );
+        if down {
+            assert_eq!(l.gallery.drawing.len(), 4);
+            assert_eq!(l.gallery.runs[&42], before);
+            if delta == 0. {
+                snap(l, "jaws", "both clamps grasped with independent hand rays");
+            } else {
+                snap(
+                    l,
+                    "pinch",
+                    "upper and lower jaws move toward each other, inlet fixed",
+                );
+            }
         }
     }
     let params = &l.gallery.runs[&42].params;
     assert!((params[0] - 0.5).abs() < 1e-8 && (params[3] + 0.8).abs() < 1e-8);
+    assert_eq!(params[1..], before.params[1..]);
+    snap(l, "latched", "jaws at half area after simultaneous release");
 }
 
 pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
@@ -122,25 +129,65 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         }
         34 => {
             adjust(l, 1, -1);
-            for _ in 0..4 {
-                press(l, P::Skip);
-            }
+            let run = &l.gallery.runs[&34];
+            assert_eq!(run.tick, 0);
+            assert!(run.samples.is_empty());
+            let id = run.run_id;
+            snap(
+                l,
+                "empty",
+                "new 600 K and 300 K manual cycle with no samples",
+            );
             for (j, name) in ["couple-hot", "insulate", "couple-cold", "insulate-return"]
                 .into_iter()
                 .enumerate()
             {
-                let tick = j as u64 * 300;
-                press(l, P::Locate(tick));
-                snap(l, name, "select a recorded connection at a cycle junction");
-                seek(
+                press(l, P::Probe(4300 + j as u16));
+                snap(l, name, "join a reservoir or the insulating sleeve");
+                let handle = 8 + j as u8;
+                let &(_, a, b) = l.board.mounts.iter().find(|t| t.0 == handle).unwrap();
+                aim(l, PanelAction(P::Mount(handle)), 1);
+                for point in [a, a.lerp(b, 0.5), b] {
+                    send(l, script::aimed(l, point, 1, true), 1);
+                    if point != a && point != b {
+                        assert_eq!(l.gallery.runs[&34].samples.len(), j);
+                        let (tick, _, preview) = l.gallery.preview.as_ref().expect("stroke clock");
+                        assert_eq!(*tick, 300 * j as u64 + 150);
+                        assert_eq!(*preview, l.gallery.runs[&34].frame(*tick).unwrap());
+                        snap(
+                            l,
+                            &format!("stroke-{}", j + 1),
+                            "pull or push the hand lever without automatic playback",
+                        );
+                    }
+                }
+                send(l, script::aimed(l, b, 1, false), 1);
+                let run = &l.gallery.runs[&34];
+                assert_eq!(run.run_id, id);
+                assert_eq!(run.tick, (j + 1) as u64 * 300);
+                assert_eq!(run.samples.len(), j + 1);
+                assert_eq!(run.samples[j].tick, run.tick);
+                snap(
                     l,
-                    P::Probe(4000),
-                    tick + 150,
-                    &format!("stroke-{}", j + 1),
-                    snap,
+                    &format!("end-{}", j + 1),
+                    "capture the endpoint from the completed stroke",
                 );
             }
-            seek(l, P::Probe(4000), 1200, "closed", snap);
+            let cycle = l.gallery.runs[&34].clone();
+            press(l, P::Chart(0));
+            snap(
+                l,
+                "four-samples",
+                "four independent junction readings on the new cycle",
+            );
+            press(l, P::Chart(5));
+            snap(
+                l,
+                "closed",
+                "replay the recorded closure with all four samples",
+            );
+            seek(l, P::Probe(4000), 750, "manual-replay", snap);
+            assert_eq!(l.gallery.runs[&34], cycle);
         }
         35 => {
             press(l, P::Reset);
@@ -250,6 +297,7 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         42 => {
             turn(l, 2, -2);
             adjust(l, 0, 1);
+            adjust(l, 3, -15);
             clamp(l, snap);
             press(l, P::Run);
             l.gallery.advance(375_000_000);
@@ -326,8 +374,18 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             );
             adjust(l, 2, -3);
             press(l, P::Probe(1));
-            seek(l, P::Probe(4000), 50, "drag-min", snap);
-            seek(l, P::Probe(4000), 130, "drag-next", snap);
+            for (time, name) in [(50, "drag-min"), (90, "drag-half"), (130, "drag-next")] {
+                seek(l, P::Probe(4000), time, name, snap);
+                assert!(l.board.tiles.iter().any(|t| t.text == "相邻谷间隔 0.33 s"));
+                for tick in [50, 90, 130] {
+                    assert!(
+                        l.board
+                            .tiles
+                            .iter()
+                            .any(|t| t.action == Some(P::Locate(tick)))
+                    );
+                }
+            }
         }
         _ => (),
     }

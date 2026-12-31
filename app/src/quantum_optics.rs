@@ -203,11 +203,380 @@ fn hom(g: &Gallery, r: &mut Rig) {
         };
         detector(r, output, port, sample(f, key[j]).map(|v| v as u8));
     }
+    let n = g.moment();
+    let threshold = p[2] > 0.5;
+    let trace = matches!(g.probe, 0 | 1 | 5630);
+    let shown = trace && g.probe != 5630;
+    let sorting = matches!(g.probe, 5602..=5605);
+    let history = matches!(g.probe,5650..=5673|5700..=5891);
+    let scanning = g.probe == 5640;
+    let labels = if threshold {
+        ["仅 C", "双击", "仅 D"]
+    } else {
+        ["C2", "符合", "D2"]
+    };
+    // The switches and detector readouts stay at fixed locations while the
+    // lower tray changes between preparation, classification and data retrieval.
+    for (j, (code, name, on)) in [
+        (5605, "分箱", sorting),
+        (5640, "扫描", scanning),
+        (5650, "留柱", history),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        tile(
+            r.b,
+            0.706 + 0.374 * j as f32,
+            -0.432,
+            0.338,
+            if on { "返回" } else { name },
+            Some(Probe(if on { 0 } else { code })),
+            if on { MINT } else { WHITE },
+        );
+    }
+    let switch = |r: &mut Rig, pos: Vec3, width: f32, code: u16, label: String, color: u32| {
+        r.b.tiles.push(Tile {
+            at: r.map(pos),
+            width: 0.88 * width,
+            height: 0.084,
+            text: label,
+            action: Some(Probe(code)),
+            color,
+        });
+    };
+    if n == 0 {
+        r.rack(0.081, "按单步发射一对，锁存两端", WHITE);
+    } else if threshold {
+        let c = f.readings[0].1 + f.readings[1].1;
+        let d = f.readings[2].1 + f.readings[1].1;
+        r.rack(0.081, format!("点击累计  C {c:.0} / D {d:.0}"), WHITE);
+    } else {
+        r.rack(
+            0.081,
+            format!(
+                "平均光子  C {:.3} / D {:.3}",
+                sample(f, "左均光子").unwrap(),
+                sample(f, "右均光子").unwrap()
+            ),
+            WHITE,
+        );
+    }
+    r.rack(
+        -0.044,
+        format!(
+            "镜移 {:+.2} μm  ·  τ {tau:+.0} fs",
+            sample(f, "镜移").unwrap()
+        ),
+        GOLD,
+    );
+    if let Some(rate) = sample(f, "符合率") {
+        let low = sample(f, "区间下限").unwrap();
+        let high = sample(f, "区间上限").unwrap();
+        r.rack(-0.173, format!("实测符合率 {rate:.4}  #{n}"), MINT);
+        r.rack(-0.294, format!("95%  [{low:.4}, {high:.4}]"), WHITE);
+    } else {
+        r.rack(-0.172, "光子数分辨与阈值点击分列", MINT);
+        r.rack(-0.294, "输入时间带  −500 至 500 fs", WHITE);
+    }
+    if shown && p[3] < 0.5 {
+        for &(a, b, c) in &f.lines {
+            if a[1] == 0.46 {
+                let at = |q: [f64; 3]| vec3(q[0] as f32 * 0.53, 0.39 + q[2] as f32 * 0.53, 0.054);
+                let offset = if c == PINK { Y * 0.024 } else { Vec3::ZERO };
+                r.arrow(at(a) + offset, at(b) + offset, 0.006, c);
+                r.line(at(a), at(a) + offset, c);
+            }
+        }
+        r.label(vec3(-0.343, 0.433, 0.07), 0.33, "蓝 双透射", BLUE);
+        r.label(vec3(0.324, 0.434, 0.07), 0.33, "粉 双反射", PINK);
+    }
+    if sorting {
+        let target = g
+            .probe
+            .checked_sub(5602)
+            .filter(|v| *v <= 2)
+            .map(usize::from);
+        let x = |j: usize| 0.006 + 0.355 * j as f32;
+        for j in 0..3 {
+            let col = if target == Some(j) { GOLD } else { MINT };
+            let slot = vec3(x(j), -0.321, 0.);
+            r.block(slot - Z * 0.07, vec3(0.309, 0.185, 0.069), SLATE);
+            r.block(slot - Y * 0.11, vec3(0.333, 0.036, 0.124), STEEL);
+            if n > 0 {
+                let fraction = f.readings[j].1 as f32 / n as f32;
+                bar(
+                    r,
+                    slot - Y * 0.088 - X * 0.119,
+                    0.176 * fraction,
+                    0.035,
+                    col,
+                );
+            }
+            r.label(
+                slot + Y * 0.186,
+                0.274,
+                format!("{:.0} 次", f.readings[j].1),
+                col,
+            );
+            switch(
+                r,
+                slot - Y * 0.226 + Z * 0.085,
+                0.305,
+                5602 + j as u16,
+                labels[j].into(),
+                col,
+            );
+        }
+        if n > 0 {
+            // Classify exactly one latched event. A move tests the learner's
+            // choice, never generates a photon, a click or an extra histogram vote.
+            let (c, d) = qo::photon_pair(p, run.seed, n - 1);
+            let format_count = |v: usize| if threshold { v.min(1) } else { v };
+            let start = vec3(-0.546, -0.309, 0.231);
+            let grip = if let Some(j) = target {
+                r.slide(g, 2, start, vec3(x(j), -0.308, 0.231), GOLD)
+            } else {
+                start
+            };
+            let card = grip - Z * 0.103;
+            r.block(card, vec3(0.304, 0.142, 0.047), COPPER);
+            r.label(card + Y * 0.032 + Z * 0.029, 0.283, format!("#{n}"), INK);
+            r.label(
+                card - Y * 0.031 + Z * 0.029,
+                0.282,
+                format!("C {}   D {}", format_count(c), format_count(d)),
+                INK,
+            );
+            let answer = if target.is_none() {
+                "选下方格名，再拖卡片"
+            } else if g.mounted & 4 == 0 {
+                "拉住金圈移到选定格"
+            } else if target == Some(d) && d == 1 {
+                "正确 · 两端同时锁存"
+            } else if target == Some(d) {
+                "正确 · 同端不算符合"
+            } else {
+                "误选 · 按两端结果重分"
+            };
+            r.label(vec3(-0.546, -0.535, 0.048), 0.709, answer, GOLD);
+            r.label(
+                vec3(0., 0.018, 0.055),
+                0.586,
+                if threshold {
+                    "阈值点击 C / D"
+                } else {
+                    "光子数 C / D"
+                },
+                WHITE,
+            );
+        } else {
+            r.label(vec3(-0.56, -0.34, 0.), 0.684, "单步后可放置记录", WHITE);
+        }
+        return;
+    }
+    let rows = g.sweep.get(&56).map_or(&[][..], Vec::as_slice);
+    let chosen = g
+        .probe
+        .checked_sub(5700)
+        .map(usize::from)
+        .filter(|&j| j < rows.len());
+    let series = chosen.map_or(run, |j| &rows[j].1);
+    let base = |delay: f64| {
+        vec3(
+            delay as f32 * 0.0026,
+            if history { -0.24 } else { -0.327 },
+            -0.033,
+        )
+    };
+    let scale = if history { 0.15 } else { 0.229 };
+    r.line(base(-300.), base(300.), STEEL);
+    for j in -6..=6 {
+        let a = base(j as f64 * 50.);
+        r.line(a, a - Y * if j % 2 == 0 { 0.023 } else { 0.011 }, WHITE);
+    }
+    // A trace and a Wilson interval are taken from the same saved recipe.
+    // Show one most recent sample per delay within a controlled series.
+    // Every older reading, even at the same delay, remains selectable below.
+    let mut by_delay = BTreeMap::new();
+    for (j, (_, old)) in rows.iter().enumerate() {
+        if old.tick > 0 && old.params[1..] == series.params[1..] && old.seed == series.seed {
+            by_delay.insert(old.params[0].round() as i32, j);
+        }
+    }
+    if let Some(j) = chosen {
+        by_delay.insert(series.params[0].round() as i32, j);
+    }
+    let mut selected_top = None;
+    for &j in by_delay.values() {
+        let old = &rows[j].1;
+        let Some(s) = old.samples.last().filter(|s| s.tick == old.tick) else {
+            continue;
+        };
+        let read = |k: &str| {
+            s.readings
+                .iter()
+                .find(|row| row.0 == k)
+                .map(|row| row.1 as f32)
+        };
+        let (Some(rate), Some(low), Some(high)) =
+            (read("符合率"), read("区间下限"), read("区间上限"))
+        else {
+            continue;
+        };
+        let q = base(old.params[0]);
+        let col = if Some(j) == chosen { GOLD } else { BLUE };
+        bar(r, q, rate * scale, 0.017, col);
+        r.line(q - X * 0.009, q + X * 0.009, col);
+        let interval = |v: f32| q + Y * v * scale + Z * 0.019;
+        r.line(interval(low), interval(high), WHITE);
+        for bound in [low, high] {
+            let pt = interval(bound);
+            r.line(pt - X * 0.008, pt + X * 0.008, WHITE);
+        }
+        if Some(j) == chosen {
+            selected_top = Some(interval(rate));
+        }
+    }
+    if history {
+        let page = chosen.map_or_else(
+            || usize::from(g.probe.saturating_sub(5650)).min(23),
+            |j| (rows.len() - 1 - j) / 8,
+        );
+        let pages = rows.len().div_ceil(8).max(1);
+        for (slot, (j, (_, old))) in rows
+            .iter()
+            .enumerate()
+            .rev()
+            .skip(page * 8)
+            .take(8)
+            .enumerate()
+        {
+            let q = vec3(
+                -0.615 + 0.404 * (slot % 4) as f32,
+                -0.445 - 0.126 * (slot / 4) as f32,
+                0.094,
+            );
+            switch(
+                r,
+                q,
+                0.37,
+                5700 + j as u16,
+                format!("{:+.0}fs #{}", old.params[0], old.tick),
+                if chosen == Some(j) { GOLD } else { WHITE },
+            );
+        }
+        if page > 0 {
+            switch(
+                r,
+                vec3(-0.919, -0.504, 0.096),
+                0.124,
+                5650 + page as u16 - 1,
+                "<".into(),
+                WHITE,
+            );
+        }
+        if page + 1 < pages {
+            switch(
+                r,
+                vec3(0.907, -0.504, 0.096),
+                0.124,
+                5650 + page as u16 + 1,
+                ">".into(),
+                WHITE,
+            );
+        }
+        if let Some(tip) = selected_top {
+            let dest = vec3(if tip.x >= 0. { -0.39 } else { 0.39 }, -0.316, 0.121);
+            let grip = r.slide(g, 3, tip.with_z(0.121), dest, GOLD);
+            r.rod(grip - Z * 0.039, grip - Z * 0.019, 0.029, COPPER);
+            r.tube(dest - Z * 0.038, dest - Z * 0.033, 0.043, 0.032, WHITE);
+            let loaded = run.parent == Some((series.run_id, series.tick));
+            let message = if loaded {
+                "已回看原事件"
+            } else {
+                "金圈拖至白环"
+            };
+            r.label(vec3(0., 0.044, 0.137), 0.702, message, GOLD);
+            r.label(
+                vec3(0., 0.571, 0.),
+                1.024,
+                format!(
+                    "选中 {:+.0} fs   {:.0}°   {}",
+                    series.params[0],
+                    series.params[1].to_degrees(),
+                    if series.params[2] == 0. {
+                        "光子数"
+                    } else {
+                        "阈值"
+                    }
+                ),
+                WHITE,
+            );
+        } else {
+            r.label(
+                vec3(0., -0.323, 0.04),
+                1.71,
+                if rows.is_empty() {
+                    "先采样，再来选择留柱".into()
+                } else {
+                    format!("选时延与试次数 · 第 {} / {} 页", page + 1, pages)
+                },
+                WHITE,
+            );
+        }
+        return;
+    }
+    if scanning {
+        let (l, h) = (
+            if g.mounted & 1 == 0 { -300 } else { -100 },
+            if g.mounted & 2 == 0 { 300 } else { 100 },
+        );
+        for (id, sign) in [(0, -1.), (1, 1.)] {
+            let q = r.slide(
+                g,
+                id,
+                vec3(sign * 0.78, -0.387, 0.111),
+                vec3(sign * 0.26, -0.387, 0.111),
+                GOLD,
+            );
+            r.block(q - Z * 0.034, vec3(0.037, 0.083, 0.021), COPPER);
+        }
+        r.label(
+            vec3(-0.539, -0.555, 0.045),
+            0.773,
+            format!("{l} 至 {h} fs · 步长 10 fs"),
+            GOLD,
+        );
+        switch(
+            r,
+            vec3(0.095, -0.55, 0.075),
+            0.313,
+            5600,
+            "到起点".into(),
+            MINT,
+        );
+        switch(
+            r,
+            vec3(0.604, -0.55, 0.075),
+            0.584,
+            5601,
+            "下一点".into(),
+            WHITE,
+        );
+        r.label(
+            vec3(0., 0.036, 0.033),
+            0.639,
+            "两端设范围 · 逐点采样",
+            WHITE,
+        );
+        return;
+    }
     let folded = g.probe == 1;
-    r.socket(vec3(-0.852, -0.431, 0.184), Probe(u16::from(!folded)), BLUE);
+    r.socket(vec3(-0.869, -0.46, 0.133), Probe(u16::from(!folded)), BLUE);
     r.label(
-        vec3(-0.746, -0.614, 0.13),
-        0.38,
+        vec3(-0.641, -0.613, 0.055),
+        0.43,
         if folded {
             "展开时间带"
         } else {
@@ -215,87 +584,75 @@ fn hom(g: &Gallery, r: &mut Rig) {
         },
         BLUE,
     );
-    // Time modes only describe input. Both output meters use the same style.
+    switch(
+        r,
+        vec3(-0.018, 0.04, 0.03),
+        0.344,
+        if shown { 5630 } else { 0 },
+        if shown {
+            "关模型".into()
+        } else {
+            "开模型".into()
+        },
+        WHITE,
+    );
     for &(a, b, c) in &f.lines {
-        if a[2] == -0.48 {
-            r.line(
-                point(a) + Z * 0.27 - Y * 0.165,
-                point(b) + Z * 0.27 - Y * 0.165,
-                c,
-            );
+        if shown && a[2] == -0.48 {
+            let at = |p: [f64; 3]| {
+                base(375. * p[0]) + Y * ((p[1] + 0.18) / 0.56) as f32 * scale - Z * 0.014
+            };
+            r.line(at(a), at(b), GOLD);
         }
         if a[2] == -0.32 || (a[2] + 0.23).abs() < 0.0001 {
             let map = |v| {
-                let q = point(v) + Z * 0.35;
+                let q = point(v);
                 let y = if folded {
                     0.
                 } else if c == PINK {
-                    0.037
+                    0.031
                 } else {
-                    -0.046
+                    -0.037
                 };
-                (q + Y * y).with_z(if folded { 0.065 } else { q.z })
+                vec3(
+                    q.x * 0.92,
+                    q.y * 0.805 - 0.038 + y,
+                    if folded { 0.064 } else { q.z + 0.35 },
+                )
             };
             r.line(map(a), map(b), c);
         }
-        if a[1] == 0.46 {
-            let at = |q: [f64; 3]| vec3(q[0] as f32 * 0.53, 0.39 + q[2] as f32 * 0.53, 0.054);
-            let offset = if c == PINK { Y * 0.024 } else { Vec3::ZERO };
-            r.arrow(at(a) + offset, at(b) + offset, 0.006, c);
-            r.line(at(a), at(a) + offset, c);
-        }
     }
-    if p[3] < 0.5 {
-        r.label(vec3(-0.343, 0.433, 0.07), 0.33, "蓝 双透射", BLUE);
-        r.label(vec3(0.324, 0.434, 0.07), 0.33, "粉 双反射", PINK);
+    for j in -5..=5 {
+        let q = vec3(j as f32 * 0.1472, -0.548, 0.048);
+        r.line(q, q + Y * 0.017, STEEL);
     }
-    if let Some(a) = g
-        .comparisons
-        .get(&56)
-        .filter(|a| a.tick >= g.moment() && a.params[0] != p[0])
-        && let Ok(old) = a.frame(g.moment())
-        && let Some(rate) = sample(&old, "符合率")
-    {
-        let q = vec3(0.8 * a.params[0] as f32 / 300., -0.345, -0.2);
-        bar(r, q, 0.56 * rate as f32, 0.022, WHITE);
-        r.label(q + Y * (0.56 * rate as f32 + 0.041), 0.138, "A", WHITE);
-    }
-    if let Some(rate) = sample(f, "符合率") {
-        let x = 0.8 * tau / 300.;
-        let base = vec3(x, -0.345, -0.20);
-        bar(r, base, 0.56 * rate as f32, 0.037, MINT);
-        r.ball(base + Y * 0.56 * rate as f32, 0.017, MINT);
-        let limit = |k| base + Y * (0.56 * sample(f, k).unwrap() as f32) + Z * 0.025;
-        r.line(limit("区间下限"), limit("区间上限"), WHITE);
-        let trial = if rate > 0. {
-            (0..g.moment())
-                .rev()
-                .find(|&j| qo::photon_pair(p, run.seed, j) == (1, 1))
-        } else {
-            Some(0)
-        };
-        if let Some(i) = trial {
-            r.socket(
-                base + Y * (0.56 * rate as f32) + Z * 0.086,
-                Locate(i + 1),
-                MINT,
-            );
-        }
-        r.rack(-0.045, format!("实测 {rate:.4} · 点柱查试次"), MINT);
-    } else {
-        r.rack(-0.045, "按单步，读取两端首对", WHITE);
-    }
-    r.rack(
-        -0.168,
-        format!("回射镜位移  {:.2} μm", sample(f, "镜移").unwrap()),
-        GOLD,
+    r.label(
+        vec3(0.252, -0.605, 0.045),
+        1.156,
+        "时间带 ±500 fs · 每大格 100 fs",
+        WHITE,
     );
-    r.rack(-0.291, "输入模式  −500 至 500 fs", BLUE);
-    if let (Some(a), Some(b)) = (sample(f, "区间下限"), sample(f, "区间上限")) {
-        r.rack(-0.414, format!("95%  [{a:.4}, {b:.4}]"), WHITE);
-    } else {
-        r.rack(-0.414, "拖延迟台或转右侧偏振环", WHITE);
+    if let Some(rate) = sample(f, "符合率") {
+        let q = base(p[0]) + Z * 0.029;
+        let h = scale * rate as f32;
+        bar(r, q, h, 0.017, MINT);
+        r.ball(q + Y * h, 0.013, MINT);
+        let mark = |k| q + Y * (scale * sample(f, k).unwrap() as f32) + Z * 0.018;
+        r.line(mark("区间下限"), mark("区间上限"), WHITE);
+        if let Some(i) = (0..n)
+            .rev()
+            .find(|&j| qo::photon_pair(p, run.seed, j) == (1, 1))
+            .or_else(|| n.checked_sub(1))
+        {
+            r.socket((q + Y * h).with_z(0.081), Locate(i + 1), MINT);
+        }
     }
+    r.label(
+        vec3(0., -0.126, 0.029),
+        1.41,
+        "符合率  0–1 · 时延 −300 至 300 fs",
+        WHITE,
+    );
 }
 
 fn correlation(g: &Gallery, r: &mut Rig) {
@@ -449,8 +806,17 @@ fn mach_zehnder(g: &Gallery, r: &mut Rig) {
         );
     }
     if inserted {
+        let handle = r.slide(
+            g,
+            0,
+            vec3(0.42, -0.273, 0.119),
+            vec3(0.42, -0.273, 0.373) + X * 0.188,
+            MINT,
+        );
+        let distance = (handle.z - 0.119) / 0.254;
         for sign in [-1., 1.] {
-            let q = vec3(-0.038, 0.155 * sign, 0.146);
+            let q = vec3(-0.038, 0.155 * sign, 0.146 + distance * 0.171);
+            r.line(handle - Z * 0.021, q, STEEL);
             let u = Quat::from_rotation_z(if alt { 0.48 } else { 0. }) * X;
             let d = Quat::from_rotation_z(p[0] as f32) * u;
             r.arrow(q, q + u * 0.136, 0.006, BLUE);
@@ -458,6 +824,15 @@ fn mach_zehnder(g: &Gallery, r: &mut Rig) {
             let offset = Z.cross(u) * 0.024;
             r.line(mid, mid + offset, WHITE);
             r.arrow(mid + offset, mid + offset + d * sign * 0.136, 0.006, PINK);
+            let sum = (u + d * sign) * 0.136;
+            if distance > 0.95 {
+                let base = q - Y * 0.037 + Z * 0.023;
+                if sum.length() > 0.001 {
+                    r.arrow(base, base + sum, 0.007, MINT);
+                } else {
+                    r.ball(base, 0.012, MINT);
+                }
+            }
         }
     }
     r.rack(0.31, "拖右镜插拔，转上臂相移片", WHITE);
@@ -465,7 +840,7 @@ fn mach_zehnder(g: &Gallery, r: &mut Rig) {
     r.rack(
         0.,
         if inserted {
-            "双臂相量 · 蓝为参考"
+            "拖青环合成相量 · 蓝为参考"
         } else {
             "末级已撤 · 两口各半"
         },
@@ -669,7 +1044,7 @@ fn teleport(g: &Gallery, r: &mut Rig) {
     r.block(latch, vec3(0.194, 0.094, 0.11), COPPER);
     r.handle(latch + Z * 0.076, 1, GOLD);
     r.label(
-        latch + Y * 0.161 + Z * 0.128,
+        latch + Y * 0.237 + Z * 0.165,
         0.42,
         if n == 0 {
             "准备发送"

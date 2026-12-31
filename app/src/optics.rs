@@ -42,14 +42,14 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     }
     let start = r.b.lines.len();
     match g.index {
-        16 => slits(&mut r, f, &p, focus),
+        16 => slits(&mut r, f, &p, focus, g),
         17 => lens(&mut r, f, &p),
-        18 => interface(&mut r, f, &p, focus),
-        19 => polarizers(&mut r, f, &p, focus),
-        20 => michelson(&mut r, f, &p, focus, time),
+        18 => interface(&mut r, f, &p, focus, g),
+        19 => polarizers(&mut r, f, &p, focus, g),
+        20 => michelson(&mut r, f, &p, focus, time, g),
         21 => film(&mut r, f, &p, focus),
-        22 => grating(&mut r, f, &p, focus),
-        23 => fourier(&mut r, f, &p, focus, time),
+        22 => grating(&mut r, f, &p, focus, g),
+        23 => fourier(&mut r, f, &p, focus, time, g),
         48 => photons(&mut r, g, f, &p),
         _ => unreachable!(),
     }
@@ -131,7 +131,7 @@ fn slit_plate(r: &mut Rig, p: Vec3, half: f32, offset: f32, closed: bool) {
     r.block(p - Y * 0.078, vec3(1.16, 0.019, 0.093), STEEL);
 }
 
-fn slits(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
+fn slits(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, g: &Gallery) {
     let half = p[0] * 0.0013;
     let offset = p[1] * 0.0013;
     let closed = p[5] > 0.5;
@@ -139,7 +139,27 @@ fn slits(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     post(r, 0., -0.551, -0.29);
     let plate = vec3(0., -0.316, -0.095);
     slit_plate(r, plate, half, offset, closed);
-    sensor(r, vec3(0., 0.296, 0.102), 1.71, 0.441);
+    // A close screen is deliberately outside this Fraunhofer solver.
+    let latch = r.slide(
+        g,
+        0,
+        vec3(-0.881, 0.369, 0.227),
+        vec3(-0.881, 0.151, 0.227),
+        GOLD,
+    );
+    let shift = latch.y - 0.369;
+    sensor(r, vec3(0., 0.296 + shift, 0.102), 1.71, 0.441);
+    if g.mounted & 1 != 0 || g.fitting.is_some() {
+        r.label(vec3(0., 0.44, 0.15), 1.61, "屏距 1 mm · 已离开远场", GOLD);
+        r.label(
+            vec3(0., 0.10, 0.17),
+            1.56,
+            "近似失效 · 不计算近场强度",
+            PINK,
+        );
+        r.rack(-0.28, "上拖左侧屏扣回到 2 m", MINT);
+        return;
+    }
     let x = p[3] * 0.021;
     for &(a, b, c) in &f.lines {
         let (a, b) = (point(a), point(b));
@@ -318,7 +338,7 @@ fn lens(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn interface(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
+fn interface(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, g: &Gallery) {
     let d = vec3(-p[0].sin(), -p[0].cos(), 0.);
     let beam = d * 0.58;
     r.block(vec3(0., -0.306, -0.225), vec3(1.806, 0.60, 0.065), 0x1b546e);
@@ -350,6 +370,32 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
             0.011,
             MINT,
         );
+    }
+    let section = r.slide(
+        g,
+        0,
+        vec3(-0.769, 0.107, 0.291),
+        vec3(-0.769, 0.44, 0.291),
+        MINT,
+    );
+    if section.y > 0.11 {
+        // Perpendicular TE amplitude section. Depth is in vacuum wavelengths.
+        let base = vec3(-0.621, 0.041, 0.302);
+        let height = section.y - 0.107;
+        r.line(base, base + Y * height, WHITE);
+        if q > 1. {
+            let depth = sample(f, "衰减深度波长比").unwrap() as f32;
+            let at = |u: f32| base + Y * height * u + X * (0.283 * (-2. * u / depth).exp());
+            for k in 0..50 {
+                r.line(at(k as f32 / 50.), at((k + 1) as f32 / 50.), GOLD);
+            }
+            r.label(
+                vec3(-0.426, 0.487, 0.332),
+                0.66,
+                "振幅比 · 深度 0–2 λ",
+                GOLD,
+            );
+        }
     }
     let h = 0.29 * p[2];
     r.rod(vec3(0.865, 0., 0.29), vec3(0.865, 0.61, 0.29), 0.013, STEEL);
@@ -401,7 +447,7 @@ fn interface(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     );
 }
 
-fn polarizers(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
+fn polarizers(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, g: &Gallery) {
     let mid = p[1] > 0.5;
     let turn = Quat::from_rotation_x(0.34) * Quat::from_rotation_y(-0.31);
     rail(r, -0.39);
@@ -481,6 +527,28 @@ fn polarizers(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     }
     if focus {
         r.rack(0.05, "模型 · 初蓝 中红虚线 末金", WHITE);
+        if let Some(points) = g.sweep.get(&19) {
+            let mut n = 0;
+            for (_, run) in points.iter().filter(|(_, r)| r.params[1] == p[1] as f64) {
+                let obs = run.samples.last().unwrap();
+                for (j, col) in [BLUE, PINK, GOLD].into_iter().enumerate() {
+                    let center = vec3(
+                        -0.78 + 1.56 * run.params[0].to_degrees() as f32 / 90.,
+                        -0.546 + 0.12 * obs.readings[2 - j].1 as f32,
+                        0.266 + j as f32 * 0.006,
+                    );
+                    r.tube(
+                        center - Z * 0.003,
+                        center + Z * 0.003,
+                        0.023 - j as f32 * 0.004,
+                        0.019 - j as f32 * 0.004,
+                        col,
+                    );
+                }
+                n += 1;
+            }
+            r.rack(-0.087, format!("圆环 · {n} 组实测点"), MINT);
+        }
     }
     r.rack(
         0.383,
@@ -493,7 +561,7 @@ fn polarizers(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     );
 }
 
-fn michelson(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
+fn michelson(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32, g: &Gallery) {
     let m = 0.56 + p[0] / 5000.;
     // Six reference wavelengths are drawn schematically. Only the round-trip
     // phase difference carries the mirror displacement.
@@ -591,7 +659,43 @@ fn michelson(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
         GOLD,
     );
     r.rack(-0.046, format!("正交预测 sin φ = {:+.3}", phi.sin()), MINT);
-    r.rack(-0.361, "往返场相位示意 · 光程非等比", WHITE);
+    if let Some(data) = g.sweep.get(&20) {
+        let series: Vec<_> = data
+            .iter()
+            .filter(|(_, s)| s.params[1..] == g.runs[&20].params[1..])
+            .collect();
+        if let (Some(a), Some(b)) = (series.first(), series.last())
+            && b.0 > a.0
+        {
+            let span = (b.0 - a.0) as f32;
+            let base = vec3(0.61, -0.43, 0.218);
+            for (time, run) in &series {
+                let x = 0.93 * (time - a.0) as f32 / span;
+                let sample = run.samples.last().unwrap();
+                let signals = [
+                    (0.5 + run.params[0] / 3000., BLUE),
+                    (sample.readings[1].1 / 7.5, GOLD),
+                    (sample.readings[0].1, MINT),
+                ];
+                for (j, (value, c)) in signals.into_iter().enumerate() {
+                    r.b.beads.push((
+                        base + vec3(x, 0.074 * value as f32 + (2 - j) as f32 * 0.079, 0.),
+                        0.011,
+                        c,
+                    ));
+                }
+            }
+            r.rack(
+                -0.127,
+                format!("操作 {:.2} s · 位移 / 周期 / 强度", span * 1e-9),
+                WHITE,
+            );
+        } else {
+            r.rack(-0.361, "采两组点按操作时间对照", WHITE);
+        }
+    } else {
+        r.rack(-0.361, "往返场相位示意 · 光程非等比", WHITE);
+    }
     r.rack(0.095, format!("每周期 {:.0} nm", p[1] * 0.5), WHITE);
 }
 
@@ -687,7 +791,7 @@ fn film(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     );
 }
 
-fn grating(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
+fn grating(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, g: &Gallery) {
     let hinge = vec3(0., -0.42, 0.);
     let dir = |t: f32| vec3(t.sin(), t.cos(), 0.);
     r.rod(hinge - 0.15 * Y, hinge, 0.068, STEEL);
@@ -700,10 +804,27 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
             if j as f32 >= p[0] { INK } else { GOLD },
         );
     }
+    let plug = r.slide(
+        g,
+        0,
+        vec3(0., -0.57, 0.225),
+        vec3(0.467, -0.57, 0.225),
+        GOLD,
+    );
+    r.block(plug - Z * 0.074, vec3(0.31, 0.074, 0.062), STEEL);
     for (x, c) in [(-0.123, PINK), (0.123, BLUE)] {
-        let at = vec3(x, -0.603, 0.124);
+        let at = vec3(x + plug.x, -0.603, 0.124);
         r.rod(at - Y * 0.036, at + Y * 0.013, 0.041, c);
         r.rod(at, at + Y * 0.111, 0.009, c);
+    }
+    if g.mounted & 1 != 0 || g.fitting.is_some() {
+        r.label(
+            vec3(0., 0.1, 0.),
+            1.8,
+            "将双色源插回光栅下方 · 暂停测量",
+            GOLD,
+        );
+        return;
     }
     if focus {
         for (wavelength, j, c) in [(600., 0, PINK), (400., 1, BLUE)] {
@@ -789,14 +910,22 @@ fn grating(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     );
 }
 
-fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
+fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32, g: &Gallery) {
     rail(r, -0.4);
-    for x in [-0.64, -0.32, 0., 0.32, 0.64] {
+    for x in [-0.64_f32, -0.32, 0., 0.32, 0.64] {
         post(r, x, -0.4, -0.228);
         if x.abs() == 0.32 {
+            let grip = r.slide(
+                g,
+                u8::from(x > 0.),
+                vec3(x, 0.296, 0.285),
+                vec3(x, 0.508, 0.285),
+                BLUE,
+            );
+            let center = grip.y - 0.296;
             r.tube(
-                vec3(x - 0.017, 0., 0.),
-                vec3(x + 0.017, 0., 0.),
+                vec3(x - 0.017, center, 0.),
+                vec3(x + 0.017, center, 0.),
                 0.25,
                 0.228,
                 STEEL,
@@ -804,14 +933,23 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
             for j in 0..=16 {
                 let a = j as f32 * TAU / 16.;
                 r.line(
-                    vec3(x, 0., 0.),
-                    vec3(x, a.cos() * 0.22, a.sin() * 0.22),
+                    vec3(x, center, 0.),
+                    vec3(x, center + a.cos() * 0.22, a.sin() * 0.22),
                     SLATE,
                 );
             }
         } else {
             sensor(r, vec3(x, 0., -0.062), 0.413, 0.605);
         }
+    }
+    if g.mounted != 0 || g.fitting.is_some() {
+        r.label(
+            vec3(0., -0.578, 0.133),
+            1.524,
+            "未共焦 · 将蓝环拉回光轴",
+            GOLD,
+        );
+        return;
     }
     for &(a, b, c) in &f.lines {
         let (a, b) = (point(a), point(b));
@@ -821,7 +959,7 @@ fn fourier(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, time: f32) {
             let i = (b.y - a.y) / 0.6;
             r.block(
                 vec3(a.x * 0.69 + 0.31 * a.x.signum() * 0.64, 0., 0.),
-                vec3(0.0031, 0.573, 0.013),
+                vec3(0.00327, 0.573, 0.013),
                 intensity(c, i),
             );
         }

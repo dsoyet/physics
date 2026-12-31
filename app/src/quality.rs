@@ -6,6 +6,8 @@ use serde_json::json;
 use std::path::Path;
 #[path = "quality_cosmos.rs"]
 mod cosmos;
+#[path = "quality_hom.rs"]
+mod hom;
 #[path = "quality_matter.rs"]
 mod matter;
 #[path = "quality_transport.rs"]
@@ -88,6 +90,27 @@ fn scrub_cancellation_preserves_capture_and_clock() {
 }
 
 #[test]
+fn let_go_outside_socket_and_lost_tracking_do_not_latch() {
+    let mut l = start(&std::env::temp_dir().join("physics-fitting-cancel"));
+    press(&mut l, P::Domain(1));
+    press(&mut l, P::Open(14));
+    let before = l.gallery.runs[&14].clone();
+    let &(_, a, b) = l.board.mounts.iter().find(|r| r.0 == 0).unwrap();
+    let grip = PanelAction(P::Mount(0));
+    drag(&mut l, grip, a.lerp(b, 0.3), |_| {});
+    assert_eq!(l.gallery.mounted, 0);
+    aim(&mut l, grip, 0);
+    for dest in [a, b] {
+        let hand = script::aimed(&l, dest, 0, true);
+        send(&mut l, hand, 0);
+    }
+    send(&mut l, Hand::default(), 0);
+    assert_eq!(l.gallery.fitting, None);
+    assert_eq!(l.gallery.mounted, 0);
+    assert_eq!(l.gallery.runs[&14], before);
+}
+
+#[test]
 fn routes_and_occlusion() {
     let mut l = start(&std::env::temp_dir().join("physics-navigation"));
     for i in 0..96 {
@@ -156,6 +179,29 @@ fn drag(l: &mut Lab, t: Target, to: Vec3, mut preview: impl FnMut(&Lab)) {
     }
     preview(l);
     send(l, script::aimed(l, to, 1, false), 1);
+}
+fn fit_mount(l: &mut Lab, id: u8, stage: &str, snap: &mut impl FnMut(&Lab, &str, &str)) {
+    let before = l.gallery.runs[&l.gallery.index].clone();
+    let &(_, a, b) = l.board.mounts.iter().find(|t| t.0 == id).unwrap();
+    let target = PanelAction(P::Mount(id));
+    let flag = 1u32 << id;
+    let was = l.gallery.mounted;
+    let (a, b) = if was & flag == 0 { (a, b) } else { (b, a) };
+    aim(l, target, 1);
+    for p in [a, a.lerp(b, 0.55), b] {
+        send(l, script::aimed(l, p, 1, true), 1);
+        if p != a && p != b {
+            snap(
+                l,
+                &format!("{stage}-moving"),
+                "move the fitting between its two stops",
+            );
+        }
+    }
+    send(l, script::aimed(l, b, 1, false), 1);
+    assert_eq!(l.gallery.mounted, was ^ flag, "mount {id} not latched");
+    assert_eq!(l.gallery.runs[&l.gallery.index], before);
+    snap(l, stage, "latch the fitting without creating measurements");
 }
 fn pendulum(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     click(l, Ball, 1);
@@ -266,7 +312,7 @@ fn contrasts(i: usize) -> &'static [Shot] {
             ("reverse-meter", &[(2, -1)], 1),
             ("double-speed", &[(2, 1), (1, 1), (0, 2)], 1),
         ],
-        "EM-02" => &[("outside", &[(0, -5)], 2)],
+        "EM-02" => &[("outside", &[(0, 5)], 2)],
         "EM-03" => &[("equipotential", &[(0, 1)], 4)],
         "EM-04" => &[("opposite-charge", &[(1, -1)], 2)],
         "EM-05" => &[("capacitance", &[(1, 1)], 1)],
@@ -411,6 +457,104 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             adjust(l, 1, 2);
             snap(l, "refine", "double integration density");
         }
+        22 => {
+            fit_mount(l, 0, "remove-source", snap);
+            fit_mount(l, 0, "duo-source", snap);
+            for (shift, stage) in [(-6, "red-order"), (-1, "blue-order")] {
+                let h = PanelAction(P::Handle(2));
+                drag(
+                    l,
+                    h,
+                    view::center(&l.scene(), h) + Vec3::X * 0.05 * shift as f32,
+                    |l| {
+                        snap(
+                            l,
+                            stage,
+                            "align observation arm at nearest five degree stop",
+                        )
+                    },
+                );
+                press(l, P::Probe(1));
+                snap(
+                    l,
+                    &format!("{stage}-gauge"),
+                    "read both exact first-order bearings",
+                );
+            }
+            adjust(l, 2, 7);
+        }
+        23 => {
+            for (id, stage) in [
+                (0, "front-lens"),
+                (1, "rear-lens"),
+                (0, "mount-front"),
+                (1, "mount-rear"),
+            ] {
+                fit_mount(l, id, stage, snap);
+            }
+            press(l, P::Probe(1));
+            press(l, P::Run);
+            for j in 0..3 {
+                l.gallery.advance(416_666_667);
+                l.rebuild();
+                snap(
+                    l,
+                    &format!("positive-sideband-{j}"),
+                    "play positive frequency contribution at open aperture",
+                );
+            }
+            press(l, P::Run);
+            press(l, P::Probe(0));
+            press(l, P::Reset);
+        }
+        29 => {
+            fit_mount(l, 0, "storage", snap);
+        }
+        30 => {
+            let t = PanelAction(P::Probe(4101));
+            let x = aim(l, t, 1);
+            let center = l.gallery.crank.unwrap();
+            for j in 0..=8 {
+                let angle = std::f32::consts::PI * j as f32 / 16.;
+                let dest = center + glam::Quat::from_rotation_z(angle) * (x - center);
+                send(l, script::aimed(l, dest, 1, true), 1);
+                if j == 4 {
+                    snap(
+                        l,
+                        "hand-turn",
+                        "turn the wheel by hand under calibrated steady-rate model",
+                    );
+                }
+                if j == 8 {
+                    send(l, script::aimed(l, dest, 1, false), 1);
+                }
+            }
+            assert_eq!(l.gallery.runs[&i].tick, 100);
+            snap(
+                l,
+                "quarter-turn",
+                "stop the hand wheel after a quarter turn",
+            );
+            press(l, P::Run);
+            l.gallery.advance(416_666_667);
+            l.rebuild();
+            snap(
+                l,
+                "powered",
+                "constant-speed drive takes over from the hand wheel",
+            );
+            press(l, P::Reset);
+        }
+        58 => {
+            fit_mount(l, 0, "phasor-panel", snap);
+            adjust(l, 0, 6);
+            snap(
+                l,
+                "quadrature",
+                "orthogonal amplitudes, equal output probabilities",
+            );
+            adjust(l, 0, -6);
+        }
         50 => {
             for (j, delta, name) in [(1, 2, "weights"), (2, 6, "phase-wheel")] {
                 let h = PanelAction(P::Handle(j));
@@ -451,6 +595,14 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             press(l, P::Reset);
             press(l, P::Slow);
         }
+        14 => {
+            fit_mount(l, 0, "envelope-tag", snap);
+            fit_mount(l, 1, "crest-tag", snap);
+        }
+        15 => {
+            fit_mount(l, 0, "undock", snap);
+            fit_mount(l, 0, "rack-locked", snap);
+        }
         8 => {
             adjust(l, 1, -1);
             snap(l, "shift", "move emitter along rail");
@@ -490,7 +642,60 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             snap(l, "patch", "move probe strip");
             adjust(l, 4, -1);
         }
+        26 => {
+            for (mode, stage) in [(1., "draw-arc"), (0., "draw-straight")] {
+                let start = aim(l, PanelAction(P::Probe(4100)), 1);
+                for k in 0..=16 {
+                    let u = k as f32 / 16.;
+                    let pt = start
+                        + 0.88
+                            * 0.79
+                            * Vec3::new(
+                                1.4 * u,
+                                0.36 * mode * (std::f32::consts::PI * u).sin(),
+                                0.,
+                            );
+                    send(l, script::aimed(l, pt, 1, true), 1);
+                    if k == 15 {
+                        snap(
+                            l,
+                            stage,
+                            "trace a guide from the common start to the common end",
+                        );
+                    }
+                    if k == 16 {
+                        send(l, script::aimed(l, pt, 1, false), 1);
+                    }
+                }
+                assert_eq!(l.gallery.runs[&i].params[0], mode as f64);
+            }
+        }
         25 => {
+            let shape = view::center(&l.scene(), PanelAction(P::Handle(1)));
+            let charge = view::center(&l.scene(), PanelAction(P::Handle(0)));
+            for (n, hold) in [(0., false), (0., true), (1., true), (1., false)] {
+                let hands = [
+                    script::aimed(l, shape + Vec3::X * 0.055 * n, 0, hold),
+                    script::aimed(l, charge - Vec3::X * 0.055 * n, 1, hold),
+                ];
+                l.frame(Input {
+                    hands,
+                    focused: true,
+                    head: Mat4::IDENTITY,
+                    time_ns: l.now,
+                    ..Default::default()
+                });
+                if n > 0. && hold {
+                    snap(
+                        l,
+                        "dual-gauss",
+                        "pull the closed surface and move the charge with separate hands",
+                    );
+                }
+            }
+            assert_eq!(l.gallery.runs[&i].params[1], 1.);
+            adjust(l, 1, -1);
+            adjust(l, 0, 1);
             adjust(l, 0, -4);
             press(l, P::Compare);
             snap(l, "singular", "charge on surface without comparison");
@@ -639,7 +844,9 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         press(l, P::Probe(1));
         snap(l, "bisector", "probe median");
     }
-    if (25..=29).contains(&i) {
+    if i == 28 {
+        fit_mount(l, 0, "plate-surface", snap);
+    } else if (25..=29).contains(&i) {
         press(l, P::Probe(1));
         snap(l, "instrument-open", "inspect active instrument section");
         if i == 29 {
@@ -1107,6 +1314,23 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             adjust(l, 1, 2);
             snap(l, "spacing", "change spacing only");
             adjust(l, 1, -2);
+            press(l, P::Parameter(2));
+            press(l, P::Change(1));
+            snap(
+                l,
+                "wavelength",
+                "raise wavelength with the same slit spacing",
+            );
+            press(l, P::Change(-1));
+            fit_mount(l, 0, "close-screen", snap);
+            fit_mount(l, 0, "far-screen", snap);
+            let h = PanelAction(P::Handle(3));
+            drag(
+                l,
+                h,
+                view::center(&l.scene(), h) + Vec3::X * (24. * 0.88 * 0.021),
+                |l| snap(l, "missing-third", "move probe back to the missing order"),
+            );
         }
         24 => {
             adjust(l, 0, 2);
@@ -1126,6 +1350,26 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 .expect("no recorded event marker");
             press(l, event);
             snap(l, "event-selection", "point to the recorded event");
+            if i == 59 {
+                for j in 1..4 {
+                    let marker = l
+                        .board
+                        .tiles
+                        .iter()
+                        .filter_map(|t| match t.action {
+                            Some(k @ P::Locate(tick)) if (tick - 1) % 4 == j => Some(k),
+                            _ => None,
+                        })
+                        .next()
+                        .unwrap();
+                    press(l, marker);
+                    snap(
+                        l,
+                        &format!("joint-{}", j + 1),
+                        "click a second pair at one of the other analyzer settings",
+                    );
+                }
+            }
         }
         39 => {
             press(l, P::Chart(0));
@@ -1351,6 +1595,7 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             }
         }
         if name == "evanescent" {
+            fit_mount(l, 0, "normal-section", snap);
             press(l, P::Probe(1));
             press(l, P::Run);
             for stage in ["surface-a", "surface-b", "surface-c"] {
@@ -1416,6 +1661,19 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                         },
                     );
                     assert_eq!(l.gallery.runs[&i].params[0], 75. * j as f64);
+                    let input = Input {
+                        focused: true,
+                        head: Mat4::IDENTITY,
+                        time_ns: l.now + 250_000_000,
+                        ..Default::default()
+                    };
+                    l.frame(input);
+                    press(l, P::Sample);
+                    snap(
+                        l,
+                        &format!("scan-{mode}-{j}"),
+                        "read displacement, period count and fixed detector on the same input clock",
+                    );
                 }
                 if mode == 0 {
                     adjust(l, 0, -12);
@@ -1445,6 +1703,9 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             press(l, P::Run);
             snap(l, &format!("{name}-periods"), "compare standing envelope");
         }
+    }
+    if i == 56 {
+        hom::extra(l, snap);
     }
     if i == 61 {
         press(l, P::Parameter(0));
@@ -1580,8 +1841,17 @@ fn quality_frames() {
                     eyes(stage == "near").map(|(vp, _)| vp * shift * l.placement.matrix());
                 for eye in 0..if matches!(
                     stage,
-                    "default" | "middle" | "replay" | "last-sample" | "return" | "card" | "home"
-                ) {
+                    "default"
+                        | "middle"
+                        | "replay"
+                        | "last-sample"
+                        | "return"
+                        | "card"
+                        | "home"
+                        | "controller"
+                        | "shell"
+                ) || (i == 43 && matches!(stage, "before" | "after" | "near"))
+                {
                     2
                 } else {
                     1

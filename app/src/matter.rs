@@ -34,7 +34,7 @@ fn bragg(g: &Gallery, r: &mut Rig) {
         if k % 5 == 0 {
             r.line(arc(a, 0.365), arc(a, 0.39), WHITE);
             if k % 10 == 0 {
-                r.label(arc(a, 0.432), 0.17, format!("{}°", 3 * k), WHITE);
+                r.label(arc(a, 0.463), 0.164, format!("{}°", 3 * k), WHITE);
             }
         }
     }
@@ -42,8 +42,10 @@ fn bragg(g: &Gallery, r: &mut Rig) {
         && sample(&old, "布拉格残差").is_some_and(|x| x.abs() < 1e-8)
         && let Some(deg) = sample(&old, "散射角")
     {
-        let spot = arc(deg.to_radians() as f32, 0.357);
-        r.tube(spot - Z * 0.024, spot - Z * 0.016, 0.047, 0.041, PINK);
+        // A is an angular reference. Give it an independent inner track
+        // so that equal bearings do not hide B's detector spot.
+        let spot = arc(deg.to_radians() as f32, 0.284);
+        r.tube(spot + Z * 0.015, spot + Z * 0.022, 0.027, 0.019, PINK);
     }
     r.rod(center - Y * 0.437, center - Y * 0.204, 0.026, STEEL);
     r.block(center - Y * 0.462, vec3(0.39, 0.057, 0.271), SLATE);
@@ -74,19 +76,24 @@ fn bragg(g: &Gallery, r: &mut Rig) {
     r.rod(end - Z * 0.038, control, 0.005, STEEL);
     r.handle(control, 1, WHITE);
     r.label(control - X * 0.219, 0.28, "波长", WHITE);
-    r.label(vec3(-0.49, 0.542, 0.), 0.86, "晶体  /  正空间", MINT);
+    r.label(vec3(-0.49, 0.591, 0.), 0.86, "晶体  /  正空间", MINT);
     r.label(vec3(0.443, 0.542, 0.), 0.8, "倒点阵与球面", BLUE);
-    // Independent shutters at calibrated detector positions. They select a
-    // bin on the screen without rotating the sample or changing the beam.
+    // Selector levers live on the foot of the screen. Only the single
+    // selected slit moves on the arc, leaving the central ray unobstructed.
+    r.block(vec3(-0.492, -0.36, 0.101), vec3(0.666, 0.166, 0.032), SLATE);
     for (j, deg) in [45_f32, 60., 75.].into_iter().enumerate() {
-        let q = arc(deg.to_radians(), 0.372);
+        let key = vec3(-0.702 + j as f32 * 0.21, -0.36, 0.14);
         let selected = g.probe == 11 + j as u16;
         if selected {
-            r.line(
-                q + Z * 0.046,
-                arc(deg.to_radians(), 0.287) + Z * 0.046,
-                MINT,
-            );
+            for side in [-1., 1.] {
+                let a = deg.to_radians() + 0.123 * side;
+                r.rod(
+                    arc(a, 0.338) + Z * 0.008,
+                    arc(a, 0.39) + Z * 0.008,
+                    0.006,
+                    GOLD,
+                );
+            }
             r.rack(
                 -0.461,
                 format!(
@@ -103,17 +110,20 @@ fn bragg(g: &Gallery, r: &mut Rig) {
                 GOLD,
             );
         }
-        r.socket(
-            q + Z * 0.146,
-            Probe(11 + j as u16),
-            if selected { MINT } else { GOLD },
-        );
+        r.b.tiles.push(Tile {
+            at: r.map(key),
+            width: 0.159,
+            height: 0.104,
+            text: format!("{deg}°"),
+            action: Some(Probe(11 + j as u16)),
+            color: if selected { MINT } else { GOLD },
+        });
     }
-    r.rack(0.205, "转铜柄 · 点弧尺选 45/60/75°", WHITE);
+    r.rack(0.205, "转铜柄 · 点底座移弧尺狭缝", WHITE);
     r.rack(0.071, format!("面距 {:.3} nm", p[0] * 1e9), MINT);
     let residual = sample(f, "布拉格残差").unwrap();
     if let Some(deg) = sample(f, "散射角") {
-        r.rack(-0.343, format!("一级预测 {:.2}° · 粉环 A", deg), MINT);
+        r.rack(-0.343, format!("一级预测 {:.2}° · 内圈粉环 A", deg), MINT);
     }
     r.rack(-0.073, format!("布拉格残差 {residual:+.4}"), GOLD);
     r.rack(
@@ -278,19 +288,10 @@ fn chain(g: &Gallery, r: &mut Rig) {
         r.line(vec3(-0.826, y, 0.014), vec3(-0.8, y, 0.014), WHITE);
         r.label(vec3(-0.906, y, 0.02), 0.115, i.to_string(), WHITE);
     }
-    let detail = vec3(0.378, 0.535, 0.124);
+    let detail = vec3(if two { 0.378 } else { 0.817 }, 0.535, 0.124);
     r.socket(detail, Probe(u16::from(g.probe != 1)), GOLD);
-    if g.probe != 1 || !two {
-        r.label(
-            detail - X * 0.409,
-            0.597,
-            if two {
-                "点金圈放大首胞"
-            } else {
-                "点金圈查看位移"
-            },
-            GOLD,
-        );
+    if two && g.probe != 1 {
+        r.label(detail - X * 0.409, 0.597, "点金圈放大首胞", GOLD);
     }
     r.label(
         vec3(0.02, -0.636, 0.),
@@ -363,15 +364,54 @@ fn chain(g: &Gallery, r: &mut Rig) {
             BLUE,
         );
     } else {
-        if let Some(old) = g.reference_at_cursor() {
-            let q = point(old.balls[48].0);
-            r.tube(q - Z * 0.006, q + Z * 0.006, 0.038, 0.032, WHITE);
-            r.label(q + Y * 0.092, 0.101, "A", WHITE);
-        }
-        r.rack(0.323, "金标包络中心，粉标波峰", WHITE);
-        r.rack(0.17, format!("探针位移  {:.4} m", f.readings[3].1), GOLD);
-        r.rack(0.014, "切线斜率表示群速", BLUE);
         let packet = point(f.balls[48].0);
+        // Independent x ruler for A. Project the envelope vertically onto
+        // that ruler, clear of the selectable phase and group probes.
+        if let Some(old) = g.reference_at_cursor() {
+            let q = point(old.balls[48].0).with_y(0.588).with_z(0.);
+            r.line(q.with_x(-0.59), q.with_x(0.265), STEEL);
+            r.tube(q, q + Z * 0.006, 0.031, 0.023, WHITE);
+            r.rack(
+                0.405,
+                format!("白环 A 包络  {:.3} m", old.readings[0].1),
+                WHITE,
+            );
+        } else {
+            r.rack(0.405, "拖下方色散点改变波矢", WHITE);
+        }
+        // The two stops move the selector from its holder onto the left
+        // flank of the actual packet. Its aperture spans one Gaussian σ on
+        // either side of the measured envelope, even while replaying.
+        let sigma = model::lab::mat::PACKET_SIGMA_M;
+        let extent = (sigma * 0.04) as f32;
+        let dock = vec3(0.462, 0.557, 0.102);
+        let latch = vec3(packet.x - extent, 0.557, 0.102);
+        r.block(dock - Z * 0.045, vec3(0.141, 0.091, 0.023), STEEL);
+        let grip = r.slide(g, 0, dock, latch, MINT);
+        let selected = g.mounted & 1 != 0;
+        if selected || g.fitting.is_some_and(|(id, _)| id == 0) {
+            let at = |j: i32| {
+                let (s, c) = (j as f32 * std::f32::consts::TAU / 48.).sin_cos();
+                vec3(grip.x + extent * (1. + c), 0.24 + 0.151 * s, 0.051)
+            };
+            r.rod(grip - Z * 0.022, at(18), 0.004, STEEL);
+            for j in 0..48 {
+                r.line(at(j), at(j + 1), MINT);
+            }
+        }
+        if selected {
+            let x = f.readings[0].1;
+            r.rack(
+                -0.268,
+                format!("圈选 ±σ  {:.2} 至 {:.2} m", x - sigma, x + sigma),
+                MINT,
+            );
+        } else {
+            r.rack(-0.268, "拖青圈选波包 · 金圈测位移", MINT);
+        }
+        r.rack(0.274, "金标包络中心，粉标波峰", WHITE);
+        r.rack(0.144, format!("探针位移  {:.4} m", f.readings[3].1), GOLD);
+        r.rack(0.014, "切线斜率表示群速", BLUE);
         let crest = f.balls.get(49).filter(|x| x.2 == PINK).map(|x| point(x.0));
         if let Some(crest) = crest {
             for (j, q, x, c) in [(2, packet, -0.096, GOLD), (3, crest, 0.096, PINK)] {
@@ -420,8 +460,6 @@ fn chain(g: &Gallery, r: &mut Rig) {
             }
             rack.ball(point_at(g.moment() as f64 / 1200.), 0.014, GOLD);
             rack.rack(-0.445, format!("格点 {:.0} 模型 · 0–18 s", p[1]), WHITE);
-        } else {
-            r.rack(-0.268, "拖下方色散点改变波矢", BLUE);
         }
     }
 }
@@ -429,13 +467,13 @@ fn chain(g: &Gallery, r: &mut Rig) {
 fn band(g: &Gallery, r: &mut Rig) {
     let f = &g.frame;
     let p = &g.runs[&76].params;
-    let axis = vec3(0.048, 0., -0.052);
+    let axis = vec3(0.05, 0., -0.052);
     r.arrow(axis - Y * 0.46, axis + Y * 0.449, 0.003, STEEL);
-    r.arrow(axis, axis + X * 0.692, 0.003, STEEL);
+    r.arrow(axis, axis + X * 0.69, 0.003, STEEL);
     for j in -2..=2 {
         let q = axis + Y * (j as f32 * 0.22);
         r.line(q - X * 0.017, q + X * 0.014, WHITE);
-        r.label(q - X * 0.063, 0.109, j.to_string(), WHITE);
+        r.label(q - X * 0.155 + Z * 0.041, 0.10, j.to_string(), WHITE);
     }
     let centre = -0.51 * X;
     let loose = p[0].abs() < 1e-10 && g.probe == 1;
@@ -476,8 +514,8 @@ fn band(g: &Gallery, r: &mut Rig) {
             let direction = (point(b) - origin).with_z(0.);
             r.arrow(
                 tail,
-                tail + direction * if p[1] > 20. { 0.552 } else { 0.82 },
-                0.003,
+                tail + direction * (10.4 / p[1] as f32).min(0.82),
+                if p[1] > 20. { 0.0026 } else { 0.003 },
                 c,
             );
         } else {
@@ -573,7 +611,7 @@ fn hall(g: &Gallery, r: &mut Rig) {
         Probe(if lifted { 1 } else { 2 }),
         if lifted { GOLD } else { WHITE },
     );
-    let switch = vec3(-0.142, -0.397, 0.161);
+    let switch = vec3(0.012, -0.433, 0.161);
     r.socket(switch, Probe(u16::from(!cut)), GOLD);
     r.arrow(
         vec3(-0.851, -0.385, 0.114),
@@ -694,7 +732,9 @@ fn ssh(g: &Gallery, r: &mut Rig) {
     }
     r.label(vec3(-0.536, 0.573, 0.), 0.847, "下剪上调 · 胞间金键", GOLD);
     r.label(vec3(0.235, 0.557, 0.), 0.729, "复平面 q(k)", MINT);
-    r.rack(0.178, "拖谱线选态 · 下方格点权重", WHITE);
+    let ka = std::f64::consts::TAU * g.moment() as f64 / g.runs[&78].clock.1 as f64;
+    r.rack(0.279, format!("布里渊区  ka = {ka:.4} rad"), MINT);
+    r.rack(0.151, "拖青圈扫 ka · 拖谱线选态", WHITE);
     r.rack(
         0.026,
         format!("边界权重 {:.4}", sample(f, "边界权重").unwrap()),
@@ -725,7 +765,14 @@ fn ssh(g: &Gallery, r: &mut Rig) {
             format!("11/12  {:.5} / {:.5} eV", spectrum[0], spectrum[1]),
             BLUE,
         );
-        if spectrum.iter().all(|e| e.abs() < 0.01) {
+        if (spectrum[1] - spectrum[0]).abs() < 1e-10 {
+            r.label(
+                vec3(0.41, -0.256, 0.038),
+                0.81,
+                format!("11 / 12 简并 · 选态 {:.0}", p[2]),
+                WHITE,
+            );
+        } else if spectrum.iter().all(|e| e.abs() < 0.01) {
             let scale = 0.092 / spectrum[1].abs().max(1e-9) as f32;
             let zero = vec3(0.642, 0.14, 0.05);
             r.line(zero - X * 0.058, zero + X * 0.058, STEEL);
@@ -750,7 +797,7 @@ fn ssh(g: &Gallery, r: &mut Rig) {
             r.label(zero + Y * 0.208, 0.211, "局放", WHITE);
         }
     }
-    r.rack(-0.407, "下方格点 0–23 · 粉矢量为 A", WHITE);
+    r.rack(-0.407, "格点权重 0–23 · 粉矢量为 A", WHITE);
 }
 
 fn haldane(g: &Gallery, r: &mut Rig) {
@@ -790,7 +837,9 @@ fn haldane(g: &Gallery, r: &mut Rig) {
     }
     for &(a, b, c) in &f.lines {
         if a[1] == -0.57 {
-            weights(r, point(a), point(b));
+            // Reserve a separate strip below all controls. The same
+            // vertical scale is used for every site and either eigenstate.
+            weights(r, point(a), point(a).lerp(point(b), 0.48));
         } else if a[0] < 0. {
             let d = b[1] as f32 - 0.1;
             r.oriented(
@@ -815,9 +864,9 @@ fn haldane(g: &Gallery, r: &mut Rig) {
             }
         }
     }
-    r.dial(vec3(-0.47, -0.265, 0.131), 0, p[0] as f32, GOLD);
+    r.dial(vec3(-0.47, -0.238, 0.131), 0, p[0] as f32, GOLD);
     r.handle(point(f.handles[1].0) + Z * 0.067, 3, MINT);
-    r.dial(vec3(0.784, -0.287, 0.), 4, p[4] as f32 * 0.327, GOLD);
+    r.dial(vec3(0.784, -0.258, 0.), 4, p[4] as f32 * 0.327, GOLD);
     let idx = (p[3] * 12. / std::f64::consts::PI).round() as usize;
     if (9..=15).contains(&idx) && idx != 12 {
         // Direct selection on the two central branches. A leader separates
@@ -826,23 +875,20 @@ fn haldane(g: &Gallery, r: &mut Rig) {
         for (j, c) in [(7, PINK), (8, MINT)] {
             let (_, end, _) = series.clone().nth((idx - 1) * 16 + j).unwrap();
             let q = point(*end);
-            let tab = q + vec3(
-                if j == 7 { -0.171 } else { 0.171 },
-                if j == 7 { -0.046 } else { 0.046 },
-                0.13,
-            );
+            let tab = vec3(if j == 7 { 0.146 } else { 0.463 }, -0.263, 0.081);
             r.line(q, tab, c);
-            r.socket(tab, Probe(101 + (j - 7) as u16), c);
-            r.label(
-                tab + Y * if j == 7 { -0.102 } else { 0.102 },
-                0.128,
-                j.to_string(),
-                WHITE,
-            );
+            r.b.tiles.push(Tile {
+                at: r.map(tab),
+                width: 0.201,
+                height: 0.104,
+                text: if j == 7 { "下 7" } else { "上 8" }.into(),
+                action: Some(Probe(101 + (j - 7) as u16)),
+                color: c,
+            });
         }
     }
     r.socket(
-        vec3(-0.803, -0.266, 0.285),
+        vec3(-0.749, -0.22, 0.241),
         Probe(u16::from(g.probe != 1)),
         GOLD,
     );

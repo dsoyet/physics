@@ -185,6 +185,8 @@ pub struct Board {
     /// Opaque apparatus geometry in bench space, shared by both eyes.
     pub faces: Vec<([Vec3; 3], u32)>,
     pub solids: Vec<(Vec3, f32, u32)>,
+    /// Moving parts with two positive stops. Endpoints are in bench space.
+    pub mounts: Vec<(u8, Vec3, Vec3)>,
 }
 #[derive(Debug)]
 pub struct Tile {
@@ -219,6 +221,7 @@ pub enum Panel {
     Parameter(usize),
     Handle(usize),
     Probe(u16),
+    Mount(u8),
     Locate(u64),
     Change(i32),
     Run,

@@ -316,7 +316,7 @@ fn induction(g: &Gallery, r: &mut Rig) {
         BLUE,
     );
     r.label(
-        vec3(-0.45, 0.316, 0.018),
+        vec3(-0.568, 0.324, 0.136),
         0.75,
         "拖磁体 · 每格 0.025 m",
         WHITE,
@@ -484,6 +484,28 @@ fn potential(g: &Gallery, r: &mut Rig) {
         r.line(probe + Z * 0.37, handle, MINT);
         r.socket(handle, Probe(4000), MINT);
     }
+    let pen = vec3(-0.74, 0.253, 0.43);
+    r.socket(pen, Probe(4100), MINT);
+    let mut origin = r.map(pen);
+    if !g.drawing.is_empty() {
+        for mode in [0., 1.] {
+            for j in 0..32 {
+                let pos = |n: i32| {
+                    let u = n as f32 / 32.;
+                    origin
+                        + 0.88
+                            * 0.79
+                            * vec3(1.4 * u, mode * 0.36 * (std::f32::consts::PI * u).sin(), 0.)
+                };
+                r.b.lines
+                    .push((pos(j), pos(j + 1), if mode == 0. { MINT } else { GOLD }));
+            }
+        }
+        for &pt in &g.drawing {
+            r.b.lines.push((origin + Z * 0.01, pt + Z * 0.01, WHITE));
+            origin = pt;
+        }
+    }
     let source = at(f.balls[2].0);
     r.rod(source, source - Y * 0.19 + Z * 0.304, 0.013, COPPER);
     r.handle(source - Y * 0.19 + Z * 0.34, 1, WHITE);
@@ -492,7 +514,7 @@ fn potential(g: &Gallery, r: &mut Rig) {
         ["直路 · 青色", "弧路 · 金色", "等势面 x=0"][p[0] as usize],
         GOLD,
     );
-    r.rack(0.2, "拖金探针换路 · 铜杆调源距", WHITE);
+    r.rack(0.2, "青环描线 · 金柄切路 · 铜杆调源距", WHITE);
     r.rack(
         0.04,
         format!("探针等势壳 {volts:+.2} V"),
@@ -504,7 +526,7 @@ fn potential(g: &Gallery, r: &mut Rig) {
         format!("积分残差  {:+.3e} nJ", f.readings[0].1 - f.readings[2].1),
         GOLD,
     );
-    r.rack(-0.414, "下图模型 0–4 s · 青直金弧", WHITE);
+    r.rack(-0.414, "切向场 V/m · 0–4 s 青直金弧", WHITE);
 }
 
 fn helix(g: &Gallery, r: &mut Rig) {
@@ -566,7 +588,7 @@ fn helix(g: &Gallery, r: &mut Rig) {
     let (_, head, _) = f.lines.last().unwrap();
     let v = point(*head) - q;
     r.arrow(q, q + v, 0.009, GOLD);
-    r.arrow(q, q + (station - q).normalize() * 0.16, 0.009, PINK);
+    r.arrow(q, q + (station - q).normalize() * 0.103, 0.009, PINK);
     r.handle(emitter + Z * 0.129, 0, WHITE);
     r.dial(vec3(0., 0.5, 0.18), 1, p[1] as f32 * TAU / 4., BLUE);
     r.label(vec3(0.31, 0.51, 0.18), 0.34, "电荷符号", BLUE);
@@ -649,8 +671,11 @@ fn rc(g: &Gallery, r: &mut Rig) {
             r.arrow(point(a), point(b), 0.005, c);
         }
     }
-    let open = g.probe == 1;
     let start = -X * 0.5;
+    let latch = r.slide(g, 0, vec3(-0.5, -0.18, 0.417), vec3(0., -0.18, 0.417), PINK);
+    let open = g.mounted & 1 != 0;
+    let tip = latch.x * X;
+    let moving = g.fitting.is_some();
     let radius = 0.354;
     r.tube(
         start - X * 0.012,
@@ -663,24 +688,31 @@ fn rc(g: &Gallery, r: &mut Rig) {
         let (s, c) = (i as f32 * TAU / 28.).sin_cos();
         let edge = radius * (Y * c + Z * s);
         r.line(start + edge, start, BLUE);
-        if open {
-            // Radius clears the corners of the entire 0.51 x 0.36 plate.
-            r.line(start + edge, edge, PINK);
-            r.line(edge, Vec3::ZERO, PINK);
+        if open || moving {
+            // Do not display a completed flux surface while crossing a plate.
+            r.line(start + edge, tip + edge, PINK);
+            if !moving {
+                r.line(tip + edge, tip, PINK);
+            }
         }
     }
-    if open {
-        r.tube(-X * 0.003, X * 0.003, radius + 0.005, radius, PINK);
+    r.line(latch, tip + Z * radius, PINK);
+    if open || moving {
+        r.tube(
+            tip - X * 0.003,
+            tip + X * 0.003,
+            radius + 0.005,
+            radius,
+            PINK,
+        );
     }
-    let latch = vec3(-0.524, -0.18, 0.366);
-    r.socket(latch, Probe(u16::from(!open)), PINK);
     r.label(
         vec3(-0.414, -0.50, 0.13),
         1.0,
         if open {
-            "收起粉色绕板跨面"
+            "向左拖回粉色跨面"
         } else {
-            "点击粉圈绕开左板"
+            "拖粉圈到板间"
         },
         PINK,
     );
@@ -801,6 +833,18 @@ fn resonance(g: &Gallery, r: &mut Rig) {
     }
     r.ball(point(f.balls[0].0), 0.023, WHITE);
     r.handle(point(f.balls[0].0) + Z * 0.053, 0, WHITE);
+    let peak = point(f.balls[0].0) + Z * 0.189;
+    let tab = r.slide(g, 0, peak + X * 0.148, peak + X * 0.148 - Y * 0.231, MINT);
+    r.line(peak - Z * 0.131, tab, MINT);
+    if g.mounted & 1 != 0 {
+        let level = f.readings[3].1.max(f.readings[4].1).max(0.001);
+        for (j, col) in [GOLD, PINK].into_iter().enumerate() {
+            let q = vec3(-0.851 + j as f32 * 0.117, -0.502, 0.206);
+            let len = 0.354 * (f.readings[3 + j].1 / level) as f32;
+            r.rod(q, q + Y * len.max(0.001), 0.026, col);
+        }
+        r.label(vec3(-0.591, -0.592, 0.184), 0.71, "能量比 金磁 粉电", WHITE);
+    }
     for j in 0..=10 {
         let q = vec3(0.08 + j as f32 * 0.08, -0.35, 0.);
         r.line(q, q - Y * 0.026, STEEL);
@@ -877,7 +921,24 @@ fn generator(g: &Gallery, r: &mut Rig) {
     r.rod(hinge, lever, 0.017, COPPER);
     r.handle(lever + Z * 0.036, 2, MINT);
     r.label(hinge - Y * 0.132, 0.40, "负载开关", MINT);
-    r.rack(0.19, "拖曲柄调转频，右拖开关断路", WHITE);
+    let pivot = vec3(-0.664, 0.121, 0.375);
+    let angle = (std::f64::consts::TAU * p[0] * g.moment() as f64 / 400.) as f32;
+    let grip = pivot + 0.151 * vec3(angle.cos(), angle.sin(), 0.);
+    r.tube(pivot - Z * 0.074, pivot - Z * 0.056, 0.177, 0.16, STEEL);
+    r.rod(pivot - Z * 0.051, grip - Z * 0.051, 0.012, COPPER);
+    r.rod(grip - Z * 0.051, grip - Z * 0.013, 0.023, COPPER);
+    r.socket(grip, Probe(4101), MINT);
+    r.label(
+        pivot + Y * 0.246,
+        0.48,
+        if g.playing {
+            "恒速驱动"
+        } else {
+            "手摇转角"
+        },
+        MINT,
+    );
+    r.rack(0.19, "上柄调频 · 左轮控角 · 右开关", WHITE);
     r.rack(0.045, format!("机械输入  {:.3} W", f.readings[3].1), GOLD);
     r.rack(-0.1, format!("焦耳热  {:.3} W", f.readings[4].1), MINT);
     // For the configured constant-speed ideal loop, integrate sin² over one turn.

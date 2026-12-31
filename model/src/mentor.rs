@@ -69,6 +69,7 @@ impl Evidence {
                 // inferred inertia ratios only when the corresponding gates fired.
                 if (r.experiment == "MEC-03" && !k.ends_with("反推惯量比") && j >= 3)
                     || locked
+                    || r.withhold(k)
                     || r.forecast(c.tick, k)
                     || k.contains("理论")
                     || k.contains("隐藏")

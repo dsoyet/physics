@@ -39,7 +39,15 @@ impl Gallery {
                             .position(|x| x.0 == prev.0 && x.2 == prev.2)
                             .unwrap_or(0);
                     }
-                    4 => view.channel = (view.channel + 1) % r.samples[view.sample].readings.len(),
+                    4 => {
+                        let channels = &r.samples[view.sample].readings;
+                        for _ in channels {
+                            view.channel = (view.channel + 1) % channels.len();
+                            if !r.withhold(&channels[view.channel].0) {
+                                break;
+                            }
+                        }
+                    }
                     5 => {
                         self.cursor = Some(r.samples[view.sample].tick);
                         self.graph = None;
@@ -87,7 +95,11 @@ impl Gallery {
             b.tiles.last_mut().unwrap().text = format!("{}  /  到达不足 · 模型预测", r.experiment);
         }
         let unit = r.display_unit();
-        let a = self.comparisons.get(&self.index);
+        let symbol = if u == "1" { "" } else { u.as_str() };
+        let a = self
+            .comparisons
+            .get(&self.index)
+            .filter(|a| !a.withhold(key));
         let mut max_t = r.tick;
         let (mut low, mut high) = (*y, *y);
         for sample in a.into_iter().chain([r]).flat_map(|x| x.samples.iter()) {
@@ -151,7 +163,7 @@ impl Gallery {
             0.77,
             2.99,
             format!(
-                "{key}  ({u})    0 – {} {unit}    {}",
+                "{key}  {symbol}    0 – {} {unit}    {}",
                 fmt(s.time(max_t)),
                 if r.forecast(row.tick, key) {
                     "金线为预测 · 缺实测"
@@ -168,7 +180,7 @@ impl Gallery {
             -0.367,
             2.99,
             format!(
-                "B #{}   {} {unit}   {} {u}    第 {} / {} 组",
+                "B #{}   {} {unit}   {} {symbol}    第 {} / {} 组",
                 row.seq,
                 fmt(s.time(row.tick)),
                 fmt(*y),
@@ -199,7 +211,7 @@ impl Gallery {
                     .filter(|(j, (v, w))| v != w && !(self.index == 48 && *j == 3))
                     .count();
                 format!(
-                    "A #{seq}  {} {u}     B − A  {} {u}    {}",
+                    "A #{seq}  {} {symbol}     B − A  {} {symbol}    {}",
                     fmt(v),
                     fmt(*y - v),
                     if n > 1 {

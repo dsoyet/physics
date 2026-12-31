@@ -88,8 +88,8 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         11 => pipe(&mut r, f, &p),
         12 => doppler(&mut r, f, &p, t, g.probe, &recipe.params),
         13 => beats(&mut r, f, &p),
-        14 => packet(&mut r, f, &p, t as f32, g.probe),
-        15 => array(&mut r, f, &p, t as f32, g.probe),
+        14 => packet(&mut r, f, &p, t as f32, g),
+        15 => array(&mut r, f, &p, t as f32, g),
         _ => unreachable!(),
     }
     if g.palette {
@@ -757,7 +757,8 @@ fn beats(r: &mut Rig, f: &Frame, p: &[f32]) {
     );
 }
 
-fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
+fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
+    let probe = g.probe;
     let mag = 0.103;
     let front = 0.122;
     let x_axis = |m: f32| -0.416 + mag * m;
@@ -806,8 +807,18 @@ fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
         let distance_m = f.readings[j].1 as f32;
         let x = x_axis(distance_m);
         let y = 0.326 + j as f32 * 0.082;
-        r.ball(vec3(x, y, 0.18), 0.018, col);
-        r.line(vec3(x, 0.249, 0.18), vec3(x, y, 0.18), col);
+        let tag = vec3(x, y, 0.18);
+        let installed = tag + vec3(if j == 0 { -0.101 } else { 0.101 }, 0., 0.105);
+        let dock = vec3(-0.057 + j as f32 * 0.354, 0.375, 0.285);
+        let knob = r.slide(g, j as u8, dock, installed, col);
+        r.block(knob - Vec3::Z * 0.026, vec3(0.066, 0.052, 0.019), col);
+        if g.mounted & (1 << j) != 0 {
+            r.line(knob, tag, col);
+            r.ball(tag, 0.018, col);
+            r.line(vec3(x, 0.249, 0.18), tag, col);
+        } else {
+            r.line(tag - Vec3::X * 0.018, tag + Vec3::X * 0.018, col);
+        }
         r.line(
             diagram,
             diagram + vec3(distance_m * 0.079, t * 0.030, 0.),
@@ -838,7 +849,11 @@ fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     r.label(
         vec3(0., 0.59, 0.115),
         1.26,
-        format!("波长   /   白门 {distance:.0} m   /   谱宽"),
+        if g.mounted & 3 == 3 {
+            format!("波长   /   白门 {distance:.0} m   /   谱宽")
+        } else {
+            "拖入标记 · 金包络 / 粉波峰".to_owned()
+        },
         WHITE,
     );
     r.label(vec3(-0.677, -0.437, 0.22), 0.37, "时间 6 s", WHITE);
@@ -865,10 +880,15 @@ fn packet(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     );
 }
 
-fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
+fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
+    let probe = g.probe;
+    let track = vec3(-0.508, -0.437, 0.198);
+    let tray = r.slide(g, 0, track, track + Vec3::Y * 0.255, WHITE);
+    let raised = tray - track;
+    let detached = g.mounted & 1 != 0 || g.fitting.is_some();
     let origin = vec3(0., -0.31, 0.);
     for &(a, b, c) in &f.lines {
-        if a[1] > -0.45 && (probe == 0 || c != BLUE) {
+        if !detached && a[1] > -0.45 && (probe == 0 || c != BLUE) {
             r.line(v(a), v(b), c);
         }
     }
@@ -877,12 +897,30 @@ fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     ticks(r, vec3(-0.821, -0.61, 0.17), vec3(0.821, -0.61, 0.17), 45);
     for j in 0..8 {
         let off = p[2] as usize == j + 1;
-        let foot = vec3((j as f32 - 3.5) * pitch, -0.46, 0.);
+        let rest = vec3((j as f32 - 3.5) * pitch, -0.46, 0.);
+        let foot = rest + raised;
+        r.tube(
+            rest - Vec3::Y * 0.057,
+            rest - Vec3::Y * 0.03,
+            0.018,
+            0.012,
+            BRASS,
+        );
+        if j == 0 {
+            r.rod(tray - Vec3::Z * 0.014, foot - Vec3::Y * 0.052, 0.009, STEEL);
+        }
+        if j > 0 {
+            r.line(
+                foot - Vec3::Y * 0.052,
+                foot - Vec3::Y * 0.052 - Vec3::X * pitch,
+                STEEL,
+            );
+        }
         let hue = if off { DARK } else { BLUE };
         let size = (pitch * 0.44).min(0.05);
         r.rod(foot - Vec3::Y * 0.067, foot, size, hue);
         r.tube(foot, foot + Vec3::Y * 0.025, size * 1.1, size * 0.63, BRASS);
-        if !off {
+        if !off && !detached {
             let (s, c) = (TAU * t - p[0] * j as f32).sin_cos();
             r.arrow(foot, foot + vec3(0., 0.10 * s, 0.10 * c), 0.005, GOLD);
         }
@@ -914,7 +952,15 @@ fn array(r: &mut Rig, f: &Frame, p: &[f32], t: f32, probe: u16) {
     r.handle(vec3(0.826, -0.499, 0.16), 2, WHITE);
     r.label(vec3(-0.62, 0.56, 0.19), 0.56, "相移环", GOLD);
     r.label(vec3(0.612, 0.56, 0.19), 0.56, "测角臂", PINK);
-    r.rack(0.089, "左下调间距 · 右下停用", WHITE);
+    r.rack(
+        0.089,
+        if detached {
+            "向下拖回八元组件 · 读数保留"
+        } else {
+            "拖白圈提起八元组件"
+        },
+        WHITE,
+    );
     super::tile(
         r.b,
         1.08,

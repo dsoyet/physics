@@ -40,7 +40,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     }
     match g.index {
         32 => {
-            speed(&mut r, f, &p, t);
+            speed(&mut r, f, &p, t, g.probe == 2);
             if recipe.tick > 0 {
                 let grip = vec3(0.5 + t * 0.07, 0.13, 0.37);
                 r.line(grip, grip - Z * 0.37, GOLD);
@@ -59,14 +59,6 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 Some(Panel::Probe(if g.probe == 2 { 0 } else { 2 })),
                 GOLD,
             );
-            if g.probe == 2 {
-                r.label(
-                    vec3(0., -0.305, 0.206),
-                    1.21,
-                    "手柄射线托架 · 左甲右乙",
-                    GOLD,
-                );
-            }
             if focus {
                 for j in 0..2 {
                     let center = vec3(j as f32 - 0.5, -0.113, 0.368);
@@ -172,20 +164,31 @@ pub(super) fn hand_cloud(b: &mut Board, f: &Frame, ray: Option<(Vec3, Vec3)>) {
     if d.length_squared() < 0.5 {
         return;
     }
-    let pivot = o + d * 0.32 + Y * 0.086;
+    // Reserve the shelf below the controls. Both clouds move together with
+    // the active controller. A direct tether from the eye-side hand through
+    // a meter would hide the meter, so the two origins share a local rail.
+    let hand = o + d * 0.32;
+    let pivot = vec3(
+        hand.x.clamp(-0.95, 0.95),
+        -1.482 + hand.y.clamp(-0.5, 0.25) * 0.084,
+        (hand.z * 0.26).clamp(0.10, 0.54),
+    );
+    let offset = X * 0.217;
+    let foot = pivot - Y * 0.154;
+    b.lines.push((foot - offset, foot + offset, STEEL));
     for (j, col) in [MINT, PINK].into_iter().enumerate() {
-        let center = pivot + X * (j as f32 - 0.5) * 0.154;
-        b.lines.push((o, center, col));
+        let center = pivot + offset * (2. * j as f32 - 1.);
+        b.lines.push((center - Y * 0.154, center, col));
         for &(a, z, c) in &f.lines {
             if c == col && a[1] > -0.5 {
-                let tip = center + (point(z) - point(a)) * 0.235;
+                let tip = center + (point(z) - point(a)) * 0.362;
                 b.lines.push((center, tip, c));
                 b.beads.push((tip, 0.003, c));
             }
         }
     }
 }
-fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
+fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32, held: bool) {
     let radius = t * 0.07;
     for (j, col) in [MINT, PINK].into_iter().enumerate() {
         let center = vec3(j as f32 - 0.5, 0.13, 0.);
@@ -260,7 +263,15 @@ fn speed(r: &mut Rig, f: &Frame, p: &[f32], t: f32) {
         WHITE,
     );
     r.rack(0.354, format!("球壳 {:.0} m/s", radius / 0.00011), GOLD);
-    r.rack(0.213, "金色标出球壳所在速率箱", WHITE);
+    r.rack(
+        0.213,
+        if held {
+            "下方随手柄移动 · 左甲右乙"
+        } else {
+            "金色标出球壳所在速率箱"
+        },
+        WHITE,
+    );
 }
 
 fn piston(r: &mut Rig, x: f32, base: f32, height: f32, top: f32, col: u32) {
@@ -407,8 +418,42 @@ fn compression(r: &mut Rig, f: &Frame, p: &[f32], g: &Gallery) {
     r.rack(0.123, format!("绝热输入 {:.0} J", f.readings[4].1), PINK);
 }
 
+impl Gallery {
+    /// A complete hand stroke advances the same solver as normal playback.
+    /// No state is committed for a dropped lever, a stale coupler or replay.
+    pub(crate) fn commit_stroke(&mut self, id: u8) {
+        if self.index != 34 || !(8..=11).contains(&id) {
+            return;
+        }
+        self.mounted &= !(1u32 << id);
+        let stage = id - 8;
+        if self.cursor.is_some() || self.probe != 4300 + stage as u16 {
+            return;
+        }
+        let run = self.runs.get_mut(&34).unwrap();
+        let start = stage as u64 * 300;
+        if run.tick != start {
+            return;
+        }
+        run.tick = start + 300;
+        if run.measure().is_err() {
+            run.tick = start;
+            return;
+        }
+        self.probe = 0;
+        self.playing = false;
+        self.accumulator = 0;
+        self.refresh();
+    }
+}
+
 fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
-    let phase = (t as usize).min(3);
+    let run = &g.runs[&34];
+    let moving = g.fitting.filter(|(id, _)| (8..=11).contains(id));
+    let phase = moving.map_or((t as usize).min(3), |(id, _)| (id - 8) as usize);
+    let at_stop = run.tick < 1200 && run.tick % 300 == 0 && !g.playing && g.cursor.is_none();
+    let manual = g.probe == 4300 + phase as u16 && (moving.is_some() || at_stop);
+    let connected = manual || !at_stop || g.previewing;
     let stage = ["吸热膨胀", "绝热膨胀", "放热压缩", "绝热压缩"][phase];
     let height = -0.392 + f.readings[0].1 as f32 * 5.58;
     piston(
@@ -420,48 +465,96 @@ fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
         [PINK, WHITE, BLUE, GOLD][phase],
     );
     r.handle(vec3(-0.535, height + 0.102, 0.271), 2, GOLD);
-    if g.runs[&34].tick > 0 {
-        // A four-way detent selects the recorded start of each junction.
-        // Pull the independent right grip along time to retrace the stroke.
+    if manual {
+        let start = vec3(-0.904, if phase < 2 { -0.264 } else { 0.337 }, 0.317);
+        let stop = start.with_y(if phase < 2 { 0.337 } else { -0.264 });
+        let grip = r.slide(g, 8 + phase as u8, start, stop, MINT);
+        r.rod(start - Z * 0.058, stop - Z * 0.058, 0.011, STEEL);
+        r.rod(
+            grip - Z * 0.039,
+            grip + X * 0.079 - Z * 0.039,
+            0.022,
+            COPPER,
+        );
+        r.rod(
+            grip + X * 0.079 - Z * 0.039,
+            vec3(-0.644, height + 0.127, 0.103),
+            0.009,
+            STEEL,
+        );
+        r.rack(
+            -0.242,
+            if phase < 2 {
+                "上拉青柄膨胀 · 到位采样"
+            } else {
+                "下推青柄压缩 · 到位采样"
+            },
+            MINT,
+        );
+    } else if run.tick > 0 && !at_stop {
         let grip = vec3(-0.358, height + 0.102, 0.307);
         r.rod(grip - X * 0.065, grip, 0.009, COPPER);
         r.socket(grip + Z * 0.03, Panel::Probe(4000), MINT);
-        for (j, (name, color)) in [("热", PINK), ("绝", GOLD), ("冷", BLUE), ("绝", WHITE)]
-            .into_iter()
-            .enumerate()
-        {
-            let tick = j as u64 * 300;
-            let at = vec3(-0.093, 0.426 - j as f32 * 0.199, 0.258);
-            r.block(
-                at,
-                vec3(0.118, 0.123, 0.028),
-                if j == phase { color } else { SLATE },
-            );
-            if tick <= g.runs[&34].tick {
-                r.socket(at + Z * 0.034, Panel::Locate(tick), color);
-            }
-            r.label(at + Z * 0.045, 0.101, name, WHITE);
+    }
+    for (j, (name, color)) in [("热", PINK), ("绝", GOLD), ("冷", BLUE), ("绝", WHITE)]
+        .into_iter()
+        .enumerate()
+    {
+        let tick = j as u64 * 300;
+        let at = vec3(-0.093, 0.426 - j as f32 * 0.199, 0.258);
+        let active = j == phase && connected;
+        r.block(
+            at,
+            vec3(0.118, 0.123, 0.028),
+            if active { color } else { SLATE },
+        );
+        if at_stop && j == phase && !manual {
+            r.socket(at + Z * 0.034, Panel::Probe(4300 + j as u16), color);
+        } else if tick < run.tick && !manual {
+            r.socket(at + Z * 0.034, Panel::Locate(tick), color);
         }
-        if t < 4. {
-            r.rack(-0.242, "点四程接头 · 拖青柄回看", MINT);
-        }
+        r.label(
+            at + Z * 0.045,
+            0.101,
+            name,
+            if active { 0x10243b } else { WHITE },
+        );
+    }
+    if at_stop && !manual {
+        r.rack(
+            -0.242,
+            format!("已采 {} 组 · 点第 {} 接头", run.samples.len(), phase + 1),
+            MINT,
+        );
+    } else if !manual && t < 4. {
+        r.rack(-0.242, "点接头定位 · 拖青柄回看", MINT);
     }
     for (j, col) in [PINK, BLUE].into_iter().enumerate() {
         let x = -0.73 + j as f32 * 0.386;
-        let y = if phase == j * 2 { -0.456 } else { -0.539 };
+        let y = if connected && phase == j * 2 {
+            -0.456
+        } else {
+            -0.539
+        };
         r.block(vec3(x, y, 0.), vec3(0.325, 0.087, 0.258), col);
         r.dial(vec3(x, -0.49, 0.301), j, p[j] * 0.008, col);
-        if phase == j * 2 {
+        if connected && phase == j * 2 {
             r.block(vec3(x, -0.412, 0.), vec3(0.18, 0.06, 0.114), col);
         }
     }
     r.label(
         vec3(-0.54, 0.598, 0.08),
         0.812,
-        if t == 4. { "四程闭合" } else { stage },
+        if t == 4. {
+            "四程闭合"
+        } else if !connected {
+            "选择亮环接入下一程"
+        } else {
+            stage
+        },
         WHITE,
     );
-    if phase % 2 == 1 {
+    if connected && phase % 2 == 1 {
         for y in [-0.29, -0.172, -0.054, 0.064, 0.182, 0.30] {
             r.tube(
                 vec3(-0.535, y, 0.),
@@ -476,7 +569,7 @@ fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
     let du = f.readings[2].1 - f.readings[3].1 - net;
     r.rack(0.067, format!("气体功 {net:.2} J"), GOLD);
     r.rack(-0.083, format!("内能差 {du:.2} J"), WHITE);
-    if let Some(e) = f.readings.get(5) {
+    if !manual && let Some(e) = f.readings.get(5) {
         r.rack(-0.232, format!("闭环效率 {:.3}%", e.1 * 100.), MINT);
     }
     let pv = |p| {
@@ -515,7 +608,9 @@ fn engine(r: &mut Rig, f: &Frame, p: &[f32], t: f32, g: &Gallery) {
     }
     r.rack(
         0.211,
-        if phase % 2 == 1 {
+        if !connected {
+            "手动接源或播放自动循环"
+        } else if phase % 2 == 1 {
             "绝热段 · 热流为零"
         } else {
             "等温段 · 热量补偿功"

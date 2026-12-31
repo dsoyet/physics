@@ -54,6 +54,9 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 "raised-rail",
                 "raise the x-ct chart and compare the two simultaneous slices",
             );
+            fit_mount(l, 0, "fold-clocks", snap);
+            fit_mount(l, 0, "raise-clocks", snap);
+            assert_eq!(l.gallery.runs[&i].params[2], 0.);
             for (tick, label, h) in [
                 (0, "event-start", 0.),
                 (300, "event-mirror", 2.),
@@ -67,6 +70,20 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                     label,
                     "select numbered mirror event and cross-check both clocks",
                 );
+                if tick < 600 {
+                    let (t, stage, reading, k) = if tick == 0 {
+                        (1., "station-one", "接收左", 4)
+                    } else {
+                        (3., "station-three", "接收右", 7)
+                    };
+                    assert_eq!(meter(l, reading), t);
+                    scrub(l, t as f32 / 5., stage, snap);
+                    let f = &l.gallery.frame;
+                    let camera = f.handles[2].0;
+                    let ray = f.balls[k].0;
+                    let slice = f.handles[1].0;
+                    assert!((ray[0] - camera[0]).abs() < 1e-8 && (ray[1] - slice[1]).abs() < 1e-8);
+                }
             }
             let emission = [meter(l, "车厢左闪"), meter(l, "车厢右闪")];
             grip(l, 3, -1, "hide-receiver", snap);
@@ -84,6 +101,16 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 "emission-right",
                 "read the other end without reception marks",
             );
+            fit_mount(l, 1, "remove-pulse", snap);
+            let current = l.gallery.runs[&i].clone();
+            press(l, P::Run);
+            assert!(!l.gallery.playing && l.gallery.runs[&i] == current);
+            snap(
+                l,
+                "empty-emitter",
+                "a missing light pulse blocks the launch",
+            );
+            fit_mount(l, 1, "insert-pulse", snap);
             // The first Run socket at rest is the emitter in the carriage.
             let pulse = aim(l, PanelAction(P::Run), 1);
             assert!(pulse.x < 0. && pulse.y < 0.);
@@ -204,6 +231,13 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
         }
         74 => {
             assert!(meter(l, "群速").abs() < 1e-10);
+            fit_mount(l, 0, "packet-selection", snap);
+            let x = meter(l, "包络中心");
+            assert!((x - 10.).abs() < 1e-9);
+            let q = l.gallery.frame.balls[48].0;
+            let left = l.gallery.frame.balls[4].0;
+            let right = l.gallery.frame.balls[16].0;
+            assert!((q[0] - left[0] - 0.24).abs() < 1e-9 && (right[0] - q[0] - 0.24).abs() < 1e-9);
             for (id, label) in [(2, "pin-envelope"), (3, "pin-phase")] {
                 press(l, P::Probe(id));
                 assert_eq!(l.gallery.probe, id);
@@ -299,6 +333,23 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 press(l, P::Skip);
             }
             scrub(l, 0.66, "momentum-grip", snap);
+            let run = &l.gallery.runs[&i];
+            let ka = std::f64::consts::TAU * l.gallery.cursor.unwrap() as f64 / run.clock.1 as f64;
+            let (_, tip, _) = l
+                .gallery
+                .frame
+                .lines
+                .iter()
+                .find(|line| line.2 == model::lab::WHITE)
+                .unwrap();
+            assert!((tip[0] - 0.21 - 0.14 * run.params[0] * ka.cos()).abs() < 1e-9);
+            assert!((tip[1] - 0.14 - 0.14 * run.params[0] * ka.sin()).abs() < 1e-9);
+            assert!(
+                l.board
+                    .tiles
+                    .iter()
+                    .any(|t| t.text.contains(&format!("ka = {ka:.4} rad")))
+            );
         }
         79 => {
             adjust(l, 0, -6);

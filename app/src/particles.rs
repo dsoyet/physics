@@ -260,11 +260,20 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         83 | 84 => {
             let hist = g.index == 84;
             let o = if hist { at(-0.49, 0.) } else { Vec3::ZERO };
-            for d in [X, Y, Z] {
-                r.rod(o - d * 0.39, o + d * 0.39, 0.004, STEEL)
+            if hist {
+                for d in [X, Y, Z] {
+                    r.rod(o - d * 0.39, o + d * 0.39, 0.004, STEEL)
+                }
+            } else {
+                // This display is a px-pz plane. Put the reference axes on
+                // its backplate and leave the origin clear for short arrows.
+                for d in [X, -X, Y, -Y] {
+                    let back = o - Z * 0.057;
+                    r.rod(back + d * 0.104, back + d * 0.39, 0.003, STEEL);
+                }
             }
             r.tube(o - Z * 0.07, o - Z * 0.04, 0.413, 0.4, SLATE);
-            r.ball(o, 0.013, WHITE);
+            r.ball(o, if hist { 0.013 } else { 0.009 }, WHITE);
             // The parent moves along +x. In the two-body exercise the
             // transverse component is z. Show the x-z plane face-on.
             let vectors = if hist {
@@ -273,6 +282,15 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2)
             };
             let split = hist && g.probe == 31;
+            // Only occupied bins have selectors. Distribute them over two
+            // rows below the chart, independently of the physical bin width.
+            let occupied = f
+                .lines
+                .iter()
+                .filter(|(a, b, _)| a[0] > 0. && b[1] > a[1])
+                .count();
+            let mut slot_id = 0;
+            let vertical = if p[1] <= 5. { 0.0105 } else { 0.021 };
             for &(a, b, c) in &f.lines {
                 let u = point(a);
                 let v = point(b);
@@ -288,30 +306,37 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     }
                 } else if hist && v.y > u.y {
                     let count = ((v.y - u.y) * sample(f, "总数").unwrap() as f32).round();
-                    let h = count * 0.033;
+                    let h = count * vertical;
+                    let u = u.with_y(-0.19);
                     let bin = 1 + (((u.x - 0.09) / 0.8) * p[1] as f32).floor() as u16;
                     r.block(
                         u + Y * (h / 2.),
                         vec3(0.70 / p[1] as f32, h, 0.11),
                         if g.probe == bin { GOLD } else { c },
                     );
-                    let slot = u.with_y(-0.446 + 0.101 * ((bin - 1) % 2) as f32) + Z * 0.095;
+                    let offset = if occupied <= 1 {
+                        0.5
+                    } else {
+                        slot_id as f32 / (occupied - 1) as f32
+                    };
+                    let slot = vec3(
+                        0.172 + 0.649 * offset,
+                        -0.329 - 0.144 * (slot_id % 2) as f32,
+                        0.091,
+                    );
+                    r.line(u + Z * 0.041, slot - Z * 0.034, STEEL);
                     let at = r.map(slot);
-                    let width = 0.686 / p[1] as f32;
                     r.b.tiles.push(Tile {
                         at,
-                        width,
-                        height: 0.068,
+                        width: 0.112,
+                        height: 0.086,
                         text: format!("{bin}"),
                         action: Some(Probe(bin)),
-                        color: WHITE,
+                        color: if g.probe == bin { GOLD } else { WHITE },
                     });
-                    r.label(
-                        u + Y * (h + 0.06).max(0.225) + Z * 0.065,
-                        0.12,
-                        format!("{count}"),
-                        WHITE,
-                    );
+                    let label = u + Y * (h + 0.057) + Z * 0.068;
+                    r.label(label, 0.12, format!("{count}"), WHITE);
+                    slot_id += 1;
                 }
             }
             if hist {
@@ -333,10 +358,16 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     r.socket(shelf + Z * 0.089, Probe(if split { 32 } else { 31 }), GOLD);
                 }
                 r.block(vec3(0.49, 0., -0.12), vec3(0.90, 1.0, 0.06), INK);
-                r.handle(vec3(0.49, -0.56, 0.13), 1, BLUE);
+                r.line(at(0.072, -0.194), at(0.91, -0.194), STEEL);
+                r.handle(vec3(0.486, -0.605, 0.092), 1, BLUE);
+                r.label(vec3(0.747, -0.594, 0.066), 0.29, "分箱", BLUE);
                 r.rack(
                     -0.45,
-                    if split {
+                    if g.moment() == 0 {
+                        "先按单步载入一对"
+                    } else if sample(f, "重建质量").is_none() {
+                        "点柱下箱号选择已入选事例"
+                    } else if split {
                         "再点架上金圈合并 · 只对准动量"
                     } else {
                         "点架上金圈取对 · 点箱号轮换"
@@ -348,7 +379,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.label(at(0.49, 0.56), 0.87, "合成事例 70–110 GeV", WHITE);
                 for k in 0..=4 {
                     r.label(
-                        at(0.09 + k as f32 * 0.2, 0.36),
+                        at(0.09 + k as f32 * 0.2, 0.418),
                         0.178,
                         format!("{}", 70 + 10 * k),
                         WHITE,
@@ -491,8 +522,6 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     r.rod(point(a), point(b), 0.011, c)
                 } else if c == GOLD {
                     r.arrow(point(a), point(b), 0.007, c);
-                    let middle = (point(a) + point(b)) * 0.5;
-                    r.rod(middle - Y * 0.051, middle - Y * 0.054, 0.013, c);
                 } else {
                     r.rod(point(a), point(b), if c == PINK { 0.006 } else { 0.004 }, c);
                     r.b.beads.push((r.map(point(b)), 0.009, c));
@@ -503,6 +532,26 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.handle(point(u) + Z * 0.08, j, GOLD)
             }
             let t = g.moment() as f64 / 150.;
+            // The measured length above remains linear in current. These
+            // separate fixed glyphs encode direction only, including tiny J.
+            for (j, key) in ["左流", "右流"].into_iter().enumerate() {
+                let value = sample(f, key).unwrap();
+                let direction = if value == 0. {
+                    "0"
+                } else if value > 0. {
+                    "→"
+                } else {
+                    "←"
+                };
+                let label = if j == 0 { "左" } else { "右" };
+                let x = f.handles[j].0[0] as f32 + if j == 0 { -0.084 } else { 0.084 };
+                r.label(
+                    vec3(x, -0.583, 0.044),
+                    0.212,
+                    format!("{label} {direction}"),
+                    GOLD,
+                );
+            }
             let [q0, ..] = model::lab::hep::charge_window(p, 0.);
             let delta = sample(f, "局域荷").unwrap() - q0;
             // Integrate the two physical currents independently of Q(t).

@@ -19,6 +19,39 @@ impl<'a> Rig<'a> {
     pub fn map(&self, p: Vec3) -> Vec3 {
         vec3(-0.46, 0.08, -0.08) + self.turn * p * SCALE
     }
+    /// Draw a real two-stop fitting. Callers attach the component to the
+    /// returned position. The grip face must be in front of that component.
+    pub fn slide(&mut self, g: &super::Gallery, id: u8, a: Vec3, b: Vec3, color: u32) -> Vec3 {
+        let at_b = g.mounted & (1u32 << id) != 0;
+        let progress = if let Some((_, u)) = g.fitting.filter(|(k, _)| *k == id) {
+            u
+        } else if at_b {
+            1.
+        } else {
+            0.
+        };
+        let grip = a.lerp(b, progress);
+        self.b.mounts.push((id, self.map(a), self.map(b)));
+        self.socket(grip, Panel::Mount(id), color);
+        let dest = if at_b { a } else { b };
+        if g.fitting.is_some_and(|(k, _)| k == id) {
+            for j in 0..6 {
+                self.line(
+                    grip.lerp(dest, j as f32 / 6.),
+                    grip.lerp(dest, (j as f32 + 0.4) / 6.),
+                    color,
+                );
+            }
+            self.tube(
+                dest - Vec3::Z * 0.012,
+                dest - Vec3::Z * 0.007,
+                0.055,
+                0.049,
+                color,
+            );
+        }
+        grip
+    }
     pub fn ball(&mut self, p: Vec3, radius: f32, color: u32) {
         self.b.solids.push((self.map(p), radius * SCALE, color));
     }

@@ -49,6 +49,10 @@ const DOMAINS: [&str; 12] = [
 #[derive(Default)]
 pub(crate) struct Gallery {
     histograms: [Option<Recipe>; 3],
+    // Instrument memory for sweeps through separately prepared conditions.
+    // Always retain measured run identities, never recompute a prior point
+    // using the active slider setting.
+    pub(super) sweep: BTreeMap<usize, Vec<(i64, Recipe)>>,
     pub index: usize,
     domain: usize,
     pub menu: bool,
@@ -78,6 +82,10 @@ pub(crate) struct Gallery {
     pub(crate) comparisons: BTreeMap<usize, Recipe>,
     pub frame: Frame,
     pub(super) probe: u16,
+    pub(crate) mounted: u32,
+    pub(crate) drawing: Vec<Vec3>,
+    pub(crate) crank: Option<Vec3>,
+    pub(crate) fitting: Option<(u8, f32)>,
     previewing: bool,
     #[cfg(test)]
     pub preview: Option<(u64, Vec<f64>, Frame)>,
@@ -134,6 +142,29 @@ fn readout_only(id: &str, j: usize) -> bool {
             | ("QO-08" | "QO-02", 1)
             | ("QO-05", 1 | 2)
     )
+}
+/// Project a hand-drawn stroke onto one of EM-03's two calibrated paths.
+/// Both ends and the interior must be traced, and the maximum deviation is
+/// bounded. The integrator uses only the snapped, nonsingular guide curve.
+pub(super) fn trace_path(points: &[Vec3]) -> Option<i32> {
+    if points.len() < 6 || points.windows(2).any(|s| s[1].distance(s[0]) > 0.235) {
+        return None;
+    }
+    let start = points.first()?;
+    let span = 0.88 * 0.79 * 1.4;
+    if (points.last()? - *start - Vec3::X * span).length() > 0.082 {
+        return None;
+    }
+    (0..=1).find(|mode| {
+        points.iter().all(|p| {
+            let v = *p - *start;
+            let u = v.x / span;
+            (-0.07..=1.07).contains(&u)
+                && (v.y - (*mode as f32) * 0.88 * 0.79 * 0.36 * (std::f32::consts::PI * u).sin())
+                    .abs()
+                    < 0.091
+        })
+    })
 }
 impl Gallery {
     pub(super) fn start(dir: &std::path::Path, demo: bool) -> Self {
@@ -432,6 +463,10 @@ impl Gallery {
         self.menu = false;
         self.visited |= i == 0;
         self.probe = 0;
+        self.mounted = 0;
+        self.fitting = None;
+        self.drawing.clear();
+        self.crank = None;
         self.spin = 0.;
         self.refresh()
     }
@@ -505,6 +540,9 @@ impl Gallery {
         };
         debug_assert!(drawn, "missing apparatus {id}");
         let blind = i == 59 && self.probe == 1;
+        let uncoupled = matches!(i, 15 | 16 | 22 | 23)
+            && (self.mounted != 0 || self.fitting.is_some())
+            || i == 64 && (self.mounted & 2 != 0 || self.fitting.is_some_and(|(id, _)| id == 1));
         for (j, d) in s.params.iter().take(8).enumerate() {
             if blind && matches!(j, 2 | 3) {
                 continue;
@@ -535,7 +573,20 @@ impl Gallery {
                 if j == self.selected { GOLD } else { BLUE },
             );
         }
-        let readings = if blind { &[][..] } else { &f.readings[..] };
+        let public;
+        let readings = if blind || uncoupled {
+            &[][..]
+        } else if i == 88 && r.params[2] == 0. {
+            public = f
+                .readings
+                .iter()
+                .copied()
+                .filter(|(k, _, _)| !r.withhold(k))
+                .collect::<Vec<_>>();
+            &public[..]
+        } else {
+            &f.readings[..]
+        };
         let compare = a
             .filter(|old| old.tick >= tick)
             .and_then(|old| old.frame(tick).ok());
@@ -585,6 +636,7 @@ impl Gallery {
         for (j, &(k, v, u)) in readings.iter().skip(page * 3).take(3).enumerate() {
             let other = compare
                 .as_ref()
+                .filter(|_| a.is_none_or(|old| !old.withhold(k)))
                 .and_then(|f| f.readings.iter().find(|x| x.0 == k && x.2 == u))
                 .map(|x| format!("A {} / B ", fmt(x.1)))
                 .unwrap_or_default();
@@ -632,7 +684,7 @@ impl Gallery {
             info = match r.samples.last().and_then(|c| {
                 c.readings
                     .iter()
-                    .find(|(k, _, _)| !r.forecast(c.tick, k))
+                    .find(|(k, _, _)| !r.forecast(c.tick, k) && !r.withhold(k))
                     .map(|v| (c, v))
             }) {
                 Some((c, (k, v, u))) => format!(
@@ -656,6 +708,9 @@ impl Gallery {
         // even when comparison or help text is also present.
         if !f.note.is_empty() && (a.is_some() || self.help) {
             info = format!("{}  /  {info}", f.note);
+        }
+        if uncoupled {
+            info = "装配中 · 测量已停用 · 现有样本保留".into();
         }
         if blind {
             info = "只看甲端的单侧频率 · 先猜乙端选择，再揭示双端配对".into();
@@ -769,6 +824,25 @@ impl Lab {
                 prior = Some(std::mem::replace(&mut g.frame, frame));
             } else {
                 (r.params, r.tick, g.cursor) = original.take().unwrap();
+            }
+        }
+        if let Some((id, u)) = g.fitting
+            && g.index == 34
+            && (8..=11).contains(&id)
+            && original.is_none()
+            && let Some(r) = g.runs.get_mut(&34)
+        {
+            let at = (r.tick + (u * 300.).round() as u64).min(r.clock.1);
+            if let Ok(frame) = r.frame(at) {
+                original = Some((r.params.clone(), r.tick, g.cursor));
+                r.tick = at;
+                g.cursor = None;
+                #[cfg(test)]
+                {
+                    g.preview = Some((r.tick, r.params.clone(), frame.clone()));
+                }
+                g.previewing = true;
+                prior = Some(std::mem::replace(&mut g.frame, frame));
             }
         }
         let g = &self.gallery;
@@ -1014,6 +1088,11 @@ impl Lab {
                 }
             }
         }
+        self.gallery.crank = if self.gallery.index == 30 && !self.gallery.menu {
+            Some(vec3(-0.46, 0.08, -0.08) + 0.88 * vec3(-0.664, 0.121, 0.375))
+        } else {
+            None
+        };
         self.board = b;
     }
     pub(crate) fn panel(&mut self, k: Panel) {
@@ -1025,10 +1104,68 @@ impl Lab {
             g.repeat = false;
         }
         self.deadline = 0;
+        if matches!(i, 16 | 22 | 23) && g.mounted != 0 && matches!(k, Run | Advance | Skip | Sample)
+        {
+            self.say("当前为装配或失效示意，请先复原光路");
+            return;
+        }
+        if i == 64 && g.mounted & 2 != 0 && matches!(k, Run | Advance | Skip | Sample) {
+            self.say("插回光脉冲再发射");
+            return;
+        }
+        if i == 15 && g.mounted & 1 != 0 && matches!(k, Run | Advance | Skip | Sample) {
+            self.say("八元组件已取下，装回刻度架再采样");
+            return;
+        }
+        if i == 56
+            && matches!(
+                k,
+                Run | Advance
+                    | Rewind
+                    | Skip
+                    | Change(_)
+                    | Load
+                    | Reset
+                    | Locate(_)
+                    | Probe(5602..=5604)
+            )
+        {
+            g.mounted &= !(1 << 2);
+        }
         if i == 48 && matches!(k, Change(_) | Compare) {
             optics::remember(g);
         }
         match k {
+            Probe(n @ (5600 | 5601)) if !g.menu && i == 56 => {
+                let low = if g.mounted & 1 == 0 { -300 } else { -100 };
+                let high = if g.mounted & 2 == 0 { 300 } else { 100 };
+                let current = g.runs[&i].params[0] as i32;
+                let next = if n == 5600 {
+                    low
+                } else {
+                    (current + 10).max(low)
+                };
+                g.playing = false;
+                if next > high {
+                    self.say("已到扫描上限，未更改");
+                } else {
+                    if current != next {
+                        self.panel(Parameter(0));
+                        self.panel(Change((next - current) / 10));
+                    }
+                    self.gallery.probe = 5640;
+                }
+            }
+            Probe(n @ 5700..=5891) if !g.menu && i == 56 => {
+                if g.sweep
+                    .get(&i)
+                    .is_some_and(|s| s.len() > (n - 5700) as usize)
+                {
+                    g.playing = false;
+                    g.probe = n;
+                    g.mounted &= !(1 << 3);
+                }
+            }
             Probe(n @ 1..=30) if !g.menu && i == 84 => {
                 let run = &g.runs[&84];
                 let tick = g.cursor.unwrap_or(run.tick);
@@ -1326,6 +1463,16 @@ impl Lab {
                             return;
                         }
                         let msg = if r.measure().is_ok() {
+                            if matches!(i, 19 | 20 | 56) {
+                                let points = g.sweep.entry(i).or_default();
+                                if i == 56 {
+                                    points.retain(|(_, prior)| prior.run_id != r.run_id);
+                                }
+                                if points.len() >= if i == 56 { 192 } else { 32 } {
+                                    points.remove(0);
+                                }
+                                points.push((self.now, r.clone()));
+                            }
                             format!("已记录 #{} · 模拟数据", r.samples.len())
                         } else {
                             "缺测或样本已满".into()

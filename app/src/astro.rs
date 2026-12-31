@@ -22,13 +22,15 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     // Calibrated right-hand instrument well and sample track.
     r.block(vec3(0.49, 0., -0.15), vec3(0.95, 1.14, 0.07), SLATE);
     r.block(vec3(0.49, 0., -0.10), vec3(0.92, 1.10, 0.035), INK);
-    for j in 0..=20 {
-        let x = 0.07 + 0.042 * j as f32;
-        r.line(
-            at(x, -0.535),
-            at(x, if j % 5 == 0 { -0.49 } else { -0.52 }),
-            STEEL,
-        )
+    if g.index != 88 {
+        for j in 0..=20 {
+            let x = 0.07 + 0.042 * j as f32;
+            r.line(
+                at(x, -0.535),
+                at(x, if j % 5 == 0 { -0.49 } else { -0.52 }),
+                STEEL,
+            )
+        }
     }
     let mut balls = true;
     let tick = g.cursor.unwrap_or(run.tick);
@@ -72,10 +74,12 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             let plot = |v: [f64; 3]| {
                 vec3(
                     0.536 + (v[0] as f32 - 0.48) * 0.875,
-                    v[1] as f32 * 0.813,
+                    v[1] as f32 * 0.717,
                     0.013,
                 )
             };
+            let on_second = g.probe == 2;
+            let wavelength_mark = |w: f64| plot([0.48 + 3.9 * (w - 500.), 0., 0.]).x;
             let mut chart = |data: &Frame, is_a: bool| {
                 for &(a, b, c) in &data.lines {
                     if a[0] <= 0. || b[0] <= 0. {
@@ -84,8 +88,11 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     let (u, v) = (plot(a), plot(b));
                     if c == WHITE && !is_a {
                         r.tube(u - Z * 0.006, u, 0.012, 0.008, WHITE);
-                    } else if is_a {
-                        r.line(u - Z * 0.016, v - Z * 0.016, PINK);
+                    } else if is_a && c != WHITE {
+                        // Keep the centre of A on the same axis as B, with
+                        // a broad pink stroke visible on either side of B.
+                        let d = (v - u).cross(Z).normalize_or_zero() * 0.0105;
+                        r.quad([u - d, v - d, v + d, u + d].map(|p| p - Z * 0.003), PINK);
                     } else {
                         r.line(u, v, c);
                     }
@@ -95,13 +102,38 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 chart(old, true);
             }
             chart(f, false);
-            r.line(at(0.536, -0.431), at(0.536, 0.432), STEEL);
+            let axis = |v: f64| {
+                vec3(
+                    wavelength_mark(500. * (1. + v * 1000. / 299792458.)),
+                    -0.446,
+                    0.013,
+                )
+            };
+            r.line(axis(-60.), axis(60.), STEEL);
+            for v in [-60, -30, 0, 30, 60] {
+                let q = axis(v as f64);
+                r.line(q, q + Y * 0.026, WHITE);
+                if v % 60 == 0 {
+                    r.label(
+                        q - Y * 0.063,
+                        0.156,
+                        if v == 0 { "0".into() } else { format!("{v:+}") },
+                        WHITE,
+                    );
+                }
+            }
+            let zero = axis(0.);
+            r.line(zero, zero + Y * 0.861, STEEL);
             let day = sample(f, "日期").unwrap();
             for j in [0u64, 20, 40, 60, 80, 100, 120, 140] {
                 let t = (j * run.clock.1).div_ceil(160);
                 let [left, right] = model::lab::ast::wavelengths(p, j as usize);
                 let y = -0.53 + j as f64 * 0.0066;
-                let x = 0.48 + 3.9 * (if p[3] == 1. { left.max(right) } else { left } - 500.);
+                let mut lines = [left, right];
+                if p[3] == 1. && left < right {
+                    lines.swap(0, 1);
+                }
+                let x = 0.48 + 3.9 * (lines[usize::from(on_second)] - 500.);
                 let spot = plot([x, y, 0.]) + Z * 0.065;
                 if run.tick >= t {
                     let mixed = (left - right).abs() < 1e-10;
@@ -113,17 +145,20 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                             STEEL
                         } else if mixed {
                             WHITE
+                        } else if on_second {
+                            GOLD
                         } else {
                             MINT
                         },
                     );
                     if !mixed && j % 40 == 0 {
-                        let other = plot([
-                            0.48 + 3.9 * (if p[3] == 1. { left.min(right) } else { right } - 500.),
-                            y,
-                            0.,
-                        ]);
-                        r.line(other - Y * 0.029, other + Y * 0.029, GOLD);
+                        let other =
+                            plot([0.48 + 3.9 * (lines[usize::from(!on_second)] - 500.), y, 0.]);
+                        r.line(
+                            other - Y * 0.029,
+                            other + Y * 0.029,
+                            if on_second { MINT } else { GOLD },
+                        );
                     }
                 }
                 if j % 40 == 0 {
@@ -143,22 +178,46 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.label(
                 vec3(0.50, 0.515, 0.044),
                 0.86,
-                format!("日期 ↑  {day:.3} d"),
+                format!("日期 ↑  {day:.3} d  /  视速 km/s"),
                 WHITE,
             );
-            r.label(
-                vec3(0.52, -0.524, 0.051),
-                0.856,
-                "−60       0       +60 km/s",
-                BLUE,
-            );
             r.block(vec3(-0.50, 0.501, -0.044), vec3(0.90, 0.148, 0.064), STEEL);
+            let clamp = r.slide(
+                g,
+                0,
+                vec3(-0.923, 0.625, 0.111),
+                vec3(-0.5, 0.625, 0.111),
+                WHITE,
+            );
+            r.rod(
+                clamp - Z * 0.017,
+                clamp - Y * 0.060 - Z * 0.017,
+                0.006,
+                STEEL,
+            );
+            for i in -4..=4 {
+                let q = vec3(-0.5 + i as f32 * 0.0975, 0.572, 0.);
+                r.line(q, q + Y * 0.023, WHITE);
+            }
+            if g.mounted & 1 != 0 {
+                // Dashed zero point beside (never overdraw) the absorption line.
+                for j in 0..4 {
+                    let q = vec3(-0.487, 0.433 + 0.035 * j as f32, 0.005);
+                    r.line(q, q + Y * 0.016, WHITE);
+                }
+            }
             // The dark strokes are absorption features. Never split the
             // unresolved half-cycle into separately tagged emission channels.
             for &(a, b, _) in &f.lines {
                 if a[1] == 0.43 && b[1] == 0.57 {
                     r.rod(point(a), point(b), 0.009, INK);
                 }
+            }
+            if !reveal && run.tick > 0 && !g.previewing {
+                let key = if on_second { "波长二" } else { "波长一" };
+                let line = sample(f, key).unwrap_or(500.);
+                let q = vec3(-0.5 + 3.9 * (line - 500.) as f32, 0.485, 0.067);
+                r.socket(q, Probe(4000), if on_second { GOLD } else { MINT });
             }
             let tilt = Quat::from_rotation_x(0.89);
             let show_orbit = |r: &mut Rig, data: &Frame, offset: Vec3, name: &str| {
@@ -169,12 +228,24 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                         continue;
                     }
                     let (q, w) = (anchor(a), anchor(b));
+                    let lift = Z * 0.029;
                     if c == BLUE {
-                        r.arrow(q, w, 0.0038, BLUE);
+                        r.arrow(q + lift, w + lift, 0.0044, BLUE);
                     } else if c == PINK {
-                        r.line(q, w, STEEL);
+                        r.line(q + lift, w + lift, STEEL);
                     } else if a[0] == b[0] && a[1] == b[1] {
-                        r.arrow(q, w, 0.0058, c);
+                        if (b[2] - a[2]).abs() > 1e-8 {
+                            let away = b[2] < a[2];
+                            let dir = (w - q).normalize();
+                            let tip = w + 2. * lift;
+                            r.arrow(q + 2. * lift, tip, 0.006, if away { PINK } else { WHITE });
+                            r.label(
+                                tip + dir * 0.075,
+                                0.112,
+                                if away { "+" } else { "−" },
+                                WHITE,
+                            );
+                        }
                     } else {
                         r.line(q, w, c);
                     }
@@ -195,6 +266,16 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 show_orbit(&mut r, f, at(-0.262, 0.048), "B 当前");
             } else {
                 r.ball(pivot, 0.027, WHITE);
+                for (j, text) in ["夹线一", "夹线二"].into_iter().enumerate() {
+                    r.b.tiles.push(Tile {
+                        at: r.map(vec3(-0.704 + 0.412 * j as f32, 0.152, 0.058)),
+                        width: 0.283,
+                        height: 0.091,
+                        text: text.into(),
+                        action: Some(Probe(1 + j as u16)),
+                        color: if j == 0 { MINT } else { GOLD },
+                    });
+                }
                 for (j, caption) in ["0.5", "1", "2"].into_iter().enumerate() {
                     let code = 101 + j as u16;
                     r.b.tiles.push(Tile {
@@ -206,7 +287,6 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                         color: if g.probe == code { GOLD } else { WHITE },
                     });
                 }
-                r.label(at(-0.5, 0.191), 0.852, "先选 M2 / M1，再揭开", GOLD);
             }
             r.dial(
                 vec3(-0.829, -0.401, 0.146),
@@ -234,10 +314,22 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.label(
                 vec3(-0.501, 0.339, 0.068),
                 0.924,
-                format!("{predicted} · 白箭头远离为正"),
+                if reveal {
+                    format!("{predicted} · 视向箭头 + 远离")
+                } else {
+                    format!("{predicted} · 每格 0.025 nm")
+                },
                 BLUE,
             );
-            r.rack(0.088, "蓝箭头速度 · 星色箭头视向分量", WHITE);
+            r.rack(
+                0.088,
+                if reveal {
+                    "粉边 A · 青金 B · 蓝箭头速度"
+                } else {
+                    "拖白圈放零点 · 拖暗线回看"
+                },
+                WHITE,
+            );
             if let (Some(k1), Some(k2), Some(period)) =
                 (sample(f, "半幅一"), sample(f, "半幅二"), sample(f, "周期"))
             {
@@ -248,11 +340,15 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 );
                 r.rack(
                     -0.145,
-                    format!(
-                        "周期 {:.2} d · 质量比 {}",
-                        period / 86400.,
-                        sample(f, "质量比").map_or("待定".to_owned(), |v| format!("{v:.3}"))
-                    ),
+                    if reveal {
+                        format!(
+                            "周期 {:.2} d · 质量比 {}",
+                            period / 86400.,
+                            sample(f, "质量比").map_or("待定".to_owned(), |v| format!("{v:.3}"))
+                        )
+                    } else {
+                        format!("周期 {:.2} d · 先选 M2 / M1", period / 86400.)
+                    },
                     MINT,
                 );
             } else {
@@ -266,6 +362,17 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                 r.rack(-0.478, "同尺轨道 · 90° 给出质量下界", GOLD);
             } else {
                 r.rack(-0.256, "实线一 · 虚线二 · 空心为混合", WHITE);
+                if !reveal {
+                    let key = if on_second { "波长二" } else { "波长一" };
+                    r.rack(
+                        -0.38,
+                        sample(f, key).map_or_else(
+                            || "未分辨 · 不指认来源".into(),
+                            |v| format!("{key}   Δλ {:+.5} nm", v - 500.),
+                        ),
+                        if on_second { GOLD } else { MINT },
+                    );
+                }
             }
         }
         89 => {
@@ -375,8 +482,15 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.dial(vec3(0.19, 0.4, 0.13), 2, p[2] as f32 * pi, GOLD);
             r.label(vec3(0.19, 0.564, 0.075), 0.265, "叠放", GOLD);
             r.label(vec3(0.83, 0.564, 0.075), 0.265, "选片", MINT);
-            for (x, name) in [(-0.815, "远日点"), (-0.043, "近日点")] {
-                r.label(vec3(x, 0.166, 0.08), 0.282, name, WHITE);
+            // Both labels and leaders stay outside the complete swept disk,
+            // including the moving planet and handle at each apsis.
+            for (sign, name) in [(-1., "远日点"), (1., "近日点")] {
+                let end = at(-0.41 + 0.42 * sign, 0.);
+                let title = vec3(-0.41 + 0.302 * sign, 0.539, 0.038);
+                let shoulder = end + X * sign * 0.058 + Y * 0.401;
+                r.label(title, 0.257, name, WHITE);
+                r.line(title - Y * 0.052, shoulder, WHITE);
+                r.arrow(shoulder, end + Y * 0.089, 0.0039, WHITE);
             }
             r.rack(0.12, "每片 1/24 年 · 沿曲边计算", WHITE);
             pin(&mut r, vec3(0.13, -0.36, 0.12), 50, MINT);
@@ -575,36 +689,60 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     r.tube(o - Z * 0.035, o, 0.028, 0.019, c)
                 }
             }
-            r.handle(point(f.handles[0].0) + Z * 0.055, 0, GOLD);
+            let observer = point(f.handles[0].0);
+            // Keep the origin lever off the grid. Even the current origin
+            // must remain independently measurable (distance exactly zero).
+            let lever = observer + Y * 0.443 + Z * 0.084;
+            r.rod(lever - Z * 0.045, lever, 0.033, COPPER);
+            r.handle(lever + Z * 0.014, 0, GOLD);
+            r.label(lever - X * 0.212, 0.257, "换原点", GOLD);
             r.dial(vec3(-0.05, -0.48, 0.16), 1, p[1] as f32 * pi, BLUE);
             // Each pair in the frame holds the same galaxy and its v(D)
             // point. Select a galaxy, then highlight that point, not its colour.
-            let observer = point(f.handles[0].0);
-            let choice = g.probe.clamp(1, 4) as usize;
-            for (j, (index, label)) in [(24, "右上"), (4, "左上"), (0, "左下"), (20, "右下")]
-                .into_iter()
-                .enumerate()
-            {
+            let choice = if g.probe == 0 { 1 } else { g.probe };
+            for index in 0..25 {
+                // Preserve the original four corner selectors.
+                let (code, label) = match index {
+                    24 => (1, "右上".to_owned()),
+                    4 => (2, "左上".to_owned()),
+                    0 => (3, "左下".to_owned()),
+                    20 => (4, "右下".to_owned()),
+                    _ => (
+                        10 + index as u16,
+                        format!("({},{})", index as i32 / 5 - 2, index as i32 % 5 - 2),
+                    ),
+                };
                 let target = point(f.balls[index * 2].0);
-                let selected = j + 1 == choice;
-                let shift = (target - observer).normalize();
-                let handle = target + shift * 0.055 + Z * 0.076;
-                r.socket(
-                    handle,
-                    Probe((j + 1) as u16),
-                    if selected { MINT } else { STEEL },
-                );
+                let selected = code == choice;
+                let shift = (target - observer).normalize_or_zero();
+                r.b.tiles.push(Tile {
+                    at: r.map(target + Z * 0.049),
+                    width: 0.087,
+                    height: 0.087,
+                    text: String::new(),
+                    action: Some(Probe(code)),
+                    color: if selected {
+                        MINT
+                    } else if target == observer {
+                        GOLD
+                    } else {
+                        0x3f6381
+                    },
+                });
                 if selected {
-                    let q = point(f.balls[index * 2 + 1].0);
-                    let d = (q.x - 0.08) * 5.;
-                    let comoving = d / sample(f, "尺度因子").unwrap() as f32;
-                    let velocity = (q.y + 0.44) * 400.;
+                    let raw = f.balls[index * 2 + 1].0;
+                    let q = point(raw);
+                    let d = (raw[0] - 0.08) * 5.;
+                    let comoving = d / sample(f, "尺度因子").unwrap();
+                    let velocity = (raw[1] + 0.44) * 400.;
                     let normal = shift.cross(Z) * 0.019;
                     let lift = Z * 0.037 + normal * 1.35;
-                    r.rod(observer + lift, target + lift, 0.005, MINT);
-                    for n in 0..=d.floor() as usize {
-                        let mark = observer.lerp(target, n as f32 / d) + lift;
-                        r.line(mark - normal, mark + normal, WHITE);
+                    if d > 0. {
+                        r.rod(observer + lift, target + lift, 0.005, MINT);
+                        for n in 0..=d.floor() as usize {
+                            let mark = observer.lerp(target, (n as f64 / d) as f32) + lift;
+                            r.line(mark - normal, mark + normal, WHITE);
+                        }
                     }
                     r.tube(q + Z * 0.012, q + Z * 0.019, 0.034, 0.027, MINT);
                     r.rack(-0.077, format!("{label}共动 {comoving:.3} Mpc"), WHITE);
@@ -626,7 +764,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
                     }
                 }
             }
-            r.rack(0.365, "原点金环 · 选四角星系量距", GOLD);
+            r.rack(0.365, "金柄换原点 · 任选星系量距", GOLD);
             r.rack(0.215, "退行速度 / 固有距离", WHITE);
             r.rack(0.073, "粉点 A · 金点 B · 尺格 1 Mpc", BLUE);
         }

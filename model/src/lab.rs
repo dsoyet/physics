@@ -344,6 +344,13 @@ impl Recipe {
             "s"
         }
     }
+    /// The archive keeps the original solver channels. During a blind orbit
+    /// exercise the displays and tutor may only use the observed spectra.
+    pub fn withhold(&self, key: &str) -> bool {
+        self.experiment == "AST-01"
+            && self.params[2] == 0.
+            && matches!(key, "质量比" | "投影质量" | "总质量" | "间距")
+    }
     pub fn forecast(&self, tick: u64, key: &str) -> bool {
         let time = self.clock.0 * tick as f64 / self.clock.1 as f64;
         match self.experiment.as_str() {

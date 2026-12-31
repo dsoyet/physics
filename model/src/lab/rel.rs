@@ -41,6 +41,35 @@ mod tests {
         eq(r(&c, "接收左"), 1.);
         eq(r(&c, "接收右"), 3.);
         eq(r(&c, "车厢右闪"), -1.5);
+        for b in [-0.6, 0.6] {
+            for t in [0., 1., 3., 5., 10.] {
+                for car in [0., 1.] {
+                    let f = solve(1, &[b, -1., car, 1.], t * 1e-9, 0);
+                    let plane = f
+                        .lines
+                        .iter()
+                        .find(|(a, _, color)| *color == BLUE && a[0] > 0. && a[2] == 0.)
+                        .unwrap();
+                    let at = |x: f64| plane.0[1] + (plane.1[1] - plane.0[1]) * (x + 2.) / 4.;
+                    // The station slice passes through the *plotted* events.
+                    if car == 0. {
+                        for (x, k) in [(-2., 2), (2., 5)] {
+                            if t == 0. {
+                                eq(at(x), f.balls[k].0[1]);
+                            }
+                            if t == (x + 1.).abs() {
+                                eq(at(-1.), f.balls[k + 2].0[1]);
+                            }
+                        }
+                    }
+                    eq(at(b * t), chart(0., t)[1]);
+                    eq(
+                        (at(2.) - at(-2.)) / (chart(0., 4.)[1] - chart(0., 0.)[1]),
+                        b * car,
+                    );
+                }
+            }
+        }
         assert!(!s.valid(&[1., 1., 1., 1.]));
     }
     #[test]
@@ -83,6 +112,9 @@ mod tests {
         let a = solve(6, &[2., 4.], 0., 0);
         let b = solve(6, &[4., 2.], 0., 0);
         eq(r(&a, "频率比") * r(&b, "频率比"), 1.);
+        let edge = solve(6, &[1.25, 1.25], 0., 0);
+        assert!(edge.handles.iter().all(|(q, _)| q[1] - 0.129 > -0.39));
+        assert!(edge.balls.iter().all(|(q, r, _)| q[1] - r > -0.39));
         assert!(!spec(6).valid(&[1., 4.]));
     }
     #[test]
@@ -194,6 +226,9 @@ fn ring(f: &mut Frame, o: Point, r: f64, color: u32) {
         f.line(pt(i as f64), pt(i as f64 + 1.), color);
     }
 }
+fn chart(x: f64, ct: f64) -> Point {
+    [0.5 + 0.16 * x, -0.22 + 0.067 * ct, 0.]
+}
 fn clock(f: &mut Frame, p: &[f64], tm: f64) {
     let (b, cam) = (p[0], p[1]);
     let g = 1. / (1. - b * b).sqrt();
@@ -246,19 +281,29 @@ fn clock(f: &mut Frame, p: &[f64], tm: f64) {
         ring(f, [-0.48, ypos, 0.], 0.025, BLUE);
     }
     f.ball([-0.48, -0.52 + 0.2 * y, 0.], 0.021, GOLD);
-    let chart = |x: f64, ct: f64| [0.5 + 0.16 * x, -0.22 + 0.13 * ct, 0.];
+    // Both simultaneity planes contain the event (β t,t) on the train's
+    // worldline. Its mirror pulse stops after one round trip, the clocks do
+    // not. In train coordinates t'=γ(t-β x) is constant across the slice.
     let slope = if p[2] > 0.5 { b } else { 0. };
-    let ct = tm * 0.6 - 2.;
+    let ct = tm * (1. - b * slope);
     for z in [-0.12, 0., 0.12] {
-        f.line(
-            [0.18, -0.22 + 0.13 * (ct - 2. * slope), z],
-            [0.82, -0.22 + 0.13 * (ct + 2. * slope), z],
-            BLUE,
-        );
+        let intersection = |x: f64| {
+            let mut q = chart(x, ct + slope * x);
+            q[2] = z;
+            q
+        };
+        f.line(intersection(-2.), intersection(2.), BLUE);
     }
     f.handle(chart(0., ct), 2);
     for x in [-2., 2.] {
-        f.line(chart(x, -2.5), chart(x, 6.), WHITE);
+        f.line(chart(x, -2.), chart(x, 10.1), WHITE);
+        for n in 0..=10 {
+            f.line(
+                chart(x, n as f64),
+                chart(x + 0.1 * x.signum(), n as f64),
+                WHITE,
+            );
+        }
         f.ball(chart(x, 0.), 0.022, MINT);
         f.ball(chart(x, ct + slope * x), 0.017, BLUE);
         if p[3] > 0.5 {
@@ -270,7 +315,9 @@ fn clock(f: &mut Frame, p: &[f64], tm: f64) {
         }
     }
     f.handle(chart(cam, 0.), 1);
-    f.line(chart(cam, 0.), chart(cam, 4.), PINK);
+    if p[3] > 0.5 {
+        f.line(chart(cam, 0.), chart(cam, 4.), PINK);
+    }
 }
 fn rod(f: &mut Frame, p: &[f64], ct: f64) {
     let (b, cam) = (p[0], p[1]);
@@ -298,19 +345,21 @@ fn rod(f: &mut Frame, p: &[f64], ct: f64) {
     f.line(pos(b * ct - len / 2., 5.), pos(b * ct + len / 2., 5.), MINT);
     f.read("角宽", width, "rad");
 }
-fn reception(beta:f64, pulse:f64)->f64{(2.4+pulse)/(1.-beta)}
-pub(super) fn forecast(beta:f64,ns:f64,key:&str)->bool{
-    let pulse=match key {
-        "接收间隔"|"频率比"=>1.,
-        "首达位置"|"首达时刻"=>0.,
-        _=>return false,
+fn reception(beta: f64, pulse: f64) -> f64 {
+    (2.4 + pulse) / (1. - beta)
+}
+pub(super) fn forecast(beta: f64, ns: f64, key: &str) -> bool {
+    let pulse = match key {
+        "接收间隔" | "频率比" => 1.,
+        "首达位置" | "首达时刻" => 0.,
+        _ => return false,
     };
-    ns<reception(beta,pulse)
+    ns < reception(beta, pulse)
 }
 fn doppler(f: &mut Frame, b: f64, t: f64) {
     let g = 1. / (1. - b * b).sqrt();
     let t = if b < 0. { t.min(-2.4 / b) } else { t };
-    let arrival = |i: f64| reception(b,i);
+    let arrival = |i: f64| reception(b, i);
     let delta = (arrival(1.) - arrival(0.)) / g;
     f.read("接收间隔", delta, "ns");
     f.read("频率比", 1. / delta, "1");
@@ -426,8 +475,11 @@ fn redshift(f: &mut Frame, p: &[f64], t: f64) {
     let ratio = rate(p[0]) / rate(p[1]);
     f.read("频率比", ratio, "1");
     f.read("波峰间隔比", 1. / ratio, "1");
+    // This is the usable rail, spanned by static clocks outside the safety
+    // stop. A scale break separates it from the horizon marker below.
+    let rail = |r: f64| -0.212 + 0.14 * (r - 1.25);
     for (j, &r) in p.iter().enumerate() {
-        let y = -0.56 + 0.17 * r;
+        let y = rail(r);
         let x = if j == 0 { -0.4 } else { 0.4 };
         let pt = [x, y, 0.];
         f.line([x - 0.17, y, 0.], [x + 0.17, y, 0.], BLUE);
@@ -439,7 +491,7 @@ fn redshift(f: &mut Frame, p: &[f64], t: f64) {
     }
     for i in 0..60 {
         let u = i as f64 / 60.;
-        let y = -0.56 + 0.17 * (p[0] + u * (p[1] - p[0]));
+        let y = rail(p[0] + u * (p[1] - p[0]));
         let dy = 0.045 * (TAU * (u * 4. - t * rate(p[0]))).sin();
         f.ball([0.8 * u - 0.4, y + dy, 0.], 0.008, MINT);
     }

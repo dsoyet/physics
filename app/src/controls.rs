@@ -27,6 +27,10 @@ struct Adjust {
 pub(super) struct Controls {
     adjustments: [Option<Adjust>; 2],
     scrub: Option<(usize, Vec3, Option<u64>)>,
+    mount: Option<(usize, u8, Vec3, Vec3)>,
+    clamp: Option<([Vec3; 2], i32)>,
+    trace: Option<(usize, Vec3)>,
+    crank: Option<(usize, Vec3, u64, f32)>,
     interrupted: [bool; 2],
     scale_start: Option<(f32, f32)>,
     neutral: [[bool; 2]; 2],
@@ -43,6 +47,7 @@ impl Controls {
             .iter()
             .flatten()
             .map(|a| (a.field, a.steps))
+            .chain(self.clamp.map(|(_, n)| (0, n)))
     }
     pub fn held(&self) -> Option<Target> {
         self.drag.map(|d| d.target)
@@ -58,6 +63,17 @@ impl Lab {
             self.gallery.cursor = prior;
             self.gallery.refresh();
         }
+        self.controls.mount = None;
+        self.controls.clamp = None;
+        self.controls.trace = None;
+        if let Some((_, _, prior, _)) = self.controls.crank.take() {
+            if let Some(run) = self.gallery.runs.get_mut(&30) {
+                run.tick = prior;
+                self.gallery.refresh();
+            }
+        }
+        self.gallery.drawing.clear();
+        self.gallery.fitting = None;
         self.controls.adjustments = [None; 2];
         self.controls.interrupted = [false; 2];
         if let Some(d) = self.controls.drag.take() {
@@ -121,6 +137,9 @@ impl Lab {
             })
             .map(|t| t.at)
             .collect::<Vec<_>>();
+        let stops_visible = self.controls.mount.and_then(|(_, _, a, b)| {
+            views.map(|eyes| [a, b].map(|v| view::visible(&scene, v, eyes)))
+        });
         let c = &mut self.controls;
         if c.drag.is_none() && !pointing[c.side] && pointing[1 - c.side] {
             c.side = 1 - c.side;
@@ -163,6 +182,175 @@ impl Lab {
             {
                 c.side = i;
             }
+        }
+        if self.gallery.index == 42 && !self.gallery.menu && !self.restoring {
+            if let [
+                Some((PanelAction(protocol::Panel::Probe(a @ (4310 | 4311))), p)),
+                Some((PanelAction(protocol::Panel::Probe(b @ (4310 | 4311))), q)),
+            ] = hits
+                && a != b
+                && (press[0][0] || press[1][0])
+                && hands.iter().all(|h| h.trigger > 0.66)
+                && c.clamp.is_none()
+            {
+                c.clamp = Some(([p, q], 0));
+                self.gallery.playing = false;
+            }
+            if let Some((anchors, _)) = c.clamp {
+                let [Some((a, p)), Some((b, q))] = [0, 1].map(|j| {
+                    let (origin, dir) = hands[j].aim?;
+                    let z = anchors[j].z;
+                    (dir.z < -0.001 && origin.z > z && !hands[j].secondary)
+                        .then(|| (origin, origin + dir * ((z - origin.z) / dir.z)))
+                }) else {
+                    self.cancel();
+                    return;
+                };
+                let delta = (p.y - q.y).abs() - (anchors[0].y - anchors[1].y).abs();
+                let n = (delta / 0.1).round() as i32;
+                self.gallery.drawing = vec![a, p, b, q];
+                c.clamp = Some((anchors, n));
+                if hands.iter().any(|h| h.trigger < 0.32) {
+                    c.clamp = None;
+                    self.gallery.drawing.clear();
+                    self.panel(protocol::Panel::Handle(0));
+                    if n != 0 {
+                        self.panel(protocol::Panel::Change(n));
+                    }
+                }
+                return;
+            }
+        }
+        if let Some((side, center, old, accumulated)) = c.crank {
+            let hand = hands[side];
+            let line = hand.aim.filter(|(o, d)| {
+                d.z < -0.001
+                    && o.z > center.z
+                    && !hand.secondary
+                    && !press[1 - side].contains(&true)
+            });
+            if let Some((o, d)) = line {
+                let p = o + d * ((center.z - o.z) / d.z);
+                let delta = p - center;
+                let r = self.gallery.runs.get_mut(&30).unwrap();
+                // Hand advances the angular coordinate, not angular speed.
+                // All meters remain the steady solution for the selected rate.
+                let per_tick =
+                    (std::f64::consts::TAU * r.params[0] * r.clock.0 / r.clock.1 as f64) as f32;
+                let current = per_tick * old as f32 + accumulated;
+                let diff = delta.y.atan2(delta.x) - current;
+                let step = diff.sin().atan2(diff.cos());
+                if (0.055..0.26).contains(&delta.length()) && step.abs() < 1.45 {
+                    let travel = (accumulated + step).max(0.);
+                    r.tick = (old + (travel / per_tick).round() as u64).min(r.clock.1);
+                    c.crank = Some((side, center, old, travel));
+                    self.gallery.refresh();
+                }
+                c.ray = Some((o, p));
+                if hand.trigger < 0.32 {
+                    c.crank = None;
+                }
+            } else {
+                self.cancel();
+            }
+            return;
+        }
+        if let Some((side, start)) = c.trace {
+            let hand = hands[side];
+            let line = hand.aim.filter(|(o, d)| {
+                d.z < -0.001 && o.z > start.z && !hand.secondary && !press[1 - side].contains(&true)
+            });
+            if let Some((o, d)) = line {
+                let p = o + d * ((start.z - o.z) / d.z);
+                c.ray = Some((o, p));
+                let points = &mut self.gallery.drawing;
+                if points.len() < 384 && points.last().is_none_or(|v| v.distance(p) > 0.008) {
+                    points.push(p);
+                }
+                if hand.trigger < 0.32 {
+                    let selected = crate::gallery::trace_path(points);
+                    points.clear();
+                    c.trace = None;
+                    if let Some(mode) = selected {
+                        let change = mode - self.gallery.runs[&26].params[0] as i32;
+                        self.panel(protocol::Panel::Parameter(0));
+                        if change != 0 {
+                            self.panel(protocol::Panel::Change(change));
+                        }
+                        self.say(if mode == 0 {
+                            "吸附到直线 · 同起终点"
+                        } else {
+                            "吸附到弧线 · 同起终点"
+                        });
+                    } else {
+                        self.say("沿青色或金色轨道连续画到右端，原路线未变");
+                    }
+                }
+            } else {
+                self.cancel();
+            }
+            return;
+        }
+        if let Some((side, id, a, b)) = c.mount {
+            let h = hands[side];
+            let line = h.aim.filter(|(o, d)| {
+                d.z < -0.001
+                    && o.z > a.z.max(b.z)
+                    && !h.secondary
+                    && !press[1 - side].contains(&true)
+            });
+            if let Some((o, d)) = line {
+                // Project the two stops onto the same plane from the actual
+                // controller. This preserves the grasp when turning the rig.
+                let on_plane = |v: Vec3| v * ((a.z - o.z) / v.z) + o;
+                let axis = on_plane(b - o) - a;
+                let hit = on_plane(d);
+                let u = ((hit - a).dot(axis) / axis.length_squared().max(1e-8)).clamp(0., 1.);
+                let at = a.lerp(b, u);
+                self.gallery.fitting = Some((id, u));
+                c.ray = Some((o, at));
+                c.hover = Some(PanelAction(protocol::Panel::Mount(id)));
+                if h.trigger < 0.32 {
+                    let bit = 1u32 << id;
+                    let dest = if self.gallery.mounted & bit == 0 {
+                        b
+                    } else {
+                        a
+                    };
+                    let close = (on_plane(dest - o) - hit).length() < 0.065 && axis.length() > 0.09;
+                    if close && stops_visible.is_none_or(|allowed| allowed[usize::from(dest == b)])
+                    {
+                        self.gallery.mounted ^= bit;
+                        if self.gallery.index == 56
+                            && id == 3
+                            && dest == b
+                            && let code @ 5700..=5891 = self.gallery.probe
+                            && let Some((_, run)) = self
+                                .gallery
+                                .sweep
+                                .get(&56)
+                                .and_then(|rows| rows.get((code - 5700) as usize))
+                        {
+                            let mut restored = run.clone();
+                            self.next_id += 1;
+                            restored.parent = Some((run.run_id, run.tick));
+                            restored.run_id = self.next_id;
+                            self.gallery.cursor = Some(restored.tick);
+                            self.gallery.runs.insert(56, restored);
+                            self.gallery.playing = false;
+                            self.gallery.refresh();
+                        }
+                        if self.gallery.index == 34 && (8..=11).contains(&id) {
+                            self.gallery.commit_stroke(id);
+                        }
+                    }
+                    c.mount = None;
+                    self.gallery.fitting = None;
+                }
+            } else {
+                self.cancel();
+            }
+            return;
         }
         // Rewind also serves as a continuous time ruler. Only replay already
         // recorded ticks. Moving or losing a hand must not edit the source run.
@@ -469,6 +657,39 @@ impl Lab {
         };
         self.controls.hover = Some(target);
         if self.restoring || !press[i][grip as usize] {
+            return;
+        }
+        if target == PanelAction(protocol::Panel::Probe(4101))
+            && self.gallery.index == 30
+            && let Some(center) = self.gallery.crank
+        {
+            self.gallery.playing = false;
+            self.gallery.cursor = None;
+            self.controls.crank = Some((i, center, self.gallery.runs[&30].tick, 0.));
+            self.say("转动手轮控制角度 · 读数按设定转频换算 · 播放切恒速");
+            return;
+        }
+        if target == PanelAction(protocol::Panel::Probe(4100)) && self.gallery.index == 26 {
+            self.gallery.playing = false;
+            self.gallery.drawing = vec![p];
+            self.controls.trace = Some((i, p));
+            self.say("沿青色直线或金色弧线描到右端 · 松开吸附");
+            return;
+        }
+        if let PanelAction(protocol::Panel::Mount(id)) = target {
+            if let Some(&(_, a, b)) = self.board.mounts.iter().find(|t| t.0 == id) {
+                self.gallery.playing = false;
+                self.controls.mount = Some((i, id, a, b));
+                self.gallery.fitting = Some((
+                    id,
+                    if self.gallery.mounted & (1u32 << id) == 0 {
+                        0.
+                    } else {
+                        1.
+                    },
+                ));
+                self.say("沿虚线拖到标环后松开 · 次键取消");
+            }
             return;
         }
         // An instrument-local time grip starts at its current recorded

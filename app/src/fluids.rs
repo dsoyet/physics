@@ -21,7 +21,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
     let mode = match g.index {
         42 => Some((-0.076, "沿程三量剖面")),
         43 => Some((-0.014, "抽取速度剖面")),
-        47 => Some((0.102, "定位首个完整周期")),
+        47 => Some((0.102, "定位相邻波谷")),
         _ => None,
     };
     if let Some((at, name)) = mode {
@@ -70,7 +70,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             r.b.beads.push((mark(p[0] + p[1]), 0.016, WHITE));
             r.rack(-0.454, "浸深 0–1.8 m · 1 m 起全浸", WHITE);
         }
-        42 => venturi(&mut r, f, &p, focus, t),
+        42 => venturi(&mut r, f, &p, focus, t, g),
         43 => {
             laminar(&mut r, f, &p, focus);
             let origin = vec3(0.61, -0.382, 0.13);
@@ -110,7 +110,7 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
         44 => couette(&mut r, f, &p, t as f32),
         45 => stokes(&mut r, f, &recipe.params, t),
         46 => bucket(&mut r, f, &p, g.probe),
-        47 => wake(&mut r, f, &p, g.probe, recipe),
+        47 => wake(&mut r, f, &p, g.probe, recipe, g.cursor),
         _ => unreachable!(),
     }
     true
@@ -254,7 +254,7 @@ fn flange(r: &mut Rig, x: f32, radius: f32, c: u32) {
     r.tube(at - 0.019 * X, at + 0.019 * X, radius + 0.02, radius, c);
 }
 
-fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, t: f64) {
+fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, t: f64, g: &Gallery) {
     for x in [-0.849, 0.849] {
         flange(r, x, 0.34, STEEL);
     }
@@ -352,6 +352,36 @@ fn venturi(r: &mut Rig, f: &Frame, p: &[f32], focus: bool, t: f64) {
         );
     }
     r.handle(vec3(0., throat + 0.044, 0.396), 0, WHITE);
+    if !focus {
+        for (j, sign) in [1., -1.].into_iter().enumerate() {
+            let c = if j == 0 { PINK } else { MINT };
+            let jaw = vec3(-0.233, sign * (throat + 0.03), 0.402);
+            r.rod(jaw - Z * 0.062, vec3(-0.066, jaw.y, 0.071), 0.014, c);
+            r.rod(jaw - Z * 0.073, jaw - Z * 0.021, 0.052, STEEL);
+            r.socket(jaw, Panel::Probe(4310 + j as u16), c);
+            if let [a, p, b, q] = g.drawing.as_slice() {
+                let (o, hit) = if (p.y > q.y) == (j == 0) {
+                    (*a, *p)
+                } else {
+                    (*b, *q)
+                };
+                let latch = r.map(jaw);
+                r.b.lines.push((o, hit, c));
+                r.b.lines.push((hit, latch, c));
+                r.b.beads.push((hit, 0.016, WHITE));
+                r.tube(jaw + Z * 0.014, jaw + Z * 0.021, 0.068, 0.061, c);
+            }
+        }
+        r.rack(
+            -0.222,
+            if g.drawing.len() == 4 {
+                "双手调节 · 松开锁定喉口"
+            } else {
+                "双手捏上下彩环 · 单手调白环"
+            },
+            WHITE,
+        );
+    }
     r.label(
         vec3(0., 0.595, 0.155),
         1.61,
@@ -415,7 +445,15 @@ fn profile(r: &mut Rig, f: &Frame, expanded: bool, plate: bool) {
 fn laminar(r: &mut Rig, f: &Frame, p: &[f32], focus: bool) {
     let rad = 100. * p[0];
     for x in [-0.836, 0.836] {
-        flange(r, x, rad, STEEL);
+        // Section the front of the mounting collars. The axial dye sheet
+        // remains in the transparent bore right up to the inlet/outlet.
+        for j in 0..16 {
+            let at = |n: i32| {
+                let phi = TAU * n as f32 / 32.;
+                vec3(x, rad * phi.cos(), -rad * phi.sin())
+            };
+            r.rod(at(j), at(j + 1), 0.018, STEEL);
+        }
         r.block(vec3(x, -0.438, 0.), vec3(0.132, 0.058, 0.297), COPPER);
         r.rod(vec3(x, -0.42, 0.), vec3(x, -rad, 0.), 0.022, STEEL);
     }
@@ -700,7 +738,14 @@ fn bucket(r: &mut Rig, f: &Frame, p: &[f32], section: u16) {
     r.ball(marker, 0.018, MINT);
 }
 
-fn wake(r: &mut Rig, f: &Frame, p: &[f32], selector: u16, recipe: &model::lab::Recipe) {
+fn wake(
+    r: &mut Rig,
+    f: &Frame,
+    p: &[f32],
+    selector: u16,
+    recipe: &model::lab::Recipe,
+    cursor: Option<u64>,
+) {
     let focus = selector == 1;
     if f.readings.is_empty() {
         return;
@@ -808,14 +853,27 @@ fn wake(r: &mut Rig, f: &Frame, p: &[f32], selector: u16, recipe: &model::lab::R
                 history.push(point(b));
             }
         }
-        let valley = history
-            .windows(3)
-            .enumerate()
-            .filter(|(_, tri)| tri[0].y > tri[1].y && tri[1].y <= tri[2].y)
-            .map(|(i, _)| ((i + 1) as f64 * 2.4).round() as u64)
-            .take(2)
-            .collect::<Vec<_>>();
-        if let [a, b] = valley[..] {
+    }
+    // One pair of minima drives the event locators, the interval and the
+    // two physical markers. At a shared minimum keep the interval which
+    // ends there, so dragging between its two troughs cannot switch pairs.
+    let minima = history
+        .windows(3)
+        .enumerate()
+        .filter_map(|(i, w)| (w[0].y > w[1].y && w[1].y <= w[2].y).then_some(i + 1))
+        .collect::<Vec<_>>();
+    let current = (cursor.unwrap_or(0) as f64 / 2.4).round() as usize;
+    let selected = if focus {
+        minima
+            .windows(2)
+            .find(|pair| pair[1] >= current)
+            .or_else(|| minima.windows(2).last())
+    } else {
+        minima.windows(2).last()
+    };
+    if focus {
+        if let Some(&[lo, hi]) = selected {
+            let [a, b] = [lo, hi].map(|i| (i as f64 * 2.4).round() as u64);
             for (j, n) in [a, (a + b) / 2, b].into_iter().enumerate() {
                 super::tile(
                     r.b,
@@ -846,20 +904,15 @@ fn wake(r: &mut Rig, f: &Frame, p: &[f32], selector: u16, recipe: &model::lab::R
     for pair in history.windows(2) {
         r.line(pair[0], pair[1], GOLD);
     }
-    let valleys = history
-        .windows(3)
-        .filter(|v| v[0].y > v[1].y && v[1].y <= v[2].y)
-        .map(|w| w[1])
-        .rev()
-        .take(2)
-        .collect::<Vec<_>>();
-    for &p in &valleys {
-        r.ball(p, 0.018, WHITE);
-    }
-    if valleys.len() == 2 {
+    if let Some(&[lo, hi]) = selected {
+        for j in [lo, hi] {
+            let v = history[j];
+            r.ball(v + Z * 0.007, 0.018, WHITE);
+            r.line(v + Y * 0.027, v + Y * 0.153, WHITE);
+        }
         r.rack(
             0.225,
-            format!("相邻谷间隔 {:.2} s", (valleys[0].x - valleys[1].x) / 0.32),
+            format!("相邻谷间隔 {:.2} s", (hi - lo) as f32 * 0.01),
             GOLD,
         );
     }

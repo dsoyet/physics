@@ -118,7 +118,9 @@ impl Lab {
             .samples
             .iter()
             .rev()
-            .filter(|row| row.tick == y.tick)
+            .filter(|row| {
+                row.tick == y.tick && !a.withhold(&y.name) && !a.forecast(row.tick, &y.name)
+            })
             .find_map(|row| {
                 row.readings
                     .iter()

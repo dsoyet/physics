@@ -131,6 +131,34 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 "translate the pair to the same four-vector origin",
             );
             assert_eq!(l.gallery.runs[&i], prior);
+            let active: Vec<_> = l
+                .board
+                .tiles
+                .iter()
+                .filter_map(|t| match t.action {
+                    Some(P::Probe(k @ 1..=30)) => Some(k),
+                    _ => None,
+                })
+                .collect();
+            assert!(active.len() >= 2);
+            for (name, &bin) in ["last-bin", "adjacent-bin"]
+                .into_iter()
+                .zip(active.iter().rev())
+            {
+                press(l, P::Probe(bin));
+                let run = &l.gallery.runs[&i];
+                assert_eq!(run.tick, 100);
+                assert_eq!(run.params[1], 20.);
+                assert!(
+                    model::lab::hep::members(&run.params, run.seed, run.tick, bin as usize - 1)
+                        .contains(&(run.params[3] as u64))
+                );
+                snap(
+                    l,
+                    name,
+                    "read a separate two-digit bin selector and verify membership",
+                );
+            }
         }
         85 => {
             hold(
@@ -233,6 +261,52 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             adjust(l, 2, -1);
             for _ in 0..4 {
                 press(l, P::Skip);
+            }
+            assert_eq!(l.gallery.runs[&i].params[2], 0.);
+            assert!(
+                !l.board
+                    .tiles
+                    .iter()
+                    .any(|t| t.text.contains("质量比 0.500") || t.text.contains("总质量 "))
+            );
+            fit_mount(l, 0, "wavelength-zero", snap);
+            press(l, P::Probe(1));
+            hold(
+                l,
+                snap,
+                P::Probe(4000),
+                -0.55,
+                "line-one",
+                "follow the first absorption line to day ten",
+            );
+            assert_eq!(l.gallery.cursor, Some(600));
+            press(l, P::Probe(2));
+            hold(
+                l,
+                snap,
+                P::Probe(4000),
+                -0.275,
+                "line-two",
+                "follow the second line back to day five",
+            );
+            assert_eq!(l.gallery.cursor, Some(300));
+            for (time, name) in [(300, "second-high"), (600, "second-low")] {
+                press(l, P::Locate(time));
+                let v = l
+                    .gallery
+                    .frame
+                    .readings
+                    .iter()
+                    .find(|r| r.0 == "视速二")
+                    .unwrap()
+                    .1;
+                let expected = if time == 300 { 30000. } else { -30000. };
+                assert!((v - expected).abs() < 0.01);
+                snap(
+                    l,
+                    name,
+                    "clip one extremum of the second stellar velocity trace",
+                );
             }
             press(l, P::Probe(101));
             snap(
@@ -352,6 +426,17 @@ pub(super) fn extra(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                 "ruler-right",
                 "measure another galaxy at the same epoch and origin",
             );
+            let source = l.gallery.runs[&i].clone();
+            for (id, name) in [(23, "ruler-interior"), (27, "ruler-origin")] {
+                press(l, P::Probe(id));
+                assert_eq!(l.gallery.probe, id);
+                assert_eq!(l.gallery.runs[&i], source);
+                snap(
+                    l,
+                    name,
+                    "select an interior galaxy without changing the observation epoch",
+                );
+            }
         }
         95 => {
             press(l, P::Probe(1));
