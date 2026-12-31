@@ -335,11 +335,11 @@ fn hom(g: &Gallery, r: &mut Rig) {
             let format_count = |v: usize| if threshold { v.min(1) } else { v };
             let start = vec3(-0.546, -0.309, 0.231);
             let grip = if let Some(j) = target {
-                r.slide(g, 2, start, vec3(x(j) + 0.137, -0.307, 0.143), GOLD)
+                r.slide(g, 2, start, vec3(x(j) + 0.167, -0.307, 0.143), GOLD)
             } else {
                 start
             };
-            let card = grip - X * 0.116 - Z * 0.041;
+            let card = grip - X * 0.146 - Z * 0.041;
             r.block(card, vec3(0.173, 0.154, 0.025), COPPER);
             r.rod(card + X * 0.081, grip - Z * 0.017, 0.009, COPPER);
             r.label(card + Y * 0.036 + Z * 0.016, 0.169, format!("#{n}"), INK);

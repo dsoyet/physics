@@ -67,6 +67,24 @@ def tour(root):
 
 
 class SampleLink(unittest.TestCase):
+    def test_explicit_ab_pair_requires_both_matching_channels_and_units(self):
+        from quality_alignment import contrast_mention
+
+        a = [("基频", 0.5, "Hz")]
+        b = [("基频", 1.0, "Hz")]
+        note = "第 1 组 0.5 s 基频 A 0.5、B 1 Hz"
+        self.assertEqual(contrast_mention(note, a, b), list(b[0]))
+        for fragment, replacement in (
+            ("Hz", "s"),
+            ("B 1", "B 1.2"),
+            ("A 0.5", "A 0.4"),
+            ("基频", "频差"),
+        ):
+            self.assertIsNone(
+                contrast_mention(note.replace(fragment, replacement), a, b)
+            )
+        self.assertIsNone(contrast_mention(note, b, a))
+
     def test_capture_is_not_a_preview_or_stale_meter(self):
         from quality_alignment import verified_capture
 

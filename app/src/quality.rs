@@ -1188,7 +1188,14 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
     snap(l, "chart", "instrument history");
     press(l, P::Chart(2));
     snap(l, "selection", "highlight earlier sample on chart");
-    press(l, P::Chart(5));
+    if matches!(i, 2 | 8 | 24) {
+        press(l, P::Chart(6));
+        let sample = l.gallery.runs[&i].samples[0].clone();
+        press(l, P::Chart(8));
+        assert_eq!(l.gallery.cursor, Some(sample.tick));
+    } else {
+        press(l, P::Chart(5));
+    }
     snap(l, "replay", "locate measured event");
     // All gallery tools share the same hold-and-scrub control.
     let target = PanelAction(P::Rewind);
@@ -1202,6 +1209,15 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
             assert_eq!(l.gallery.cursor, Some(frozen.tick));
             snap(l, "last-sample", "drag against last recorded sample");
         });
+    }
+    if matches!(i, 2 | 8 | 24) {
+        press(l, P::Chart(7));
+        assert_eq!(l.gallery.cursor, Some(frozen.samples[0].tick));
+        snap(
+            l,
+            "pinned-return",
+            "seek the exact instrument sample from its pinned reading",
+        );
     }
     assert_eq!(l.gallery.runs[&i], frozen);
     press(l, P::Chart(0));
@@ -1714,6 +1730,10 @@ fn experiment(l: &mut Lab, snap: &mut impl FnMut(&Lab, &str, &str)) {
                     &format!("dark-point-{mode}"),
                     "recall the measured half-cycle minimum",
                 );
+                assert_eq!(l.gallery.runs[&i].params[0], 150.);
+                assert!(l.gallery.frame.readings[0].1.abs() < 1e-10);
+                press(l, P::Probe(2001 + (n - 1) as u16));
+                assert_eq!(l.gallery.runs[&i].params[0], 300.);
                 press(l, P::Probe(1));
                 if mode == 0 {
                     press(l, P::Probe(0));
@@ -1902,6 +1922,8 @@ fn quality_frames() {
                         | "dark-point-0"
                         | "normal-section"
                         | "pinhole-in"
+                        | "insert-pulse"
+                        | "meter-traces-1"
                 ) || (i == 43 && matches!(stage, "before" | "after" | "near"))
                 {
                     2

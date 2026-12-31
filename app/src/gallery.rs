@@ -66,6 +66,7 @@ pub(crate) struct Gallery {
     pub repeat: bool,
     pub basic_grid: bool,
     graph: Option<plot::Plot>,
+    pub(super) pin: Option<(u64, usize, usize)>,
     cycles: u64,
     slow: bool,
     station_speed: BTreeMap<usize, bool>,
@@ -450,6 +451,7 @@ impl Gallery {
         self.station_speed.insert(self.index, self.slow);
         self.slow = self.station_speed.get(&i).copied().unwrap_or(self.reduced);
         self.graph = None;
+        self.pin = None;
         self.repeat = false;
         self.cycles = 0;
         self.domain = i / 8;
@@ -1011,6 +1013,7 @@ impl Lab {
         if !g.menu && g.index > 0 {
             tile(&mut b, 1.10, 1.12, 0.86, "快进 1/4 程", Some(Skip), BLUE);
             tile(&mut b, 0., 1.12, 1.12, "测量图与对照", Some(Chart(0)), GOLD);
+            g.pin_label(&mut b);
         }
         self.mentor_tiles(&mut b);
         if g.graph.is_some() && !g.menu {
@@ -1138,6 +1141,22 @@ impl Lab {
             optics::remember(g);
         }
         match k {
+            Probe(n @ 2001..=2032) if !g.menu && i == 20 => {
+                if let Some((_, saved)) = g
+                    .sweep
+                    .get(&20)
+                    .and_then(|points| points.get((n - 2001) as usize))
+                {
+                    let mut view = saved.clone();
+                    view.parent = Some((saved.run_id, saved.tick));
+                    view.run_id = id;
+                    g.cursor = Some(saved.tick);
+                    g.runs.insert(i, view);
+                    g.playing = false;
+                    g.refresh();
+                    g.probe = n;
+                }
+            }
             Probe(n @ (5600 | 5601)) if !g.menu && i == 56 => {
                 let low = if g.mounted & 1 == 0 { -300 } else { -100 };
                 let high = if g.mounted & 2 == 0 { 300 } else { 100 };

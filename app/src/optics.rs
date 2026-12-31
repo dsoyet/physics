@@ -35,7 +35,13 @@ pub(super) fn draw(g: &Gallery, b: &mut Board) -> bool {
             1.08,
             y,
             1.08,
-            if focus { "恢复原视图" } else { name },
+            if g.index == 20 && g.probe >= 2000 {
+                "返回装置"
+            } else if focus {
+                "恢复原视图"
+            } else {
+                name
+            },
             Some(Panel::Probe(u16::from(!focus))),
             GOLD,
         );

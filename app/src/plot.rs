@@ -15,6 +15,35 @@ fn value(row: &Capture, key: &str, unit: &str) -> Option<f64> {
         .map(|r| r.1)
 }
 impl Gallery {
+    pub(super) fn pin_label(&self, b: &mut Board) {
+        let Some((id, sample, channel)) = self.pin else {
+            return;
+        };
+        let run = &self.runs[&self.index];
+        if id != run.run_id {
+            return;
+        }
+        let Some(row) = run.samples.get(sample) else {
+            return;
+        };
+        let Some((key, value, unit)) = row.readings.get(channel) else {
+            return;
+        };
+        if run.withhold(key) || run.forecast(row.tick, key) {
+            return;
+        }
+        let unit = if unit == "1" { "" } else { unit };
+        let current = self.cursor == Some(row.tick);
+        tile(
+            b,
+            -1.152,
+            1.26,
+            0.911,
+            format!("钉 #{} {key} {} {unit}", row.seq, fmt(*value)),
+            Some(Chart(7)),
+            if current { MINT } else { GOLD },
+        );
+    }
     pub(super) fn chart_action(&mut self, code: u8) {
         let r = &self.runs[&self.index];
         self.playing = false;
@@ -27,6 +56,20 @@ impl Gallery {
                 })
             }
             1 => self.graph = None,
+            7 => {
+                if let Some((id, j, k)) = self.pin
+                    && id == r.run_id
+                    && let Some(record) = r.samples.get(j)
+                    && let Some((name, _, _)) = record.readings.get(k)
+                    && !r.withhold(name)
+                    && !r.forecast(record.tick, name)
+                {
+                    self.cursor = Some(record.tick);
+                    self.read_page = k / 3;
+                    self.graph = None;
+                    self.refresh();
+                }
+            }
             _ if size > 0 => {
                 let Some(view) = &mut self.graph else { return };
                 match code {
@@ -48,7 +91,33 @@ impl Gallery {
                             }
                         }
                     }
+                    6 => {
+                        let row = &r.samples[view.sample];
+                        let k = &row.readings[view.channel].0;
+                        if !r.withhold(k) && !r.forecast(row.tick, k) {
+                            let point = (r.run_id, view.sample, view.channel);
+                            self.pin = (self.pin != Some(point)).then_some(point);
+                        }
+                    }
+                    8..=135 => {
+                        let n = (code - 8) as usize;
+                        let channel = &r.samples[view.sample].readings[view.channel];
+                        if let Some(row) = r.samples.get(n)
+                            && !r.withhold(&channel.0)
+                            && !r.forecast(row.tick, &channel.0)
+                            && let Some(idx) = row
+                                .readings
+                                .iter()
+                                .position(|v| v.0 == channel.0 && v.2 == channel.2)
+                        {
+                            self.cursor = Some(row.tick);
+                            self.read_page = idx / 3;
+                            self.graph = None;
+                            self.refresh();
+                        }
+                    }
                     5 => {
+                        self.read_page = view.channel / 3;
                         self.cursor = Some(r.samples[view.sample].tick);
                         self.graph = None;
                         self.refresh();
@@ -70,9 +139,9 @@ impl Gallery {
         tile(b, -1.15, 0.98, 0.69, "返回装置", Some(Chart(1)), MINT);
         tile(
             b,
-            0.30,
+            0.004,
             0.98,
-            2.0,
+            1.519,
             format!("{}   已采样本  /  模拟仪器", r.experiment),
             None,
             WHITE,
@@ -93,6 +162,22 @@ impl Gallery {
         let (key, y, u) = &row.readings[view.channel];
         if r.forecast(row.tick, key) {
             b.tiles.last_mut().unwrap().text = format!("{}  /  到达不足 · 模型预测", r.experiment);
+        }
+        if !r.forecast(row.tick, key) && !r.withhold(key) {
+            let on = self.pin == Some((r.run_id, view.sample, view.channel));
+            tile(
+                b,
+                1.153,
+                0.98,
+                0.68,
+                if on {
+                    "取消固定"
+                } else {
+                    "固定此读数"
+                },
+                Some(Chart(6)),
+                GOLD,
+            );
         }
         let unit = r.display_unit();
         let symbol = if u == "1" { "" } else { u.as_str() };
@@ -145,6 +230,28 @@ impl Gallery {
                         p.z += 0.024;
                     }
                     b.beads.push((p, if c == MINT { 0.014 } else { 0.023 }, c))
+                }
+            }
+        }
+        // Preserve the actual sampled abscissa. With overlapping markers the
+        // group buttons disambiguate the record instead of picking an arbitrary one.
+        let mut targets = Vec::<Vec3>::new();
+        for (n, item) in r.samples.iter().enumerate() {
+            if r.forecast(item.tick, key) || r.withhold(key) {
+                continue;
+            }
+            if let Some(v) = value(item, key, u) {
+                let q = pt(item.tick, v) + Vec3::Z * 0.074;
+                if targets.iter().all(|other| q.distance(*other) > 0.14) {
+                    targets.push(q);
+                    b.tiles.push(Tile {
+                        at: q,
+                        width: 0.096,
+                        height: 0.096,
+                        text: String::new(),
+                        action: Some(Chart(8 + n as u8)),
+                        color: if n == view.sample { WHITE } else { MINT },
+                    });
                 }
             }
         }

@@ -399,14 +399,14 @@ fn chain(g: &Gallery, r: &mut Rig) {
                 r.line(at(j), at(j + 1), MINT);
             }
         }
-        if selected {
+        if selected && g.probe != 1 {
             let x = f.readings[0].1;
             r.rack(
                 -0.268,
                 format!("圈选 ±σ  {:.2} 至 {:.2} m", x - sigma, x + sigma),
                 MINT,
             );
-        } else {
+        } else if g.probe != 1 {
             r.rack(-0.268, "拖青圈选波包 · 金圈测位移", MINT);
         }
         r.rack(0.274, "金标包络中心，粉标波峰", WHITE);
@@ -473,7 +473,12 @@ fn band(g: &Gallery, r: &mut Rig) {
     for j in -2..=2 {
         let q = axis + Y * (j as f32 * 0.22);
         r.line(q - X * 0.017, q + X * 0.014, WHITE);
-        r.label(q - X * 0.155 + Z * 0.041, 0.10, j.to_string(), WHITE);
+        let tick = if j == 0 {
+            q - X * 0.085 + Y * 0.052 + Z * 0.118
+        } else {
+            q - X * 0.155 + Z * 0.041
+        };
+        r.label(tick, 0.10, j.to_string(), WHITE);
     }
     let centre = -0.51 * X;
     let loose = p[0].abs() < 1e-10 && g.probe == 1;

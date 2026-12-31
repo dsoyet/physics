@@ -144,7 +144,7 @@ fn clock(g: &Gallery, r: &mut Rig) {
             0.032,
             WHITE,
         );
-        r.label(cabin + Y * pos - X * 0.105, 0.153, name, WHITE);
+        r.label(cabin + Y * pos - X * 0.185 + Z * 0.112, 0.15, name, WHITE);
     }
     watch(
         r,

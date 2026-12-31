@@ -46,6 +46,43 @@ def mentioned(note, readings):
     return None
 
 
+def contrast_mention(note, original, changed):
+    """Match both labeled physical readings, including integer and zero values.
+
+    A time, a sample number or an unlabeled count is not a contrast. Compare
+    the formatted numbers for linkage, then replay verifies the unrounded data.
+    """
+    number = r"([+−-]?[0-9]+(?:[.][0-9]+)?(?:[eE][+−-]?[0-9]+)?)"
+
+    def matches(s, x):
+        raw = s.replace("−", "-").lower()
+        whole, _, exponent = raw.partition("e")
+        n = len(whole.partition(".")[2]) - int(exponent or 0)
+        return (float(raw) == 0) == (x == 0) and math.isclose(
+            float(raw), round(x, n) if n > 0 else x, rel_tol=1e-12, abs_tol=0.0
+        )
+
+    previous = {(k, u): v for k, v, u in original}
+    for key, v, unit in changed:
+        a = previous.get((key, unit))
+        if a is None or a == v:
+            continue
+        suffix = "" if unit == "1" else r"\s*" + re.escape(unit) + r"(?![A-Za-z0-9/])"
+        pattern = (
+            re.escape(key)
+            + r"\s*A\s*"
+            + number
+            + r"\s*[/、,，]\s*B\s*"
+            + number
+            + r"(?![.0-9eE])"
+            + suffix
+        )
+        for match in re.finditer(pattern, note[:230]):
+            if matches(match[1], a) and matches(match[2], v):
+                return [key, v, unit]
+    return None
+
+
 def pendulum(frames):
     # Independent work-energy check at each sampled instant, then the
     # finite-amplitude reference from the nonlinear period benchmark.
@@ -136,6 +173,7 @@ def reconcile(root, revision, key, frames, peer, reviews, pins):
     )
     if key != "MEC-01" and "measurement" in c:
         require(verified_capture(c), "readout does not match captured sample")
+    paired = None
     if a["readings"] == b["readings"]:
         # For a fixed apparatus or an oscillation returning to the same phase,
         # require a distinct measured state mentioned by the independent peer.
@@ -180,12 +218,14 @@ def reconcile(root, revision, key, frames, peer, reviews, pins):
                 if (k, u) in source and source[k, u] != v
             ]
             excerpt = observed.split(stage, 1)[1]
-            if mentioned(excerpt, different):
+            if stage == "reference":
+                paired = contrast_mention(note, different, c["readings"])
+            if paired or mentioned(excerpt, different):
                 candidate = frame
                 break
         require(candidate is not None, "no aligned physical change")
         samples.append(candidate)
-    value = mentioned(note, c["readings"])
+    value = paired or mentioned(note, c["readings"])
     if not value:
         return None
     basis = replay(root, revision, key, samples, pins)

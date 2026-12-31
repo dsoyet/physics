@@ -292,6 +292,109 @@ def run(revision):
         **{"EXT-09": test("ait04_stale_and_revoke")},
     )
 
+    # The protocol exercises run without a service. Check the actual cited
+    # crossing times and the unanswerable cases, not the presence of a reply.
+    gates = fixture()["AIT-01"]
+    marks = gates["events"]
+    require(
+        len(marks) == 11
+        and all(
+            row["id"] == f"s{2 * i + 1}"
+            and row["unit"] == "s"
+            and row["negative"] is True
+            and (i == 0 or row["tick"] > marks[i - 1]["tick"])
+            for i, row in enumerate(marks)
+        ),
+        "same-direction event sequence",
+    )
+    mean = (marks[-1]["value"] - marks[0]["value"]) / 10
+    require(
+        all(
+            word in gates["opposite"]
+            for word in ("#s1 负向", "#s2 正向", "半周期", "同向")
+        )
+        and "补选同向" in gates["single"]
+        and "证据不足" in gates["prediction_only"]
+        and all(word in gates["ten"] for word in ("#s1 ", "#s21 ", f"{mean:.6f} s")),
+        "unverified timing conclusion",
+    )
+    late = evidence(folder / "mentor-lag/report.json")
+    require(
+        "半周期" in late["stale"]["opposite"] and "同向" in late["stale"]["opposite"],
+        "host event feedback",
+    )
+    publish(
+        "AIT-01",
+        number(mean, measured[5], "negative crossings 1 and 21", "s", 1e-10),
+        A01=test("ait01_direction_and_ten_period_window"),
+        A03=number(
+            gates["opposite"].count("半周期"),
+            1,
+            "rejected an opposite-direction period",
+        ),
+    )
+
+    # Both ambiguity checks depend on the independent polarimeter exercise.
+    # Older checkpoints without those measurements retain their original gaps.
+    def calibration():
+        d = evidence(folder / "checks/EXT-13.json")
+        require(
+            d["id"] == "EXT-13"
+            and d["revision"] == revision
+            and all(sha(Path(k)) == v for k, v in d["files"].items())
+            and all(observed(v) for v in d["observations"].values()),
+            "scan evidence",
+        )
+        return d["observations"]["refusal"]
+
+    if (folder / "checks/EXT-13.json").exists():
+        one, pair = fixture()["AIT-05"]
+        require(
+            one.startswith("#s1.")
+            and "无法判过缝" in one
+            and "统计" in one
+            and pair.startswith("#s1.")
+            and "一次未符合不能" in pair
+            and "延迟" in pair
+            and "校准偏振" in pair,
+            "single-event inference",
+        )
+        report = evidence(folder / "mentor-lag/report.json")["quantum"]
+        require(
+            report["id"] == "QM-01" and "路径" in report["hint"], "host path feedback"
+        )
+        publish(
+            "AIT-05",
+            number(one.count("无法判过缝"), 1, "no invented path after one detection"),
+            M04b=number(
+                pair.count("一次未符合不能"), 1, "no unique diagnosis from one pair"
+            ),
+            A04=test("ait05_08_hom"),
+            **{"EXT-13": calibration()},
+        )
+
+        failures = fixture()["AIT-08"]
+        msg = failures["confounded"]
+        require(
+            "混杂" in msg
+            and "只改时延" in msg
+            and "重新采样" in msg
+            and failures["stale_selection_rejected"] is True
+            and "补选同向" in failures["insufficient"]
+            and "均值" not in failures["insufficient"],
+            "stale or insufficient evidence",
+        )
+        publish(
+            "AIT-08",
+            number(msg.count("混杂"), 1, "specific single-control follow-up"),
+            A01=number(
+                int(failures["stale_selection_rejected"]), 1, "reject stale selection"
+            ),
+            A03=test("ait04_stale_and_revoke"),
+            A04=test("ait05_08_hom"),
+            **{"EXT-13": calibration()},
+        )
+
 
 if __name__ == "__main__":
     run(sys.argv[1])
