@@ -1,8 +1,23 @@
 # SPEC 0.4 质量续轮 · 2026-12-31
 
-[当前台账](progress/quality/q04/summary.md) · [逐题缺口](progress/quality/q04/status.json) · [独立审图](progress/quality/q04/review/) · [上手与复验](README.md)
+[暂停台账](progress/quality/q04/pause.md) · [分项状态](progress/quality/q04/status.json) · [历次独审](progress/quality/q04/rounds.md) · [体验入口](README.md)
 
-**已安装开发候选，完整验收未通过。** 单根会话，需求 `a35ddd845ff4c8615900cd6c2f2755c7cb4f0836`，规范 `bb328ed`，同根四席。首个可观测时刻 05:51:38（UTC+8）。未取得服务档位、费用或令牌计量。
+## 体验版交付后暂停
+
+CS64 以 `a35ddd845ff4c8615900cd6c2f2755c7cb4f0836` 开始，先提交 `bb328ed`。单根会话峰值四席，未获得服务档位、费用或令牌计量。2026-12-31 05:51:38 开始，08:20:06 释放最后一把设备锁，设备交付约 2 小时 28 分钟。用户已要求暂停，未安排自动恢复。
+
+- 普通 release 代码 `73cb91f0a4c16f742498f8a1c80267d8dd953401`，包名 `com.dsoyet.physics`，版本 0.4.0-dev（2），架构 `arm64-v8a`。APK 为 `dist/quality/q04/73cb91f0a4c16f742498f8a1c80267d8dd953401/packages/physics.apk`。SHA-256 为 `577a336a4f2cd989f3b711c087d6647592b3476d35008ee9c2da565eae98827a`。
+- `task build` 完成，发布签名证书摘要为 `df63afde6e59aa104be06fc47cbc2e2f925437bf8a70ba5242b31dd5dead90a3`。与在机包签名匹配，未更改应用标识、存档结构或版本码。以保留数据方式覆盖安装并回读在机 APK 摘要一致。未清除数据，未验证每个历史存档。前版普通包保留于 `dist/quality/q04/968986684bf56be7720b0d00eea78e5634c92e52/packages/physics.apk`，必要时可按相同签名与受锁流程回退，不强制降级。
+- DEV-01、LAB-03 仅核对阶段入口。一次主机 `task tour` 限选 MEC-01、MEC-03、WAV-01、OPT-05、QO-01，五项射线进出成功。主机结果见 `entry.log` 和 `tour/subset.json`。目录可见性另有前轮双眼原图与遮挡反例。当前包未新开逐题审图。
+- DEV-01 普通版通过 `task catalog` 在 `Global\Quest3-XR-Test` 锁内核验 Quest 3 身份，正常冷启动 565 ms，Vulkan 双眼获得焦点。预期为无示例、12 个领域和 8 张默认卡，实测 `example=None`、`views=2`、`domains=12`、卡片 0–7、`tick=0`。日志在 `dist/quality/q04/73cb91f0a4c16f742498f8a1c80267d8dd953401/deploy.log` 和同目录 `catalog-20261231-081959/`。已退出验证进程，普通包留装。未采集设备截图、未调音量，未在本包重跑全量或性能。真机选题手感与画面舒适度待佩戴者确认。
+
+### 暂停前保留的不同版本证据
+
+`6d5b17a` 有 96 组、2,698 张主机图。独审已签 87 题，74 通过、13 退回、9 未签。HEP-05 的 100 GeV 事件原有 9/20 入正确箱，修复后四个速度比均为 20/20，边界下方的样本仍在相邻箱。原始日志 `dist/quality/q04/bin-first.log` 与 `bin-fixed.log` 已保留。该项和其他返工仍待独审。第五轮三站课图表标题测试因旧括号格式失败，保留原日志和新断言，改为核对单位、样本号与数值后通过。
+
+`9689866` 的同源隔离驱动 `5ef3ac7` 仅调整模拟手柄高度。该批有 96 项真机进出、190 个首读数，失焦与恢复均为第 993 步，单摆 1 m、5° 十周期均值 2.007021915 s。普通版性能共 13 窗、56,173 次非空提交，最差 P95 为 14.322 ms，P99 为 14.598 ms，应用侧均达标。缺少整窗复用帧与 CPU 计数，综合结论仍未测。原始 `checked-final.json`、`windows.json`、`performance/` 与 `viewer.html` 保留在对应提交的目录。各批结果不跨版本合并。
+
+## 以下保留初期交付记录
 
 ## 单摆基准、首次失败与返工
 

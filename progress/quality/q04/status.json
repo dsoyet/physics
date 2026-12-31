@@ -8015,5 +8015,663 @@
         "按任务原文补齐正向、边界与降级证据"
       ]
     }
+  },
+  "pause": {
+    "event": 9,
+    "at": "2026-12-31T08:21:40+08:00",
+    "state": "paused",
+    "installed": "73cb91f0a4c16f742498f8a1c80267d8dd953401",
+    "apk_sha256": "577a336a4f2cd989f3b711c087d6647592b3476d35008ee9c2da565eae98827a",
+    "host_selection": [
+      "MEC-01",
+      "MEC-03",
+      "WAV-01",
+      "OPT-05",
+      "QO-01"
+    ],
+    "review_revision": "6d5b17aff7cd675ac403ad4ef2d1ae86e12cf622",
+    "reviews": {
+      "MEC-01": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 22,
+        "record": "review/6d5b17a-MEC-01.md",
+        "sha256": "96cc6681150178ee138a44d573056d9cd0cc395367b614b79bde42b9a310aa12"
+      },
+      "MEC-02": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-MEC-02.md",
+        "sha256": "ebc66653a2d289c9d04df780bb731bcd6a1d703c9cfdc8ccc0b520befcfa238e"
+      },
+      "MEC-03": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 32,
+        "record": "review/6d5b17a-MEC-03.md",
+        "sha256": "4a3833cc98c84255ceedc62a225ee3906411ac4dde56818a7140b87001d1b0af"
+      },
+      "MEC-04": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-MEC-04.md",
+        "sha256": "3c345ed20634f76b3cdc2b64303e141d0d8dcf08c2ed51f1b11ea3d79091263c"
+      },
+      "MEC-05": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 25,
+        "record": "review/6d5b17a-MEC-05.md",
+        "sha256": "cd7cfdccb53232e01b1820bb2f6a8c363f323fcacaca798e180464fa28eeacba"
+      },
+      "MEC-06": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-MEC-06.md",
+        "sha256": "c9c877ed27369c9dba5ffee885b2b9d634da3cba003e7da23aa63e3aee0a3d69"
+      },
+      "MEC-07": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 27,
+        "record": "review/6d5b17a-MEC-07.md",
+        "sha256": "5b6aa05e7e70c1d7731cef5aa29daa8698c33ac51a70de416d79db5677eefae0"
+      },
+      "MEC-08": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 30,
+        "record": "review/6d5b17a-MEC-08.md",
+        "sha256": "b4952e10b5f20ffd3f02eab4d3728709d00917510e81d013ad7947f9b61eb0e6"
+      },
+      "WAV-01": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 34,
+        "record": "review/6d5b17a-WAV-01.md",
+        "sha256": "fad1988ba6091540d6236e19a9e7479cf5e3bbf9d2559e6926d76d6b5f750b8b"
+      },
+      "WAV-02": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 29,
+        "record": "review/6d5b17a-WAV-02.md",
+        "sha256": "bef51791bb3b7c5972446d3ee2050341fedbe506d6870d25dbe5c23ed5796ced"
+      },
+      "WAV-03": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 31,
+        "record": "review/6d5b17a-WAV-03.md",
+        "sha256": "7538887089569840e10f4f041baf3406193dec2b7fb70cd3d8c87a5156adb6cf"
+      },
+      "WAV-04": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 25,
+        "record": "review/6d5b17a-WAV-04.md",
+        "sha256": "47015a7e0514342549fdd791cdb747db4d5acad0143beb8803c11bf9243533ce"
+      },
+      "WAV-05": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 32,
+        "record": "review/6d5b17a-WAV-05.md",
+        "sha256": "0639b8deb2bfa2fb2fde74c32936929d4fb94f5558ffca11db6cebb4fe71af79"
+      },
+      "WAV-06": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 27,
+        "record": "review/6d5b17a-WAV-06.md",
+        "sha256": "49031492db0ca3cca144a026744a2db6296ddb697c412be962384e7e965900ec"
+      },
+      "WAV-07": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 33,
+        "record": "review/6d5b17a-WAV-07.md",
+        "sha256": "c9eb706cb87265df28a0c37c8b3e829117ea447432431206d33a53efcf16ec00"
+      },
+      "WAV-08": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 33,
+        "record": "review/6d5b17a-WAV-08.md",
+        "sha256": "dd99e873fdc515704f327b13f7e0c6bff76267dad5ff3673d4f54a29657a21a0"
+      },
+      "OPT-01": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 37,
+        "record": "review/6d5b17a-OPT-01.md",
+        "sha256": "797b5833a4647d034ed624527d0fb85a3ddf07be382aebb3ff6c8255b874f0b8"
+      },
+      "OPT-02": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 23,
+        "record": "review/6d5b17a-OPT-02.md",
+        "sha256": "08d77a9d2a4ad3c690476ab3627cf4f1dae90e185b898bc56377cc3f2c5e1afd"
+      },
+      "OPT-03": {
+        "state": "退回",
+        "reviewer": "/root/review03",
+        "frames": 32,
+        "record": "review/6d5b17a-OPT-03.md",
+        "sha256": "bde8d0b9eaa8f02a0997de102edc756245aa5c68b5da2b58068183785a88bb29"
+      },
+      "OPT-04": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 28,
+        "record": "review/6d5b17a-OPT-04.md",
+        "sha256": "8ab652eed53eac0628097026b779d9c333b28a6b8a4111d86b2ec26bcfd6bc1d"
+      },
+      "OPT-05": {
+        "state": "退回",
+        "reviewer": "/root/review03",
+        "frames": 40,
+        "record": "review/6d5b17a-OPT-05.md",
+        "sha256": "5dc5f68b5b0bf1802f680423919b994e52042f387ec0478e17569e4ccf30d893"
+      },
+      "OPT-06": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 26,
+        "record": "review/6d5b17a-OPT-06.md",
+        "sha256": "f69b1ea6d7866e3f53a35a444cd2bd06f3501d6d025374283329dad525e784fe"
+      },
+      "OPT-07": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 32,
+        "record": "review/6d5b17a-OPT-07.md",
+        "sha256": "2c780d58ec881a0cc1c39bd5f9fdc389dc90e2c5da5736754fe895472f023d5c"
+      },
+      "OPT-08": {
+        "state": "退回",
+        "reviewer": "/root/review03",
+        "frames": 34,
+        "record": "review/6d5b17a-OPT-08.md",
+        "sha256": "11a8272de1b624380cc5fa166145bd32218cabb40f97eb6b88c9969f72fdc6ab"
+      },
+      "EM-01": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 33,
+        "record": "review/6d5b17a-EM-01.md",
+        "sha256": "b76ea50394e4ad7976e7b7a5efb29889c1707f2a2c0e2c6711d076e73c5a7d9f"
+      },
+      "EM-02": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 26,
+        "record": "review/6d5b17a-EM-02.md",
+        "sha256": "003dc74f1c2bd8718d5693320775197912e4fd83918d6141993196353e0dde8b"
+      },
+      "EM-03": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 26,
+        "record": "review/6d5b17a-EM-03.md",
+        "sha256": "d715f219330a006677ae94d04ce396071b5d29f9f3714f13b27d6e83ff8b09b8"
+      },
+      "EM-04": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 24,
+        "record": "review/6d5b17a-EM-04.md",
+        "sha256": "ad404eec381fb740308904ad980d0465897d9c20af21f5822c495f78c2262f70"
+      },
+      "EM-05": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 24,
+        "record": "review/6d5b17a-EM-05.md",
+        "sha256": "c28503415a202f8ba30f31d9bd71ca5c03e0b85eabb0a1c1da7c80a7f9092955"
+      },
+      "EM-06": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 31,
+        "record": "review/6d5b17a-EM-06.md",
+        "sha256": "0ee08ac23e95135a422ae3a148a1286faf03786ad0996c8bc9e703b6aa91d62c"
+      },
+      "EM-07": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 27,
+        "record": "review/6d5b17a-EM-07.md",
+        "sha256": "bd266185d5bf0796aa52e832a2b116671900dca7989434ddf2be83fe302ffa5a"
+      },
+      "EM-08": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 27,
+        "record": "review/6d5b17a-EM-08.md",
+        "sha256": "41f860567d9b9de5e9d6741944fa3b3bf898bf1d7ff9c7e6738f6e8af3672b20"
+      },
+      "THM-01": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 27,
+        "record": "review/6d5b17a-THM-01.md",
+        "sha256": "e4dc11beaf25ee40c27782addcdc6e1b27c0759f037db7ab1f5e81e5b3f13188"
+      },
+      "THM-02": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 28,
+        "record": "review/6d5b17a-THM-02.md",
+        "sha256": "695705f7d783aab9cd230dd587c2b8f347f07c61638d303a460db71f5816300b"
+      },
+      "THM-03": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 42,
+        "record": "review/6d5b17a-THM-03.md",
+        "sha256": "10512b1ec4424d1aeb7cb54fd1f4cd5745e8f0eb2930b5f60f38ebb2a7df6e8b"
+      },
+      "THM-04": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 31,
+        "record": "review/6d5b17a-THM-04.md",
+        "sha256": "4ac9eb4d664698c8aab0fed89ff409714c3353177f29cd80344ae9c351dd5a7d"
+      },
+      "THM-05": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 25,
+        "record": "review/6d5b17a-THM-05.md",
+        "sha256": "4babf3162474ea272e3db047f38bc515d6747290d0be8b1b942fb8303155dd96"
+      },
+      "THM-06": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 25,
+        "record": "review/6d5b17a-THM-06.md",
+        "sha256": "a52d90c20245e59eb77a5bf41285e7270778a36c2e6bcc3c79223ab061c18099"
+      },
+      "THM-07": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 26,
+        "record": "review/6d5b17a-THM-07.md",
+        "sha256": "7927e595dd325fe82b4ca8179e15ed58c5ea9c09504e0634ab3613e0ff38a0eb"
+      },
+      "THM-08": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 29,
+        "record": "review/6d5b17a-THM-08.md",
+        "sha256": "ff11aef7368b9bc2852f52aaeecea422f18e321acc2757137ff373ebffa80d66"
+      },
+      "FLU-01": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 26,
+        "record": "review/6d5b17a-FLU-01.md",
+        "sha256": "63a21e72d6a9a320125f4f0a50cab1becf77529740d9d3eab889ac3c07fe13a7"
+      },
+      "FLU-02": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 24,
+        "record": "review/6d5b17a-FLU-02.md",
+        "sha256": "66a1c037c6a31b639fd3a1a34885273c9188bb97dea8aa80cf5843e0959953e6"
+      },
+      "FLU-03": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 30,
+        "record": "review/6d5b17a-FLU-03.md",
+        "sha256": "b8e351533d20bd93f52e2307c273b84695fb0d9b0201d624098c772f7809c2f4"
+      },
+      "FLU-04": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 26,
+        "record": "review/6d5b17a-FLU-04.md",
+        "sha256": "025d3e22187e8cf038acfd709d81089128d32c0a461ff54f309a8e84c5665147"
+      },
+      "FLU-05": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 24,
+        "record": "review/6d5b17a-FLU-05.md",
+        "sha256": "09db6e941ee59f39bb12f539a68594377db67d48a1fb150fae7f97e323ab0e5b"
+      },
+      "FLU-06": {
+        "state": "通过",
+        "reviewer": "/root/review03",
+        "frames": 29,
+        "record": "review/6d5b17a-FLU-06.md",
+        "sha256": "2d5f3d9a70d776f9b9b13d4c5ffb61a173f546d9076a4300670d22a42bf06fbe"
+      },
+      "FLU-07": {
+        "state": "未签结论"
+      },
+      "FLU-08": {
+        "state": "未签结论"
+      },
+      "QM-01": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 29,
+        "record": "review/6d5b17a-QM-01.md",
+        "sha256": "a18a24f23263c1cd4bfbe9f2577fb91a665a8ec0fbe90e447b8c23a281c02ec9"
+      },
+      "QM-02": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 22,
+        "record": "review/6d5b17a-QM-02.md",
+        "sha256": "edf3aa10760543222aedafe31ebb47f56d3c251abca1a31e06086af40e5e53f5"
+      },
+      "QM-03": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 29,
+        "record": "review/6d5b17a-QM-03.md",
+        "sha256": "cb97f742bec6aa451fe21eed2d71133f750ba358e388d668c792243af4150414"
+      },
+      "QM-04": {
+        "state": "未签结论"
+      },
+      "QM-05": {
+        "state": "未签结论"
+      },
+      "QM-06": {
+        "state": "未签结论"
+      },
+      "QM-07": {
+        "state": "未签结论"
+      },
+      "QM-08": {
+        "state": "未签结论"
+      },
+      "QO-01": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 44,
+        "record": "review/6d5b17a-QO-01.md",
+        "sha256": "beec8ea81fdc47765d6bb5a60889b062c60d81539702d7a7580585f89c7c4d68"
+      },
+      "QO-02": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 27,
+        "record": "review/6d5b17a-QO-02.md",
+        "sha256": "3ed6bfdea285a0988c8e64c940c6c1ca7e3ede10bef7166a0aa1f65561cbc22f"
+      },
+      "QO-03": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 29,
+        "record": "review/6d5b17a-QO-03.md",
+        "sha256": "5b270df0477d793da810bc394ff88de36d7ca6c474db1ad8251bfa28cecd3564"
+      },
+      "QO-04": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 28,
+        "record": "review/6d5b17a-QO-04.md",
+        "sha256": "d3c24c72413617d08a792abea17f00328db80049f7c88ba56901a366d56a7b13"
+      },
+      "QO-05": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 32,
+        "record": "review/6d5b17a-QO-05.md",
+        "sha256": "d3275a011eb91d760d965575cce143374ffaa2f95b43ed2f56f56bbca4a67de1"
+      },
+      "QO-06": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 24,
+        "record": "review/6d5b17a-QO-06.md",
+        "sha256": "34ffe31c56ba7c3610b7f4601b8708022ceb9214fed85f125cc9fdb17bb91f8c"
+      },
+      "QO-07": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 24,
+        "record": "review/6d5b17a-QO-07.md",
+        "sha256": "0fd52a88e7d14b23ffef28458dc34bd889268c04daeabd5ea23e876e329381ab"
+      },
+      "QO-08": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 28,
+        "record": "review/6d5b17a-QO-08.md",
+        "sha256": "73e4f33a9bb02866746c60aa9736efc72d6759831769652c859519f7ccda83b8"
+      },
+      "REL-01": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 43,
+        "record": "review/6d5b17a-REL-01.md",
+        "sha256": "e6e0d78f2a18b85e78b19e6a2b0ad59ff7e52331b0648d7341c53bce382c4069"
+      },
+      "REL-02": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 23,
+        "record": "review/6d5b17a-REL-02.md",
+        "sha256": "df07e6f4c889684403b3ac59365ce72b01cc85d8fcdbd57621235254dad75d28"
+      },
+      "REL-03": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 24,
+        "record": "review/6d5b17a-REL-03.md",
+        "sha256": "e649719682d30cb90d7a05c6d40e10fc06365cc7fc7aa780766b5fc2e0b1cafc"
+      },
+      "REL-04": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 26,
+        "record": "review/6d5b17a-REL-04.md",
+        "sha256": "ce55bc348547703dd4d8cad98dd65c2a85ff8e733304271aeef349d33d6dbdcc"
+      },
+      "REL-05": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 25,
+        "record": "review/6d5b17a-REL-05.md",
+        "sha256": "0af85233a7dc2e4a9ca4ebf363dcd0b3a2db52778451e37b3fedcfeaad0b2f02"
+      },
+      "REL-06": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 24,
+        "record": "review/6d5b17a-REL-06.md",
+        "sha256": "a15dd7ac85ebecade9677226a5de299fb7367fda9f6c4c10bdf2a3d2bd97d56b"
+      },
+      "REL-07": {
+        "state": "未签结论"
+      },
+      "REL-08": {
+        "state": "未签结论"
+      },
+      "MAT-01": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 27,
+        "record": "review/6d5b17a-MAT-01.md",
+        "sha256": "397d84edac1f759feb428c4313c2a916554e6c70c019785eb91703e9c4180561"
+      },
+      "MAT-02": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 28,
+        "record": "review/6d5b17a-MAT-02.md",
+        "sha256": "553140ba75737ef03e2b3f3f253d935a2c45736ecfd2b7258d2b296475a59627"
+      },
+      "MAT-03": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 27,
+        "record": "review/6d5b17a-MAT-03.md",
+        "sha256": "b98f0f0928a81d289119acc4c67f9bcba17fc5ad4ba74b48113988e3ed004897"
+      },
+      "MAT-04": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 30,
+        "record": "review/6d5b17a-MAT-04.md",
+        "sha256": "dc6d8b0293e1de8d35289afde9834cb4a3c6623f5f8e008789f876a5fa6fb8d9"
+      },
+      "MAT-05": {
+        "state": "退回",
+        "reviewer": "/root/review04",
+        "frames": 29,
+        "record": "review/6d5b17a-MAT-05.md",
+        "sha256": "ca2416693a2ea6c96772bd2efeacbb6064e06eda7aebbbbd8690fd37a3419d04"
+      },
+      "MAT-06": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 31,
+        "record": "review/6d5b17a-MAT-06.md",
+        "sha256": "fc22cb013e4194c3d4d92b70f0407ad6a28b0c0747ef1c492984cd2f4a3af354"
+      },
+      "MAT-07": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 27,
+        "record": "review/6d5b17a-MAT-07.md",
+        "sha256": "a63626873386a50af381efba0d63caba4394ee313311059594306d5da9b05f7e"
+      },
+      "MAT-08": {
+        "state": "通过",
+        "reviewer": "/root/review04",
+        "frames": 28,
+        "record": "review/6d5b17a-MAT-08.md",
+        "sha256": "929a760c58b1556ade2dec033a9a21ef1c5d8aa73094a53ac91996dc5082d19a"
+      },
+      "HEP-01": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 27,
+        "record": "review/6d5b17a-HEP-01.md",
+        "sha256": "0bd9e561661577a9d224d402d1f8035bb54cbcbc24bd3cb456f80f45aa636d53"
+      },
+      "HEP-02": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 25,
+        "record": "review/6d5b17a-HEP-02.md",
+        "sha256": "e3222d844b4ff78a8166719c7c16363f8ad9c2d218afbc88442681eb17ff629c"
+      },
+      "HEP-03": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 24,
+        "record": "review/6d5b17a-HEP-03.md",
+        "sha256": "ae2b39661c17795fef2c66013ab6d28a47eef99d462bf66b56f2d576a62c18e0"
+      },
+      "HEP-04": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 27,
+        "record": "review/6d5b17a-HEP-04.md",
+        "sha256": "aca784045da83256bbafb9c47b82c8519bed1724ec20615bf3a663b49eb9f820"
+      },
+      "HEP-05": {
+        "state": "退回",
+        "reviewer": "/root/review02",
+        "frames": 29,
+        "record": "review/6d5b17a-HEP-05.md",
+        "sha256": "50f18149ac00ec56978a968c4bf459e9b2aed09c964eb01acd03bb6c93934379"
+      },
+      "HEP-06": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 27,
+        "record": "review/6d5b17a-HEP-06.md",
+        "sha256": "a28b94e7cd6a236514c1a6538528a016003eaa129033878a79aa6d6cfff9584e"
+      },
+      "HEP-07": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 24,
+        "record": "review/6d5b17a-HEP-07.md",
+        "sha256": "5594d2bffff542a91ee298d2f7e30e361f729639e3481a00c40294925787936a"
+      },
+      "HEP-08": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-HEP-08.md",
+        "sha256": "84bed25b6b3a3341897fc0b6776495392760747f5d9b6cdacee6f7a8f24c934a"
+      },
+      "AST-01": {
+        "state": "退回",
+        "reviewer": "/root/review02",
+        "frames": 35,
+        "record": "review/6d5b17a-AST-01.md",
+        "sha256": "72c9bd77cf76753014378e29f589879607f27e2411ccb21be83b9e74a7d7b7c4"
+      },
+      "AST-02": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-AST-02.md",
+        "sha256": "15867e1d382144ce09f0c986a05414650ac4f472cfe4f44d0e5289bbbf7942c4"
+      },
+      "AST-03": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 25,
+        "record": "review/6d5b17a-AST-03.md",
+        "sha256": "1a70890e7b105029ae51e2a33a47c0fc8417bf5986a781bb1afe26c8146d512b"
+      },
+      "AST-04": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 27,
+        "record": "review/6d5b17a-AST-04.md",
+        "sha256": "5f6b86be91722992c764a7befac45cf2b400a274f577c209044e54421feb46a8"
+      },
+      "AST-05": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 28,
+        "record": "review/6d5b17a-AST-05.md",
+        "sha256": "f8bc7a66517105fc9dc64cda315f3fd9c2fc6f7b54cdd3978b9fa337da9e8ebc"
+      },
+      "AST-06": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 24,
+        "record": "review/6d5b17a-AST-06.md",
+        "sha256": "69000f96a263d206a777fab58e5666a1bf87595ea03f54a031307e33274ac933"
+      },
+      "AST-07": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-AST-07.md",
+        "sha256": "3701409c56bea82b37c169229bfb7db613d86094d2a297e4d7150eba8be60b1e"
+      },
+      "AST-08": {
+        "state": "通过",
+        "reviewer": "/root/review02",
+        "frames": 26,
+        "record": "review/6d5b17a-AST-08.md",
+        "sha256": "f11fa1d19428a99279b3378f99cf1aec51d91b4a63ca9c34368c315e24d28c8d"
+      }
+    },
+    "reviewed": 87,
+    "passed": 74,
+    "returned": 13,
+    "unsigned": 9,
+    "record": "pause.md"
   }
 }

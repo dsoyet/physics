@@ -4,7 +4,9 @@
 
 [六组动画分镜](specs/experiments/README.md)　·　[96 个实验](specs/catalog.md)　·　[产品需求](SPEC.md)　·　[首版范围](specs/milestones/M01.md)　·　[开发路线](specs/roadmap.md)
 
-**0.4.0-dev（2）开发候选**　普通版代码 `23ccf10`，已同签名安装到 Quest 3。主机对 96 项均已实测正式手柄输入路径。独立看图、科学复算和设备验收分开报告。安装状态与未通过项见[本轮记录](progress/quality/q04/summary.md)和[构建与验收](ACCEPTANCE.md)。[首轮](progress/summary.md)和 [Fork](progress/fork/summary.md)保留原始口径。
+**0.4.0-dev（2）体验版已装到 Quest 3。** 普通版代码 `73cb91f`，本阶段已暂停。打开中文实验目录即可浏览 12 个领域、96 个实验。优先试单摆、斜坡滚动、水波干涉、单粒子双缝和熔化实验。用「测量图与对照」选取样本，点「固定此读数」后可从台面回到该点。单摆使用自己的过门记录与回看控件。
+
+[体验范围、未结项与恢复方式](progress/quality/q04/pause.md) · [构建与设备证据](ACCEPTANCE.md) · [首次成绩](progress/summary.md) · [Fork 记录](progress/fork/summary.md)
 
 ## 从头显开始
 
@@ -55,12 +57,12 @@ task tour
 task build
 ```
 
-- `task build` 默认写入 `dist/physics.apk`。**已安装的普通版保留在 `dist/quality/q04/23ccf109748ca97b6c71e77e359ebafc333b8580/packages/physics.apk`**。原工作树的 `dist/physics.apk` 是上次暂停的 9615239，不能混用。需要重新部署时，从目标提交在单独工作目录生成同签名包，经受锁入口操作。
+- `task build` 默认写入 `dist/physics.apk`。**已安装的普通版保留在 `dist/quality/q04/73cb91f0a4c16f742498f8a1c80267d8dd953401/packages/physics.apk`**。原工作树的 `dist/physics.apk` 是上次暂停的 9615239，不能混用。需要重新部署时，从目标提交在单独工作目录生成同签名包，经受锁入口操作。
 - `task scripted` 和 `task enhanced` 分别生成自动化包和增强包。三种构建均检查签名、对齐、权限与编入包的目录。离屏验收 `task frames` 使用主机 Vulkan，不在性能采集期间运行。
 - 设备入口为 `task install`、`task catalog`、`task script`、`task perf`、`task verify`。只在当前进程设置经授权的唯一 `PHYSICS_ADB_TARGET`。入口通过[共享启动器](tools/quest.py)核验 XR 固定脚本并持有 `Global\Quest3-XR-Test`，在锁内检查身份、占用和清理。不要在锁外单跑探测、嵌套加锁、操作 Look 或启用系统截图。场景与复查条件见[验收记录](ACCEPTANCE.md)。
 - `task fork-report` 只读校验已提交的历史 Fork 台账，不依赖头显。加 `-- --local` 会核对 CS64 本次保留的原始证据。首次记录单独保存在 `progress/`，不与 Fork 合分。
 
-使用 `task quality-view -- REV` 从封存目录重建本地 `viewer.html`。打开后可按题名检索、切换时刻、并排核对左右眼及对应样本。页面不联网，不改原图，也不为评审签字。复核本次成绩时使用 `task quality -- 23ccf109748ca97b6c71e77e359ebafc333b8580`。该提交的实际隔离包来自 `6dd416e`，详见[设备记录](ACCEPTANCE.md)。
+使用 `task quality-view -- REV` 从封存目录重建本地 `viewer.html`。打开后可按题名检索、切换时刻、并排核对左右眼及对应样本。页面不联网，不改原图，也不为评审签字。复核历史提交 `23ccf10` 的成绩时使用 `task quality -- 23ccf109748ca97b6c71e77e359ebafc333b8580`。该提交的实际隔离包来自 `6dd416e`，详见[设备记录](ACCEPTANCE.md)。
 
 ## 从两次真实操作编排复验题
 
